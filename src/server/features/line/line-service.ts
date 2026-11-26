@@ -48,7 +48,8 @@ import { trackQuest } from "server/features/quests";
 import { getSellMultiplier } from "server/features/selling";
 import { notify } from "server/lib/notify";
 import { localizeLabel, localizePrompt } from "server/lib/localized";
-import { getRootPosition } from "server/lib/proximity";
+import { getInstancePosition, getRootPosition } from "server/lib/proximity";
+import { GUIDE_SPOTS } from "shared/features/progress";
 import { declareUnreliableClientEvent, logAbuse, onClientRequest } from "server/lib/remotes";
 import { buildSign } from "./buy-signs";
 import { placeIntakeBooth } from "./intake-booth";
@@ -398,6 +399,7 @@ function buyNext(player: Player, plot: Plot): void {
 	// Money and the machine change in the same frame with no yield between: the purchase is atomic.
 	data.money = result.money;
 	applyBuyLineMachine(data.line);
+	task.defer(publishGuideSpots, player);
 	markDirty(player);
 	const machine = placeMachine(plot, data.line.machines.size());
 	if (machine !== undefined) {
@@ -598,6 +600,8 @@ function claim(player: Player, plot: Plot): void {
 		notify(player, text("line.buildFailed"), "error");
 		return;
 	}
+	publishGuideSpots(player);
+	publishFreePlot();
 	notify(player, text("line.claimed"), "success");
 }
 
@@ -632,8 +636,32 @@ function releasePlot(player: Player): void {
 	plotOf.delete(player);
 	plot.model.SetAttribute(PLOT_ATTRIBUTES.Owner, 0);
 	clearBase(plot);
+	publishGuideSpots(player);
+	publishFreePlot();
 	setClaimPromptEnabled(plot, true);
 	refreshPlotSign(plot, undefined);
+}
+
+/** Publishes where this player's places are, and a free plot, for the guide arrow (decision 071). */
+function publishGuideSpots(player: Player): void {
+	const plot = plotOf.get(player);
+	const data = getProfileData(player);
+	const station = plot !== undefined ? sellStations.get(plot) : undefined;
+	const silo = plot !== undefined ? silos.get(plot) : undefined;
+	player.SetAttribute(GUIDE_SPOTS.plot, plot !== undefined ? spawnPosition(plot) : undefined);
+	player.SetAttribute(GUIDE_SPOTS.sell, station !== undefined ? getInstancePosition(station) : undefined);
+	player.SetAttribute(GUIDE_SPOTS.silo, silo?.intake);
+	const nextStage = (data?.line.machines.size() ?? 0) + 1;
+	player.SetAttribute(
+		GUIDE_SPOTS.machine,
+		plot !== undefined && nextStage <= LINE_MACHINES.size() ? buyPoint(plot, nextStage) : undefined,
+	);
+}
+
+/** The spawn of the first free plot, so a newcomer's arrow has somewhere to go. */
+function publishFreePlot(): void {
+	const free = plots.find((plot) => ownerOf(plot) === 0);
+	game.Workspace.SetAttribute(GUIDE_SPOTS.freePlot, free !== undefined ? spawnPosition(free) : undefined);
 }
 
 /** Builds the player's plot again from their profile (after a rebirth). */
@@ -650,6 +678,7 @@ export function rebuildPlot(player: Player): void {
 	if (!built) {
 		warn(`[line] rebuilding ${plot.model.Name} failed: ${err}`);
 	}
+	publishGuideSpots(player);
 }
 
 /** How far inside the plot's edge the base teleport lands, studs. */
@@ -812,6 +841,7 @@ export function startLineService(): void {
 		addClaimPrompt(plot);
 		refreshPlotSign(plot, undefined);
 	}
+	publishFreePlot();
 	onClientRequest(UPGRADE_LINE_MACHINE_REMOTE, new RateLimiter(6, 3), handleUpgrade);
 	onClientRequest(UPGRADE_BELT_REMOTE, new RateLimiter(4, 2), handleBeltUpgrade);
 	onProfileLoaded(onLoaded);

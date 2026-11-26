@@ -13,6 +13,8 @@ export { friendBonus } from "./social";
 export { canOffer, creatureOfLayer, tames } from "./taming";
 export type { TameCheck } from "./taming";
 export { statsOfProfile, tutorialStatsOf } from "./stats";
+export { guideStep } from "./guide-step";
+export type { GuideKind, GuideStep } from "./guide-step";
 
 /** Client -> server: () claims today's calendar square. */
 export const CLAIM_CALENDAR_REMOTE = "ClaimCalendar";
@@ -20,8 +22,21 @@ export const CLAIM_CALENDAR_REMOTE = "ClaimCalendar";
 export const REBIRTH_REMOTE = "Rebirth";
 /** Client -> server: (achievementId | "") the title shown over the head. */
 export const SET_TITLE_REMOTE = "SetTitle";
-/** Client -> server: () the player closed the newcomer guide. */
-export const CLOSE_GUIDE_REMOTE = "CloseGuide";
+/** Client -> server: (on: boolean) switches the guide on or off. */
+export const SET_GUIDE_REMOTE = "SetGuide";
+/**
+ * Attributes the server publishes for the guide arrow: on the player (their plot, seller, silo, next machine) and on
+ * Workspace (a free plot, `ShopSpot_<slot>` and `LayerSpot_<n>`).
+ */
+export const GUIDE_SPOTS = {
+	plot: "PlotSpot",
+	sell: "SellSpot",
+	silo: "SiloSpot",
+	machine: "MachineSpot",
+	freePlot: "FreePlotSpot",
+	shop: "ShopSpot_",
+	layer: "LayerSpot_",
+} as const;
 /** Player attribute: the achievement id of the title over the head. */
 export const TITLE_ATTRIBUTE = "Title";
 /** Player attribute: money bonus from friends on this server (0.2 = +20%). */

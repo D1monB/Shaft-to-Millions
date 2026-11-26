@@ -33,12 +33,18 @@ export function onProfileReleasing(callback: (player: Player) => void): void {
 const dirty = new Set<Player>();
 
 /** Call after changing a player's data: the client gets a fresh view at the end of this frame. */
+/**
+ * Views go out at most this often: mining and the line change the profile many times a second, and every view is a
+ * full copy the client re-draws its UI from (decision 071: that was a source of stutter).
+ */
+const VIEW_INTERVAL = 0.2;
+
 export function markDirty(player: Player): void {
 	if (dirty.has(player)) {
 		return;
 	}
 	dirty.add(player);
-	task.defer(() => {
+	task.delay(VIEW_INTERVAL, () => {
 		dirty.delete(player);
 		const data = getProfileData(player);
 		if (data !== undefined && player.Parent !== undefined) {

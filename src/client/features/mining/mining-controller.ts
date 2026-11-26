@@ -236,7 +236,15 @@ export function startMiningController(): void {
 	// The bag is shown in the HUD top bar; only the pickaxe goes to the stat column.
 	// No pickaxe tile: the hotbar at the bottom already shows the pickaxe (HUD clean-up, 2026-11-26).
 
-	onViewChanged(refreshAllLabels);
+	// Ore labels depend only on the pickaxe (what is locked). The view changes on every hit and every line tick, and
+	// rewriting hundreds of world labels each time froze the game (decision 071).
+	let labelledPickaxe: string | undefined;
+	onViewChanged((view) => {
+		if (view.gear.equipped.pickaxe !== labelledPickaxe) {
+			labelledPickaxe = view.gear.equipped.pickaxe;
+			refreshAllLabels(view);
+		}
+	});
 	// Ore labels are world texts built here, so a language change rewrites them too.
 	onLanguageChanged(() => {
 		const view = getView();

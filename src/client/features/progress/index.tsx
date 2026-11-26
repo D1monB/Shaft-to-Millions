@@ -7,10 +7,11 @@ import { PlayerView } from "shared/features/profile";
 import { FRIEND_BONUS_ATTRIBUTE, canClaimCalendar, menuUnlocked, tutorialStatsOf } from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
 import { formatPercent } from "shared/lib/format";
+import { getView } from "client/features/profile";
 import { refreshHud, registerHudButton, registerHudStat, setMenuGate } from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
-import { startGuideArrow } from "./guide";
+import { isGuideOn, setGuide, startGuideArrow } from "./guide";
 import { startOverheadTitles } from "./overhead-titles";
 import { CalendarPanel, RebirthPanel, TitlesPanel } from "./panels";
 
@@ -43,6 +44,23 @@ function panelButton(icon: string, key: string, title: StringKey, order: number,
 export function startProgressController(): void {
 	startGuideArrow();
 	startOverheadTitles();
+	// The guide can be switched off and on at any time (decision 071).
+	registerHudButton(
+		"🧭",
+		() => {
+			const view = getView();
+			return view !== undefined && isGuideOn(view) ? t("menu.guideOn") : t("menu.guideOff");
+		},
+		() => {
+			const view = getView();
+			if (view !== undefined) {
+				setGuide(!isGuideOn(view));
+			}
+		},
+		2,
+		"success",
+		true,
+	);
 	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
 	panelButton("🏅", "titles", "menu.titles", 12, () => <TitlesPanel />);
 	panelButton("🌟", "rebirth", "menu.rebirth", 13, () => <RebirthPanel />);

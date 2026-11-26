@@ -7,6 +7,7 @@ import { ATTRIBUTES, PLOTS, TAGS } from "shared/config/map-contract";
 import { PICKAXES } from "shared/config/pickaxes";
 import { Text, text } from "shared/features/i18n";
 import { GearSlot, PICKAXE_TEMPLATES_FOLDER, isGearSlot } from "shared/features/upgrades";
+import { GUIDE_SPOTS } from "shared/features/progress";
 import { localizeLabel } from "server/lib/localized";
 import { buildShopDecor } from "./shop-decor";
 
@@ -246,4 +247,11 @@ export function ensureGearShops(): void {
 		const origin = spot.Rotation.add(new Vector3(spot.Position.X, y, spot.Position.Z));
 		buildShop(folder, look, origin);
 	});
+	// Where each shop is, for the guide arrow: the district is far from the plots and may be streamed out.
+	for (const shop of CollectionService.GetTagged(TAGS.Shop)) {
+		const slot = shop.GetAttribute(ATTRIBUTES.ShopSlot);
+		if (isGearSlot(slot) && shop.IsA("Model")) {
+			Workspace.SetAttribute(`${GUIDE_SPOTS.shop}${slot}`, shop.GetPivot().Position);
+		}
+	}
 }
