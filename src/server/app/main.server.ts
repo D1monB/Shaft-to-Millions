@@ -3,6 +3,8 @@
 // 2. feature services (they register remotes and "profile loaded" listeners),
 // 3. profile last, so every listener is in place before the first player's data loads.
 import { setupChestTerminals, startChestsService } from "server/features/chests";
+import { startCombatService } from "server/features/combat";
+import { startGiftsService } from "server/features/gifts";
 import { startDevtoolsService } from "server/features/devtools";
 import { startDrillService } from "server/features/drill";
 import { startEquipmentService } from "server/features/equipment";
@@ -47,6 +49,8 @@ buildChestPlaceholders();
 buildPlotPlaceholders();
 
 startMiningService();
+startCombatService();
+startGiftsService();
 startUpgradesService();
 startSellingService();
 startLayersService();

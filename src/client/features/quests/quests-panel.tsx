@@ -1,6 +1,7 @@
 // The quests panel (decision 055): login streak, today's three quests, the active story quest. Buttons only name the
 // reward to claim; the server checks that it is earned. A finished quest gets a gold outline and a shining button.
 import React from "@rbxts/react";
+import { GiftCard } from "./gift-card";
 import { Players } from "@rbxts/services";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { CHAIN_QUESTS, DAILY_ALL_DONE_REWARD, QuestDef, QuestReward, QuestKind } from "shared/config/quests";
@@ -129,7 +130,10 @@ function QuestsList(props: { view: PlayerView }) {
 	const view = props.view;
 	const snapshot = snapshotOf(view);
 	const quests = view.quests;
-	const elements: React.Element[] = [<StreakCard key="streak" view={view} order={1} />];
+	const elements: React.Element[] = [
+		<GiftCard key="gift" view={view} order={0} />,
+		<StreakCard key="streak" view={view} order={1} />,
+	];
 	elements.push(<Label key="dailyTitle" text={t("quests.daily")} display={true} order={2} />);
 	quests.daily.forEach((entry, index) => {
 		const base = findDaily(entry.id);

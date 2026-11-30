@@ -1,0 +1,36 @@
+// Balance numbers of the combat rules (decision 074). Weapons, enemies and arena numbers live in shared/config.
+
+export const DODGE_COOLDOWN_SECONDS = 2.5;
+export const DODGE_INVULNERABLE_SECONDS = 0.6;
+/** How far the client's dash carries the character. Kept small enough for the movement check. */
+export const DODGE_STUDS = 10;
+
+/**
+ * The server accepts an action this much before its cooldown ends (share of the cooldown). Messages arrive unevenly,
+ * and without slack an honest player who taps on time would lose attacks.
+ */
+export const COOLDOWN_SLACK = 0.12;
+
+/** Defeated enemies needed for each mastery level of a weapon class (level 0 needs none). */
+export const MASTERY_XP: ReadonlyArray<number> = [0, 10, 30, 70, 140, 250, 420, 650, 950, 1_350, 1_850];
+export const MASTERY_DAMAGE_PER_LEVEL = 0.03;
+
+/** Lifesteal and the leech blessing together never heal more than this in one second. */
+export const HEAL_CAP_PER_SECOND = 12;
+
+export const CRYSTAL_CRIT_BONUS = 0.12;
+/** Fire: this share of the hit again, spread over the burn time. A new hit refreshes it, it never stacks. */
+export const BURN_SHARE = 0.9;
+export const BURN_SECONDS = 3;
+export const FROST_SLOW = 0.4;
+export const FROST_SECONDS = 2;
+/** Storm: the hit jumps to one more enemy this close to the first one. */
+export const STORM_RADIUS = 14;
+export const STORM_POWER = 0.5;
+
+/** A wave pays a player who landed at least this many hits in it. One tap is not taking part. */
+export const MIN_HITS_FOR_REWARD = 3;
+/** ... or at least this share of the wave's whole health. */
+export const MIN_DAMAGE_SHARE = 0.1;
+/** An enemy's essence and mastery go to those who dealt at least this share of its health. */
+export const HELPER_DAMAGE_SHARE = 0.05;

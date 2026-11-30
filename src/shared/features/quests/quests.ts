@@ -82,7 +82,8 @@ export function findDaily(id: string): QuestDef | undefined {
 /** A daily quest as this player sees it: target and money grow with their deepest layer, crystals stay. */
 export function scaledDaily(def: QuestDef, deepestLayer: number): QuestDef {
 	const steps = safeLayer(deepestLayer) - 1;
-	const target = math.max(1, math.floor(def.target * math.pow(DAILY_TARGET_GROWTH, steps)));
+	const growth = def.flatTarget === true ? 1 : math.pow(DAILY_TARGET_GROWTH, steps);
+	const target = math.max(1, math.floor(def.target * growth));
 	const money =
 		def.reward.money !== undefined ? math.floor(def.reward.money * math.pow(DAILY_MONEY_GROWTH, steps)) : undefined;
 	return { ...def, target, reward: { ...def.reward, money } };

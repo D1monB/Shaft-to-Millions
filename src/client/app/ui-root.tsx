@@ -9,6 +9,7 @@ import { Hud } from "client/features/hud";
 import { PickaxeHotbar, QuickActions } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
+import { CombatHud, useInArena } from "client/features/combat";
 import { useLanguageChoice } from "client/lib/i18n";
 import { PanelHost, ToastHost } from "client/lib/ui-kit";
 
@@ -30,6 +31,8 @@ function App() {
 	const scale = viewport.map(scaleFor);
 	// A language change re-mounts the UI (the key), so every t() call during render picks up the new words.
 	const choice = useLanguageChoice();
+	// In a fight only the combat screen, health, messages and panels stay.
+	const fighting = useInArena();
 	return (
 		<screengui
 			key={choice.language}
@@ -44,12 +47,13 @@ function App() {
 			{/* UIScale also shrinks sizes, so the root frame is enlarged by 1/scale to still fill the screen. */}
 			<frame BackgroundTransparency={1} Size={scale.map((value) => new UDim2(1 / value, 0, 1 / value, 0))}>
 				<uiscale Scale={scale} />
-				<Hud />
-				<GoalBanner />
-				<GuideCard />
-				<PickaxeHotbar />
+				{!fighting && <Hud />}
+				{!fighting && <GoalBanner />}
+				{!fighting && <GuideCard />}
+				{!fighting && <PickaxeHotbar />}
 				<HealthBar />
-				<QuickActions />
+				{!fighting && <QuickActions />}
+				<CombatHud />
 				<ToastHost />
 				<PanelHost />
 			</frame>

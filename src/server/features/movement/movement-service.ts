@@ -93,6 +93,18 @@ export function holdCharacter(player: Player, hold: boolean): void {
 	pending.delete(player);
 }
 
+/**
+ * The last position that passed the movement check; undefined while the server is carrying or teleporting the player.
+ * Use it (never the raw character position) when a place must be remembered to put the player back later.
+ */
+export function lastHonestPosition(player: Player): Vector3 | undefined {
+	if (held.has(player) || pending.has(player)) {
+		return undefined;
+	}
+	const state = states.get(player);
+	return state === undefined ? undefined : new Vector3(state.x, state.y, state.z);
+}
+
 /** Moves the character to a spot keeping where it faces, and stops any speed the client built up. */
 function putAt(character: Model, root: BasePart, position: Vector3): void {
 	const pivot = character.GetPivot();

@@ -21,6 +21,8 @@ import { BUILDINGS, BUILDING_IDS, isBuildingId } from "shared/config/base";
 import { MAX_BUILDERS } from "shared/features/base";
 import { isLanguage } from "shared/features/i18n";
 import { findDaily } from "shared/features/quests";
+import { repairCombat } from "shared/features/combat";
+import { repairGifts } from "shared/features/gifts";
 import { MAX_REMEMBERED_PURCHASES } from "shared/features/chests";
 import { GEAR_SLOTS, findGear, starterOf } from "shared/features/upgrades";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairNumber, repairTable } from "shared/lib/repair";
@@ -102,6 +104,9 @@ export function sanitize(data: PlainTable): string[] {
 	for (const id of BOOSTER_IDS) {
 		repairNumber(boosts, id, 0, MAX_TIMESTAMP, 0, `boosts.${id}`, repairs);
 	}
+
+	repairCombat(data, repairs);
+	repairGifts(data, repairs);
 
 	return repairs;
 }

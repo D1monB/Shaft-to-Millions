@@ -18,6 +18,13 @@
 | Майданчик автобура   | `DrillSite` | `LayerId` (number)         | Part або Model                                | ProximityPrompt «Автобур»                           |
 | Стійка скрині        | `Chest`     | `ChestId` (string)         | Part або Model                                | ProximityPrompt з назвою скрині                     |
 
+## Арена й моделі бою (рішення 074)
+
+- Тег `ArenaFloor` на плоскій деталі: власна арена замість заглушки (стіни будує автор карти).
+- `ServerStorage/WeaponTemplates/<weaponId>`: Model, `PrimaryPart` = `Handle` (хват), лезо по +Y.
+- `ServerStorage/EnemyTemplates/<enemyId>`: Model, `PrimaryPart` = `Root` у центрі тулуба, усе приварене, дивиться в −Z.
+- Деталі й розміри: `briefs/for-designer.md`.
+
 ## Дійсні значення атрибутів
 
 | Атрибут     | Значення                                                                                    |

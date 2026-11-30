@@ -4,6 +4,7 @@ import { StringKey } from "shared/config/i18n";
 
 export const nameKeys = {
 	ore: (id: string) => `ore.${id}` as StringKey,
+	weapon: (id: string) => `weapon.${id}` as StringKey,
 	layer: (layer: number) => `layer.${layer}` as StringKey,
 	layerMood: (layer: number) => `layer.${layer}.mood` as StringKey,
 	machine: (id: string) => `machine.${id}` as StringKey,
