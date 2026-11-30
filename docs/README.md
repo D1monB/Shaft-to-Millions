@@ -6,6 +6,8 @@
 
 | Документ | Про що |
 |---|---|
+| [GAME_OVERVIEW.md](GAME_OVERVIEW.md) | **що вже є в грі, що не перевірено, що заготовлено** |
+| [briefs/designer-content-catalog.md](briefs/designer-content-catalog.md) | каталог 7 світів для дизайнера |
 | [GAME_DESIGN_DOCUMENT.md](GAME_DESIGN_DOCUMENT.md) | GDD v2 |
 | [REPORT-combat.md](REPORT-combat.md) | останній звіт (бої) і чек-лист Studio |
 | [REPORT-2026-11-30.md](REPORT-2026-11-30.md) | попередній чек-лист (073) |
