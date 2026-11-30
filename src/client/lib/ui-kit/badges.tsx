@@ -1,12 +1,14 @@
 // HUD building blocks: square stat tiles, coloured dock buttons and the round badges that stick out of capsules.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
+import { Gloss } from "./effects";
 import { Glyph } from "./glyph";
 import { SlabFace } from "./slab";
 import {
 	BUTTON_RAMPS,
 	ButtonVariant,
 	COLORS,
+	DEPTH,
 	FONTS,
 	RADIUS,
 	Ramp,
@@ -174,6 +176,81 @@ export function MenuButton(props: MenuButtonProps) {
 					ZIndex={3}
 				>
 					<uitextsizeconstraint MaxTextSize={14} MinTextSize={9} />
+					<uistroke Color={COLORS.outline} Thickness={2} />
+				</textlabel>
+			</textbutton>
+		</frame>
+	);
+}
+
+export const MENU_PILL_WIDTH = 176;
+const MENU_PILL_HEIGHT = 42;
+
+/** A wide menu button from the mockup: the section's colour, an icon on the left and its name. */
+export function MenuPill(props: MenuButtonProps) {
+	const [scale, scaleMotion] = useMotion(1);
+	const [press, pressMotion] = useMotion(0);
+	const height = MENU_PILL_HEIGHT;
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Size={new UDim2(0, MENU_PILL_WIDTH, 0, height + DEPTH.button)}
+			LayoutOrder={props.order ?? 0}
+		>
+			<uiscale Scale={scale} />
+			<frame
+				BackgroundColor3={COLORS.outline}
+				BorderSizePixel={0}
+				Position={new UDim2(0, 0, 0, DEPTH.button)}
+				Size={new UDim2(1, 0, 0, height)}
+			>
+				<uicorner CornerRadius={RADIUS.medium} />
+			</frame>
+			<textbutton
+				AutoButtonColor={false}
+				BackgroundColor3={COLORS.white}
+				BorderSizePixel={0}
+				Position={press.map((p) => new UDim2(0, 0, 0, p * (DEPTH.button - 1)))}
+				Size={new UDim2(1, 0, 0, height)}
+				Text=""
+				Event={{
+					Activated: props.onClick,
+					MouseEnter: () => scaleMotion.spring(1.04, SPRINGS.bouncy),
+					MouseLeave: () => {
+						scaleMotion.spring(1, SPRINGS.bouncy);
+						pressMotion.spring(0, SPRINGS.snappy);
+					},
+					MouseButton1Down: () => pressMotion.spring(1, SPRINGS.snappy),
+					MouseButton1Up: () => pressMotion.spring(0, SPRINGS.snappy),
+				}}
+			>
+				<uicorner CornerRadius={RADIUS.medium} />
+				<uistroke
+					Color={COLORS.outline}
+					Thickness={STROKE.thick}
+					ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
+				/>
+				<uigradient Rotation={90} Color={rampSequence(BUTTON_RAMPS[props.variant ?? "secondary"])} />
+				<Gloss zIndex={2} />
+				<Glyph
+					icon={props.icon}
+					position={new UDim2(0, 6, 0, 0)}
+					size={new UDim2(0, 36, 1, 0)}
+					textSize={24}
+					zIndex={3}
+				/>
+				<textlabel
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 46, 0, 0)}
+					Size={new UDim2(1, -52, 1, 0)}
+					Font={FONTS.display}
+					Text={props.label}
+					TextColor3={COLORS.white}
+					TextSize={TEXT_SIZES.large - 2}
+					TextXAlignment={Enum.TextXAlignment.Left}
+					TextTruncate={Enum.TextTruncate.AtEnd}
+					ZIndex={3}
+				>
 					<uistroke Color={COLORS.outline} Thickness={2} />
 				</textlabel>
 			</textbutton>

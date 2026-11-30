@@ -54,13 +54,13 @@ export function Card(props: CardProps) {
 	return (
 		<frame
 			BackgroundColor3={COLORS.well}
-			BackgroundTransparency={0.15}
+			BackgroundTransparency={0}
 			Size={new UDim2(1, 0, 0, 0)}
 			AutomaticSize={Enum.AutomaticSize.Y}
 			LayoutOrder={props.order ?? 0}
 		>
 			<uicorner CornerRadius={RADIUS.large} />
-			<uistroke Color={props.accent ?? COLORS.outline} Thickness={STROKE.thick} />
+			<uistroke Color={props.accent ?? COLORS.rowLine} Thickness={STROKE.thick} />
 			<uipadding
 				PaddingTop={new UDim(0, 12)}
 				PaddingBottom={new UDim(0, 14)}

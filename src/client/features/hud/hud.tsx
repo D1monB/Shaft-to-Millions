@@ -21,7 +21,9 @@ import {
 	CurrencyLabel,
 	MENU_BUTTON_SIZE,
 	MIN_TOUCH,
+	MENU_PILL_WIDTH,
 	MenuButton,
+	MenuPill,
 	ProgressBar,
 	RADIUS,
 	RAMPS,
@@ -159,7 +161,7 @@ const STATS_Y = TOP_LEFT_Y + 3 * (CAPSULE_HEIGHT + CAPSULE_GAP) + 6;
 function Capsule(props: React.PropsWithChildren<{ order: number; width: number }>) {
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(0, props.width, 0, CAPSULE_HEIGHT)} LayoutOrder={props.order}>
-			<SlabFace />
+			<SlabFace radius={RADIUS.round} glow={false} />
 			{props.children}
 		</frame>
 	);
@@ -320,6 +322,30 @@ function Dock() {
 	const room = touch && (hasSecondary || primary.size() > PHONE_MENU_TILES) ? PHONE_MENU_TILES - 1 : primary.size();
 	const shown = primary.filter((_, index) => index < room);
 	const overflow = primary.filter((_, index) => index >= room);
+	if (!touch) {
+		return (
+			<frame
+				Position={new UDim2(0, 18, 0, STATS_Y)}
+				Size={new UDim2(0, MENU_PILL_WIDTH, 1, -(STATS_Y + 8))}
+				BackgroundTransparency={1}
+			>
+				<uilistlayout Padding={new UDim(0, 6)} SortOrder={Enum.SortOrder.LayoutOrder} />
+				{primary.map((button, index) => (
+					<MenuPill
+						key={`menu_${index}`}
+						icon={button.icon}
+						label={labelOf(button)}
+						onClick={button.onClick}
+						variant={button.variant}
+						order={index}
+					/>
+				))}
+				{hasSecondary && (
+					<MenuPill icon="⋯" label={t("menu.more")} onClick={() => openMore([])} variant="slate" order={99} />
+				)}
+			</frame>
+		);
+	}
 	return (
 		<frame
 			Position={new UDim2(0, 18, 0, STATS_Y)}

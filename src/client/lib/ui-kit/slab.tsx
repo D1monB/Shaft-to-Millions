@@ -16,7 +16,7 @@ export interface SlabFaceProps {
 
 /** The look of a slab, to put FIRST inside any frame or button; it fills its parent and never takes input. */
 export function SlabFace(props: SlabFaceProps) {
-	const accent = props.accent ?? COLORS.glow;
+	const accent = props.accent ?? COLORS.frame;
 	const radius = props.radius ?? RADIUS.medium;
 	return (
 		<>
@@ -47,7 +47,7 @@ export function SlabFace(props: SlabFaceProps) {
 			<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
 				<uicorner CornerRadius={radius} />
 				<uistroke Color={COLORS.white} Thickness={props.thickness ?? STROKE.thick}>
-					<uigradient Rotation={20} Color={new ColorSequence(accent, accent.Lerp(COLORS.glowBlue, 0.7))} />
+					<uigradient Rotation={20} Color={new ColorSequence(accent, accent.Lerp(COLORS.white, 0.2))} />
 				</uistroke>
 			</frame>
 		</>

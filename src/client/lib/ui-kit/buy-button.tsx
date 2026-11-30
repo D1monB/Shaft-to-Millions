@@ -42,7 +42,7 @@ export function BuyButton(props: BuyButtonProps) {
 			text={text}
 			onClick={props.onClick}
 			disabled={!affordable || props.blocked === true}
-			variant="success"
+			variant="gold"
 			shine={affordable && props.blocked !== true}
 			order={props.order}
 			width={props.width}

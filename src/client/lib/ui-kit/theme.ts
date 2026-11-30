@@ -14,12 +14,15 @@ export const COLORS = {
 	wood: rgb(30, 25, 60),
 	woodLight: rgb(54, 45, 104),
 	/** Inset wells inside panels (lists, card grids). */
-	well: rgb(9, 8, 22),
+	well: rgb(24, 20, 60),
 	/** Every outline and every small "3D" shadow block uses this one colour. */
 	outline: rgb(6, 5, 16),
 
 	/** The neon outline of every slab, and the blue it fades into. */
-	glow: rgb(155, 77, 255),
+	glow: rgb(124, 104, 236),
+	/** The lavender frame of every panel and pill in the mockup, and the line around rows inside panels. */
+	frame: rgb(112, 98, 226),
+	rowLine: rgb(62, 54, 140),
 	glowBlue: rgb(78, 156, 255),
 
 	gold: rgb(255, 200, 58),
@@ -44,7 +47,7 @@ export const COLORS = {
 /** Neon accent per section, taken from the friend's terminals. Panels glow in their section's colour. */
 export const ACCENTS = {
 	/** Default: shops, factory, everything without its own colour. */
-	orange: rgb(155, 77, 255),
+	orange: rgb(112, 98, 226),
 	pets: rgb(255, 92, 190),
 	pickaxeAura: rgb(176, 104, 255),
 	speedAura: rgb(40, 226, 210),
@@ -148,7 +151,7 @@ export function rampSequence(ramp: Ramp, lighten = 0): ColorSequence {
 }
 
 export const RAMPS = {
-	panel: { top: rgb(32, 26, 66), mid: rgb(20, 16, 42), bottom: rgb(12, 10, 28) },
+	panel: { top: rgb(46, 39, 106), mid: rgb(36, 30, 86), bottom: rgb(27, 22, 66) },
 	ribbon: { top: rgb(172, 112, 255), mid: rgb(130, 70, 236), bottom: rgb(86, 40, 178) },
 	close: { top: rgb(255, 120, 120), mid: rgb(236, 72, 72), bottom: rgb(180, 36, 48) },
 	/** Stat tiles and quiet buttons: a lighter slate fading to a dark one. */
@@ -160,7 +163,7 @@ export const RAMPS = {
 	gem: { top: rgb(165, 243, 252), mid: rgb(80, 220, 235), bottom: rgb(24, 140, 170) },
 } satisfies Record<string, Ramp>;
 
-export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "crystal" | "slate";
+export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "crystal" | "slate" | "gold";
 
 /** Button ramps. Text is always white with a dark outline, like the reference design. */
 export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
@@ -170,7 +173,9 @@ export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
 	danger: RAMPS.close,
 	crystal: { top: rgb(56, 189, 248), mid: rgb(59, 130, 246), bottom: rgb(37, 99, 235) },
 	/** Quiet tools (Dev). */
-	slate: { top: rgb(100, 116, 139), mid: rgb(71, 85, 105), bottom: rgb(51, 65, 85) },
+	slate: { top: rgb(66, 59, 140), mid: rgb(50, 44, 110), bottom: rgb(38, 33, 88) },
+	/** Buy buttons in the shop. */
+	gold: { top: rgb(255, 218, 96), mid: rgb(250, 178, 40), bottom: rgb(212, 126, 16) },
 };
 
 export const DISABLED_RAMP: Ramp = { top: rgb(100, 116, 139), mid: rgb(71, 85, 105), bottom: rgb(51, 65, 85) };

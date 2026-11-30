@@ -130,12 +130,7 @@ export function Panel(props: PanelProps) {
 					</frame>
 					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
 						<uicorner CornerRadius={RADIUS.xlarge} />
-						<uistroke Color={COLORS.white} Thickness={STROKE.heavy}>
-							<uigradient
-								Rotation={25}
-								Color={new ColorSequence(accent, accent.Lerp(COLORS.glowBlue, 0.7))}
-							/>
-						</uistroke>
+						<uistroke Color={COLORS.frame} Thickness={3} />
 						<uipadding
 							PaddingTop={new UDim(0, 8)}
 							PaddingBottom={new UDim(0, PADDING)}
@@ -192,27 +187,18 @@ export function Panel(props: PanelProps) {
 function Header(props: { title: string; accent: Color3; onClose: () => void }) {
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, HEADER_HEIGHT)} LayoutOrder={1}>
-			<frame
-				AnchorPoint={new Vector2(0, 0.5)}
-				Position={new UDim2(0, 0, 0.5, -2)}
-				Size={new UDim2(0, 4, 0, 24)}
-				BackgroundColor3={props.accent}
-				BorderSizePixel={0}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-			</frame>
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 14, 0, 0)}
-				Size={new UDim2(1, -(14 + MIN_TOUCH + 8), 1, -4)}
+				Position={new UDim2(0, 4, 0, 0)}
+				Size={new UDim2(1, -(4 + MIN_TOUCH + 8), 1, -4)}
 				Font={FONTS.display}
 				Text={props.title}
 				TextSize={TEXT_SIZES.title + 2}
-				TextColor3={COLORS.gold}
+				TextColor3={COLORS.white}
 				TextXAlignment={Enum.TextXAlignment.Left}
 				TextTruncate={Enum.TextTruncate.AtEnd}
 			>
-				<uistroke Color={COLORS.outline} Thickness={3} />
+				<uistroke Color={COLORS.outline} Thickness={2.5} />
 			</textlabel>
 			<CloseButton onClose={props.onClose} />
 			<frame
