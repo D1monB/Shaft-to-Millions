@@ -11,7 +11,7 @@ server state and sends intents.
 
 ## Read first
 `CLAUDE.md`, `src/client/lib/ui-kit/` (theme, components), `src/client/app/ui-root.tsx`, decisions 018/019/067 in
-`docs/decisions.md`, `docs/COMPLIANCE.md`, `docs/ART_DIRECTION.md`. Skills as background: `.agents/skills/roblox-ui`,
+`docs/decisions.md`, **`docs/UI_STYLE_GUIDE.md` (the target look, from the developer's concept art in `docs/concept/`)**, `docs/COMPLIANCE.md`, `docs/ART_DIRECTION.md`. Skills as background: `.agents/skills/roblox-ui`,
 `.agents/skills/game-ui-ux`. This project's rules win where they differ.
 
 ## Style
