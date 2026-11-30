@@ -64,9 +64,10 @@ export function HealthBar() {
 			flashMotion.spring(1, { tension: 120, friction: 20 });
 		}
 		last.current = ratio;
-	}, [ratio]);
+	}, [ratio, fillMotion, ghostMotion, flashMotion]);
+	const low = ratio <= LOW;
 	useEffect(() => {
-		if (ratio > LOW) {
+		if (!low) {
 			setPulse(false);
 			return;
 		}
@@ -80,7 +81,7 @@ export function HealthBar() {
 		return () => {
 			running = false;
 		};
-	}, [ratio > LOW]);
+	}, [low]);
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 1)}
