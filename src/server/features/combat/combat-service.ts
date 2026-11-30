@@ -25,6 +25,7 @@ import {
 } from "shared/features/combat";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { getProfileData, markDirty } from "server/features/profile";
+import { setGearChangeGuard } from "server/features/upgrades";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
 import {
@@ -93,8 +94,8 @@ function handleDodge(player: Player, args: Array<unknown>): void {
 	}
 }
 
-/** The weapon can change outside the arena and between waves, never in the middle of one. */
-function canChangeWeapon(player: Player): boolean {
+/** The weapon and the gear can change outside the arena and between waves, never in the middle of one. */
+function canChangeLoadout(player: Player): boolean {
 	if (fighterOf(player) !== undefined && arenaPhase() === "fight") {
 		notify(player, text("combat.notInFight"), "info");
 		return false;
@@ -114,7 +115,7 @@ function handleForge(player: Player, args: Array<unknown>): void {
 		return;
 	}
 	const data = getProfileData(player);
-	if (data === undefined || !canChangeWeapon(player)) {
+	if (data === undefined || !canChangeLoadout(player)) {
 		return;
 	}
 	// Nothing between the check and the payment yields, so two requests can never pay once for two weapons.
@@ -141,7 +142,7 @@ function handleTemper(player: Player, args: Array<unknown>): void {
 		return;
 	}
 	const data = getProfileData(player);
-	if (data === undefined || !canChangeWeapon(player)) {
+	if (data === undefined || !canChangeLoadout(player)) {
 		return;
 	}
 	// As with forging: the check and the payment run without yielding.
@@ -163,13 +164,14 @@ function handleEquip(player: Player, args: Array<unknown>): void {
 		return;
 	}
 	const data = getProfileData(player);
-	if (data !== undefined && canChangeWeapon(player) && equipWeapon(data.combat, id)) {
+	if (data !== undefined && canChangeLoadout(player) && equipWeapon(data.combat, id)) {
 		markDirty(player);
 		refreshWeapon(player);
 	}
 }
 
 export function startCombatService(): void {
+	setGearChangeGuard(canChangeLoadout);
 	startArenaService();
 	// Generous enough for the fastest weapon with the haste blessing; the real limit is the cooldown.
 	onClientRequest(ATTACK_REMOTE, new RateLimiter(10, 8), handleAttack);

@@ -793,3 +793,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - **Decision:** the shop has a tab for each thing the game really sells: pickaxes, bags, shoes, weapons (forging), boosters, plus crystal and money packs only when a Robux product id is set. Gear can be bought anywhere: the server's stand distance check of decision 058 is removed (money, ownership, id checks and the rate limit stay). The stands open the same shop on their tab. The expeditions preview (decision 080) is removed because its buttons did nothing. A "+" next to a currency shows only when there is a pack to buy.
 - **Why:** the developer: all existing things in the shop by category, only buttons that really exist and work.
+
+## 085. Gear is locked during an arena wave (2026-11-30)
+
+- **Decision:** `BuyGear` and `EquipGear` are refused for a fighter while a wave is running, with the same rule and message as changing the weapon (a purchase is put on at once). Outside the arena and between waves both work. The currency "+" buttons show only while this player has a pack to buy.
+- **Why:** security review of PR #45: faster shoes could be bought and worn mid-wave.

@@ -18,6 +18,14 @@ import { logAbuse, onClientRequest } from "server/lib/remotes";
 import { ensureGearShops } from "./gear-shops";
 import { startPickaxeTools, syncPickaxeTool } from "./pickaxe-tools";
 
+/** Whether the player may change what they wear right now; it tells the player why not. */
+let gearGuard: (player: Player) => boolean = () => true;
+
+/** Set by the combat feature: gear is locked like the weapon, so upgrades does not depend on combat. */
+export function setGearChangeGuard(guard: (player: Player) => boolean): void {
+	gearGuard = guard;
+}
+
 function handleBuy(player: Player, args: Array<unknown>): void {
 	const [id] = args;
 	if (args.size() !== 1 || findGear(id) === undefined) {
@@ -25,7 +33,8 @@ function handleBuy(player: Player, args: Array<unknown>): void {
 		return;
 	}
 	const data = getProfileData(player);
-	if (data === undefined) {
+	// A purchase is put on at once, so it is locked together with equipping.
+	if (data === undefined || !gearGuard(player)) {
 		return;
 	}
 	// Bought from the shop anywhere (decision 084); the stands are only a shortcut to it. Money and ownership are
@@ -52,7 +61,7 @@ function handleEquip(player: Player, args: Array<unknown>): void {
 		return;
 	}
 	const data = getProfileData(player);
-	if (data === undefined) {
+	if (data === undefined || !gearGuard(player)) {
 		return;
 	}
 	const result = tryEquipGear(id, data.gear);
@@ -70,7 +79,7 @@ export function startUpgradesService(): void {
 	onClientRequest(EQUIP_GEAR_REMOTE, new RateLimiter(6, 3), handleEquip);
 	startPickaxeTools();
 	ensureGearShops();
-	// A bit shorter than the server check (SHOP_DISTANCE), so a prompt the engine shows always passes it.
+	// The stand's prompt only opens the shop on its tab; buying has no distance check (decision 084).
 	const addPrompt = (shop: Instance) =>
 		ensurePrompt(shop, text("common.open"), text("shop.title"), SHOP_DISTANCE - 4);
 	CollectionService.GetTagged(TAGS.Shop).forEach(addPrompt);
