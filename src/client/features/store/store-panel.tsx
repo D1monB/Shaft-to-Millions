@@ -10,7 +10,7 @@ import { baseEffects } from "shared/features/base";
 import { BUY_BOOST_REMOTE, boostSecondsLeft } from "shared/features/boosters";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { PlayerView } from "shared/features/profile";
-import { moneyPackAmount, visibleProducts } from "shared/features/store";
+import { moneyPackAmount, visibleProducts, packLayer } from "shared/features/store";
 import { formatDuration, formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
@@ -77,7 +77,7 @@ function PackButton(props: { product: StoreProduct; view: PlayerView; order: num
 	if (grant.kind === "crystals") {
 		label = `+${grant.amount} 💎`;
 	} else if (grant.kind === "money") {
-		label = `+${formatMoney(moneyPackAmount(grant.amount, props.view.deepestLayer))}`;
+		label = `+${formatMoney(moneyPackAmount(grant.amount, packLayer(props.view)))}`;
 	} else {
 		label = t("store.allBoosters", { hours: grant.seconds / 3600 });
 	}

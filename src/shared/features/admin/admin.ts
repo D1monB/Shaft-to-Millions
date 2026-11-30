@@ -9,7 +9,7 @@ export type AdminRole = "owner" | "dev";
 
 export const MAX_GIVE_MONEY = 1_000_000_000_000;
 export const MAX_GIVE_CRYSTALS = 1_000_000;
-const MAX_USER_ID = 1_000_000_000_000_000;
+export const MAX_USER_ID = 1_000_000_000_000_000;
 
 export const ADMIN_ACTIONS = [
 	"money",
@@ -40,8 +40,8 @@ const AMOUNT_ACTIONS: ReadonlyArray<AdminAction> = ["money", "crystals", "takeMo
 /** Actions that make no sense on yourself. */
 const NOT_ON_SELF: ReadonlyArray<AdminAction> = ["kick", "bring", "goto"];
 
-/** Only the owner: roles, and wiping someone's progress. */
-const OWNER_ONLY: ReadonlyArray<AdminAction> = ["grant", "revoke", "reset"];
+/** Only the owner: roles, wiping progress, and taking a balance away (it may include bought currency). */
+const OWNER_ONLY: ReadonlyArray<AdminAction> = ["grant", "revoke", "reset", "takeMoney", "takeCrystals"];
 
 export function roleOf(userId: number, grantedDev: boolean): AdminRole | undefined {
 	if (userId === OWNER_USER_ID) {

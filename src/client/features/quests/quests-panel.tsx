@@ -1,7 +1,9 @@
 // The quests panel (decision 055): login streak, today's three quests, the active story quest. Buttons only name the
 // reward to claim; the server checks that it is earned. A finished quest gets a gold outline and a shining button.
 import React from "@rbxts/react";
-import { CHAIN_QUESTS, DAILY_ALL_DONE_REWARD, QuestDef, QuestReward } from "shared/config/quests";
+import { Players } from "@rbxts/services";
+import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
+import { CHAIN_QUESTS, DAILY_ALL_DONE_REWARD, QuestDef, QuestReward, QuestKind } from "shared/config/quests";
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
@@ -13,6 +15,7 @@ import {
 	questProgress,
 	scaledDaily,
 	streakReward,
+	questCrystals,
 } from "shared/features/quests";
 import { formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
@@ -48,13 +51,18 @@ export function questText(def: QuestDef): string {
 	return t(`quest.${def.kind}` as StringKey, { target });
 }
 
-function rewardText(reward: QuestReward): string {
+function randomAllowed(): boolean {
+	return Players.LocalPlayer.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true;
+}
+
+function rewardText(reward: QuestReward, kind?: QuestKind): string {
 	const parts: string[] = [];
 	if (reward.money !== undefined && reward.money > 0) {
 		parts.push(formatMoney(reward.money));
 	}
-	if (reward.crystals !== undefined && reward.crystals > 0) {
-		parts.push(`${reward.crystals} 💎`);
+	const crystals = questCrystals(reward.crystals ?? 0, kind, randomAllowed());
+	if (crystals > 0) {
+		parts.push(`${crystals} 💎`);
 	}
 	return parts.join("  +  ");
 }
@@ -75,7 +83,7 @@ function QuestCard(props: { def: QuestDef; progress: number; claimed: boolean; o
 				height={20}
 				order={2}
 			/>
-			<Label text={rewardText(props.def.reward)} tone="gold" size={TEXT_SIZES.small} order={3} />
+			<Label text={rewardText(props.def.reward, props.def.kind)} tone="gold" size={TEXT_SIZES.small} order={3} />
 			{props.claimed ? (
 				<Label text={t("quests.claimedLabel")} tone="success" display={true} order={4} />
 			) : (

@@ -11,6 +11,7 @@ export {
 	recordDepth,
 	shouldWrite,
 	wealthScore,
+	boardLayer,
 } from "./leaderboard";
 export type { BoardId, BoardRow, DepthRecord } from "./leaderboard";
 export { LEADERBOARD_SIZE, SYNC_INTERVAL } from "./tuning";

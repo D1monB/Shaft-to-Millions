@@ -36,3 +36,8 @@ export function unlockCooldownLeft(now: number, lastUnlockAt: number): number {
 export function isLayerOpen(oreLayer: number, deepestLayer: number): boolean {
 	return oreLayer >= 1 && oreLayer <= deepestLayer;
 }
+
+/** A camp is a respawn point only while its layer is open (a rebirth closes layers again). */
+export function canRespawnAt(campLayer: unknown, deepestLayer: number): boolean {
+	return typeIs(campLayer, "number") && campLayer <= deepestLayer;
+}

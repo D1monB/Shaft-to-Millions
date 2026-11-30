@@ -48,6 +48,10 @@ export interface ProfileData {
 	lastSeen: number;
 	/** Deepest layer whose camp the player reached. Drives drill unlocks and the depth leaderboard later. */
 	deepestLayer: number;
+	/** Deepest layer ever reached before a rebirth (0 = none); sizes money packs together with deepestLayer. */
+	peakLayer: number;
+	/** deepestLayer before an admin opened every layer (0 = not gifted); the depth board uses it instead. */
+	giftedFromLayer: number;
 	/** Deepest point the player stood on, in game meters below the surface. Breaks ties on the depth board. */
 	deepestMeters: number;
 	/** Owned auto drills by drillKey(layer). */
@@ -95,6 +99,8 @@ export function createDefaultProfileData(): ProfileData {
 		gear: createStarterGear(),
 		deepestLayer: 1,
 		deepestMeters: 0,
+		peakLayer: 0,
+		giftedFromLayer: 0,
 		drills: {},
 		inventory: [],
 		nextUid: 1,
@@ -134,6 +140,8 @@ const profileDataShape = t.interface({
 	}),
 	deepestLayer: t.integer,
 	deepestMeters: t.integer,
+	peakLayer: t.integer,
+	giftedFromLayer: t.integer,
 	drills: t.table,
 	line: t.interface({
 		intake: t.array(t.string),

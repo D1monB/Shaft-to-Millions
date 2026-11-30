@@ -16,6 +16,26 @@ export interface ReceiptPorts {
 	readonly notify: (message: Text) => void;
 }
 
+export interface WaitPorts {
+	/** False once the player left: no point waiting. */
+	readonly isPresent: () => boolean;
+	readonly now: () => number;
+	/** YIELDS for a short moment. */
+	readonly sleep: () => void;
+}
+
+/** Yields until `ready()`, the player leaves or `timeoutSeconds` pass. Returns whether it became ready. */
+export function waitUntilReady(ready: () => boolean, ports: WaitPorts, timeoutSeconds: number): boolean {
+	const deadline = ports.now() + timeoutSeconds;
+	while (!ready()) {
+		if (!ports.isPresent() || ports.now() >= deadline) {
+			return false;
+		}
+		ports.sleep();
+	}
+	return true;
+}
+
 export type ReceiptDecision = "granted" | "not-processed";
 
 /**

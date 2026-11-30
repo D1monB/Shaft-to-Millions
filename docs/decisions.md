@@ -696,3 +696,16 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   - The health bar sits above the pickaxe tray: green to red, a slow "ghost" after a hit, a flash and a pulse when low.
 - **Why:** the developer reported lags and asked for guidance through the whole game and a clearer health UI.
 - **Note:** the lag causes come from reading the code; nothing was profiled, and nothing here is verified in Studio.
+
+## 072. Fixes after the first security review of admin, promo, progress and store (2026-11-30)
+
+- **Decision:**
+  - A promo code is paid only to the same loaded session that asked, and the "already used" check is repeated after the DataStore answers.
+  - Players with paid random items restricted (or not checked yet) get no crystals from rebirth or from quests that money can finish (developer's choice).
+  - A receipt is confirmed only when its id is in the data the DataStore really saved; receipts wait for the profile and the policy check.
+  - Developers are also listed in an owner-controlled DataStore, refreshed every 60 s, so a role can be removed while the developer is away. Earlier developer grants must be given again.
+  - The depth board ignores layers an admin opened (`giftedFromLayer`); money packs are sized by the deepest layer ever reached (`peakLayer`). Both default to 0, so no schema bump.
+  - Rebirth prices stop at the money cap; a locked camp is no longer a respawn point; a booster is sold only when a whole portion fits; capped boost time is refunded at 10 crystals per portion or 33 money per minute.
+  - Only the owner may take money or crystals away (developers no longer can).
+- **Why:** findings of security-reviewer and exploit-hunter.
+- **Note:** not verified in Studio or against the live DataStore.

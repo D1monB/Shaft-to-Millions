@@ -10,6 +10,7 @@ export {
 	isDone,
 	newQuestState,
 	pickDaily,
+	questCrystals,
 	questProgress,
 	recordEvent,
 	rollOver,

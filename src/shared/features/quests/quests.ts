@@ -11,6 +11,8 @@ import {
 	QuestEventKind,
 	QuestReward,
 	STREAK_REWARDS,
+	MONEY_BUYABLE_KINDS,
+	QuestKind,
 } from "shared/config/quests";
 import { GEAR_BY_SLOT, findGear } from "shared/features/upgrades";
 import { isFiniteNumber } from "shared/lib/validate";
@@ -190,7 +192,7 @@ export function isDone(def: QuestDef, counted: number, snapshot: QuestSnapshot):
 }
 
 export type ClaimResult =
-	| { readonly ok: true; readonly reward: QuestReward }
+	| { readonly ok: true; readonly reward: QuestReward; readonly kind?: QuestKind }
 	| { readonly ok: false; readonly reason: "unknown" | "not-done" | "claimed" };
 
 /** Claims daily quest number `index` (0-based). Changes the state only on success; the caller pays the reward. */
@@ -216,7 +218,7 @@ export function claimDaily(
 		return { ok: false, reason: "not-done" };
 	}
 	entry.claimed = true;
-	return { ok: true, reward: scaled.reward };
+	return { ok: true, reward: scaled.reward, kind: scaled.kind };
 }
 
 /** The bonus for claiming every daily quest of the day. */
@@ -242,7 +244,12 @@ export function claimChain(state: QuestState, snapshot: QuestSnapshot): ClaimRes
 	}
 	state.chain += 1;
 	state.chainCount = 0;
-	return { ok: true, reward: active.reward };
+	return { ok: true, reward: active.reward, kind: active.kind };
+}
+
+/** Crystals a quest of `kind` really pays. `randomAllowed` is the PolicyService result (false while unknown). */
+export function questCrystals(crystals: number, kind: QuestKind | undefined, randomAllowed: boolean): number {
+	return !randomAllowed && kind !== undefined && MONEY_BUYABLE_KINDS.includes(kind) ? 0 : crystals;
 }
 
 /** The reward of the current streak day (1..7, then the week repeats). */

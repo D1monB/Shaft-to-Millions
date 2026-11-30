@@ -1,6 +1,7 @@
 import ProfileStore from "@rbxts/profile-store";
 import { ProfileData, createDefaultProfileData } from "shared/features/profile";
 import { ProfileBackend, ProfileSession } from "./ports";
+import { snapshotHasPurchase } from "./saved-snapshot";
 
 // Changing this name would make every existing save invisible. Schema changes use schemaVersion instead.
 const PROFILE_STORE_NAME = "PlayerData";
@@ -31,10 +32,12 @@ export function createRobloxBackend(): ProfileBackend {
 					profile.Data = data;
 				},
 				end: () => profile.EndSession(),
-				saveAndWait: (timeoutSeconds) => {
+				saveAndWait: (timeoutSeconds, purchaseId) => {
 					let saved = false;
+					// An auto-save already in flight may finish first with data from before the grant, so a
+					// purchase counts as saved only when its id is in what the DataStore really holds.
 					const connection = profile.OnAfterSave.Connect(() => {
-						saved = true;
+						saved = purchaseId === undefined || snapshotHasPurchase(profile.LastSavedData, purchaseId);
 					});
 					profile.Save();
 					const deadline = os.clock() + timeoutSeconds;

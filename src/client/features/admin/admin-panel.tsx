@@ -85,19 +85,23 @@ function TargetActions(props: { target: Player; owner: boolean }) {
 				onClick={() => send("money", math.floor(customAmount ?? 0))}
 				order={5}
 			/>
-			<Button
-				text={t("admin.takeCustom")}
-				variant="danger"
-				disabled={customAmount === undefined || customAmount < 1}
-				onClick={() => send("takeMoney", math.floor(customAmount ?? 0))}
-				order={5}
-			/>
-			<Button
-				text={t("admin.takeCrystals", { count: 500 })}
-				variant="slate"
-				onClick={() => send("takeCrystals", 500)}
-				order={5}
-			/>
+			{props.owner && (
+				<Button
+					text={t("admin.takeCustom")}
+					variant="danger"
+					disabled={customAmount === undefined || customAmount < 1}
+					onClick={() => send("takeMoney", math.floor(customAmount ?? 0))}
+					order={5}
+				/>
+			)}
+			{props.owner && (
+				<Button
+					text={t("admin.takeCrystals", { count: 500 })}
+					variant="slate"
+					onClick={() => send("takeCrystals", 500)}
+					order={5}
+				/>
+			)}
 			<ButtonRow count={2} order={5}>
 				<Button text={t("admin.heal")} width={rowItemWidth(2)} onClick={() => send("heal")} order={1} />
 				<Button text={t("admin.unlock")} width={rowItemWidth(2)} onClick={() => send("unlock")} order={2} />
@@ -145,6 +149,24 @@ function TargetActions(props: { target: Player; owner: boolean }) {
 					order={8}
 				/>
 			)}
+		</Card>
+	);
+}
+
+/** The owner removes a developer who is not in this server, by their UserId. */
+function OfflineRevoke() {
+	const [raw, setRaw] = useState("");
+	const userId = tonumber(raw);
+	return (
+		<Card order={5} gap={6}>
+			<TextField placeholder={t("admin.revokeId")} value={raw} onChange={setRaw} order={1} />
+			<Button
+				text={t("admin.revoke")}
+				variant="slate"
+				disabled={userId === undefined || userId < 1}
+				onClick={() => sendToServer(ADMIN_ACTION_REMOTE, "revoke", math.floor(userId ?? 0))}
+				order={2}
+			/>
 		</Card>
 	);
 }
@@ -212,6 +234,7 @@ export function AdminPanel() {
 			</Card>
 			{target !== undefined && <TargetActions target={target} owner={owner} />}
 			{owner && <CodeMaker />}
+			{owner && <OfflineRevoke />}
 		</>
 	);
 }

@@ -25,11 +25,13 @@ import { getProfileData, markDirty, onProfileLoaded } from "server/features/prof
 import { notify } from "server/lib/notify";
 import { getRootPosition } from "server/lib/proximity";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
+import { isListedDeveloper, setListedDeveloper, startDevStore } from "./dev-store";
 
 const GIFT_BOOST_SECONDS = 30 * 60;
 
 export function adminRoleOf(player: Player): AdminRole | undefined {
-	return roleOf(player.UserId, getProfileData(player)?.devRole === true);
+	// Both must agree: the owner's grant saved in the profile and the list the owner can edit at any time.
+	return roleOf(player.UserId, getProfileData(player)?.devRole === true && isListedDeveloper(player.UserId));
 }
 
 function publishRole(player: Player): void {
@@ -81,6 +83,10 @@ function perform(actor: Player, target: Player, request: AdminRequest): boolean 
 		notify(target, text("admin.tookCrystals", { count: request.amount }), "error");
 		markDirty(target);
 	} else if (request.action === "unlock") {
+		if (data.giftedFromLayer === 0 && data.deepestLayer < LAYER_COUNT) {
+			// Gifted layers must not count on the depth board.
+			data.giftedFromLayer = data.deepestLayer;
+		}
 		data.deepestLayer = LAYER_COUNT;
 		markDirty(target);
 	} else if (request.action === "boost") {
@@ -96,19 +102,47 @@ function perform(actor: Player, target: Player, request: AdminRequest): boolean 
 		resetProfile(data);
 		markDirty(target);
 		target.Kick("Your progress was reset by the game owner. Rejoin to start again.");
-	} else {
-		data.devRole = request.action === "grant";
-		markDirty(target);
-		publishRole(target);
-		notify(target, text(data.devRole ? "admin.gotRole" : "admin.lostRole"), "info");
 	}
 	return true;
+}
+
+function setProfileRole(target: Player, grant: boolean): void {
+	const data = getProfileData(target);
+	if (data !== undefined) {
+		data.devRole = grant;
+		markDirty(target);
+		publishRole(target);
+		notify(target, text(grant ? "admin.gotRole" : "admin.lostRole"), "info");
+	}
+}
+
+/** YIELDS. Grant needs the player here; revoke also works for someone offline or on another server. */
+function changeRole(actor: Player, request: AdminRequest): void {
+	const grant = request.action === "grant";
+	if (grant && Players.GetPlayerByUserId(request.targetId) === undefined) {
+		notify(actor, text("admin.noTarget"), "error");
+		return;
+	}
+	if (!setListedDeveloper(request.targetId, grant)) {
+		notify(actor, text("promo.tryLater"), "error");
+		return;
+	}
+	const target = Players.GetPlayerByUserId(request.targetId);
+	if (target !== undefined) {
+		setProfileRole(target, grant);
+	}
+	warn(`[admin] ${actor.UserId} ${request.action} -> ${request.targetId}`);
+	notify(actor, text("dev.done"), "success");
 }
 
 function handle(player: Player, args: Array<unknown>): void {
 	const request = parseAdminRequest(args);
 	if (request === undefined || !isAllowed(adminRoleOf(player), player.UserId, request)) {
 		logAbuse(player, "AdminAction refused");
+		return;
+	}
+	if (request.action === "grant" || request.action === "revoke") {
+		changeRole(player, request);
 		return;
 	}
 	const target = Players.GetPlayerByUserId(request.targetId);
@@ -123,4 +157,5 @@ function handle(player: Player, args: Array<unknown>): void {
 export function startAdminService(): void {
 	onClientRequest(ADMIN_ACTION_REMOTE, new RateLimiter(8, 3), handle);
 	onProfileLoaded(publishRole);
+	startDevStore(() => Players.GetPlayers().forEach(publishRole));
 }
