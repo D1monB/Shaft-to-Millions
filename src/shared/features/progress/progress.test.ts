@@ -7,7 +7,7 @@ import { liveBonuses, liveEventAt } from "./live-events";
 import { canRebirth, rebirthMultiplier, rebirthPrice } from "./rebirth";
 import { friendBonus } from "./social";
 import { canOffer, tames } from "./taming";
-import { ACHIEVEMENTS, isUnlocked } from "./titles";
+import { ACHIEVEMENTS, TITLE_HIDDEN, isUnlocked, rankOf, shownTitle } from "./titles";
 import { menuUnlocked, tutorialStep } from "./tutorial";
 
 const FRESH = { oresMined: 0, totalEarned: 0, boughtGear: false, hasPlot: false, machines: 0 };
@@ -75,13 +75,42 @@ class ProgressTests {
 	}
 
 	@Test
-	public titlesUnlockOnlyWithRealNumbers() {
-		const none = { ore: 0, earned: 0, layer: 1, machines: 0, rebirths: 0 };
+	public ranksNeedBothOreAndArenaWaves() {
+		const none = { ore: 0, wave: 0 };
 		for (const def of ACHIEVEMENTS) {
 			Assert.false(isUnlocked(def, none), def.id);
-			Assert.false(isUnlocked(def, { ...none, [def.metric]: 0 / 0 }), def.id);
-			Assert.true(isUnlocked(def, { ...none, [def.metric]: def.target }), def.id);
+			Assert.false(isUnlocked(def, { ore: def.ore, wave: def.wave - 1 }), def.id);
+			Assert.false(isUnlocked(def, { ore: def.ore - 1, wave: def.wave }), def.id);
+			Assert.true(isUnlocked(def, { ore: def.ore, wave: def.wave }), def.id);
 		}
+	}
+
+	@Test
+	public ranksRejectBrokenNumbers() {
+		Assert.equal(rankOf({ ore: 0 / 0, wave: 100 }), undefined);
+		Assert.equal(rankOf({ ore: math.huge, wave: math.huge }), undefined);
+		Assert.equal(rankOf({ ore: -5, wave: -5 }), undefined);
+	}
+
+	@Test
+	public theLadderOnlyGetsHarderAndTheHighestRankWins() {
+		for (let index = 1; index < ACHIEVEMENTS.size(); index++) {
+			Assert.true(ACHIEVEMENTS[index].ore > ACHIEVEMENTS[index - 1].ore);
+			Assert.true(ACHIEVEMENTS[index].wave > ACHIEVEMENTS[index - 1].wave);
+		}
+		Assert.equal(rankOf({ ore: 1_000_000, wave: 100 })?.id, "deep_lord");
+		// Plenty of ore does not make up for waves that were never cleared.
+		Assert.equal(rankOf({ ore: 1_000_000, wave: 3 })?.id, "seeker");
+	}
+
+	@Test
+	public onlyHiddenHidesTheTitle() {
+		const stats = { ore: 5_000, wave: 5 };
+		Assert.equal(shownTitle(TITLE_HIDDEN, stats), undefined);
+		Assert.equal(shownTitle("", stats)?.id, "tunneller");
+		// A title saved before the ladder existed must not stay on the player.
+		Assert.equal(shownTitle("millionaire", stats)?.id, "tunneller");
+		Assert.equal(shownTitle("", { ore: 0, wave: 0 }), undefined);
 	}
 
 	@Test

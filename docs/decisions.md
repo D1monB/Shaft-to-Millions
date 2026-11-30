@@ -782,3 +782,9 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** both shops (crystal store and gear stands) use one window after `docs/concept/shop.png`: navy glass, purple-to-blue border, category tabs, tall cards with a price and button. Only real categories and actions; the mockup's Featured, Weapons, Armor, Gadgets and Cosmetics are not shown.
 - **HUD:** the top centre logo and the big Play button of decision 081 are removed. There is no title screen state, so the logo is deleted. The arena moved to the top right menu.
 - **Why:** the developer's feedback on the new HUD.
+
+## 083. One rank ladder for mining and combat (2026-11-30)
+
+- **Decision:** the 12 titles (ore, money, layers, machines, rebirths) are replaced by 6 ranks; each needs mined ore AND a cleared arena wave: novice 100/1, seeker 1k/3, tunneller 5k/5, veteran of the deep 25k/15, legendary tunneller 100k/25, lord of the deep 300k/40. The highest rank shows by itself in the profile and over the head; the player can only hide the head title. `SetTitle` now takes a boolean; the saved `title` is `"hidden"` or anything else (old ids included) meaning "show". No migration needed. The server republishes ranks every 5 seconds.
+- **Why:** the developer: players both mine and fight, there is no separate speciality.
+- **Open:** thresholds are provisional until combat is play-tested; run balance-analyst then.

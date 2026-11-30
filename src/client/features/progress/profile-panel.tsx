@@ -19,7 +19,7 @@ import {
 import { computeBonuses } from "shared/features/equipment";
 import { getPickaxe } from "shared/features/mining";
 import { walkSpeedFor } from "shared/features/movement";
-import { ACHIEVEMENTS, isUnlocked, rebirthPrice, statsOfProfile } from "shared/features/progress";
+import { ACHIEVEMENTS, isUnlocked, rankOf, rebirthPrice, statsOfProfile } from "shared/features/progress";
 import { PlayerView } from "shared/features/profile";
 import { formatMoney, formatPercent } from "shared/lib/format";
 import { useHealth } from "client/features/health";
@@ -132,8 +132,8 @@ function Identity(props: { view: PlayerView }) {
 	const share = price !== undefined && price > 0 ? math.clamp(view.money / price, 0, 1) : 1;
 	const progress =
 		price !== undefined ? `${formatMoney(math.min(view.money, price))} / ${formatMoney(price)}` : t("line.maxed");
-	// "No title" is saved as an empty string, so only a known title gets the medal line.
-	const title = ACHIEVEMENTS.find((def) => def.id === view.title);
+	// The highest reached rank. Hiding the title over the head does not hide it here: this window is the player's own.
+	const title = rankOf(statsOfProfile(view));
 	// U+E000 is the verified badge in Roblox's fonts; shown only to players Roblox has really verified.
 	const name = player.HasVerifiedBadge ? `${player.DisplayName} ${utf8.char(0xe000)}` : player.DisplayName;
 	return (

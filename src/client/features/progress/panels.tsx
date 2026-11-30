@@ -9,9 +9,11 @@ import {
 	REBIRTH_REMOTE,
 	REBIRTH_REWARD_CRYSTALS,
 	SET_TITLE_REMOTE,
+	TITLE_HIDDEN,
 	calendarReward,
 	canClaimCalendar,
 	isUnlocked,
+	rankOf,
 	rebirthMultiplier,
 	rebirthPrice,
 	statsOfProfile,
@@ -146,20 +148,45 @@ export function RebirthPanel() {
 	);
 }
 
+/** One of the two things a rank asks for, with how far the player is. */
+function Requirement(props: { label: StringKey; value: number; target: number; order: number }) {
+	const shown = math.min(props.value, props.target);
+	return (
+		<ProgressBar
+			progress={props.target > 0 ? shown / props.target : 0}
+			text={t(props.label, { value: `${formatCompact(shown)} / ${formatCompact(props.target)}` })}
+			height={18}
+			order={props.order}
+		/>
+	);
+}
+
+/** The ladder of ranks. The only button shows or hides the player's rank over the head. */
 export function TitlesPanel() {
 	const view = useView();
 	if (view === undefined) {
 		return <Label text={t("common.loading")} tone="muted" />;
 	}
 	const stats = statsOfProfile(view);
+	const current = rankOf(stats);
+	const hidden = view.title === TITLE_HIDDEN;
 	return (
 		<>
+			<Label text={t("title.rule")} tone="muted" size={TEXT_SIZES.small} order={0} />
+			{current !== undefined && (
+				<Button
+					text={hidden ? t("title.wear") : t("title.hide")}
+					variant={hidden ? "success" : "slate"}
+					height={40}
+					onClick={() => sendToServer(SET_TITLE_REMOTE, hidden)}
+					order={1}
+				/>
+			)}
 			{ACHIEVEMENTS.map((def, index) => {
 				const unlocked = isUnlocked(def, stats);
-				const chosen = view.title === def.id;
 				const color = Color3.fromRGB(def.color[0], def.color[1], def.color[2]);
 				return (
-					<Card key={def.id} order={index} accent={unlocked ? color : undefined} gap={4}>
+					<Card key={def.id} order={2 + index} accent={unlocked ? color : undefined} gap={4}>
 						<Label
 							text={t(`title.${def.id}` as StringKey)}
 							display={true}
@@ -167,26 +194,23 @@ export function TitlesPanel() {
 							order={1}
 						/>
 						<Label
-							text={t(`title.goal.${def.metric}` as StringKey, { value: formatCompact(def.target) })}
+							text={t("title.goal", { ore: formatCompact(def.ore), wave: def.wave })}
 							tone="muted"
 							size={TEXT_SIZES.small}
 							order={2}
 						/>
 						{unlocked ? (
-							<Button
-								text={chosen ? t("title.hide") : t("title.wear")}
-								variant={chosen ? "slate" : "success"}
-								height={34}
-								onClick={() => sendToServer(SET_TITLE_REMOTE, chosen ? "" : def.id)}
+							<Label
+								text={current?.id === def.id ? t("title.current") : t("title.reached")}
+								tone="success"
+								size={TEXT_SIZES.small}
 								order={3}
 							/>
 						) : (
-							<ProgressBar
-								progress={stats[def.metric] / def.target}
-								text={`${formatCompact(math.min(stats[def.metric], def.target))} / ${formatCompact(def.target)}`}
-								height={16}
-								order={3}
-							/>
+							<>
+								<Requirement label="title.ore" value={stats.ore} target={def.ore} order={3} />
+								<Requirement label="title.wave" value={stats.wave} target={def.wave} order={4} />
+							</>
 						)}
 					</Card>
 				);

@@ -3,8 +3,8 @@
 export { calendarReward, canClaimCalendar, claimCalendarDay, newCalendarState } from "./calendar";
 export type { CalendarState, DayReward } from "./calendar";
 export { REBIRTH_REWARD_CRYSTALS, canRebirth, rebirthMultiplier, rebirthPrice } from "./rebirth";
-export { ACHIEVEMENTS, findAchievement, isUnlocked } from "./titles";
-export type { AchievementDef, AchievementMetric, AchievementStats } from "./titles";
+export { ACHIEVEMENTS, TITLE_HIDDEN, findAchievement, isUnlocked, rankOf, shownTitle } from "./titles";
+export type { AchievementDef, AchievementStats } from "./titles";
 export { TUTORIAL_ORE, menuUnlocked, tutorialStep } from "./tutorial";
 export type { TutorialStats, TutorialStep } from "./tutorial";
 export { liveBonuses, liveEventAt } from "./live-events";
@@ -20,7 +20,7 @@ export type { GuideKind, GuideStep } from "./guide-step";
 export const CLAIM_CALENDAR_REMOTE = "ClaimCalendar";
 /** Client -> server: () starts over for a permanent money bonus. */
 export const REBIRTH_REMOTE = "Rebirth";
-/** Client -> server: (achievementId | "") the title shown over the head. */
+/** Client -> server: (shown: boolean) shows or hides the rank over the head. */
 export const SET_TITLE_REMOTE = "SetTitle";
 /** Client -> server: (on: boolean) switches the guide on or off. */
 export const SET_GUIDE_REMOTE = "SetGuide";
@@ -37,7 +37,7 @@ export const GUIDE_SPOTS = {
 	shop: "ShopSpot_",
 	layer: "LayerSpot_",
 } as const;
-/** Player attribute: the achievement id of the title over the head. */
+/** Player attribute: the id of the rank shown over the head. */
 export const TITLE_ATTRIBUTE = "Title";
 /** Player attribute: money bonus from friends on this server (0.2 = +20%). */
 export const FRIEND_BONUS_ATTRIBUTE = "FriendBonus";
