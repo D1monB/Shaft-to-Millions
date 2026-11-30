@@ -202,7 +202,7 @@ function MainMenu(props: { touch: boolean }) {
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
 			) : (
-				<uilistlayout Padding={new UDim(0, 6)} SortOrder={Enum.SortOrder.LayoutOrder} />
+				<uilistlayout Padding={new UDim(0, 11)} SortOrder={Enum.SortOrder.LayoutOrder} />
 			)}
 			{MAIN_BUTTONS.map((button, index) => (
 				<BigPill
