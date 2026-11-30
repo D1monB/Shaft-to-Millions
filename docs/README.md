@@ -7,6 +7,7 @@
 | Документ | Про що |
 |---|---|
 | [GAME_DESIGN_DOCUMENT.md](GAME_DESIGN_DOCUMENT.md) | GDD v2 |
+| [briefs/for-designer.md](briefs/for-designer.md) | бриф для дизайнера (що моделювати) |
 | [TASK_BACKLOG.md](TASK_BACKLOG.md) | малі задачі за пріоритетом |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | фази |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | як нові системи лягають на код |
