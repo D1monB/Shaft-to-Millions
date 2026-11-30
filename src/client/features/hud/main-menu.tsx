@@ -100,96 +100,98 @@ const XP_RAMP: Ramp = { top: rgb(255, 232, 110), mid: rgb(250, 190, 30), bottom:
 const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(56, 160, 240), bottom: rgb(28, 108, 200) };
 const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
 
-// ---------------------------------------------------------------- top left: avatar, level, progress to rebirth
+// ---------------------------------------------------------------- top left: the profile card
 
-export const LEVEL_BADGE_HEIGHT = 106;
+const PROFILE_WIDTH = 292;
+export const PROFILE_HEIGHT = 128;
+const PROFILE_HEADER = 34;
 
-/** The "level" is the rebirth count plus one; the bar is the money collected toward the next rebirth. */
-export function LevelBadge(props: { view: PlayerView; onClick?: () => void }) {
-	const used = bagTotal(props.view.bag);
-	const capacity = bagCapacity(props.view.gear.equipped.bag, baseEffects(props.view.base).bagBonus);
-	const full = used >= capacity;
-	const price = rebirthPrice(props.view.rebirths);
-	const share = price !== undefined && price > 0 ? props.view.money / price : 1;
-	const progress =
-		price !== undefined
-			? `${formatMoney(math.min(props.view.money, price))} / ${formatMoney(price)}`
-			: t("line.maxed");
+/** A picture and a bar next to the avatar. */
+function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; text: string }) {
 	return (
-		<textbutton
-			BackgroundTransparency={1}
-			Position={new UDim2(0, 20, 0, 6)}
-			Size={new UDim2(0, 330, 0, LEVEL_BADGE_HEIGHT)}
-			Text=""
-			Event={{ Activated: () => props.onClick?.() }}
-		>
-			{/* The bar and the pill start under the avatar, which is drawn over their left ends. */}
-			<frame
-				BackgroundColor3={COLORS.white}
-				Position={new UDim2(0, 76, 0, 12)}
-				Size={new UDim2(0, 150, 0, 38)}
-				ZIndex={1}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(46, 92, 200), rgb(28, 54, 128))} />
-				<uistroke Color={COLORS.outline} Thickness={STROKE.thick} />
-			</frame>
+		<>
 			<Glyph
-				icon="👑"
-				position={new UDim2(0, 100, 0, 14)}
-				size={new UDim2(0, 34, 0, 34)}
-				textSize={26}
-				zIndex={2}
-			/>
-			<Words
-				text={t("hud.level", { level: props.view.rebirths + 1 })}
-				size={22}
-				position={new UDim2(0, 140, 0, 12)}
-				frame={new UDim2(0, 82, 0, 38)}
-				zIndex={2}
-			/>
-			<Bar
-				share={share}
-				ramp={XP_RAMP}
-				position={new UDim2(0, 80, 0, 58)}
-				size={new UDim2(0, 240, 0, 22)}
-				text={progress}
-			/>
-			{/* How full the bag is: it used to sit on a second profile card at the bottom. */}
-			<Glyph
-				icon="🎒"
-				position={new UDim2(0, 94, 0, 84)}
+				icon={props.icon}
+				position={new UDim2(0, 94, 0, props.y - 3)}
 				size={new UDim2(0, 22, 0, 22)}
 				textSize={17}
 				zIndex={3}
 			/>
 			<Bar
+				share={props.share}
+				ramp={props.ramp}
+				position={new UDim2(0, 122, 0, props.y)}
+				size={new UDim2(1, -134, 0, 17)}
+				text={props.text}
+			/>
+		</>
+	);
+}
+
+/**
+ * The one avatar of the main screen: name, level with the money toward the next rebirth, and the bag. The "level" is
+ * the rebirth count plus one. Health is not here: its bar is always above the hotbar. A tap opens the profile.
+ */
+export function ProfileCard(props: { view: PlayerView; onClick?: () => void }) {
+	const view = props.view;
+	const price = rebirthPrice(view.rebirths);
+	const share = price !== undefined && price > 0 ? view.money / price : 1;
+	const progress =
+		price !== undefined ? `${formatMoney(math.min(view.money, price))} / ${formatMoney(price)}` : t("line.maxed");
+	const used = bagTotal(view.bag);
+	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const full = used >= capacity;
+	return (
+		<textbutton
+			AutoButtonColor={false}
+			BackgroundTransparency={1}
+			Position={new UDim2(0, 18, 0, 8)}
+			Size={new UDim2(0, PROFILE_WIDTH, 0, PROFILE_HEIGHT)}
+			Text=""
+			Event={{ Activated: () => props.onClick?.() }}
+		>
+			<SlabFace radius={RADIUS.large} transparency={0.08} />
+			<Glyph icon="👑" position={new UDim2(0, 8, 0, 6)} size={new UDim2(0, 24, 0, 24)} textSize={18} zIndex={2} />
+			<Words
+				text={t("profile.title")}
+				size={17}
+				position={new UDim2(0, 38, 0, 4)}
+				frame={new UDim2(1, -118, 0, 28)}
+				zIndex={2}
+			/>
+			<Words
+				text={t("hud.level", { level: view.rebirths + 1 })}
+				size={17}
+				position={new UDim2(1, -82, 0, 4)}
+				frame={new UDim2(0, 72, 0, 28)}
+				color={Color3.fromRGB(255, 204, 64)}
+				align={Enum.TextXAlignment.Right}
+				zIndex={2}
+			/>
+			<imagelabel
+				BackgroundColor3={rgb(92, 44, 170)}
+				Position={new UDim2(0, 10, 0, PROFILE_HEADER + 6)}
+				Size={new UDim2(0, 76, 0, 76)}
+				Image={AVATAR_IMAGE()}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={RADIUS.medium} />
+				<uistroke Color={rgb(186, 120, 255)} Thickness={2} />
+			</imagelabel>
+			<Words
+				text={Players.LocalPlayer.DisplayName}
+				size={17}
+				position={new UDim2(0, 96, 0, PROFILE_HEADER + 4)}
+				frame={new UDim2(1, -106, 0, 24)}
+			/>
+			<StatBar icon="$" y={PROFILE_HEADER + 36} share={share} ramp={XP_RAMP} text={progress} />
+			<StatBar
+				icon="🎒"
+				y={PROFILE_HEADER + 62}
 				share={capacity > 0 ? used / capacity : 0}
 				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
-				position={new UDim2(0, 120, 0, 87)}
-				size={new UDim2(0, 176, 0, 17)}
 				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
 			/>
-			<frame
-				BackgroundColor3={COLORS.white}
-				Position={new UDim2(0, 0, 0, 0)}
-				Size={new UDim2(0, 94, 0, 94)}
-				ZIndex={5}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(255, 214, 80), rgb(214, 120, 16))} />
-				<uistroke Color={COLORS.outline} Thickness={STROKE.thick} />
-				<imagelabel
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={UDim2.fromScale(0.5, 0.5)}
-					Size={new UDim2(1, -10, 1, -10)}
-					BackgroundColor3={rgb(150, 92, 30)}
-					Image={AVATAR_IMAGE()}
-					ZIndex={6}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-				</imagelabel>
-			</frame>
 		</textbutton>
 	);
 }

@@ -1,5 +1,5 @@
 // The always-visible main screen, laid out after the developer's mockup:
-//   top left: the one avatar (opens the profile) with level, rebirth progress and the bag, then four buttons;
+//   top left: the profile card with the one avatar (opens the profile), then four buttons;
 //   top right: money and crystals, then friends, gift and the menu; under them the goal, stat tiles and messages;
 //   bottom right: the factory card (computer only; a phone needs that room for thumbs).
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
@@ -18,9 +18,9 @@ import {
 	CardOpener,
 	CurrencyPill,
 	FactoryCard,
-	LEVEL_BADGE_HEIGHT,
-	LevelBadge,
+	PROFILE_HEIGHT,
 	PillTone,
+	ProfileCard,
 	SquareButton,
 	TOP_BAR_HEIGHT,
 } from "./main-menu";
@@ -179,9 +179,9 @@ const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
 ];
 
 const TOP_Y = 8;
-const MENU_TOP = TOP_Y + LEVEL_BADGE_HEIGHT + 28;
+const MENU_TOP = TOP_Y + PROFILE_HEIGHT + 22;
 /** A phone gets smaller buttons that end above the thumbstick. */
-const PHONE_MENU_TOP = TOP_Y + LEVEL_BADGE_HEIGHT + 6;
+const PHONE_MENU_TOP = TOP_Y + PROFILE_HEIGHT + 8;
 
 /** One column on a computer. A phone gets two columns, so the menu ends above the thumbstick. */
 function MainMenu(props: { touch: boolean }) {
@@ -332,7 +332,7 @@ export function Hud() {
 	}
 	return (
 		<>
-			<LevelBadge view={view} onClick={hudAction("profile")} />
+			<ProfileCard view={view} onClick={hudAction("profile")} />
 			<MainMenu touch={touch} />
 			<TopBar view={view} touch={touch} />
 			<StatRow view={view} />
