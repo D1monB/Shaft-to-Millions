@@ -48,6 +48,20 @@ function panelButton(icon: string, key: string, title: StringKey, order: number,
 	);
 }
 
+function openTitles(): void {
+	openPanel({ key: "titles", title: t("menu.titles"), icon: "🏅", render: () => <TitlesPanel /> });
+}
+
+/** The profile draws its own window, after its mockup. */
+function openProfile(): void {
+	openPanel({
+		key: "profile",
+		title: t("profile.title"),
+		ownWindow: true,
+		render: () => <ProfilePanel onTitles={openTitles} />,
+	});
+}
+
 export function startProgressController(): void {
 	startGuideArrow();
 	startOverheadTitles();
@@ -67,9 +81,8 @@ export function startProgressController(): void {
 		2,
 	);
 	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
-	setHudAction("profile", () =>
-		openPanel({ key: "profile", title: t("menu.profile"), icon: "👤", render: () => <ProfilePanel /> }),
-	);
+	setHudAction("profile", openProfile);
+	registerHudButton("👤", () => t("menu.profile"), openProfile, 1, "primary");
 	setHudAction("level", () =>
 		openPanel({ key: "rebirth", title: t("menu.rebirth"), icon: "🌟", render: () => <RebirthPanel /> }),
 	);

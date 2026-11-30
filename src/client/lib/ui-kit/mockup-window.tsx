@@ -1,0 +1,170 @@
+// What every window drawn after a mockup shares: the blurred world and dim backdrop, the navy board with the glowing
+// purple-to-blue border, the red close button with a drawn cross, and scaling the whole thing to the screen.
+import { useMotion } from "@rbxts/pretty-react-hooks";
+import React, { useEffect, useState } from "@rbxts/react";
+import { Lighting, Workspace } from "@rbxts/services";
+import { COLORS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
+
+function rgb(r: number, g: number, b: number): Color3 {
+	return Color3.fromRGB(r, g, b);
+}
+
+/** Roblox's top bar, which the UI keeps clear of, in screen pixels. */
+export const TOP_BAR = 58;
+
+/** The free room for a window in UI units. */
+export function windowRoom(): Vector2 {
+	const screen = Workspace.CurrentCamera?.ViewportSize ?? new Vector2(1376, 768);
+	// The same scale rule as the UI root (ui-root.tsx): designed 760 high, between 0.7x and 1.5x.
+	const uiScale = math.clamp(screen.Y / 760, 0.7, 1.5);
+	return new Vector2(screen.X / uiScale - 24, (screen.Y - TOP_BAR) / uiScale - 8);
+}
+
+/** A value computed from the screen; follows rotation and window resizing. */
+export function useFromScreen<T>(compute: () => T): T {
+	const [value, setValue] = useState(compute);
+	useEffect(() => {
+		const camera = Workspace.CurrentCamera;
+		const connection = camera?.GetPropertyChangedSignal("ViewportSize").Connect(() => setValue(() => compute()));
+		return () => connection?.Disconnect();
+	}, [compute]);
+	return value;
+}
+
+/** The mockups show the world out of focus behind the window. */
+export function useWorldBlur() {
+	useEffect(() => {
+		const blur = new Instance("BlurEffect");
+		blur.Name = "WindowBlur";
+		blur.Size = 18;
+		blur.Parent = Lighting;
+		return () => blur.Destroy();
+	}, []);
+}
+
+export interface CloseSquareProps {
+	readonly size: number;
+	/** Distance from the window's right and top edges. */
+	readonly right: number;
+	readonly y: number;
+	readonly onClose: () => void;
+}
+
+/** The red square close button. The tap area never goes under a finger's size, even when the window is shrunk. */
+export function CloseSquare(props: CloseSquareProps) {
+	const hit = math.max(props.size, MIN_TOUCH + 20);
+	const extra = (hit - props.size) / 2;
+	return (
+		<textbutton
+			AnchorPoint={new Vector2(1, 0)}
+			Position={new UDim2(1, -(props.right - extra), 0, props.y - extra)}
+			Size={new UDim2(0, hit, 0, hit)}
+			BackgroundTransparency={1}
+			Text=""
+			ZIndex={8}
+			Event={{ Activated: props.onClose }}
+		>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(0, props.size, 0, props.size)}
+				BackgroundColor3={COLORS.white}
+				ZIndex={8}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uigradient Rotation={90} Color={new ColorSequence(rgb(222, 46, 76), rgb(160, 18, 50))} />
+				<uistroke Color={rgb(240, 104, 128)} Thickness={2.5} />
+				{/* Two crossed bars: the font has no cross sign and drew an empty box. */}
+				{[45, -45].map((angle) => (
+					<frame
+						key={`bar_${angle}`}
+						AnchorPoint={new Vector2(0.5, 0.5)}
+						Position={UDim2.fromScale(0.5, 0.5)}
+						Size={new UDim2(0.62, 0, 0.13, 0)}
+						Rotation={angle}
+						BackgroundColor3={COLORS.white}
+						BorderSizePixel={0}
+						ZIndex={9}
+					>
+						<uicorner CornerRadius={RADIUS.round} />
+					</frame>
+				))}
+			</frame>
+		</textbutton>
+	);
+}
+
+export interface MockupWindowProps extends React.PropsWithChildren {
+	/** The window's size in the mockup's pixels; children are placed in the same pixels. */
+	readonly size: Vector2;
+	readonly corner?: number;
+	readonly scale: number;
+	readonly onClose: () => void;
+}
+
+/** Backdrop and board. Everything inside is scaled together, so the mockup's proportions never drift. */
+export function MockupWindow(props: MockupWindowProps) {
+	const [pop, popMotion] = useMotion(0.9);
+	useEffect(() => {
+		popMotion.spring(1, SPRINGS.snappy);
+	}, [popMotion]);
+	useWorldBlur();
+	const corner = new UDim(0, props.corner ?? 22);
+	const fade = new ColorSequence([
+		new ColorSequenceKeypoint(0, rgb(158, 92, 252)),
+		new ColorSequenceKeypoint(0.5, rgb(100, 86, 222)),
+		new ColorSequenceKeypoint(1, rgb(70, 140, 252)),
+	]);
+	return (
+		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
+			<textbutton
+				Text=""
+				AutoButtonColor={false}
+				BackgroundColor3={rgb(12, 8, 30)}
+				BackgroundTransparency={0.72}
+				Size={UDim2.fromScale(1, 1)}
+				Event={{ Activated: props.onClose }}
+			/>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(0, props.size.X, 0, props.size.Y)}
+				BackgroundTransparency={1}
+			>
+				<uiscale Scale={pop.map((value) => value * props.scale)} />
+				{[18, 9].map((spread) => (
+					<frame
+						key={`halo_${spread}`}
+						AnchorPoint={new Vector2(0.5, 0.5)}
+						Position={UDim2.fromScale(0.5, 0.5)}
+						Size={new UDim2(1, spread, 1, spread)}
+						BackgroundColor3={rgb(128, 84, 255)}
+						BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
+						BorderSizePixel={0}
+					>
+						<uicorner CornerRadius={new UDim(0, corner.Offset + 6)} />
+					</frame>
+				))}
+				{/* A button, so a tap on the window itself does not fall through to the backdrop. */}
+				<textbutton
+					Text=""
+					AutoButtonColor={false}
+					BackgroundColor3={COLORS.white}
+					BackgroundTransparency={0.05}
+					Size={UDim2.fromScale(1, 1)}
+				>
+					<uicorner CornerRadius={corner} />
+					<uigradient Rotation={90} Color={new ColorSequence(rgb(32, 26, 84), rgb(23, 19, 62))} />
+				</textbutton>
+				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
+				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+					<uicorner CornerRadius={corner} />
+					<uistroke Color={COLORS.white} Thickness={3.5}>
+						<uigradient Rotation={35} Color={fade} />
+					</uistroke>
+				</frame>
+				{props.children}
+			</frame>
+		</frame>
+	);
+}

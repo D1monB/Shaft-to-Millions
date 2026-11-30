@@ -3,8 +3,9 @@
 // bottom. Only the looks: the shops pass real items, prices and actions.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { createContext, useContext, useEffect, useState } from "@rbxts/react";
-import { Lighting, Workspace } from "@rbxts/services";
+import { Workspace } from "@rbxts/services";
 import { Glyph } from "./glyph";
+import { useWorldBlur } from "./mockup-window";
 import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -109,17 +110,6 @@ function useScreenLayout() {
 		return () => connection?.Disconnect();
 	}, []);
 	return picked;
-}
-
-/** The mockup shows the world out of focus behind the window. */
-function useWorldBlur() {
-	useEffect(() => {
-		const blur = new Instance("BlurEffect");
-		blur.Name = "ShopBlur";
-		blur.Size = 18;
-		blur.Parent = Lighting;
-		return () => blur.Destroy();
-	}, []);
 }
 
 export interface ShopTab {

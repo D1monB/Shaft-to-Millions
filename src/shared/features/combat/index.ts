@@ -63,6 +63,7 @@ export type { ArenaPhase, ArenaView, CombatFx, FxHit } from "./network";
 export {
 	BURN_SECONDS,
 	BURN_SHARE,
+	CRYSTAL_CRIT_BONUS,
 	DODGE_COOLDOWN_SECONDS,
 	DODGE_STUDS,
 	FROST_SECONDS,
