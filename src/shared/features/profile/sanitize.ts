@@ -41,6 +41,8 @@ export function sanitize(data: PlainTable): string[] {
 	repairInteger(data, "money", 0, MAX_COUNTER, 0, "money", repairs);
 	repairInteger(data, "crystals", 0, MAX_COUNTER, 0, "crystals", repairs);
 
+	repairInteger(data, "xp", 0, MAX_COUNTER, 0, "xp", repairs);
+
 	const stats = repairTable(data, "stats", "stats", repairs);
 	repairInteger(stats, "totalEarned", 0, MAX_COUNTER, 0, "stats.totalEarned", repairs);
 	repairInteger(stats, "oresMined", 0, MAX_COUNTER, 0, "stats.oresMined", repairs);

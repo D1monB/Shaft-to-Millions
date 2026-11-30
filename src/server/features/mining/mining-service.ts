@@ -25,7 +25,7 @@ import {
 	veinYield,
 } from "shared/features/mining";
 import { isLayerOpen } from "shared/features/layers";
-import { liveBonuses, liveEventAt } from "shared/features/progress";
+import { liveBonuses, liveEventAt, addXp, xpForOre } from "shared/features/progress";
 import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
@@ -283,6 +283,11 @@ function bagChips(
 		liveBonuses(liveEventAt(os.time())).ore;
 	const added = addToBag(data.bag, oreId, amount, capacity);
 	data.stats.oresMined = math.min(data.stats.oresMined + added, MAX_COUNTER);
+	const gained = addXp(data.xp, xpForOre(oreId, added));
+	data.xp = gained.xp;
+	if (gained.reached !== undefined) {
+		notify(player, text("progress.levelUp", { level: gained.reached }), "success");
+	}
 	trackQuest(player, "mineOre", added, oreId);
 	markDirty(player);
 	return added;

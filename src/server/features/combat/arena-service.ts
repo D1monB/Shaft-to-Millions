@@ -44,6 +44,7 @@ import {
 	waveReward,
 } from "shared/features/combat";
 import { text } from "shared/features/i18n";
+import { addXp, xpForEnemy } from "shared/features/progress";
 import { formatMoney } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { lastHonestPosition, teleportCharacter } from "server/features/movement";
@@ -324,6 +325,11 @@ function defeat(enemy: Enemy): void {
 		}
 		const classId = help.classId;
 		data.combat.essence = math.min(data.combat.essence + essence, MAX_COUNTER);
+		const gained = addXp(data.xp, xpForEnemy(enemy.kind, enemy.mutation));
+		data.xp = gained.xp;
+		if (gained.reached !== undefined) {
+			notify(player, text("progress.levelUp", { level: gained.reached }), "success");
+		}
 		const before = data.combat.mastery[classId] ?? 0;
 		data.combat.mastery[classId] = math.min(before + 1, MAX_COUNTER);
 		if (masteryLevel(before + 1) > masteryLevel(before)) {

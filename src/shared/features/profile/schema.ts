@@ -40,6 +40,8 @@ export interface ProfileData {
 	/** Crystals, the second currency (decision 043): rare drop from ore, spent on chests and boosters. Also sold for Robux since decision 057 (not to restricted players). */
 	crystals: number;
 	stats: ProfileStats;
+	/** Experience toward the player's level (decision 088). Only grows; a rebirth keeps it. */
+	xp: number;
 	/** Ore the player carries. Missing id = 0. */
 	bag: Partial<Record<OreId, number>>;
 	/** Shop gear: owned item ids and the equipped one per slot (see config/pickaxes.ts, bags.ts, shoes.ts). */
@@ -101,6 +103,7 @@ export function createDefaultProfileData(): ProfileData {
 		money: 0,
 		crystals: 0,
 		stats: { totalEarned: 0, oresMined: 0 },
+		xp: 0,
 		bag: {},
 		gear: createStarterGear(),
 		deepestLayer: 1,
@@ -141,6 +144,7 @@ const profileDataShape = t.interface({
 	money: t.integer,
 	crystals: t.integer,
 	stats: t.interface({ totalEarned: t.integer, oresMined: t.integer }),
+	xp: t.integer,
 	bag: t.table,
 	gear: t.interface({
 		owned: t.array(t.string),

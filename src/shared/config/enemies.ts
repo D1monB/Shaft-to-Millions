@@ -21,6 +21,8 @@ export interface EnemyDef {
 	readonly cooldownSeconds: number;
 	/** Monster essence for each player who helped to defeat it. */
 	readonly essence: number;
+	/** Player experience for each player who helped: far more than for a piece of ore (decision 088). */
+	readonly xp: number;
 	/** Placeholder body: size in studs. */
 	readonly size: number;
 	readonly color: readonly [number, number, number];
@@ -38,6 +40,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		windupSeconds: 0.8,
 		cooldownSeconds: 2.2,
 		essence: 1,
+		xp: 12,
 		size: 3,
 		color: [140, 110, 200],
 		boss: false,
@@ -52,6 +55,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		windupSeconds: 1.1,
 		cooldownSeconds: 3,
 		essence: 3,
+		xp: 35,
 		size: 5,
 		color: [120, 130, 150],
 		boss: false,
@@ -66,6 +70,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		windupSeconds: 1.2,
 		cooldownSeconds: 3.4,
 		essence: 2,
+		xp: 22,
 		size: 3.5,
 		color: [90, 190, 120],
 		boss: false,
@@ -80,6 +85,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		windupSeconds: 1.3,
 		cooldownSeconds: 2.6,
 		essence: 15,
+		xp: 180,
 		size: 10,
 		color: [90, 100, 130],
 		boss: true,
@@ -94,6 +100,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		windupSeconds: 1.2,
 		cooldownSeconds: 2.3,
 		essence: 28,
+		xp: 320,
 		size: 11,
 		color: [80, 220, 240],
 		boss: true,
