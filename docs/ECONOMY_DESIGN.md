@@ -1,6 +1,6 @@
 # Дизайн економіки (GDD v2)
 
-Поточні числа й формули: `docs/economy.md` і `docs/balance-tuning.md` (джерело правди — `src/shared/config/*`).
+Поточні числа й формули: `docs/economy.md` (джерело правди — `src/shared/config/*`).
 Тут цілі темпу, за якими `balance-analyst` перевіряє конфіг.
 
 ## Валюти

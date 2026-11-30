@@ -53,8 +53,7 @@
 
 - [x] **Етап 0.** Інфраструктура: конфіги, тести під Lune, скіли, агенти, CI.
 
-Стан на 2026-11-24: код етапів 1–3 (крім лідерборду, дробарки, промивки й покращень машин) написаний і покритий тестами,
-але **ще не перевірений у Studio**. Що саме є: `docs/README.md`. Наступний крок: Play-тест за чек-листом звідти.
+Код етапів 1–3 написаний, але **не перевірений у Studio**. Чек-лист Play-тесту: `docs/TESTING.md`.
 - [ ] **Етап 1.** Перший шар, кирка, сумка, кросівки, продаж, базові ефекти, збереження прогресу.
 - [ ] **Етап 2.** Фабрика: горн, дробарка, конвеєр, верстат, покращення машин.
 - [ ] **Етап 3.** Бур із конвеєром до поверхні, сундуки з аурами й улюбленцями, лідерборд, другий і третій шари.
@@ -62,7 +61,7 @@
 - [ ] **Етап 5.** Решта шарів, випадкові події та печери, пізні функції (rebirth, квести, сезонні події).
 
 Перші три етапи вже мають давати повноцінну гру, яку можна випускати. Не починай наступний етап, доки попередній не перевірений.
-Задачі ведемо в `docs/roadmap.md` (позначки [код] / [модель] / [разом]); рішення фіксуємо в `docs/decisions.md`.
+Задачі ведемо в `docs/TASK_BACKLOG.md` (позначки [код] / [модель] / [разом]); рішення фіксуємо в `docs/decisions.md`.
 Як моделі з Studio знаходяться кодом (теги й атрибути): `docs/map-contract.md`.
 
 ## Ігрові правила архітектури
@@ -201,6 +200,7 @@ Details: `docs/architecture.md`, numbers: `docs/economy.md`.
 ## Token efficiency
 
 - Never read `node_modules/`, `out/`, `include/` or `package-lock.json` (blocked in `.claude/settings.json`).
+- `docs/decisions.md` is large: grep it by number or keyword, never read it whole. Read other docs only when the task needs them.
 - Show only failing lines of build/lint/test output. `/pre-pr` does this for the four gates.
 - Project skills: `/pre-pr`, `/new-feature <name>`, `/next` (one full task cycle with the agent team), `/trends` (monthly trend review).
   Third-party (reviewed, pinned in `skills-lock.json`): `roblox-ui`, `roblox-networking`, `roblox-luau`, `roblox-datastores`,
