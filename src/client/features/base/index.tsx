@@ -15,7 +15,6 @@ export function startBaseController(): void {
 		open,
 		7,
 		"primary",
-		true,
 		() => isMenuUnlocked("base"),
 	);
 }

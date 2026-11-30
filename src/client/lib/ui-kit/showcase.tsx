@@ -1,9 +1,8 @@
 // Pieces of the developer's panel mockup (docs/concept/ui-panels.png): the shop's category list, the inventory's item
 // slot, the quest-style row and the art tile they all share. No game logic: features pass texts, icons and callbacks.
-import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Glyph } from "./glyph";
-import { BUTTON_RAMPS, COLORS, FONTS, RADIUS, RAMPS, Ramp, SPRINGS, STROKE, TEXT_SIZES, rampSequence } from "./theme";
+import { BUTTON_RAMPS, COLORS, FONTS, RADIUS, RAMPS, Ramp, STROKE, TEXT_SIZES, rampSequence } from "./theme";
 
 export interface ArtTileProps {
 	/** Emoji or "rbxassetid://..." image. */
@@ -149,107 +148,6 @@ export function SideLayout(props: React.PropsWithChildren<{ tabs: React.Element;
 				<uilistlayout Padding={new UDim(0, 6)} SortOrder={Enum.SortOrder.LayoutOrder} />
 				{props.children}
 			</frame>
-		</frame>
-	);
-}
-
-export interface ItemSlotProps {
-	readonly icon: string;
-	readonly ramp?: Ramp;
-	/** Shown in the bottom-right corner when more than 1. */
-	readonly count?: number;
-	readonly selected?: boolean;
-	readonly equipped?: boolean;
-	readonly onClick?: () => void;
-	readonly order?: number;
-	readonly art?: React.Element;
-}
-
-/** One square of the inventory grid; the grid's UIGridLayout gives the size. An empty slot: no icon, no click. */
-export function ItemSlot(props: ItemSlotProps) {
-	const [scale, scaleMotion] = useMotion(1);
-	const selected = props.selected === true;
-	return (
-		<textbutton
-			AutoButtonColor={false}
-			BackgroundColor3={COLORS.well}
-			BorderSizePixel={0}
-			Text=""
-			LayoutOrder={props.order ?? 0}
-			Event={{
-				Activated: () => props.onClick?.(),
-				MouseEnter: () => scaleMotion.spring(1.05, SPRINGS.bouncy),
-				MouseLeave: () => scaleMotion.spring(1, SPRINGS.bouncy),
-			}}
-		>
-			<uiscale Scale={scale} />
-			<uicorner CornerRadius={RADIUS.medium} />
-			<uistroke
-				Color={selected ? COLORS.gold : COLORS.rowLine}
-				Thickness={selected ? 3 : STROKE.thick}
-				ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-			/>
-			{props.icon !== "" && (
-				<ArtTile
-					icon={props.icon}
-					ramp={props.ramp}
-					art={props.art}
-					position={new UDim2(0, 4, 0, 4)}
-					size={new UDim2(1, -8, 1, -8)}
-					zIndex={2}
-				/>
-			)}
-			{props.count !== undefined && props.count > 1 && (
-				<textlabel
-					AnchorPoint={new Vector2(1, 1)}
-					BackgroundTransparency={1}
-					Position={new UDim2(1, -6, 1, -3)}
-					Size={new UDim2(1, -8, 0, 20)}
-					Font={FONTS.number}
-					Text={tostring(props.count)}
-					TextColor3={COLORS.white}
-					TextSize={18}
-					TextXAlignment={Enum.TextXAlignment.Right}
-					ZIndex={5}
-				>
-					<uistroke Color={COLORS.outline} Thickness={2} />
-				</textlabel>
-			)}
-			{props.equipped === true && (
-				<textlabel
-					BackgroundColor3={COLORS.success}
-					Position={new UDim2(0, 4, 0, 4)}
-					Size={new UDim2(0, 20, 0, 20)}
-					Font={FONTS.display}
-					Text="✓"
-					TextColor3={COLORS.white}
-					TextSize={15}
-					ZIndex={5}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-					<uistroke Color={COLORS.outline} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				</textlabel>
-			)}
-		</textbutton>
-	);
-}
-
-/** A grid of square slots that grows downward; `cell` is the side of a slot. */
-export function SlotGrid(props: React.PropsWithChildren<{ cell: number; order?: number }>) {
-	return (
-		<frame
-			BackgroundTransparency={1}
-			Size={new UDim2(1, 0, 0, 0)}
-			AutomaticSize={Enum.AutomaticSize.Y}
-			LayoutOrder={props.order ?? 0}
-		>
-			<uigridlayout
-				CellSize={new UDim2(0, props.cell, 0, props.cell)}
-				CellPadding={new UDim2(0, 8, 0, 8)}
-				SortOrder={Enum.SortOrder.LayoutOrder}
-			/>
-			<uipadding PaddingTop={new UDim(0, 4)} PaddingLeft={new UDim(0, 4)} PaddingBottom={new UDim(0, 4)} />
-			{props.children}
 		</frame>
 	);
 }

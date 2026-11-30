@@ -163,3 +163,9 @@ Workspace
 - `Factory/SellStation` keeps these names: `SignText/SurfaceGui/Title`, `PriceScreen/SurfaceGui/PriceList/{Title, Ore,
   Ingot, Part}`, `ButtonText/SurfaceGui/Label` (TextLabels; the server rewrites their text). `ButtonText` must be a
   BasePart near the counter: the sell prompt (E) sits on it.
+
+## Промокоди мапи
+
+Скрипт мапи `StarterPlayerScripts.PromoCodeUI` створює в PlayerGui `PromoCodeGui` з `PromoButton` і `PromoWindow`.
+Наш клієнт ховає `PromoButton` і відкриває `PromoWindow` пунктом «Коды» в меню ☰. Скрипт і сервер мапи не змінюємо.
+Якщо ці назви зміняться, пункт меню зникне, а кнопка мапи лишиться на екрані (`MAP_PROMO` у `config/map-contract.ts`).

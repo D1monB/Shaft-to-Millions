@@ -2,11 +2,12 @@
 // Public API of this feature. Other code imports only from this file.
 import React, { useState } from "@rbxts/react";
 import { CODE_MIN_LENGTH, REDEEM_CODE_REMOTE } from "shared/features/promo";
-import { registerHudButton } from "client/features/hud";
+import { refreshHud, registerHudButton } from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import { TextField } from "client/lib/text-field";
+import { adoptMapCodes, hasMapCodes, openMapCodes } from "./map-codes";
 import { Button, Label } from "client/lib/ui-kit";
 
 function PromoPanel() {
@@ -29,12 +30,13 @@ function PromoPanel() {
 }
 
 export function startPromoController(): void {
+	adoptMapCodes(refreshHud);
+	registerHudButton("🎟", () => t("menu.mapCodes"), openMapCodes, 4, "secondary", hasMapCodes);
 	registerHudButton(
 		"🎁",
 		() => t("menu.promo"),
 		() => openPanel({ key: "promo", title: t("promo.title"), icon: "🎁", render: () => <PromoPanel /> }),
 		11,
 		"success",
-		true,
 	);
 }

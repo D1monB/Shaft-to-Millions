@@ -1,6 +1,12 @@
 // Tags and attributes that connect the map (built in Studio by the map author) to the code.
 // Single source of truth for docs/map-contract.md: change both together.
 
+/**
+ * The map author's own promo code interface (their script PromoCodeUI builds it in PlayerGui). We never change it:
+ * the client only hides its screen button and opens its window from our menu.
+ */
+export const MAP_PROMO = { gui: "PromoCodeGui", button: "PromoButton", window: "PromoWindow" } as const;
+
 export const TAGS = {
 	/** A minable block. Attribute OreId. */
 	OreNode: "OreNode",

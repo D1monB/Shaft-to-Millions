@@ -8,7 +8,14 @@ import { FRIEND_BONUS_ATTRIBUTE, canClaimCalendar, menuUnlocked, tutorialStatsOf
 import { dayOf } from "shared/features/quests";
 import { formatPercent } from "shared/lib/format";
 import { getView } from "client/features/profile";
-import { refreshHud, registerHudButton, registerHudStat, setMenuGate } from "client/features/hud";
+import {
+	refreshHud,
+	registerHudButton,
+	registerSettingsButton,
+	registerHudStat,
+	setHudAction,
+	setMenuGate,
+} from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { isGuideOn, setGuide, startGuideArrow } from "./guide";
@@ -38,15 +45,28 @@ function panelButton(icon: string, key: string, title: StringKey, order: number,
 		() => openPanel({ key, title: t(title), icon, render }),
 		order,
 		"primary",
-		true,
 	);
+}
+
+function openTitles(): void {
+	openPanel({ key: "titles", title: t("menu.titles"), icon: "🏅", render: () => <TitlesPanel /> });
+}
+
+/** The profile draws its own window, after its mockup. */
+function openProfile(): void {
+	openPanel({
+		key: "profile",
+		title: t("profile.title"),
+		ownWindow: true,
+		render: () => <ProfilePanel onTitles={openTitles} />,
+	});
 }
 
 export function startProgressController(): void {
 	startGuideArrow();
 	startOverheadTitles();
 	// The guide can be switched off and on at any time (decision 071).
-	registerHudButton(
+	registerSettingsButton(
 		"🧭",
 		() => {
 			const view = getView();
@@ -59,14 +79,13 @@ export function startProgressController(): void {
 			}
 		},
 		2,
-		"success",
-		true,
 	);
 	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
-	panelButton("👤", "profile", "menu.profile", 1, () => <ProfilePanel />);
+	setHudAction("profile", openProfile);
+	registerHudButton("👤", () => t("menu.profile"), openProfile, 1, "primary");
+	setHudAction("friends", invite);
 	panelButton("🏅", "titles", "menu.titles", 12, () => <TitlesPanel />);
 	panelButton("🌟", "rebirth", "menu.rebirth", 13, () => <RebirthPanel />);
-	registerHudButton("👥", () => t("menu.invite"), invite, 14, "success", true);
 
 	// New players meet the base, the aura machine and the raid one by one.
 	setMenuGate((menu: "base" | "aura" | "raid", view: PlayerView) =>

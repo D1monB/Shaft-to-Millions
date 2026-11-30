@@ -6,6 +6,7 @@ import { ARENA_ENTER_REMOTE, checkForge, modifierAt, nextWeapon } from "shared/f
 import { nameKeys } from "shared/features/i18n";
 import { registerGoalSource } from "client/features/goals";
 import { registerHudButton } from "client/features/hud";
+import { registerShopCategory } from "client/features/store";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
@@ -14,6 +15,7 @@ import { Button, Label } from "client/lib/ui-kit";
 import { ArmoryPanel } from "./armory-panel";
 import { arenaStore, startCombatInput } from "./combat-controller";
 import { modifierName, modifierText } from "./names";
+import { weaponCards } from "./weapon-shop";
 
 export { CombatHud } from "./combat-hud";
 
@@ -47,6 +49,13 @@ function ArenaPanel() {
 }
 
 export function startCombatController(): void {
+	registerShopCategory({
+		key: "weapons",
+		order: 40,
+		icon: "⚔️",
+		label: () => t("shop.tab.weapons"),
+		cards: weaponCards,
+	});
 	startCombatInput();
 	// The "next weapon" goal, only for players who have tried the arena: new miners keep one simple goal.
 	registerGoalSource((view) => {

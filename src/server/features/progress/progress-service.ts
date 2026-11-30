@@ -11,15 +11,15 @@ import {
 	REBIRTH_REWARD_CRYSTALS,
 	SET_TITLE_REMOTE,
 	TITLE_ATTRIBUTE,
+	TITLE_HIDDEN,
 	calendarReward,
 	canRebirth,
 	claimCalendarDay,
-	findAchievement,
 	friendBonus,
-	isUnlocked,
 	liveBonuses,
 	liveEventAt,
 	rebirthMultiplier,
+	shownTitle,
 	statsOfProfile,
 } from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
@@ -36,6 +36,8 @@ import { syncPickaxeTool } from "server/features/upgrades";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
 
+/** How often the rank over each head is brought up to date. */
+const RANK_CHECK_SECONDS = 5;
 /** Workspace attribute: the live event running now ("" for none), so every client shows the same banner. */
 export const LIVE_EVENT_ATTRIBUTE = "LiveEvent";
 
@@ -101,8 +103,6 @@ function rebirth(player: Player, data: ProfileData): void {
 	markDirty(player);
 	rebuildPlot(player);
 	syncPickaxeTool(player);
-	// A title earned by machines may not be earned any more.
-	publishTitle(player, data);
 	notify(player, text("rebirth.done", { value: rebirthMultiplier(data.rebirths), crystals }), "success");
 	for (const other of Players.GetPlayers()) {
 		if (other !== player) {
@@ -111,30 +111,22 @@ function rebirth(player: Player, data: ProfileData): void {
 	}
 }
 
-/** The title is shown only while its achievement is really unlocked. */
+/** The rank over the head is worked out from the profile here, so a client cannot pick one it has not reached. */
 function publishTitle(player: Player, data: ProfileData): void {
-	const achievement = findAchievement(data.title);
-	const shown =
-		achievement !== undefined && isUnlocked(achievement, statsOfProfile(data)) ? achievement.id : undefined;
-	player.SetAttribute(TITLE_ATTRIBUTE, shown);
+	player.SetAttribute(TITLE_ATTRIBUTE, shownTitle(data.title, statsOfProfile(data))?.id);
 }
 
 function setTitle(player: Player, args: Array<unknown>): void {
-	const [id] = args;
-	const data = getProfileData(player);
-	const achievement = findAchievement(id);
-	if (args.size() !== 1 || (id !== "" && achievement === undefined)) {
+	const [shown] = args;
+	if (args.size() !== 1 || !typeIs(shown, "boolean")) {
 		logAbuse(player, "bad SetTitle arguments");
 		return;
 	}
+	const data = getProfileData(player);
 	if (data === undefined) {
 		return;
 	}
-	if (achievement !== undefined && !isUnlocked(achievement, statsOfProfile(data))) {
-		logAbuse(player, "SetTitle of a locked title");
-		return;
-	}
-	data.title = achievement?.id ?? "";
+	data.title = shown ? "" : TITLE_HIDDEN;
 	markDirty(player);
 	publishTitle(player, data);
 }
@@ -216,6 +208,23 @@ export function startProgressService(): void {
 	Players.PlayerAdded.Connect((player) => task.spawn(linkFriends, player));
 	Players.GetPlayers().forEach((player) => task.spawn(linkFriends, player));
 	Players.PlayerRemoving.Connect(forgetFriend);
+	// Mining and the arena raise the rank while playing; setting the same attribute again changes nothing.
+	task.spawn(() => {
+		for (;;) {
+			task.wait(RANK_CHECK_SECONDS);
+			for (const player of Players.GetPlayers()) {
+				const [ok, problem] = pcall(() => {
+					const data = getProfileData(player);
+					if (data !== undefined) {
+						publishTitle(player, data);
+					}
+				});
+				if (!ok) {
+					warn(`rank check failed for ${player.UserId}: ${problem}`);
+				}
+			}
+		}
+	});
 	task.spawn(() => {
 		for (;;) {
 			Workspace.SetAttribute(LIVE_EVENT_ATTRIBUTE, liveEventAt(os.time()) ?? "");

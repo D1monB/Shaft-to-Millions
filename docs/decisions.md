@@ -769,3 +769,27 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** shared showcase pieces (art tile, row card, side tabs, item slots); shop and store as category column plus rarity cards, inventory as a slot grid, quests in tabs, travel as numbered islands, upgrades and buildings as art rows, new profile window, notification cards. Expeditions is a preview only: its buttons say "Soon" and send nothing.
 - **Why:** the developer said the windows were plain lists and asked for the mockup. No Collect or Track buttons, because those mechanics do not exist.
 - **Pictures:** the DevJoob "Simulator Icon Pack" already in the place; drawn art still needs the designer.
+
+## 081. Main screen laid out after the HUD mockup (2026-11-30)
+
+- **Decision:** level badge with five big buttons on the left, text logo at the top centre, money and crystals with friends, gift and menu buttons top right, profile and factory cards in the bottom corners (`docs/concept/hud-main-menu.png`). Play opens the arena, Collection the equipment, the other former dock buttons live in the top right menu, sound, language and hints under Settings. Replaces the menu of decisions 067 and 079.
+- **Real data only:** "level" is rebirths + 1 and the bar is money toward the next rebirth; the card's second bar is the bag (no shield exists). The mockup's "Chat" card is a factory card: Roblox has its own chat. It travels home, because the server accepts upgrades only next to the belt.
+- **Changed rule:** money now has a + (it opens the store's money tab); decision 018 had none.
+- **Phone:** no logo and no bottom cards, buttons in two columns above the thumbstick.
+
+## 082. Shop window after the shop mockup; no logo or Play button in gameplay (2026-11-30)
+
+- **Decision:** both shops (crystal store and gear stands) use one window after `docs/concept/shop.png`: navy glass, purple-to-blue border, category tabs, tall cards with a price and button. Only real categories and actions; the mockup's Featured, Weapons, Armor, Gadgets and Cosmetics are not shown.
+- **HUD:** the top centre logo and the big Play button of decision 081 are removed. There is no title screen state, so the logo is deleted. The arena moved to the top right menu.
+- **Why:** the developer's feedback on the new HUD.
+
+## 083. One rank ladder for mining and combat (2026-11-30)
+
+- **Decision:** the 12 titles (ore, money, layers, machines, rebirths) are replaced by 6 ranks; each needs mined ore AND a cleared arena wave: novice 100/1, seeker 1k/3, tunneller 5k/5, veteran of the deep 25k/15, legendary tunneller 100k/25, lord of the deep 300k/40. The highest rank shows by itself in the profile and over the head; the player can only hide the head title. `SetTitle` now takes a boolean; the saved `title` is `"hidden"` or anything else (old ids included) meaning "show". No migration needed. The server republishes ranks every 5 seconds.
+- **Why:** the developer: players both mine and fight, there is no separate speciality.
+- **Open:** thresholds are provisional until combat is play-tested; run balance-analyst then.
+
+## 084. One shop for everything; gear no longer needs a stand (2026-11-30)
+
+- **Decision:** the shop has a tab for each thing the game really sells: pickaxes, bags, shoes, weapons (forging), boosters, plus crystal and money packs only when a Robux product id is set. Gear can be bought anywhere: the server's stand distance check of decision 058 is removed (money, ownership, id checks and the rate limit stay). The stands open the same shop on their tab. The expeditions preview (decision 080) is removed because its buttons did nothing. A "+" next to a currency shows only when there is a pack to buy.
+- **Why:** the developer: all existing things in the shop by category, only buttons that really exist and work.

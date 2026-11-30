@@ -118,7 +118,7 @@ export function GoalBanner() {
 	return (
 		<frame
 			AnchorPoint={new Vector2(1, 0)}
-			Position={new UDim2(1, -18, 0, 12)}
+			Position={new UDim2(1, -18, 0, 72)}
 			Size={new UDim2(0, BANNER_WIDTH, 0, BANNER_HEIGHT + DEPTH.button)}
 			BackgroundTransparency={1}
 		>

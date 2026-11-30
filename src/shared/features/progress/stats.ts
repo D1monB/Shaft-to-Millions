@@ -5,13 +5,7 @@ import { AchievementStats } from "./titles";
 import { TutorialStats } from "./tutorial";
 
 export function statsOfProfile(data: ProfileData): AchievementStats {
-	return {
-		ore: data.stats.oresMined,
-		earned: data.stats.totalEarned,
-		layer: data.deepestLayer,
-		machines: data.line.machines.size(),
-		rebirths: data.rebirths,
-	};
+	return { ore: data.stats.oresMined, wave: data.combat.bestWave };
 }
 
 export function tutorialStatsOf(data: ProfileData, hasPlot: boolean): TutorialStats {

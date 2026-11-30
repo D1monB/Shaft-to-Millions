@@ -1,13 +1,12 @@
-// Shop panel: a catalogue. One tab per slot (pickaxes, bags, shoes), one card per item. Everything is for sale
-// at once: an item costs money only, is kept forever and can be equipped any time.
-// Buying and equipping send only the item id; the server checks distance, money and ownership.
+// The shop's gear categories: pickaxes, bags and shoes, one card per item. An item costs money only, is kept forever
+// and can be equipped any time. Buying and equipping send only the item id; the server checks money and ownership.
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
-import React, { useState } from "@rbxts/react";
+import React from "@rbxts/react";
 import { BAGS } from "shared/config/bags";
 import { GearBase } from "shared/config/gear";
-import { Rarity } from "shared/config/items";
+import { ART } from "shared/config/icons";
 import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
 import { PICKAXES } from "shared/config/pickaxes";
 import { SHOES } from "shared/config/shoes";
@@ -17,134 +16,51 @@ import {
 	GEAR_BY_SLOT,
 	GearSlot,
 	gearCardState,
-	isGearSlot,
-	ShopSlot,
 	shopSlotOf,
 } from "shared/features/upgrades";
 import { PlayerView } from "shared/features/profile";
-import { formatPercent } from "shared/lib/format";
-import { useView } from "client/features/profile";
-import { ITEM_CARD_HEIGHT, ITEM_CARD_WIDTH, RarityCard } from "client/lib/item-card";
-import { RARITY_LIGHT, RARITY_RAMPS } from "client/lib/item-display";
-import { pickaxeTemplate } from "client/lib/model-icon";
-import { openPanel } from "client/lib/panels";
+import { formatMoney, formatPercent } from "shared/lib/format";
+import { openShop, registerShopCategory } from "client/features/store";
+import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
 import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
+import { toast } from "client/lib/toasts";
 import { hideDefaultBackpack } from "./pickaxe-hotbar";
 import { startPickaxeSwing } from "./pickaxe-swing";
-import {
-	BuyButton,
-	Button,
-	COLORS,
-	CardStrip,
-	FONTS,
-	Label,
-	SideLayout,
-	SideTabs,
-	StripSlot,
-	TEXT_SIZES,
-} from "client/lib/ui-kit";
+import { COLORS, ShopButtonSpec, ShopCard, ShopCardProps, ShopCardTone } from "client/lib/ui-kit";
 
-const TABS: ReadonlyArray<{ readonly key: GearSlot; readonly label: StringKey; readonly icon: string }> = [
+const CATEGORIES: ReadonlyArray<{ readonly key: GearSlot; readonly label: StringKey; readonly icon: string }> = [
 	{ key: "pickaxe", label: "shop.tab.pickaxe", icon: "⛏️" },
-	{ key: "bag", label: "shop.tab.bag", icon: "🎒" },
-	{ key: "shoes", label: "shop.tab.shoes", icon: "👟" },
+	{ key: "bag", label: "shop.tab.bag", icon: ART.inventory },
+	{ key: "shoes", label: "shop.tab.shoes", icon: ART.speed },
 ];
 
-/** Footer: the buy / equip button or a note. */
-const FOOTER_HEIGHT = 56;
 const BASE_WALK_SPEED = 16;
 
-/** Card colours climb the rarity ramp along the catalogue, so the best gear looks the best. */
-const COLOUR_STEPS: ReadonlyArray<Rarity> = ["common", "uncommon", "rare", "epic", "legendary"];
+/** Card colours climb along the catalogue, so the best gear looks the best. */
+const TONE_STEPS: ReadonlyArray<ShopCardTone> = ["grey", "green", "blue", "purple", "gold"];
 
-function colourOf(index: number, count: number): Rarity {
-	const step = math.floor((index * COLOUR_STEPS.size()) / count);
-	return COLOUR_STEPS[math.clamp(step, 0, COLOUR_STEPS.size() - 1)];
+function toneOf(index: number, count: number): ShopCardTone {
+	const step = math.floor((index * TONE_STEPS.size()) / count);
+	return TONE_STEPS[math.clamp(step, 0, TONE_STEPS.size() - 1)];
 }
 
-/** The middle pill and the effect line of a card. */
-function statsOf(slot: GearSlot, index: number): { pill: string; effect: string } {
+/** The price turns red when the player cannot pay it. */
+const UNAFFORDABLE = Color3.fromRGB(255, 122, 122);
+
+/** The line under the picture: what the item does. */
+function effectOf(slot: GearSlot, index: number): string {
 	if (slot === "pickaxe") {
 		const def = PICKAXES[index];
-		const stats = t("shop.pickaxeStats", { power: def.power, seconds: def.swingSeconds });
-		const effect = def.special !== undefined ? t(nameKeys.gearSpecial(def.id)) : stats;
-		return { pill: t("shop.pickaxePill", { tier: def.tier }), effect };
+		return def.special !== undefined
+			? `⚡ ${t(nameKeys.gearSpecial(def.id))}`
+			: t("shop.pickaxeStats", { power: def.power, seconds: def.swingSeconds });
 	}
 	if (slot === "bag") {
-		const def = BAGS[index];
-		return {
-			pill: t("shop.bagPill", { capacity: def.capacity }),
-			effect: t("shop.bagEffect", { capacity: def.capacity }),
-		};
+		return t("shop.bagEffect", { capacity: BAGS[index].capacity });
 	}
-	const def = SHOES[index];
-	const faster = def.walkSpeed / BASE_WALK_SPEED - 1;
-	return {
-		pill: t("shop.shoesPill", { speed: def.walkSpeed }),
-		effect: faster > 0 ? t("shop.shoesFaster", { percent: formatPercent(faster) }) : t("shop.shoesNormal"),
-	};
-}
-
-/** A line of text in the card footer, where a button would be. */
-function FooterNote(props: { text: string; color: Color3 }) {
-	return (
-		<textlabel
-			BackgroundTransparency={1}
-			Size={UDim2.fromScale(1, 1)}
-			Font={FONTS.display}
-			Text={props.text}
-			TextColor3={props.color}
-			TextSize={TEXT_SIZES.small}
-			TextWrapped={true}
-			ZIndex={8}
-		>
-			<uistroke Color={COLORS.outline} Thickness={1.5} />
-		</textlabel>
-	);
-}
-
-/** The button area at the bottom of the footer, so buttons line up across cards. */
-function ButtonSlot(props: React.PropsWithChildren) {
-	return (
-		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-			{props.children}
-		</frame>
-	);
-}
-
-function ForSaleFooter(props: { def: GearBase; view: PlayerView }) {
-	return (
-		<ButtonSlot>
-			<BuyButton
-				price={props.def.price}
-				money={props.view.money}
-				verb={t("common.buy")}
-				textSize={TEXT_SIZES.small}
-				onClick={() => sendToServer(BUY_GEAR_REMOTE, props.def.id)}
-			/>
-		</ButtonSlot>
-	);
-}
-
-function footerOf(def: GearBase, view: PlayerView): React.Element {
-	const state = gearCardState(def.id, view.gear);
-	if (state === "equipped") {
-		return <FooterNote text={t("shop.current")} color={COLORS.success} />;
-	}
-	if (state === "owned") {
-		return (
-			<ButtonSlot>
-				<Button
-					text={t("common.equip")}
-					variant="success"
-					textSize={TEXT_SIZES.small + 2}
-					onClick={() => sendToServer(EQUIP_GEAR_REMOTE, def.id)}
-				/>
-			</ButtonSlot>
-		);
-	}
-	return <ForSaleFooter def={def} view={view} />;
+	const faster = SHOES[index].walkSpeed / BASE_WALK_SPEED - 1;
+	return faster > 0 ? t("shop.shoesFaster", { percent: formatPercent(faster) }) : t("shop.shoesNormal");
 }
 
 /** Pickaxes have the map author's 3D models; bags and shoes keep their emoji. */
@@ -153,104 +69,90 @@ function modelOf(id: string): Instance | undefined {
 	return pickaxe !== undefined ? pickaxeTemplate(pickaxe.tool) : undefined;
 }
 
+/** The price line and the button of a card: buy, equip or "in use". The server checks every request again. */
+function offerOf(def: GearBase, view: PlayerView): { price: ShopCardProps["price"]; button: ShopButtonSpec } {
+	const state = gearCardState(def.id, view.gear);
+	if (state === "equipped") {
+		return {
+			price: { text: t("shop.current"), color: COLORS.success },
+			button: { text: t("common.equipped"), variant: "slate", disabled: true, onClick: () => {} },
+		};
+	}
+	if (state === "owned") {
+		return {
+			price: { text: t("common.owned") },
+			button: {
+				text: t("common.equip"),
+				variant: "success",
+				onClick: () => sendToServer(EQUIP_GEAR_REMOTE, def.id),
+			},
+		};
+	}
+	const affordable = view.money >= def.price;
+	return {
+		price: { icon: "$", text: formatMoney(def.price), color: affordable ? undefined : UNAFFORDABLE },
+		button: {
+			text: t("common.buy"),
+			variant: "gold",
+			// Always bright, as in the mockup. Without the money it only explains; the server checks the price anyway.
+			onClick: () => {
+				if (affordable) {
+					sendToServer(BUY_GEAR_REMOTE, def.id);
+				} else {
+					toast(t("common.notEnoughMoney"), "error");
+				}
+			},
+		},
+	};
+}
+
 function GearCard(props: { slot: GearSlot; icon: string; index: number; view: PlayerView }) {
 	const items = GEAR_BY_SLOT[props.slot];
 	const def = items[props.index];
-	const state = gearCardState(def.id, props.view.gear);
-	const colour = colourOf(props.index, items.size());
-	const stats = statsOf(props.slot, props.index);
+	const offer = offerOf(def, props.view);
+	const template = modelOf(def.id);
 	return (
-		<RarityCard
-			ramp={RARITY_RAMPS[colour]}
-			light={RARITY_LIGHT[colour]}
-			icon={props.icon}
-			model={modelOf(def.id)}
+		<ShopCard
+			tone={toneOf(props.index, items.size())}
 			name={t(nameKeys.gear(def.id))}
-			pill={stats.pill}
-			effect={stats.effect}
-			rays={props.index === items.size() - 1}
-			highlighted={state === "equipped"}
-			topLeft={
-				state === "equipped"
-					? { text: t("common.equipped"), color: COLORS.success }
-					: state === "owned"
-						? { text: t("common.owned"), color: COLORS.textMuted }
-						: undefined
+			icon={props.icon}
+			art={
+				template !== undefined ? (
+					<ModelIcon template={template} size={UDim2.fromScale(1, 1)} zIndex={6} />
+				) : undefined
 			}
-			topRight={def.special !== undefined ? { text: "⚡", color: COLORS.gold } : undefined}
-			footer={footerOf(def, props.view)}
-			footerHeight={FOOTER_HEIGHT}
+			effect={effectOf(props.slot, props.index)}
+			price={offer.price}
+			buttons={[offer.button]}
+			rows={1}
+			active={gearCardState(def.id, props.view.gear) === "equipped"}
 			order={props.index}
 		/>
 	);
 }
 
-/** `shop` = what the stand sells (decision 058): one slot shows only that slot, "all" shows the tabs. */
-function ShopPanel(props: { shop: ShopSlot }) {
-	const view = useView();
-	const [chosen, setTab] = useState<GearSlot>("pickaxe");
-	const tab: GearSlot = props.shop === "all" ? chosen : props.shop;
-	if (view === undefined) {
-		return <Label text={t("common.loading")} tone="muted" />;
-	}
-	const items = GEAR_BY_SLOT[tab];
-	const icon = TABS.find((entry) => entry.key === tab)?.icon ?? "";
-	const equipped = items.find((def) => def.id === view.gear.equipped[tab]) ?? items[0];
-	const owned = items.filter((def) => view.gear.owned.includes(def.id)).size();
-	const summary = (
-		<Label
-			text={t("shop.summary", { name: t(nameKeys.gear(equipped.id)), owned, total: items.size() })}
-			tone="muted"
-			size={TEXT_SIZES.small + 1}
-			order={1}
-		/>
-	);
-	const strip = (
-		<CardStrip cardWidth={ITEM_CARD_WIDTH} cardHeight={ITEM_CARD_HEIGHT + FOOTER_HEIGHT} order={2}>
-			{items.map((def, index) => (
-				<StripSlot key={def.id} width={ITEM_CARD_WIDTH} height={ITEM_CARD_HEIGHT + FOOTER_HEIGHT} order={index}>
-					<GearCard slot={tab} icon={icon} index={index} view={view} />
-				</StripSlot>
-			))}
-		</CardStrip>
-	);
-	if (props.shop !== "all") {
-		return (
-			<>
-				{summary}
-				{strip}
-			</>
-		);
-	}
-	// The mockup shop: categories in a column on the left, the cards on the right.
-	return (
-		<SideLayout
-			height={ITEM_CARD_HEIGHT + FOOTER_HEIGHT + 50}
-			tabs={
-				<SideTabs
-					items={TABS.map((entry) => ({ key: entry.key, label: t(entry.label), icon: entry.icon }))}
-					selected={tab}
-					onSelect={(key) => {
-						if (isGearSlot(key)) {
-							setTab(key);
-						}
-					}}
-				/>
-			}
-		>
-			{summary}
-			{strip}
-		</SideLayout>
-	);
+function gearCards(slot: GearSlot, view: PlayerView): React.Element[] {
+	const icon = CATEGORIES.find((entry) => entry.key === slot)?.icon ?? "";
+	return GEAR_BY_SLOT[slot].map((def, index) => (
+		<GearCard key={def.id} slot={slot} icon={icon} index={index} view={view} />
+	));
 }
 
 export function startShopController(): void {
 	hideDefaultBackpack();
 	startPickaxeSwing();
-	// Gear is sold at physical stands (decision 058); the dock's old shop button became the Robux store (store feature).
+	CATEGORIES.forEach((entry, index) =>
+		registerShopCategory({
+			key: entry.key,
+			order: 10 + index * 10,
+			icon: entry.icon,
+			label: () => t(entry.label),
+			cards: (view) => gearCards(entry.key, view),
+		}),
+	);
+	// The stands in the world open the same shop on their own category (decision 084).
 	onPromptForTag(TAGS.Shop, (stand) => {
-		const shop = shopSlotOf(stand.GetAttribute(ATTRIBUTES.ShopSlot));
-		const title = shop === "all" ? t("shop.title") : t(`shop.stand.${shop}` as StringKey);
-		openPanel({ key: `shop_${shop}`, title, icon: "🛒", render: () => <ShopPanel shop={shop} /> });
+		const slot = shopSlotOf(stand.GetAttribute(ATTRIBUTES.ShopSlot));
+		openShop(slot === "all" ? "pickaxe" : slot);
 	});
 }

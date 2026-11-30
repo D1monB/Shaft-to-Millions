@@ -1,0 +1,30 @@
+// What the fixed buttons of the main screen do. The HUD draws them; each feature says what happens, so the HUD never
+// imports a panel. A button whose feature set nothing is hidden.
+import { PlayerView } from "shared/features/profile";
+
+export type HudAction =
+	"shop" | "quests" | "inventory" | "money" | "crystals" | "friends" | "gift" | "profile" | "factory";
+
+const actions = new Map<HudAction, () => void>();
+const badges = new Map<HudAction, (view: PlayerView) => boolean>();
+
+export function setHudAction(name: HudAction, run: () => void): void {
+	actions.set(name, run);
+}
+
+export function hudAction(name: HudAction): (() => void) | undefined {
+	return actions.get(name);
+}
+
+export function runHudAction(name: HudAction): void {
+	actions.get(name)?.();
+}
+
+/** A red "!" on the button while `ready` says there is something to take. */
+export function setHudBadge(name: HudAction, ready: (view: PlayerView) => boolean): void {
+	badges.set(name, ready);
+}
+
+export function hasHudBadge(name: HudAction, view: PlayerView): boolean {
+	return badges.get(name)?.(view) ?? false;
+}

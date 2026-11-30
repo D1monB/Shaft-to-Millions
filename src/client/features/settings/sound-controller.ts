@@ -3,7 +3,7 @@
 // The choice is saved on the server and comes back with the profile on the next visit.
 import { Players, SoundService } from "@rbxts/services";
 import { SET_SOUND_REMOTE } from "shared/features/settings";
-import { registerHudButton } from "client/features/hud";
+import { registerSettingsButton } from "client/features/hud";
 import { onViewChanged } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
@@ -53,12 +53,5 @@ export function startSoundController(): void {
 			apply(view.soundOn !== false);
 		}
 	});
-	registerHudButton(
-		"🔊",
-		() => (soundOn ? t("settings.soundOn") : t("settings.soundOff")),
-		toggle,
-		85,
-		"secondary",
-		true,
-	);
+	registerSettingsButton("🔊", () => (soundOn ? t("settings.soundOn") : t("settings.soundOff")), toggle, 85);
 }

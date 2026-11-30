@@ -197,7 +197,7 @@ export function GuideCard() {
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0)}
-			Position={new UDim2(0.5, -60, 0, 12)}
+			Position={new UDim2(0.5, -60, 0, 8)}
 			Size={new UDim2(0, 330, 0, 48)}
 			BackgroundColor3={COLORS.woodDark}
 		>
@@ -220,7 +220,7 @@ export function GuideCard() {
 				Size={new UDim2(0, 32, 0, 32)}
 				BackgroundColor3={COLORS.canyonDark}
 				Font={FONTS.display}
-				Text="✕"
+				Text="X"
 				TextSize={TEXT_SIZES.body}
 				TextColor3={COLORS.white}
 				Event={{

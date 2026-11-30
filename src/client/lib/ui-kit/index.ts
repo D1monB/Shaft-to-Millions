@@ -3,15 +3,7 @@ export { Button } from "./button";
 export { Gloss, Shine, Sunburst } from "./effects";
 export { BuyButton } from "./buy-button";
 export type { ButtonProps } from "./button";
-export {
-	CapsuleBadge,
-	MENU_BUTTON_SIZE,
-	MENU_PILL_WIDTH,
-	MenuButton,
-	MenuPill,
-	STAT_TILE_SIZE,
-	StatTile,
-} from "./badges";
+export { CapsuleBadge, STAT_TILE_SIZE, StatTile } from "./badges";
 export { CurrencyLabel } from "./currency-label";
 export { PanelHost, ToastHost } from "./hosts";
 export { Glyph } from "./glyph";
@@ -20,16 +12,10 @@ export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./la
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
 export { SlabFace } from "./slab";
-export {
-	ArtTile,
-	ItemSlot,
-	ROW_CARD_HEIGHT,
-	RowCard,
-	SIDE_TABS_WIDTH,
-	SideLayout,
-	SideTabs,
-	SlotGrid,
-} from "./showcase";
+export { CloseSquare, MockupWindow, useFromScreen, windowRoom } from "./mockup-window";
+export { ShopCard, ShopStrip, ShopWindow } from "./shop-window";
+export type { ShopButtonSpec, ShopCardProps, ShopCardTone, ShopTab } from "./shop-window";
+export { ArtTile, ROW_CARD_HEIGHT, RowCard, SIDE_TABS_WIDTH, SideLayout, SideTabs } from "./showcase";
 export type { SideTabItem } from "./showcase";
 export type { SlabFaceProps } from "./slab";
 export { Tabs } from "./tabs";

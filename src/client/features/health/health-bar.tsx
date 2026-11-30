@@ -26,6 +26,10 @@ function watch(character: Model): void {
 	});
 }
 
+export function useHealth(): Health {
+	return useStore(healthStore);
+}
+
 export function watchHealth(): void {
 	const player = Players.LocalPlayer;
 	player.CharacterAdded.Connect(watch);
