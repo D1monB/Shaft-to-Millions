@@ -3,13 +3,35 @@ export { Button } from "./button";
 export { Gloss, Shine, Sunburst } from "./effects";
 export { BuyButton } from "./buy-button";
 export type { ButtonProps } from "./button";
-export { CapsuleBadge, MENU_BUTTON_SIZE, MenuButton, STAT_TILE_SIZE, StatTile } from "./badges";
+export {
+	CapsuleBadge,
+	MENU_BUTTON_SIZE,
+	MENU_PILL_WIDTH,
+	MenuButton,
+	MenuPill,
+	STAT_TILE_SIZE,
+	StatTile,
+} from "./badges";
 export { CurrencyLabel } from "./currency-label";
 export { PanelHost, ToastHost } from "./hosts";
+export { Glyph } from "./glyph";
 export { Label } from "./label";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
+export { SlabFace } from "./slab";
+export {
+	ArtTile,
+	ItemSlot,
+	ROW_CARD_HEIGHT,
+	RowCard,
+	SIDE_TABS_WIDTH,
+	SideLayout,
+	SideTabs,
+	SlotGrid,
+} from "./showcase";
+export type { SideTabItem } from "./showcase";
+export type { SlabFaceProps } from "./slab";
 export { Tabs } from "./tabs";
 export type { TabItem } from "./tabs";
 export {
@@ -26,5 +48,5 @@ export {
 	TEXT_SIZES,
 	toneColor,
 } from "./theme";
-export { rampSequence } from "./theme";
+export { BUTTON_RAMPS, rampSequence } from "./theme";
 export type { Accent, ButtonVariant, Ramp, Tone } from "./theme";

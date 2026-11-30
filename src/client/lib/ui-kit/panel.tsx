@@ -130,7 +130,7 @@ export function Panel(props: PanelProps) {
 					</frame>
 					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
 						<uicorner CornerRadius={RADIUS.xlarge} />
-						<uistroke Color={accent} Thickness={STROKE.thick} Transparency={0.15} />
+						<uistroke Color={COLORS.frame} Thickness={3} />
 						<uipadding
 							PaddingTop={new UDim(0, 8)}
 							PaddingBottom={new UDim(0, PADDING)}
@@ -187,26 +187,19 @@ export function Panel(props: PanelProps) {
 function Header(props: { title: string; accent: Color3; onClose: () => void }) {
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, HEADER_HEIGHT)} LayoutOrder={1}>
-			<frame
-				AnchorPoint={new Vector2(0, 0.5)}
-				Position={new UDim2(0, 0, 0.5, -2)}
-				Size={new UDim2(0, 4, 0, 24)}
-				BackgroundColor3={props.accent}
-				BorderSizePixel={0}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-			</frame>
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 14, 0, 0)}
-				Size={new UDim2(1, -(14 + MIN_TOUCH + 8), 1, -4)}
+				Position={new UDim2(0, 4, 0, 0)}
+				Size={new UDim2(1, -(4 + MIN_TOUCH + 8), 1, -4)}
 				Font={FONTS.display}
 				Text={props.title}
-				TextSize={TEXT_SIZES.title}
-				TextColor3={COLORS.text}
+				TextSize={TEXT_SIZES.title + 2}
+				TextColor3={COLORS.white}
 				TextXAlignment={Enum.TextXAlignment.Left}
 				TextTruncate={Enum.TextTruncate.AtEnd}
-			/>
+			>
+				<uistroke Color={COLORS.outline} Thickness={2.5} />
+			</textlabel>
 			<CloseButton onClose={props.onClose} />
 			<frame
 				AnchorPoint={new Vector2(0, 1)}
@@ -229,8 +222,7 @@ function CloseButton(props: { onClose: () => void }) {
 			Position={new UDim2(1, 0, 0.5, -2)}
 			Size={new UDim2(0, size, 0, size)}
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.woodLight}
-			BackgroundTransparency={0.2}
+			BackgroundColor3={COLORS.danger}
 			BorderSizePixel={0}
 			Text=""
 			Event={{
@@ -240,8 +232,8 @@ function CloseButton(props: { onClose: () => void }) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<uicorner CornerRadius={RADIUS.round} />
-			<uistroke Color={COLORS.danger} Thickness={STROKE.thin} Transparency={0.3} />
+			<uicorner CornerRadius={RADIUS.medium} />
+			<uistroke Color={COLORS.outline} Thickness={STROKE.thick} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
 			{/* The cross is drawn with two bars: BuilderSans has no "✕" glyph and showed an empty box. */}
 			{[45, -45].map((angle) => (
 				<frame

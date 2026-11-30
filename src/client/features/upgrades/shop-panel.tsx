@@ -32,7 +32,18 @@ import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
 import { hideDefaultBackpack } from "./pickaxe-hotbar";
 import { startPickaxeSwing } from "./pickaxe-swing";
-import { BuyButton, Button, COLORS, CardStrip, FONTS, Label, StripSlot, TEXT_SIZES, Tabs } from "client/lib/ui-kit";
+import {
+	BuyButton,
+	Button,
+	COLORS,
+	CardStrip,
+	FONTS,
+	Label,
+	SideLayout,
+	SideTabs,
+	StripSlot,
+	TEXT_SIZES,
+} from "client/lib/ui-kit";
 
 const TABS: ReadonlyArray<{ readonly key: GearSlot; readonly label: StringKey; readonly icon: string }> = [
 	{ key: "pickaxe", label: "shop.tab.pickaxe", icon: "⛏️" },
@@ -186,39 +197,50 @@ function ShopPanel(props: { shop: ShopSlot }) {
 	const icon = TABS.find((entry) => entry.key === tab)?.icon ?? "";
 	const equipped = items.find((def) => def.id === view.gear.equipped[tab]) ?? items[0];
 	const owned = items.filter((def) => view.gear.owned.includes(def.id)).size();
+	const summary = (
+		<Label
+			text={t("shop.summary", { name: t(nameKeys.gear(equipped.id)), owned, total: items.size() })}
+			tone="muted"
+			size={TEXT_SIZES.small + 1}
+			order={1}
+		/>
+	);
+	const strip = (
+		<CardStrip cardWidth={ITEM_CARD_WIDTH} cardHeight={ITEM_CARD_HEIGHT + FOOTER_HEIGHT} order={2}>
+			{items.map((def, index) => (
+				<StripSlot key={def.id} width={ITEM_CARD_WIDTH} height={ITEM_CARD_HEIGHT + FOOTER_HEIGHT} order={index}>
+					<GearCard slot={tab} icon={icon} index={index} view={view} />
+				</StripSlot>
+			))}
+		</CardStrip>
+	);
+	if (props.shop !== "all") {
+		return (
+			<>
+				{summary}
+				{strip}
+			</>
+		);
+	}
+	// The mockup shop: categories in a column on the left, the cards on the right.
 	return (
-		<>
-			{props.shop === "all" && (
-				<Tabs
-					items={TABS.map((entry) => ({ key: entry.key, label: t(entry.label) }))}
+		<SideLayout
+			height={ITEM_CARD_HEIGHT + FOOTER_HEIGHT + 50}
+			tabs={
+				<SideTabs
+					items={TABS.map((entry) => ({ key: entry.key, label: t(entry.label), icon: entry.icon }))}
 					selected={tab}
 					onSelect={(key) => {
 						if (isGearSlot(key)) {
 							setTab(key);
 						}
 					}}
-					order={1}
 				/>
-			)}
-			<Label
-				text={t("shop.summary", { name: t(nameKeys.gear(equipped.id)), owned, total: items.size() })}
-				tone="muted"
-				size={TEXT_SIZES.small + 1}
-				order={2}
-			/>
-			<CardStrip cardWidth={ITEM_CARD_WIDTH} cardHeight={ITEM_CARD_HEIGHT + FOOTER_HEIGHT} order={3}>
-				{items.map((def, index) => (
-					<StripSlot
-						key={def.id}
-						width={ITEM_CARD_WIDTH}
-						height={ITEM_CARD_HEIGHT + FOOTER_HEIGHT}
-						order={index}
-					>
-						<GearCard slot={tab} icon={icon} index={index} view={view} />
-					</StripSlot>
-				))}
-			</CardStrip>
-		</>
+			}
+		>
+			{summary}
+			{strip}
+		</SideLayout>
 	);
 }
 

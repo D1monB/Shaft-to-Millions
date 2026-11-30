@@ -4,7 +4,7 @@ import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
 import React, { useState } from "@rbxts/react";
-import { ItemKind } from "shared/config/items";
+import { ITEMS, ItemKind } from "shared/config/items";
 import { ORES } from "shared/config/ores";
 import {
 	BONUS_CAPS,
@@ -26,16 +26,17 @@ import { formatMoney, formatPercent } from "shared/lib/format";
 import { registerHudButton, registerHudStat } from "client/features/hud";
 import { useView } from "client/features/profile";
 import { setClientSellMultiplier } from "client/features/selling";
-import { ITEM_CARD_FOOTER, ITEM_CARD_HEIGHT, ITEM_CARD_WIDTH, ItemCard } from "client/lib/item-card";
+import { KIND_ICONS, RARITY_LIGHT, RARITY_RAMPS, effectText } from "client/lib/item-display";
+import { ModelIcon, petTemplate } from "client/lib/model-icon";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import {
 	Button,
 	ButtonRow,
-	COLORS,
-	CardStrip,
+	ItemSlot,
 	Label,
-	StripSlot,
+	RowCard,
+	SlotGrid,
 	TEXT_SIZES,
 	Tabs,
 	rowItemWidth,
@@ -109,50 +110,113 @@ function slotText(view: PlayerView, kind: ItemKind): string {
 		: t("equip.slotItem", { slot, item: t(nameKeys.item(owned.item)) });
 }
 
-/** One kind of item: the card with a count, and its buttons. Actions use the first copy of the group. */
-function InventoryCard(props: { group: ItemGroup; order: number }) {
+const SLOT = 74;
+/** The grid always shows at least this many squares, so it reads as a bag with room left. */
+const MIN_SLOTS = 14;
+
+function groupKey(group: ItemGroup): string {
+	return `${group.item}_${group.equipped}`;
+}
+
+/** The chosen item under the grid: picture, name, effect and its buttons. Actions use the first copy. */
+function SelectedRow(props: { group: ItemGroup }) {
 	const group = props.group;
+	const def = ITEMS[group.item];
 	const uid = group.uids[0];
-	const count = group.uids.size();
-	const footer = group.equipped ? (
+	const model = def.kind === "pet" ? petTemplate(group.item) : undefined;
+	const action = group.equipped ? (
 		<Button text={t("common.unequip")} variant="secondary" onClick={() => sendToServer(UNEQUIP_REMOTE, uid)} />
 	) : (
-		<ButtonRow count={2}>
-			<Button
-				text={t("common.equip")}
-				variant="success"
-				onClick={() => sendToServer(EQUIP_REMOTE, uid)}
-				width={rowItemWidth(2)}
-				order={1}
-			/>
-			<Button
-				text={formatMoney(itemSellValue(group.item))}
-				variant="danger"
-				onClick={() => sendToServer(SELL_ITEM_REMOTE, uid)}
-				width={rowItemWidth(2)}
-				order={2}
-			/>
-		</ButtonRow>
+		<Button text={t("common.equip")} variant="success" onClick={() => sendToServer(EQUIP_REMOTE, uid)} />
 	);
 	return (
-		<ItemCard
-			item={group.item}
-			topLeft={group.equipped ? { text: t("common.equipped"), color: COLORS.success } : undefined}
-			topRight={count > 1 ? { text: `×${count}`, color: COLORS.gold } : undefined}
-			highlighted={group.equipped}
-			footer={footer}
-			order={props.order}
+		<RowCard
+			icon={KIND_ICONS[def.kind]}
+			ramp={RARITY_RAMPS[def.rarity]}
+			art={
+				model !== undefined ? <ModelIcon template={model} size={UDim2.fromScale(1, 1)} zIndex={4} /> : undefined
+			}
+			title={t(nameKeys.item(group.item))}
+			subtitle={`${t(nameKeys.rarity(def.rarity))}  ·  ${effectText(def.kind, def.bonus)}`}
+			reward={group.equipped ? undefined : { icon: "$", text: formatMoney(itemSellValue(group.item)) }}
+			action={
+				group.equipped ? (
+					action
+				) : (
+					<ButtonRow count={2}>
+						<Button
+							text={t("common.equip")}
+							variant="success"
+							textSize={TEXT_SIZES.small}
+							onClick={() => sendToServer(EQUIP_REMOTE, uid)}
+							width={rowItemWidth(2)}
+							order={1}
+						/>
+						<Button
+							text="$"
+							variant="danger"
+							textSize={TEXT_SIZES.small}
+							onClick={() => sendToServer(SELL_ITEM_REMOTE, uid)}
+							width={rowItemWidth(2)}
+							order={2}
+						/>
+					</ButtonRow>
+				)
+			}
+			actionWidth={group.equipped ? 120 : 170}
+			accent={RARITY_LIGHT[def.rarity]}
+			order={6}
 		/>
+	);
+}
+
+/** The items of one kind as squares with a count; a tap picks one for the row under the grid. */
+function InventoryGrid(props: { groups: ItemGroup[]; chosen?: string; onPick: (key: string) => void }) {
+	const empty = math.max(0, MIN_SLOTS - props.groups.size());
+	const blanks: number[] = [];
+	for (let index = 0; index < empty; index++) {
+		blanks.push(index);
+	}
+	return (
+		<SlotGrid cell={SLOT} order={5}>
+			{props.groups.map((group, index) => {
+				const def = ITEMS[group.item];
+				const model = def.kind === "pet" ? petTemplate(group.item) : undefined;
+				return (
+					<ItemSlot
+						key={groupKey(group)}
+						icon={KIND_ICONS[def.kind]}
+						ramp={RARITY_RAMPS[def.rarity]}
+						art={
+							model !== undefined ? (
+								<ModelIcon template={model} size={UDim2.fromScale(1, 1)} zIndex={4} />
+							) : undefined
+						}
+						count={group.uids.size()}
+						equipped={group.equipped}
+						selected={props.chosen === groupKey(group)}
+						onClick={() => props.onPick(groupKey(group))}
+						order={index}
+					/>
+				);
+			})}
+			{blanks.map((index) => (
+				<ItemSlot key={`blank_${index}`} icon="" order={1000 + index} />
+			))}
+		</SlotGrid>
 	);
 }
 
 function EquipmentPanel() {
 	const view = useView();
 	const [tab, setTab] = useState<ItemKind>("pet");
+	const [chosen, setChosen] = useState<string | undefined>(undefined);
 	if (view === undefined) {
 		return <Label text={t("common.loading")} tone="muted" />;
 	}
 	const groups = groupInventory(view.inventory, view.equipped, tab);
+	// The chosen square, or the first one, so the row under the grid always shows something.
+	const picked = groups.find((group) => groupKey(group) === chosen) ?? groups[0];
 	return (
 		<>
 			<Summary view={view} />
@@ -171,22 +235,13 @@ function EquipmentPanel() {
 				order={3}
 			/>
 			<Label text={slotText(view, tab)} tone="muted" size={TEXT_SIZES.small + 1} order={4} />
-			{groups.size() === 0 ? (
-				<Label text={t("equip.empty")} tone="muted" align="center" order={5} />
-			) : (
-				<CardStrip cardWidth={ITEM_CARD_WIDTH} cardHeight={ITEM_CARD_HEIGHT + ITEM_CARD_FOOTER} order={5}>
-					{groups.map((group, index) => (
-						<StripSlot
-							key={`${group.item}_${group.equipped}`}
-							width={ITEM_CARD_WIDTH}
-							height={ITEM_CARD_HEIGHT + ITEM_CARD_FOOTER}
-							order={index}
-						>
-							<InventoryCard group={group} order={index} />
-						</StripSlot>
-					))}
-				</CardStrip>
-			)}
+			{groups.size() === 0 && <Label text={t("equip.empty")} tone="muted" align="center" order={4} />}
+			<InventoryGrid
+				groups={groups}
+				chosen={picked !== undefined ? groupKey(picked) : undefined}
+				onPick={setChosen}
+			/>
+			{picked !== undefined && <SelectedRow group={picked} />}
 		</>
 	);
 }
@@ -206,7 +261,7 @@ export function startEquipmentController(): void {
 				footer: () => <EquipmentFooter />,
 			}),
 		10,
-		"crystal",
+		"orange",
 	);
 	registerHudStat(60, (view) => {
 		const bonuses = bonusesOf(view);

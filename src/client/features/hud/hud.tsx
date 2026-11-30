@@ -1,9 +1,8 @@
-// The always-visible HUD (layout changed after the developer's feedback 2026-11-26: the big capsules at the top centre
-// were in the way):
-//   top left, under Roblox's own buttons: small money, crystal and bag capsules, one above the other;
-//   left edge, below them: a column of square stat tiles (hover or tap a tile for its full text);
-//   right edge, vertically centred: the coloured dock of menu buttons;
-//   top centre: the goal (goals feature); bottom centre: the pickaxe hotbar (upgrades feature).
+// The always-visible HUD, laid out like the developer's concept art:
+//   top left, under Roblox's own buttons: money, crystal and bag slabs;
+//   left, below them: the menu as square slabs in two columns;
+//   top right: the goal (goals feature), small stat tiles under it, then reward messages;
+//   bottom centre: health and the pickaxe hotbar.
 // Other features plug in their own stats and buttons, so the HUD knows nothing about factories or chests.
 import { t } from "client/lib/i18n";
 import React, { useEffect, useState } from "@rbxts/react";
@@ -20,17 +19,19 @@ import {
 	COLORS,
 	CapsuleBadge,
 	CurrencyLabel,
-	DEPTH,
 	MENU_BUTTON_SIZE,
+	MIN_TOUCH,
+	MENU_PILL_WIDTH,
 	MenuButton,
+	MenuPill,
 	ProgressBar,
 	RADIUS,
 	RAMPS,
 	STAT_TILE_SIZE,
 	STROKE,
+	SlabFace,
 	StatTile,
 	Tone,
-	rampSequence,
 } from "client/lib/ui-kit";
 
 export interface HudStat {
@@ -78,6 +79,45 @@ export function isMenuUnlocked(menu: GatedMenu): boolean {
 /** Bumped when a tile's value comes from somewhere else than the profile (e.g. health). */
 const hudVersion = new Store(0);
 
+/** What the green + next to the crystals opens (the store). Crystals only: money has no + (decision 018). */
+let crystalShortcut: (() => void) | undefined;
+
+export function setCrystalShortcut(open: () => void): void {
+	crystalShortcut = open;
+}
+
+function PlusButton(props: { onClick: () => void }) {
+	return (
+		<textbutton
+			AnchorPoint={new Vector2(1, 0.5)}
+			Position={new UDim2(1, 5, 0.5, 0)}
+			Size={new UDim2(0, MIN_TOUCH, 0, MIN_TOUCH)}
+			BackgroundTransparency={1}
+			Text=""
+			ZIndex={5}
+			Event={{ Activated: props.onClick }}
+		>
+			<textlabel
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={new UDim2(0.5, 0, 0.5, 0)}
+				Size={new UDim2(0, 26, 0, 26)}
+				BackgroundColor3={COLORS.success}
+				Font={Enum.Font.LuckiestGuy}
+				Text="+"
+				TextSize={24}
+				TextColor3={COLORS.white}
+			>
+				<uicorner CornerRadius={RADIUS.small} />
+				<uistroke
+					Color={COLORS.outline}
+					Thickness={STROKE.thick}
+					ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
+				/>
+			</textlabel>
+		</textbutton>
+	);
+}
+
 export function refreshHud(): void {
 	hudVersion.set(hudVersion.get() + 1);
 }
@@ -110,35 +150,19 @@ export function registerHudButton(
 
 const CAPSULE_WIDTH = 180;
 const CAPSULE_HEIGHT = 34;
-const CAPSULE_GAP = 8;
+const CAPSULE_GAP = 7;
 /** Room on the left of a capsule for the badge that sticks out of it. */
 const BADGE_ROOM = 40;
 /** Below Roblox's own top bar buttons (menu, chat), which take the top-left corner. */
 const TOP_LEFT_Y = 60;
 /** Where the stat tiles start: under both capsules. */
-const STATS_Y = TOP_LEFT_Y + 3 * (CAPSULE_HEIGHT + DEPTH.button + CAPSULE_GAP) + 4;
+const STATS_Y = TOP_LEFT_Y + 3 * (CAPSULE_HEIGHT + CAPSULE_GAP) + 6;
 
 function Capsule(props: React.PropsWithChildren<{ order: number; width: number }>) {
 	return (
-		<frame
-			BackgroundTransparency={1}
-			Size={new UDim2(0, props.width, 0, CAPSULE_HEIGHT + DEPTH.button)}
-			LayoutOrder={props.order}
-		>
-			<frame
-				BackgroundColor3={COLORS.outline}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, DEPTH.button)}
-				Size={new UDim2(1, 0, 0, CAPSULE_HEIGHT)}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-			</frame>
-			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={new UDim2(1, 0, 0, CAPSULE_HEIGHT)}>
-				<uicorner CornerRadius={RADIUS.round} />
-				<uistroke Color={COLORS.outline} Thickness={STROKE.thick} />
-				<uigradient Rotation={90} Color={rampSequence(RAMPS.capsule)} />
-				{props.children}
-			</frame>
+		<frame BackgroundTransparency={1} Size={new UDim2(0, props.width, 0, CAPSULE_HEIGHT)} LayoutOrder={props.order}>
+			<SlabFace radius={RADIUS.round} glow={false} />
+			{props.children}
 		</frame>
 	);
 }
@@ -166,6 +190,7 @@ function MoneyCapsule(props: { money: number }) {
 function CrystalCapsule(props: { crystals: number }) {
 	return (
 		<Capsule order={2} width={CAPSULE_WIDTH}>
+			{crystalShortcut !== undefined && <PlusButton onClick={crystalShortcut} />}
 			<CapsuleBadge icon="💎" ramp={RAMPS.gem} size={36} round={true} rotation={4} />
 			<frame
 				AnchorPoint={new Vector2(0, 0.5)}
@@ -208,7 +233,7 @@ function BagCapsule(props: { used: number; capacity: number }) {
 function TopLeft(props: { view: PlayerView }) {
 	return (
 		<frame
-			Position={new UDim2(0, 18, 0, TOP_LEFT_Y)}
+			Position={new UDim2(0, 24, 0, TOP_LEFT_Y)}
 			Size={new UDim2(0, CAPSULE_WIDTH, 0, 0)}
 			AutomaticSize={Enum.AutomaticSize.Y}
 			BackgroundTransparency={1}
@@ -224,21 +249,22 @@ function TopLeft(props: { view: PlayerView }) {
 	);
 }
 
-// ---------------------------------------------------------------- right: dock
+// ---------------------------------------------------------------- left: menu
 
-/**
- * On touch screens Roblox puts the jump button in the bottom-right corner. A dock centred on the right edge reaches into
- * it on a phone in landscape, so there the dock sits higher.
- */
-const PHONE_DOCK_CENTRE = 0.38;
-
-/** Dock buttons per column and the space between them. */
-const DOCK_ROWS = 3;
-const DOCK_GAP = 10;
+/** Dock tiles per row, the space between them, and the smaller tile of a phone. */
+const MENU_COLUMNS = 2;
+const MENU_GAP = 8;
+const PHONE_MENU_SIZE = 54;
+/** On a phone: three columns and at most two rows, so the menu ends above the thumbstick. The rest is in "More". */
+const PHONE_MENU_COLUMNS = 3;
+const PHONE_MENU_TILES = 6;
+/** The small stat tiles sit in a row at the top right, under the goal. */
+const STATS_TOP = 78;
+const TILE_GAP = 8;
 
 /**
  * True while touch is the player's main input. PreferredInput follows the device actually in use; TouchEnabled only
- * says a touch screen exists (a touch laptop has one too), so it would move the dock for keyboard players.
+ * says a touch screen exists (a touch laptop has one too).
  */
 function useTouchFirst(): boolean {
 	const read = () => UserInputService.PreferredInput === Enum.PreferredInput.Touch;
@@ -254,13 +280,12 @@ function labelOf(button: ButtonEntry): string {
 	return typeIs(button.label, "function") ? button.label() : button.label;
 }
 
-/** The secondary buttons as a list of big buttons in a panel. */
-function MorePanel() {
+/** The secondary buttons (and those a phone menu has no room for) as a list of big buttons in a panel. */
+function MorePanel(props: { overflow: ReadonlyArray<ButtonEntry> }) {
 	return (
 		<>
-			{buttons
-				.filter((button) => button.secondary && button.visible())
-				.map((button, index) => (
+			{[...props.overflow, ...buttons.filter((button) => button.secondary && button.visible())].map(
+				(button, index) => (
 					<Button
 						key={`more_${index}`}
 						text={`${button.icon}  ${labelOf(button)}`}
@@ -272,47 +297,41 @@ function MorePanel() {
 						}}
 						order={index}
 					/>
-				))}
+				),
+			)}
 		</>
 	);
 }
 
-function openMore(): void {
-	openPanel({ key: "more", title: t("menu.more"), icon: "⋯", render: () => <MorePanel /> });
+function openMore(overflow: ReadonlyArray<ButtonEntry>): void {
+	openPanel({ key: "more", title: t("menu.more"), icon: "⋯", render: () => <MorePanel overflow={overflow} /> });
 }
 
+/**
+ * The menu of the concept art: square slabs on the left, under the money. Two columns on a computer; a phone gets
+ * three smaller columns and only the first tiles, so the bottom left stays free for the thumb.
+ */
 function Dock() {
 	const touch = useTouchFirst();
 	useStore(hudVersion);
-	return (
-		<frame
-			AnchorPoint={new Vector2(1, 0.5)}
-			Position={new UDim2(1, -18, touch ? PHONE_DOCK_CENTRE : 0.5, 0)}
-			Size={
-				new UDim2(
-					0,
-					MENU_BUTTON_SIZE * 2 + DOCK_GAP,
-					0,
-					DOCK_ROWS * (MENU_BUTTON_SIZE + DEPTH.button + DOCK_GAP),
-				)
-			}
-			BackgroundTransparency={1}
-		>
-			{/* Two columns: with the base, quests and store the single column no longer fits a phone in landscape. */}
-			<uigridlayout
-				CellSize={new UDim2(0, MENU_BUTTON_SIZE, 0, MENU_BUTTON_SIZE + DEPTH.button)}
-				CellPadding={new UDim2(0, DOCK_GAP, 0, DOCK_GAP)}
-				FillDirection={Enum.FillDirection.Vertical}
-				FillDirectionMaxCells={DOCK_ROWS}
-				HorizontalAlignment={Enum.HorizontalAlignment.Right}
-				VerticalAlignment={Enum.VerticalAlignment.Center}
-				StartCorner={Enum.StartCorner.TopRight}
-				SortOrder={Enum.SortOrder.LayoutOrder}
-			/>
-			{buttons
-				.filter((button) => !button.secondary && button.visible())
-				.map((button, index) => (
-					<MenuButton
+	const size = touch ? PHONE_MENU_SIZE : MENU_BUTTON_SIZE;
+	const columns = touch ? PHONE_MENU_COLUMNS : MENU_COLUMNS;
+	const primary = buttons.filter((button) => !button.secondary && button.visible());
+	const hasSecondary = buttons.some((button) => button.secondary);
+	// One tile is "More" whenever something lives there.
+	const room = touch && (hasSecondary || primary.size() > PHONE_MENU_TILES) ? PHONE_MENU_TILES - 1 : primary.size();
+	const shown = primary.filter((_, index) => index < room);
+	const overflow = primary.filter((_, index) => index >= room);
+	if (!touch) {
+		return (
+			<frame
+				Position={new UDim2(0, 18, 0, STATS_Y)}
+				Size={new UDim2(0, MENU_PILL_WIDTH, 1, -(STATS_Y + 8))}
+				BackgroundTransparency={1}
+			>
+				<uilistlayout Padding={new UDim(0, 6)} SortOrder={Enum.SortOrder.LayoutOrder} />
+				{primary.map((button, index) => (
+					<MenuPill
 						key={`menu_${index}`}
 						icon={button.icon}
 						label={labelOf(button)}
@@ -321,18 +340,53 @@ function Dock() {
 						order={index}
 					/>
 				))}
-			{buttons.some((button) => button.secondary) && (
-				<MenuButton icon="⋯" label={t("menu.more")} onClick={openMore} variant="slate" order={99} />
+				{hasSecondary && (
+					<MenuPill icon="⋯" label={t("menu.more")} onClick={() => openMore([])} variant="slate" order={99} />
+				)}
+			</frame>
+		);
+	}
+	return (
+		<frame
+			Position={new UDim2(0, 18, 0, STATS_Y)}
+			Size={new UDim2(0, size * columns + MENU_GAP * (columns - 1), 1, -(STATS_Y + 8))}
+			BackgroundTransparency={1}
+		>
+			<uigridlayout
+				CellSize={new UDim2(0, size, 0, size)}
+				CellPadding={new UDim2(0, MENU_GAP, 0, MENU_GAP)}
+				FillDirection={Enum.FillDirection.Horizontal}
+				FillDirectionMaxCells={columns}
+				SortOrder={Enum.SortOrder.LayoutOrder}
+			/>
+			{shown.map((button, index) => (
+				<MenuButton
+					key={`menu_${index}`}
+					icon={button.icon}
+					label={labelOf(button)}
+					onClick={button.onClick}
+					variant={button.variant}
+					size={size}
+					order={index}
+				/>
+			))}
+			{(hasSecondary || overflow.size() > 0) && (
+				<MenuButton
+					icon="⋯"
+					label={t("menu.more")}
+					onClick={() => openMore(overflow)}
+					variant="slate"
+					size={size}
+					order={99}
+				/>
 			)}
 		</frame>
 	);
 }
 
-// ---------------------------------------------------------------- left: stat tiles
+// ---------------------------------------------------------------- top right: small stat tiles
 
-const TILE_GAP = 12;
-
-function StatGrid(props: { view: PlayerView }) {
+function StatRow(props: { view: PlayerView }) {
 	const tiles: React.Element[] = [];
 	stats.forEach((entry, index) => {
 		const stat = entry.render(props.view);
@@ -351,18 +405,16 @@ function StatGrid(props: { view: PlayerView }) {
 	});
 	return (
 		<frame
-			Position={new UDim2(0, 18, 0, STATS_Y)}
-			Size={new UDim2(0, STAT_TILE_SIZE * 2 + TILE_GAP, 1, -(STATS_Y + 12))}
+			AnchorPoint={new Vector2(1, 0)}
+			Position={new UDim2(1, -18, 0, STATS_TOP)}
+			Size={new UDim2(0, 360, 0, STAT_TILE_SIZE)}
 			BackgroundTransparency={1}
+			ZIndex={4}
 		>
-			{/* One column under the capsules. The frame spans the rest of the screen height, so the grid fills it top to
-			    bottom and starts a second column by itself only when a short screen (a phone in landscape) has no
-			    room for all tiles. */}
-			<uigridlayout
-				CellSize={new UDim2(0, STAT_TILE_SIZE, 0, STAT_TILE_SIZE + DEPTH.button)}
-				CellPadding={new UDim2(0, TILE_GAP, 0, 8)}
-				FillDirection={Enum.FillDirection.Vertical}
-				VerticalAlignment={Enum.VerticalAlignment.Top}
+			<uilistlayout
+				FillDirection={Enum.FillDirection.Horizontal}
+				HorizontalAlignment={Enum.HorizontalAlignment.Right}
+				Padding={new UDim(0, TILE_GAP)}
 				SortOrder={Enum.SortOrder.LayoutOrder}
 			/>
 			{tiles}
@@ -380,7 +432,7 @@ export function Hud() {
 	return (
 		<>
 			<TopLeft view={view} />
-			<StatGrid view={view} />
+			<StatRow view={view} />
 			<Dock />
 		</>
 	);

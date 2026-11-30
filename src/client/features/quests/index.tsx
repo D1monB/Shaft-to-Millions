@@ -12,6 +12,6 @@ export function startQuestsController(): void {
 		() => t("menu.quests"),
 		() => openPanel({ key: "quests", title: t("quests.title"), icon: "📜", render: () => <QuestsPanel /> }),
 		8,
-		"primary",
+		"orange",
 	);
 }

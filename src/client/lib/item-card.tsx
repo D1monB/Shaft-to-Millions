@@ -6,7 +6,7 @@ import { nameKeys } from "shared/features/i18n";
 import { t } from "./i18n";
 import { KIND_ICONS, RARITY_LIGHT, RARITY_RAMPS, effectText } from "./item-display";
 import { ModelIcon, petTemplate } from "./model-icon";
-import { COLORS, FONTS, RADIUS, Ramp, STROKE, Sunburst, TEXT_SIZES, rampSequence } from "./ui-kit";
+import { COLORS, FONTS, Glyph, RADIUS, Ramp, STROKE, Sunburst, TEXT_SIZES, rampSequence } from "./ui-kit";
 
 /** Height of the card without a footer. */
 export const ITEM_CARD_HEIGHT = 170;
@@ -92,25 +92,23 @@ function Content(props: RarityCardProps) {
 				<ModelIcon
 					template={props.model}
 					anchor={new Vector2(0.5, 0)}
-					position={new UDim2(0.5, 0, 0, 18)}
-					size={new UDim2(0, 64, 0, 56)}
+					position={new UDim2(0.5, 0, 0, 30)}
+					size={new UDim2(0, 92, 0, 66)}
 					zIndex={3}
 				/>
 			) : (
-				<textlabel
-					AnchorPoint={new Vector2(0.5, 0)}
-					BackgroundTransparency={1}
-					Position={new UDim2(0.5, 0, 0, 22)}
-					Size={new UDim2(0, 70, 0, 50)}
-					Text={props.icon}
-					TextSize={40}
-					ZIndex={3}
+				<Glyph
+					icon={props.icon}
+					position={new UDim2(0.5, -36, 0, 30)}
+					size={new UDim2(0, 72, 0, 66)}
+					textSize={52}
+					zIndex={3}
 				/>
 			)}
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 6, 0, 74)}
-				Size={new UDim2(1, -12, 0, 22)}
+				Position={new UDim2(0, 6, 0, 6)}
+				Size={new UDim2(1, -12, 0, 24)}
 				Font={FONTS.display}
 				Text={props.name}
 				TextColor3={COLORS.white}
@@ -121,8 +119,19 @@ function Content(props: RarityCardProps) {
 				<uistroke Color={COLORS.outline} Thickness={2} />
 			</textlabel>
 			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={new UDim2(0.5, 0, 0, 63)}
+				Size={new UDim2(0, 78, 0, 78)}
+				BackgroundColor3={props.light}
+				BackgroundTransparency={0.78}
+				BorderSizePixel={0}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={RADIUS.round} />
+			</frame>
+			<frame
 				AnchorPoint={new Vector2(0.5, 0)}
-				Position={new UDim2(0.5, 0, 0, 99)}
+				Position={new UDim2(0.5, 0, 0, 100)}
 				Size={new UDim2(0, 0, 0, 20)}
 				AutomaticSize={Enum.AutomaticSize.X}
 				BackgroundColor3={COLORS.outline}
@@ -190,13 +199,17 @@ function Content(props: RarityCardProps) {
 /** The rarity colour as a glow over the top of the dark card, fading out toward the middle. */
 function RarityGlow(props: { ramp: Ramp }) {
 	return (
-		<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={new UDim2(1, 0, 0.62, 0)} ZIndex={1}>
+		<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)} ZIndex={1}>
 			<uicorner CornerRadius={RADIUS.large} />
 			<uigradient
 				Rotation={90}
 				Color={rampSequence(props.ramp)}
 				Transparency={
-					new NumberSequence([new NumberSequenceKeypoint(0, 0.15), new NumberSequenceKeypoint(1, 1)])
+					new NumberSequence([
+						new NumberSequenceKeypoint(0, 0.3),
+						new NumberSequenceKeypoint(0.55, 0.6),
+						new NumberSequenceKeypoint(1, 0.85),
+					])
 				}
 			/>
 		</frame>
@@ -240,8 +253,8 @@ export function RarityCard(props: RarityCardProps) {
 				<uicorner CornerRadius={RADIUS.large} />
 				<uistroke
 					Color={props.highlighted === true ? COLORS.success : props.light}
-					Thickness={props.highlighted === true ? STROKE.heavy + 0.5 : STROKE.thin}
-					Transparency={props.highlighted === true ? 0 : 0.25}
+					Thickness={props.highlighted === true ? STROKE.heavy + 0.5 : 2.5}
+					Transparency={0}
 				/>
 			</frame>
 		</frame>

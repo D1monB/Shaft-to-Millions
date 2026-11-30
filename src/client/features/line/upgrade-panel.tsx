@@ -1,7 +1,8 @@
 // The upgrade panel of one bought machine: four cards (speed, double output, quality, queue) and the conveyor. The button only sends
 // the intent; the server checks the owner, the distance and the price.
 import React from "@rbxts/react";
-import { BELT_TRACKS, BeltTrack, LINE_MACHINES } from "shared/config/line";
+import { ART } from "shared/config/icons";
+import { BELT_TRACKS, BeltTrack, LINE_MACHINES, LineUpgradeTrack } from "shared/config/line";
 import { formatPercent } from "shared/lib/format";
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
@@ -20,63 +21,70 @@ import {
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { BuyButton, Card, CardStrip, Label, StripSlot, TEXT_SIZES } from "client/lib/ui-kit";
+import {
+	ArtTile,
+	BUTTON_RAMPS,
+	BuyButton,
+	Button,
+	COLORS,
+	CardStrip,
+	FONTS,
+	Label,
+	RowCard,
+	StripSlot,
+	TEXT_SIZES,
+} from "client/lib/ui-kit";
 
-const CARD_WIDTH = 182;
-const CARD_HEIGHT = 224;
-/** Room for a two-line hint at the small text size. */
-const HINT_HEIGHT = 40;
+const ACTION_WIDTH = 168;
 
-function TrackCard(props: { index: number; row: UpgradeRow; money: number }) {
+const TRACK_ART: { readonly [K in LineUpgradeTrack]: string } = {
+	speed: ART.speed,
+	duplicate: ART.coinStack,
+	quality: ART.stars,
+	capacity: ART.box,
+};
+
+const BELT_ART: { readonly [K in BeltTrack]: string } = {
+	speed: ART.energy,
+	capacity: ART.crate,
+	polish: ART.star,
+};
+
+function MaxedButton() {
+	return <Button text={t("line.maxed")} variant="slate" disabled={true} onClick={() => {}} />;
+}
+
+function TrackRow(props: { index: number; row: UpgradeRow; money: number; order: number }) {
 	const row = props.row;
 	const next_ = row.upgrade;
 	const current = formatUpgradeValue(row.track, row.value);
+	const change = next_ !== undefined ? `${current} → ${formatUpgradeValue(row.track, next_.value)}` : current;
 	return (
-		<Card gap={6}>
-			<Label
-				text={t(`line.track.${row.track}` as StringKey)}
-				display={true}
-				size={TEXT_SIZES.body}
-				align="center"
-				order={1}
-			/>
-			<Label
-				text={t("line.level", { level: row.level, max: row.maxLevel })}
-				tone="muted"
-				size={TEXT_SIZES.small}
-				align="center"
-				order={2}
-			/>
-			<Label
-				text={next_ !== undefined ? `${current} → ${formatUpgradeValue(row.track, next_.value)}` : current}
-				tone="gold"
-				display={true}
-				size={TEXT_SIZES.large}
-				align="center"
-				order={3}
-			/>
-			{/* Always two lines tall, so every card is the same height and the buttons line up (feedback 2026-11-26). */}
-			<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, HINT_HEIGHT)} LayoutOrder={4}>
-				<Label
-					text={t(`line.track.${row.track}.hint` as StringKey)}
-					tone="muted"
-					size={TEXT_SIZES.small}
-					align="center"
-				/>
-			</frame>
-			{next_ !== undefined ? (
-				<BuyButton
-					price={next_.price}
-					money={props.money}
-					verb={t("line.upgrade")}
-					onClick={() => sendToServer(UPGRADE_LINE_MACHINE_REMOTE, props.index, row.track)}
-					textSize={TEXT_SIZES.small}
-					order={5}
-				/>
-			) : (
-				<Label text={t("line.maxed")} tone="success" display={true} align="center" order={5} />
-			)}
-		</Card>
+		<RowCard
+			icon={TRACK_ART[row.track]}
+			title={`${t(`line.track.${row.track}` as StringKey)}   ${change}`}
+			subtitle={t(`line.track.${row.track}.hint` as StringKey)}
+			progress={{
+				share: row.maxLevel > 0 ? row.level / row.maxLevel : 0,
+				text: t("line.level", { level: row.level, max: row.maxLevel }),
+			}}
+			action={
+				next_ !== undefined ? (
+					<BuyButton
+						price={next_.price}
+						money={props.money}
+						verb={t("line.upgrade")}
+						variant="primary"
+						textSize={TEXT_SIZES.small}
+						onClick={() => sendToServer(UPGRADE_LINE_MACHINE_REMOTE, props.index, row.track)}
+					/>
+				) : (
+					<MaxedButton />
+				)
+			}
+			actionWidth={ACTION_WIDTH}
+			order={props.order}
+		/>
 	);
 }
 
@@ -88,60 +96,78 @@ function beltValue(track: BeltTrack, value: number): string {
 	return track === "polish" ? `+${formatPercent(value)}` : `×${value}`;
 }
 
-/** One belt track (decision 069); the speed card also sits in every machine's panel. */
-function BeltCard(props: { track: BeltTrack; line: LineState; money: number }) {
+/** One belt track (decision 069); the speed row also sits in every machine panel. */
+function BeltRow(props: { track: BeltTrack; line: LineState; money: number; order: number }) {
 	const now = beltTrackNow(props.line, props.track);
 	const step = nextBeltLevel(props.line, props.track);
 	const key = props.track === "speed" ? "belt" : props.track === "capacity" ? "silo" : "polish";
+	const max = beltTrackLevels(props.track).size();
+	const change =
+		step !== undefined
+			? `${beltValue(props.track, now.value)} → ${beltValue(props.track, step.value)}`
+			: beltValue(props.track, now.value);
 	return (
-		<Card gap={6}>
-			<Label
-				text={t(`line.track.${key}` as StringKey)}
-				display={true}
-				size={TEXT_SIZES.body}
-				align="center"
-				order={1}
-			/>
-			<Label
-				text={t("line.level", { level: now.level, max: beltTrackLevels(props.track).size() })}
-				tone="muted"
-				size={TEXT_SIZES.small}
-				align="center"
-				order={2}
-			/>
-			<Label
-				text={
-					step !== undefined
-						? `${beltValue(props.track, now.value)} → ${beltValue(props.track, step.value)}`
-						: beltValue(props.track, now.value)
-				}
-				tone="gold"
-				display={true}
-				size={TEXT_SIZES.large}
-				align="center"
-				order={3}
-			/>
-			<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, HINT_HEIGHT)} LayoutOrder={4}>
-				<Label
-					text={t(`line.track.${key}.hint` as StringKey)}
-					tone="muted"
-					size={TEXT_SIZES.small}
-					align="center"
-				/>
-			</frame>
-			{step !== undefined ? (
-				<BuyButton
-					price={step.price}
-					money={props.money}
-					verb={t("line.upgrade")}
-					onClick={() => sendToServer(UPGRADE_BELT_REMOTE, props.track)}
-					textSize={TEXT_SIZES.small}
-					order={5}
-				/>
-			) : (
-				<Label text={t("line.maxed")} tone="success" display={true} align="center" order={5} />
-			)}
-		</Card>
+		<RowCard
+			icon={BELT_ART[props.track]}
+			title={`${t(`line.track.${key}` as StringKey)}   ${change}`}
+			subtitle={t(`line.track.${key}.hint` as StringKey)}
+			progress={{
+				share: max > 0 ? now.level / max : 0,
+				text: t("line.level", { level: now.level, max }),
+			}}
+			action={
+				step !== undefined ? (
+					<BuyButton
+						price={step.price}
+						money={props.money}
+						verb={t("line.upgrade")}
+						variant="primary"
+						textSize={TEXT_SIZES.small}
+						onClick={() => sendToServer(UPGRADE_BELT_REMOTE, props.track)}
+					/>
+				) : (
+					<MaxedButton />
+				)
+			}
+			actionWidth={ACTION_WIDTH}
+			order={props.order}
+		/>
+	);
+}
+
+const MACHINE_TILE = 66;
+
+/** The factory as a chain of numbered machine tiles; the ones not built yet carry a lock. */
+function MachineChain(props: { line: LineState; order: number }) {
+	return (
+		<CardStrip cardWidth={MACHINE_TILE} cardHeight={MACHINE_TILE} order={props.order}>
+			{LINE_MACHINES.map((def, index) => {
+				const built = props.line.machines[index] !== undefined;
+				return (
+					<StripSlot key={def.id} width={MACHINE_TILE} height={MACHINE_TILE} order={index}>
+						<ArtTile
+							icon={built ? "🏭" : "🔒"}
+							ramp={built ? BUTTON_RAMPS.crystal : BUTTON_RAMPS.slate}
+							size={UDim2.fromScale(1, 1)}
+						/>
+						<textlabel
+							AnchorPoint={new Vector2(1, 1)}
+							BackgroundTransparency={1}
+							Position={new UDim2(1, -4, 1, -2)}
+							Size={new UDim2(1, -8, 0, 18)}
+							Font={FONTS.number}
+							Text={tostring(index + 1)}
+							TextColor3={COLORS.white}
+							TextSize={17}
+							TextXAlignment={Enum.TextXAlignment.Right}
+							ZIndex={4}
+						>
+							<uistroke Color={COLORS.outline} Thickness={2} />
+						</textlabel>
+					</StripSlot>
+				);
+			})}
+		</CardStrip>
 	);
 }
 
@@ -153,17 +179,14 @@ export function BeltPanel() {
 	}
 	return (
 		<>
+			<MachineChain line={view.line} order={1} />
 			<Label
 				text={t("line.inSilo", { count: view.line.intake.size(), max: hopperCapacity(view.line) })}
-				order={1}
+				order={2}
 			/>
-			<CardStrip cardWidth={CARD_WIDTH} cardHeight={CARD_HEIGHT} order={2}>
-				{BELT_TRACKS.map((track, order) => (
-					<StripSlot key={track} width={CARD_WIDTH} height={CARD_HEIGHT} order={order}>
-						<BeltCard track={track} line={view.line} money={view.money} />
-					</StripSlot>
-				))}
-			</CardStrip>
+			{BELT_TRACKS.map((track, index) => (
+				<BeltRow key={track} track={track} line={view.line} money={view.money} order={3 + index} />
+			))}
 		</>
 	);
 }
@@ -179,16 +202,10 @@ export function UpgradePanel(props: { index: number }) {
 		<>
 			<Label text={t("line.makes", { name: t(nameKeys.machineOutput(def.id)) })} display={true} order={1} />
 			<Label text={t("line.inQueue", { count: machine.queue.size() })} tone="muted" order={2} />
-			<CardStrip cardWidth={CARD_WIDTH} cardHeight={CARD_HEIGHT} order={3}>
-				{upgradeRows(view.line, props.index).map((row, order) => (
-					<StripSlot key={row.track} width={CARD_WIDTH} height={CARD_HEIGHT} order={order}>
-						<TrackCard index={props.index} row={row} money={view.money} />
-					</StripSlot>
-				))}
-				<StripSlot key="belt" width={CARD_WIDTH} height={CARD_HEIGHT} order={10}>
-					<BeltCard track="speed" line={view.line} money={view.money} />
-				</StripSlot>
-			</CardStrip>
+			{upgradeRows(view.line, props.index).map((row, index) => (
+				<TrackRow key={row.track} index={props.index} row={row} money={view.money} order={3 + index} />
+			))}
+			<BeltRow key="belt" track="speed" line={view.line} money={view.money} order={20} />
 		</>
 	);
 }

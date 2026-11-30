@@ -28,7 +28,7 @@ export function CurrencyLabel(props: CurrencyLabelProps) {
 		<textlabel
 			BackgroundTransparency={1}
 			Size={new UDim2(1, 0, 0, (props.size ?? TEXT_SIZES.large) + 6)}
-			Font={FONTS.display}
+			Font={FONTS.number}
 			Text={shown.map((value) => {
 				const whole = math.floor(value + 0.5);
 				return props.plain === true ? formatCompact(whole) : formatMoney(whole);

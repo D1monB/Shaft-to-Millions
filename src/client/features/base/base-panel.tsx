@@ -3,6 +3,7 @@
 import React from "@rbxts/react";
 import { BUILDINGS, BUILDING_IDS, BuildingId, MAIN_BUILDING } from "shared/config/base";
 import { StringKey } from "shared/config/i18n";
+import { ART } from "shared/config/icons";
 import {
 	BaseState,
 	HIRE_BUILDER_REMOTE,
@@ -24,16 +25,7 @@ import { useView } from "client/features/profile";
 import { useServerClock } from "client/lib/hooks";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { BuyButton, Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
-
-export const BUILDING_ICONS: { readonly [K in BuildingId]: string } = {
-	office: "🏛",
-	market: "🏪",
-	warehouse: "📦",
-	workshop: "🔧",
-	lab: "🧪",
-	hut: "⛏",
-};
+import { BuyButton, Button, COLORS, Card, Label, RowCard, TEXT_SIZES } from "client/lib/ui-kit";
 
 /** The building's bonus at `level` as the player reads it. */
 function bonusText(id: BuildingId, level: number): string {
@@ -48,74 +40,88 @@ function bonusText(id: BuildingId, level: number): string {
 	return t(key, { value: formatPercent(amount) });
 }
 
-function BuildingCard(props: { id: BuildingId; view: PlayerView; now: number; order: number }) {
+const BUILDING_ART: { readonly [K in BuildingId]: string } = {
+	office: ART.house,
+	market: ART.shop,
+	warehouse: ART.crate,
+	workshop: ART.upgrade,
+	lab: ART.potionGreen,
+	hut: "⛏️",
+};
+
+/** The right side of a building row: skip the timer, buy the next level, or why it cannot be built yet. */
+function buildingAction(id: BuildingId, view: PlayerView, left: number): React.Element {
+	const state: BaseState = view.base;
+	const upcoming = nextBuildingLevel(state, id);
+	if (jobOf(state, id) !== undefined) {
+		return (
+			<Button
+				text={t("base.skip", { count: skipCost(left) })}
+				variant="crystal"
+				disabled={view.crystals < skipCost(left)}
+				textSize={TEXT_SIZES.small}
+				onClick={() => sendToServer(SKIP_BUILD_REMOTE, id)}
+			/>
+		);
+	}
+	if (upcoming === undefined) {
+		return <Button text={t("line.maxed")} variant="slate" disabled={true} onClick={() => {}} />;
+	}
+	const office = officeNeeded(id, upcoming.level);
+	if (levelOf(state, MAIN_BUILDING) < office) {
+		return (
+			<Button
+				text={t("base.needOffice", { level: office })}
+				variant="slate"
+				disabled={true}
+				textSize={TEXT_SIZES.small}
+				onClick={() => {}}
+			/>
+		);
+	}
+	return (
+		<BuyButton
+			price={upcoming.price}
+			money={view.money}
+			verb={levelOf(state, id) === 0 ? t("common.build") : t("line.upgrade")}
+			variant="primary"
+			textSize={TEXT_SIZES.small}
+			onClick={() => sendToServer(START_BUILD_REMOTE, id)}
+		/>
+	);
+}
+
+function BuildingRow(props: { id: BuildingId; view: PlayerView; now: number; order: number }) {
 	const state: BaseState = props.view.base;
 	const id = props.id;
 	const level = levelOf(state, id);
 	const max = BUILDINGS[id].levels.size();
 	const job = jobOf(state, id);
 	const upcoming = nextBuildingLevel(state, id);
-	const office = upcoming !== undefined ? officeNeeded(id, upcoming.level) : 0;
-	const locked = levelOf(state, MAIN_BUILDING) < office;
 	const left = secondsLeft(state, id, props.now);
 	const total = job !== undefined && upcoming !== undefined ? upcoming.seconds : 0;
+	const bonus =
+		upcoming !== undefined ? `${bonusText(id, level)}  →  ${bonusText(id, upcoming.level)}` : bonusText(id, level);
+	// Building takes time: the row says how long before the player pays.
+	const detail =
+		job === undefined && upcoming !== undefined
+			? `${bonus}  ·  ${t("base.time", { time: formatDuration(upcoming.seconds) })}`
+			: bonus;
 	return (
-		<Card order={props.order} gap={5} accent={job !== undefined ? COLORS.gold : undefined}>
-			<Label
-				text={`${BUILDING_ICONS[id]}  ${t(nameKeys.building(id))}   ${level}/${max}`}
-				display={true}
-				size={TEXT_SIZES.large}
-				order={1}
-			/>
-			<Label
-				text={
-					upcoming !== undefined
-						? `${bonusText(id, level)}  →  ${bonusText(id, upcoming.level)}`
-						: bonusText(id, level)
-				}
-				tone="success"
-				size={TEXT_SIZES.small}
-				order={2}
-			/>
-			{job !== undefined ? (
-				<>
-					<ProgressBar
-						progress={total > 0 ? 1 - left / total : 0}
-						text={`🏗 ${formatDuration(left)}`}
-						height={22}
-						order={3}
-					/>
-					<Button
-						text={t("base.skip", { count: skipCost(left) })}
-						variant="primary"
-						disabled={props.view.crystals < skipCost(left)}
-						height={42}
-						onClick={() => sendToServer(SKIP_BUILD_REMOTE, id)}
-						order={4}
-					/>
-				</>
-			) : upcoming === undefined ? (
-				<Label text={t("line.maxed")} tone="success" display={true} order={3} />
-			) : locked ? (
-				<Label text={t("base.needOffice", { level: office })} tone="danger" order={3} />
-			) : (
-				<>
-					<Label
-						text={t("base.time", { time: formatDuration(upcoming.seconds) })}
-						tone="muted"
-						size={TEXT_SIZES.small}
-						order={3}
-					/>
-					<BuyButton
-						price={upcoming.price}
-						money={props.view.money}
-						verb={level === 0 ? t("common.build") : t("line.upgrade")}
-						onClick={() => sendToServer(START_BUILD_REMOTE, id)}
-						order={4}
-					/>
-				</>
-			)}
-		</Card>
+		<RowCard
+			icon={BUILDING_ART[id]}
+			title={t(nameKeys.building(id))}
+			subtitle={detail}
+			progress={
+				job !== undefined
+					? { share: total > 0 ? 1 - left / total : 0, text: `🏗 ${formatDuration(left)}` }
+					: { share: max > 0 ? level / max : 0, text: t("line.level", { level, max }) }
+			}
+			action={buildingAction(id, props.view, left)}
+			actionWidth={168}
+			accent={job !== undefined ? COLORS.gold : undefined}
+			order={props.order}
+		/>
 	);
 }
 
@@ -154,7 +160,7 @@ export function BasePanel() {
 		<>
 			<Builders view={view} />
 			{BUILDING_IDS.map((id, index) => (
-				<BuildingCard key={id} id={id} view={view} now={now} order={2 + index} />
+				<BuildingRow key={id} id={id} view={view} now={now} order={2 + index} />
 			))}
 		</>
 	);

@@ -17,7 +17,7 @@ export interface TabsProps {
 	readonly order?: number;
 }
 
-/** A row of equal-width tab buttons: the selected one is gold, the others are planks. */
+/** A row of equal-width tab buttons: the selected one is purple, the others are dark. */
 export function Tabs(props: TabsProps) {
 	const count = props.items.size();
 	return (
@@ -39,7 +39,7 @@ export function Tabs(props: TabsProps) {
 				<Button
 					key={item.key}
 					text={item.count !== undefined ? `${item.label} · ${item.count}` : item.label}
-					variant={item.key === props.selected ? "primary" : "secondary"}
+					variant={item.key === props.selected ? "crystal" : "slate"}
 					onClick={() => props.onSelect(item.key)}
 					width={rowItemWidth(count)}
 					textSize={TEXT_SIZES.small + 2}

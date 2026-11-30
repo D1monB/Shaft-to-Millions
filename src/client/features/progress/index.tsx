@@ -14,6 +14,7 @@ import { openPanel } from "client/lib/panels";
 import { isGuideOn, setGuide, startGuideArrow } from "./guide";
 import { startOverheadTitles } from "./overhead-titles";
 import { CalendarPanel, RebirthPanel, TitlesPanel } from "./panels";
+import { ProfilePanel } from "./profile-panel";
 
 export { GuideCard } from "./guide";
 
@@ -62,6 +63,7 @@ export function startProgressController(): void {
 		true,
 	);
 	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
+	panelButton("👤", "profile", "menu.profile", 1, () => <ProfilePanel />);
 	panelButton("🏅", "titles", "menu.titles", 12, () => <TitlesPanel />);
 	panelButton("🌟", "rebirth", "menu.rebirth", 13, () => <RebirthPanel />);
 	registerHudButton("👥", () => t("menu.invite"), invite, 14, "success", true);
