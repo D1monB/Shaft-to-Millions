@@ -1,9 +1,8 @@
 // Pieces of the developer's panel mockup (docs/concept/ui-panels.png): the shop's category list, the inventory's item
 // slot, the quest-style row and the art tile they all share. No game logic: features pass texts, icons and callbacks.
-import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Glyph } from "./glyph";
-import { BUTTON_RAMPS, COLORS, FONTS, RADIUS, RAMPS, Ramp, SPRINGS, STROKE, TEXT_SIZES, rampSequence } from "./theme";
+import { BUTTON_RAMPS, COLORS, FONTS, RADIUS, RAMPS, Ramp, STROKE, TEXT_SIZES, rampSequence } from "./theme";
 
 export interface ArtTileProps {
 	/** Emoji or "rbxassetid://..." image. */
