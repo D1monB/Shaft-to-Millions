@@ -72,7 +72,9 @@ class AdminTests {
 		}
 		Assert.false(isAllowed("dev", DEV, reset));
 		Assert.true(isAllowed("owner", OWNER_USER_ID, reset));
-		Assert.true(isAllowed("dev", DEV, take));
+		// Taking a balance away is the owner's alone (decision 072).
+		Assert.false(isAllowed("dev", DEV, take));
+		Assert.true(isAllowed("owner", OWNER_USER_ID, take));
 		Assert.false(isAllowed(undefined, GUEST, take));
 		for (const amount of [0, -500, 0 / 0, math.huge]) {
 			Assert.equal(parseAdminRequest(["takeMoney", GUEST, amount]), undefined);
