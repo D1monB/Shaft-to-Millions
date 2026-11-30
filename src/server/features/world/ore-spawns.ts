@@ -6,6 +6,7 @@
 // the server runs, the place file is never changed.
 import { CollectionService, Players, ServerStorage, Workspace } from "@rbxts/services";
 import { CLUSTER_EVERY_SECONDS, EVENT_BLOCK_LIFETIME_SECONDS } from "shared/config/events";
+import { GUIDE_SPOTS } from "shared/features/progress";
 import { getLoadedPlayers, getProfileData } from "server/features/profile";
 import { ATTRIBUTES, ORE_SPAWNS, PLOTS, PLOT_ATTRIBUTES, TAGS, TREASURE } from "shared/config/map-contract";
 import { ORES, OreId } from "shared/config/ores";
@@ -225,6 +226,10 @@ function shuffle(layer: Layer, parent: Instance): void {
 		layer.blocks.delete(from);
 		const to = targets[index];
 		layer.blocks.set(to, makeBlock(to, parent));
+		// Spread over frames: moving a quarter of all blocks at once stuttered (decision 071).
+		if (index % 2 === 1) {
+			task.wait();
+		}
 	});
 }
 
@@ -488,6 +493,13 @@ export function spawnMapOre(): number {
 		}
 	}
 	folder.Parent = Workspace;
+	// Where each layer's ore is, for the guide arrow: far blocks are streamed out on clients.
+	for (const layer of layers) {
+		const first = layer.points[0];
+		if (first !== undefined) {
+			Workspace.SetAttribute(`${GUIDE_SPOTS.layer}${layer.tier}`, first.spawn.Position);
+		}
+	}
 	task.spawn(() => {
 		for (;;) {
 			task.wait(CLUSTER_EVERY_SECONDS);

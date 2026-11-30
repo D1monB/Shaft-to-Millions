@@ -1,91 +1,101 @@
-// The newcomer guide (decision 070): a small card at the top saying what to do next, and a glowing arrow in the world
-// leading there. The ✕ closes it for good (saved on the server). Looks only; nothing here moves value.
+// The whole-game guide (decisions 070, 071): a card at the top saying what to do now and a glowing arrow in the world
+// leading there. ✕ switches it off; More -> Guide switches it on again (saved). Looks only; nothing moves value.
+// Far places are streamed out on this client, so the server publishes their positions as attributes.
 import React, { useEffect, useState } from "@rbxts/react";
 import { CollectionService, Players, RunService, Workspace } from "@rbxts/services";
-import { ATTRIBUTES, PLOT_ATTRIBUTES, PLOTS, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
 import { ORES, isOreId } from "shared/config/ores";
 import { StringKey } from "shared/config/i18n";
+import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
-import {
-	CLOSE_GUIDE_REMOTE,
-	TUTORIAL_ORE,
-	TutorialStep,
-	tutorialStatsOf,
-	tutorialStep,
-} from "shared/features/progress";
+import { GUIDE_SPOTS, GuideStep, SET_GUIDE_REMOTE, canClaimCalendar, guideStep } from "shared/features/progress";
+import { dayOf } from "shared/features/quests";
+import { formatMoney } from "shared/lib/format";
 import { getView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { COLORS, FONTS, RADIUS, STROKE, TEXT_SIZES } from "client/lib/ui-kit";
 
-const UPDATE_SECONDS = 0.5;
+const UPDATE_SECONDS = 0.4;
+/** Closer than this the arrow hides: the player has arrived. */
+const ARRIVED = 9;
 
-function ownPlot(): Model | undefined {
-	const plots = Workspace.FindFirstChild(PLOTS.MapFolder)?.FindFirstChild(PLOTS.PlotsFolder);
-	return plots
-		?.GetChildren()
-		.find(
-			(plot): plot is Model =>
-				plot.IsA("Model") && plot.GetAttribute(PLOT_ATTRIBUTES.Owner) === Players.LocalPlayer.UserId,
-		);
+/** Set right away on a tap, so the card does not wait for the server's answer. */
+let localChoice: boolean | undefined;
+
+export function isGuideOn(view: PlayerView): boolean {
+	return localChoice ?? !view.guideClosed;
 }
 
-export function currentStep(view: PlayerView): TutorialStep | undefined {
-	return view.guideClosed ? undefined : tutorialStep(tutorialStatsOf(view, ownPlot() !== undefined));
+export function setGuide(on: boolean): void {
+	localChoice = on;
+	sendToServer(SET_GUIDE_REMOTE, on);
 }
 
-function positionOf(instance: Instance): Vector3 | undefined {
-	if (instance.IsA("BasePart")) {
-		return instance.Position;
+function currentStep(view: PlayerView): GuideStep | undefined {
+	if (!isGuideOn(view)) {
+		return undefined;
 	}
-	return instance.IsA("Model") ? instance.GetPivot().Position : undefined;
+	const hasPlot = Players.LocalPlayer.GetAttribute(GUIDE_SPOTS.plot) !== undefined;
+	return guideStep(view, hasPlot, canClaimCalendar(view.calendar, dayOf(os.time())));
 }
 
-function nearest(from: Vector3, instances: ReadonlyArray<Instance>): Vector3 | undefined {
+function spot(holder: Instance, name: string): Vector3 | undefined {
+	const value = holder.GetAttribute(name);
+	return typeIs(value, "Vector3") ? value : undefined;
+}
+
+/** The nearest ore block of a layer on this client, else the server's spot for that layer. */
+function oreSpot(layer: number, from: Vector3): Vector3 | undefined {
 	let best: Vector3 | undefined;
-	let distance = math.huge;
-	for (const instance of instances) {
-		const position = instance.IsDescendantOf(Workspace) ? positionOf(instance) : undefined;
-		if (position !== undefined && position.sub(from).Magnitude < distance) {
+	for (const node of CollectionService.GetTagged(TAGS.OreNode)) {
+		const oreId = node.GetAttribute(ATTRIBUTES.OreId);
+		if (!isOreId(oreId) || ORES[oreId].layer !== layer || !node.IsDescendantOf(Workspace)) {
+			continue;
+		}
+		const position = node.IsA("Model") ? node.GetPivot().Position : (node as BasePart).Position;
+		if (best === undefined || position.sub(from).Magnitude < best.sub(from).Magnitude) {
 			best = position;
-			distance = position.sub(from).Magnitude;
 		}
 	}
-	return best;
+	return best ?? spot(Workspace, `${GUIDE_SPOTS.layer}${layer}`);
 }
 
-/** Where the arrow points for a step; undefined when that place is not on this client yet (streaming). */
-function targetOf(step: TutorialStep, from: Vector3): Vector3 | undefined {
-	if (step === "mine") {
-		const firstLayer = CollectionService.GetTagged(TAGS.OreNode).filter((node) => {
-			const oreId = node.GetAttribute(ATTRIBUTES.OreId);
-			return isOreId(oreId) && ORES[oreId].layer === 1;
-		});
-		return nearest(from, firstLayer);
+function targetOf(step: GuideStep, from: Vector3): Vector3 | undefined {
+	const player = Players.LocalPlayer;
+	if (step.kind === "mine" || step.kind === "descend" || step.kind === "save") {
+		return oreSpot(step.layer ?? 1, from);
 	}
-	if (step === "sell") {
-		return nearest(from, CollectionService.GetTagged(TAGS.SellZone));
+	if (step.kind === "plot") {
+		return spot(Workspace, GUIDE_SPOTS.freePlot);
 	}
-	if (step === "gear") {
-		return nearest(from, CollectionService.GetTagged(TAGS.Shop));
+	if (step.kind === "sell") {
+		return spot(player, GUIDE_SPOTS.sell) ?? spot(player, GUIDE_SPOTS.plot);
 	}
-	if (step === "plot") {
-		const plots = Workspace.FindFirstChild(PLOTS.MapFolder)?.FindFirstChild(PLOTS.PlotsFolder);
-		const free = (plots?.GetChildren() ?? []).filter((plot) => plot.GetAttribute(PLOT_ATTRIBUTES.Owner) === 0);
-		return nearest(
-			from,
-			free.map((plot) => plot.FindFirstChild("ClaimPoint") ?? plot),
-		);
+	if (step.kind === "silo") {
+		return spot(player, GUIDE_SPOTS.silo) ?? spot(player, GUIDE_SPOTS.plot);
 	}
-	const plot = ownPlot();
-	return plot !== undefined ? positionOf(plot.FindFirstChild(PLOTS.Base) ?? plot) : undefined;
+	if (step.kind === "machine") {
+		return spot(player, GUIDE_SPOTS.machine) ?? spot(player, GUIDE_SPOTS.plot);
+	}
+	return step.kind === "gear" ? spot(Workspace, `${GUIDE_SPOTS.shop}${step.slot}`) : undefined;
+}
+
+function stepText(step: GuideStep): string {
+	const layer = step.layer !== undefined ? t(nameKeys.layer(step.layer)) : "";
+	let name = "";
+	if (step.item !== undefined) {
+		name = t(step.slot !== undefined ? nameKeys.gear(step.item) : nameKeys.machine(step.item));
+	}
+	return t(`guide.${step.kind}` as StringKey, { layer, name, price: formatMoney(step.price ?? 0) });
 }
 
 interface Arrow {
 	readonly marker: Part;
-	readonly beam: Beam;
 	readonly start: Attachment;
 }
+
+let arrow: Arrow | undefined;
 
 function makeArrow(root: BasePart): Arrow {
 	const marker = new Instance("Part");
@@ -99,7 +109,7 @@ function makeArrow(root: BasePart): Arrow {
 	const finish = new Instance("Attachment");
 	finish.Parent = marker;
 	const gui = new Instance("BillboardGui");
-	gui.Size = UDim2.fromOffset(60, 60);
+	gui.Size = UDim2.fromOffset(56, 56);
 	gui.StudsOffsetWorldSpace = new Vector3(0, 5, 0);
 	gui.AlwaysOnTop = true;
 	const label = new Instance("TextLabel");
@@ -117,16 +127,15 @@ function makeArrow(root: BasePart): Arrow {
 	beam.Attachment0 = start;
 	beam.Attachment1 = finish;
 	beam.Color = new ColorSequence(COLORS.gold);
-	beam.Width0 = 0.6;
-	beam.Width1 = 0.6;
+	beam.Width0 = 0.5;
+	beam.Width1 = 0.5;
 	beam.FaceCamera = true;
 	beam.LightEmission = 1;
-	beam.Transparency = new NumberSequence(0.35);
+	beam.Transparency = new NumberSequence(0.4);
 	beam.Parent = marker;
-	return { marker, beam, start };
+	marker.Parent = Workspace;
+	return { marker, start };
 }
-
-let arrow: Arrow | undefined;
 
 function removeArrow(): void {
 	arrow?.marker.Destroy();
@@ -143,14 +152,13 @@ function updateArrow(): void {
 		return;
 	}
 	const target = targetOf(step, root.Position);
-	if (target === undefined) {
+	if (target === undefined || target.sub(root.Position).Magnitude < ARRIVED) {
 		removeArrow();
 		return;
 	}
 	if (arrow === undefined || arrow.start.Parent !== root) {
 		removeArrow();
 		arrow = makeArrow(root);
-		arrow.marker.Parent = Workspace;
 	}
 	arrow.marker.Position = target.add(new Vector3(0, 2, 0));
 }
@@ -166,15 +174,16 @@ export function startGuideArrow(): void {
 	});
 }
 
-/** The card at the top: the step in words and a ✕ that closes the guide. */
+/** The card at the top: what to do now, and a ✕ that switches the guide off. */
 export function GuideCard() {
-	const [step, setStep] = useState<TutorialStep | undefined>(undefined);
+	const [words, setWords] = useState("");
 	useEffect(() => {
 		let running = true;
 		task.spawn(() => {
 			while (running) {
 				const view = getView();
-				setStep(view !== undefined ? currentStep(view) : undefined);
+				const step = view !== undefined ? currentStep(view) : undefined;
+				setWords(step !== undefined ? stepText(step) : "");
 				task.wait(UPDATE_SECONDS);
 			}
 		});
@@ -182,24 +191,24 @@ export function GuideCard() {
 			running = false;
 		};
 	}, []);
-	if (step === undefined) {
+	if (words === "") {
 		return undefined;
 	}
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0)}
 			Position={new UDim2(0.5, -60, 0, 12)}
-			Size={new UDim2(0, 320, 0, 44)}
+			Size={new UDim2(0, 330, 0, 48)}
 			BackgroundColor3={COLORS.woodDark}
 		>
 			<uicorner CornerRadius={RADIUS.medium} />
 			<uistroke Color={COLORS.gold} Thickness={STROKE.thick} />
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 12, 0, 0)}
-				Size={new UDim2(1, -56, 1, 0)}
+				Position={new UDim2(0, 12, 0, 2)}
+				Size={new UDim2(1, -56, 1, -4)}
 				Font={FONTS.display}
-				Text={`👉 ${t(`guide.${step}` as StringKey, { count: TUTORIAL_ORE })}`}
+				Text={`👉 ${words}`}
 				TextSize={TEXT_SIZES.small + 1}
 				TextColor3={COLORS.white}
 				TextWrapped={true}
@@ -216,9 +225,9 @@ export function GuideCard() {
 				TextColor3={COLORS.white}
 				Event={{
 					Activated: () => {
-						setStep(undefined);
+						setWords("");
 						removeArrow();
-						sendToServer(CLOSE_GUIDE_REMOTE);
+						setGuide(false);
 					},
 				}}
 			>
