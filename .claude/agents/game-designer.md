@@ -21,7 +21,7 @@ You only READ and PROPOSE. Never edit files and never write implementation code.
 - Server decides everything important, so an idea must work with a server-authoritative design and mobile devices.
 - Tester rule: first hit within 15 s, any world within 5 s, no long walks; a 9-year-old must get it without reading.
 - Check monetization and social ideas against `docs/COMPLIANCE.md`.
-- The open questions in `CLAUDE.md` (descent activity, death penalty, lantern/oxygen, side products, alloys, layer names)
+- The open **[РІШЕННЯ]** items in `docs/GAME_DESIGN_DOCUMENT.md`
   are the most valuable topics: give options with trade-offs, not a decision.
 
 ## How to propose
