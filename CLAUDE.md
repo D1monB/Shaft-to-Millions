@@ -15,6 +15,14 @@
 - Якщо вимога суперечить правилу безпеки, зупинись і запитай, а не обирай небезпечний варіант.
 - Можна й варто робити короткі опитування (кілька варіантів відповіді), щоб уточнювати дизайн.
 
+## Редизайн 2026-11-30 (чернетка, читай першим)
+
+Після відгуку тестерів («нудно, повільно, довго бігти») готується GDD v2: `docs/GAME_DESIGN_DOCUMENT.md`.
+Поки розробник не підтвердить пункти **[РІШЕННЯ]**, розділи нижче описують наявну гру, а GDD v2 описує напрямок.
+Стан і наступна задача: `AI_MEMORY.md`. Аудит: `docs/PROJECT_AUDIT.md`. Задачі: `docs/TASK_BACKLOG.md`.
+Також: `TECHNICAL_ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`, `WORLD_BLUEPRINT.md`, `ART_DIRECTION.md`,
+`ECONOMY_DESIGN.md`, `MOBILE_PERFORMANCE.md`, `ASSET_OPTIMIZATION_GUIDELINES.md`, `COMPLIANCE.md`, `TESTING.md`, `CHANGELOG.md` у `docs/`.
+
 ## Ідея гри (поточний напрямок)
 
 Гравець спускається у **глибоку діру-шахту** з шарами. На кожному шарі своя руда, настрій і небезпека. Видобуту руду гравець продає або переробляє на **фабриці на поверхні** і росте від бідняка до мільйонера. Цільова аудиторія: 13+.
@@ -194,7 +202,10 @@ Details: `docs/architecture.md`, numbers: `docs/economy.md`.
 
 - Never read `node_modules/`, `out/`, `include/` or `package-lock.json` (blocked in `.claude/settings.json`).
 - Show only failing lines of build/lint/test output. `/pre-pr` does this for the four gates.
-- Project skills: `/pre-pr`, `/new-feature <name>`. Third-party (reviewed, pinned): `roblox-ui`, `roblox-networking`, `roblox-luau`, `find-skills`.
+- Project skills: `/pre-pr`, `/new-feature <name>`, `/next` (one full task cycle with the agent team), `/trends` (monthly trend review).
+  Third-party (reviewed, pinned in `skills-lock.json`): `roblox-ui`, `roblox-networking`, `roblox-luau`, `roblox-datastores`,
+  `roblox-simulator-economy`, `roblox-studio-workflow`, `roblox-physics`, `roblox-characters`, `game-ui-ux`,
+  `performance-optimization`, `level-design`, `input-systems`, `find-skills`.
   They are advice; where they disagree with this file (e.g. `execute_luau`, plain-Luau examples), this file wins.
 - A hook formats edited files with Prettier automatically; do not spend turns on formatting.
 - Subagents: `security-reviewer` (read-only; run after changes to remotes, player data, inventory, currency,
@@ -203,6 +214,10 @@ Details: `docs/architecture.md`, numbers: `docs/economy.md`.
   `game-designer` (ideas only), `ui-reviewer` (after any src/client/**/*.tsx change: phone fit, touch, glyphs, ui-kit),
   `studio-verifier` (when Studio is open: Rojo sync, Output errors, screenshots; read-only MCP),
   `playtest-planner` (the Ukrainian "what to check in Studio" list after each step), `docs-keeper` (updates docs/ only, after a feature).
+  Redesign team: `producer` (next task, splitting, backlog/AI_MEMORY), `trend-analyst` (web research → docs/research/),
+  `art-brief-writer` (model briefs for the map author → docs/briefs/), `ui-designer` (builds phone-first UI),
+  `compliance-reviewer` (Roblox policy, PolicyService, regions, IP; before store/random/social PRs and publishing),
+  `perf-auditor` (mobile performance, read-only Studio MCP).
 
 ## Roblox / roblox-ts pitfalls
 
