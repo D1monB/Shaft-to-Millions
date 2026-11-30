@@ -1,7 +1,7 @@
 // What a player owns for fighting (saved in the profile) and forging weapons. Forging is never random.
 import { ARENA } from "shared/config/arena";
 import { ORE_IDS } from "shared/config/ores";
-import { STARTER_WEAPON, WEAPONS, WEAPON_CLASS_IDS, WeaponDef } from "shared/config/weapons";
+import { MAX_TEMPER, STARTER_WEAPON, TEMPER_COST, WEAPONS, WEAPON_CLASS_IDS, WeaponDef } from "shared/config/weapons";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 
@@ -9,6 +9,8 @@ export interface CombatData {
 	/** Ids of forged weapons, the starter included. */
 	weapons: string[];
 	equipped: string;
+	/** Tempering level per weapon id (missing = 0). */
+	temper: { [key: string]: number | undefined };
 	/** Defeated enemies per weapon class. */
 	mastery: { [key: string]: number | undefined };
 	/** Monster essence: a forging material that only fighting gives. */
@@ -18,7 +20,7 @@ export interface CombatData {
 }
 
 export function newCombatData(): CombatData {
-	return { weapons: [STARTER_WEAPON], equipped: STARTER_WEAPON, mastery: {}, essence: 0, bestWave: 0 };
+	return { weapons: [STARTER_WEAPON], equipped: STARTER_WEAPON, temper: {}, mastery: {}, essence: 0, bestWave: 0 };
 }
 
 export function findWeapon(id: unknown): WeaponDef | undefined {
@@ -92,6 +94,50 @@ export function forgeWeapon(wallet: ForgeWallet, id: string): ForgeCheck {
 	return "ok";
 }
 
+export function temperOf(combat: CombatData, id: string): number {
+	return math.clamp(combat.temper[id] ?? 0, 0, MAX_TEMPER);
+}
+
+/** What the next tempering level of this weapon costs; undefined at the top or for an unknown weapon. */
+export function temperCost(combat: CombatData, id: string): { essence: number; money: number } | undefined {
+	const weapon = findWeapon(id);
+	const level = temperOf(combat, id) + 1;
+	if (weapon === undefined || level > MAX_TEMPER) {
+		return undefined;
+	}
+	const price = TEMPER_COST[weapon.rarity];
+	return { essence: price.essence * level, money: price.money * level * level };
+}
+
+export type TemperCheck = "ok" | "unknown" | "maxed" | "essence" | "money";
+
+export function checkTemper(wallet: ForgeWallet, id: string): TemperCheck {
+	if (findWeapon(id) === undefined || !wallet.combat.weapons.includes(id)) {
+		return "unknown";
+	}
+	const price = temperCost(wallet.combat, id);
+	if (price === undefined) {
+		return "maxed";
+	}
+	if (wallet.combat.essence < price.essence) {
+		return "essence";
+	}
+	return wallet.money < price.money ? "money" : "ok";
+}
+
+/** Pays and raises the level in one step (nothing here yields). */
+export function temperWeapon(wallet: ForgeWallet, id: string): TemperCheck {
+	const result = checkTemper(wallet, id);
+	const price = temperCost(wallet.combat, id);
+	if (result !== "ok" || price === undefined) {
+		return result;
+	}
+	wallet.money -= price.money;
+	wallet.combat.essence -= price.essence;
+	wallet.combat.temper[id] = temperOf(wallet.combat, id) + 1;
+	return "ok";
+}
+
 /** The "next weapon" goal: the first weapon in forge order the player does not own yet. */
 export function nextWeapon(combat: CombatData): WeaponDef | undefined {
 	return WEAPONS.find((weapon) => weapon.recipe !== undefined && !combat.weapons.includes(weapon.id));
@@ -124,6 +170,12 @@ export function repairCombat(data: PlainTable, repairs: string[]): void {
 	if (!typeIs(combat.equipped, "string") || !owned.includes(combat.equipped)) {
 		combat.equipped = STARTER_WEAPON;
 		repairs.push("combat.equipped");
+	}
+	const temper = repairTable(combat, "temper", "combat.temper", repairs);
+	for (const weapon of WEAPONS) {
+		if (temper[weapon.id] !== undefined) {
+			repairInteger(temper, weapon.id, 0, MAX_TEMPER, 0, `combat.temper.${weapon.id}`, repairs);
+		}
 	}
 	repairCountMap(combat, "mastery", WEAPON_CLASS_IDS, "combat.mastery", repairs);
 	repairInteger(combat, "essence", 0, MAX_COUNTER, 0, "combat.essence", repairs);

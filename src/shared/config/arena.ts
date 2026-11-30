@@ -74,3 +74,23 @@ export const STYLE_RANKS: ReadonlyArray<{ readonly rank: StyleRank; readonly hit
 	{ rank: "A", hits: 26, money: 1.35 },
 	{ rank: "S", hits: 42, money: 1.5 },
 ];
+
+export type ArenaModifierId = "calm" | "gold_rush" | "essence_storm" | "frenzy";
+
+export interface ArenaModifier {
+	readonly id: ArenaModifierId;
+	/** Multipliers of the usual chance, essence, wave money and enemy speed. */
+	readonly mutations: number;
+	readonly essence: number;
+	readonly money: number;
+	readonly speed: number;
+	readonly icon: string;
+}
+
+/** The "arena of the day": one rule changes every day, for everyone the same. A reason to come back tomorrow. */
+export const ARENA_MODIFIERS: ReadonlyArray<ArenaModifier> = [
+	{ id: "calm", mutations: 1, essence: 1, money: 1, speed: 1, icon: "🏟️" },
+	{ id: "gold_rush", mutations: 3, essence: 1, money: 1, speed: 1, icon: "💰" },
+	{ id: "essence_storm", mutations: 1, essence: 1.5, money: 1, speed: 1, icon: "🔷" },
+	{ id: "frenzy", mutations: 1, essence: 1, money: 1.3, speed: 1.2, icon: "🔥" },
+];

@@ -177,6 +177,7 @@ const profileDataShape = t.interface({
 	combat: t.interface({
 		weapons: t.array(t.string),
 		equipped: t.string,
+		temper: t.table,
 		mastery: t.table,
 		essence: t.integer,
 		bestWave: t.integer,

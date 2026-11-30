@@ -11,6 +11,9 @@ import {
 	FORGE_WEAPON_REMOTE,
 	ForgeCheck,
 	SKILL_REMOTE,
+	TEMPER_WEAPON_REMOTE,
+	temperOf,
+	temperWeapon,
 	bonusesOf,
 	equipWeapon,
 	equippedWeapon,
@@ -132,6 +135,28 @@ function handleForge(player: Player, args: Array<unknown>): void {
 	}
 }
 
+function handleTemper(player: Player, args: Array<unknown>): void {
+	const [id] = args;
+	if (!expect(player, args, 1, TEMPER_WEAPON_REMOTE) || !typeIs(id, "string")) {
+		return;
+	}
+	const data = getProfileData(player);
+	if (data === undefined || !canChangeWeapon(player)) {
+		return;
+	}
+	// As with forging: the check and the payment run without yielding.
+	const result = temperWeapon(data, id);
+	if (result === "ok") {
+		markDirty(player);
+		const params = { weapon: ref(nameKeys.weapon(id)), level: temperOf(data.combat, id) };
+		notify(player, text("combat.tempered", params), "success");
+	} else if (result === "money") {
+		notify(player, text("common.notEnoughMoney"), "error");
+	} else if (result === "essence") {
+		notify(player, text("combat.needEssence"), "error");
+	}
+}
+
 function handleEquip(player: Player, args: Array<unknown>): void {
 	const [id] = args;
 	if (!expect(player, args, 1, EQUIP_WEAPON_REMOTE) || !typeIs(id, "string")) {
@@ -151,6 +176,7 @@ export function startCombatService(): void {
 	onClientRequest(SKILL_REMOTE, new RateLimiter(4, 2), handleSkill);
 	onClientRequest(DODGE_REMOTE, new RateLimiter(3, 1), handleDodge);
 	onClientRequest(FORGE_WEAPON_REMOTE, new RateLimiter(3, 1), handleForge);
+	onClientRequest(TEMPER_WEAPON_REMOTE, new RateLimiter(3, 1), handleTemper);
 	onClientRequest(EQUIP_WEAPON_REMOTE, new RateLimiter(4, 2), handleEquip);
 	onClientRequest(ARENA_ENTER_REMOTE, new RateLimiter(2, 0.5), (player, args) => {
 		if (expect(player, args, 0, ARENA_ENTER_REMOTE)) {

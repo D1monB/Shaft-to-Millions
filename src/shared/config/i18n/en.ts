@@ -709,6 +709,22 @@ export const EN = {
 	"blessing.focus.desc": "Skills recover 15% faster",
 	"blessing.greed": "Treasure Hunter",
 	"blessing.greed.desc": "+20% money for waves",
+	"combat.temper": "⬆️ Temper +{level}: {money}, {essence} 🔷",
+	"combat.tempered": "{weapon} is now +{level}!",
+	"combat.goalWave": "Clear more arena waves",
+	"combat.goalEssence": "Need monster essence",
+	"combat.goalOre": "Need more ore",
+	"quest.arenaWaves": "Clear {target} arena waves",
+	"quest.slay": "Defeat {target} monsters",
+	"arena.today": "Today: {name}",
+	"modifier.calm": "Open Arena",
+	"modifier.calm.desc": "The usual rules.",
+	"modifier.gold_rush": "Gold Rush",
+	"modifier.gold_rush.desc": "Three times more mutated monsters, with bigger rewards.",
+	"modifier.essence_storm": "Essence Storm",
+	"modifier.essence_storm.desc": "+50% monster essence.",
+	"modifier.frenzy": "Frenzy",
+	"modifier.frenzy.desc": "Monsters are 20% faster. Waves pay 30% more.",
 } as const;
 
 export type StringKey = keyof typeof EN;

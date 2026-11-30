@@ -1,5 +1,5 @@
 // What a wave contains, what it pays, and where a new run starts.
-import { ARENA } from "shared/config/arena";
+import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
 import { ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
 
 export interface EnemySpawn {
@@ -37,7 +37,7 @@ function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: Mutat
  * The enemies of a wave. The first waves are small and weak so a new player wins in seconds; brutes and spitters join
  * later, one at a time. Every boss wave alternates between the two bosses.
  */
-export function buildWave(rawWave: number, rawPlayers: number, roll: () => number): EnemySpawn[] {
+export function buildWave(rawWave: number, rawPlayers: number, roll: () => number, mutations = 1): EnemySpawn[] {
 	const wave = clampWave(rawWave);
 	const players = math.clamp(math.floor(rawPlayers), 1, ARENA.maxPlayers);
 	const spawns: EnemySpawn[] = [];
@@ -55,7 +55,7 @@ export function buildWave(rawWave: number, rawPlayers: number, roll: () => numbe
 	for (let i = 0; i < count; i++) {
 		const enemy: EnemyId = i < brutes ? "brute" : i < brutes + spitters ? "spitter" : "crawler";
 		let mutation: MutationId | undefined;
-		if (wave >= ARENA.mutationFromWave && roll() < ARENA.mutationChance) {
+		if (wave >= ARENA.mutationFromWave && roll() < ARENA.mutationChance * mutations) {
 			mutation = MUTATION_IDS[math.clamp(math.floor(roll() * MUTATION_IDS.size()), 0, MUTATION_IDS.size() - 1)];
 		}
 		spawns.push(spawnOf(enemy, wave, players, mutation));
@@ -68,6 +68,14 @@ export function waveReward(rawWave: number, styleMoney: number, greed: number, m
 	const wave = math.min(clampWave(rawWave), ARENA.rewardCapWave);
 	const base = ARENA.rewardPerWave * wave + ARENA.rewardPerWaveSquared * wave * wave;
 	return math.floor(base * styleMoney * (1 + greed + math.min(mutationBonus, 2)));
+}
+
+const SECONDS_PER_DAY = 86_400;
+
+/** Today's arena rule from the server's unix time (a UTC day). */
+export function modifierAt(unixSeconds: number): ArenaModifier {
+	const day = unixSeconds === unixSeconds && unixSeconds > 0 ? math.floor(unixSeconds / SECONDS_PER_DAY) : 0;
+	return ARENA_MODIFIERS[day % ARENA_MODIFIERS.size()];
 }
 
 export function offersBlessing(wave: number): boolean {

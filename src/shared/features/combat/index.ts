@@ -18,7 +18,7 @@ export {
 export type { ActionState, StyleState } from "./actions";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
-export { buildWave, checkpointWave, isBossWave, offersBlessing, waveReward } from "./waves";
+export { buildWave, checkpointWave, isBossWave, modifierAt, offersBlessing, waveReward } from "./waves";
 export type { EnemySpawn } from "./waves";
 export {
 	checkForge,
@@ -29,8 +29,12 @@ export {
 	newCombatData,
 	nextWeapon,
 	repairCombat,
+	checkTemper,
+	temperCost,
+	temperOf,
+	temperWeapon,
 } from "./armory";
-export type { CombatData, ForgeCheck, ForgeWallet } from "./armory";
+export type { CombatData, ForgeCheck, ForgeWallet, TemperCheck } from "./armory";
 export {
 	ARENA_BLESSING_REMOTE,
 	ARENA_ENTER_REMOTE,
@@ -44,6 +48,7 @@ export {
 	FORGE_WEAPON_REMOTE,
 	OUTSIDE_VIEW,
 	SKILL_REMOTE,
+	TEMPER_WEAPON_REMOTE,
 } from "./network";
 export type { ArenaPhase, ArenaView, CombatFx, FxHit } from "./network";
 export {

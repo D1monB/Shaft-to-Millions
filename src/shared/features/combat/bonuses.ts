@@ -1,6 +1,6 @@
 // Blessings (one arena run), weapon mastery (forever) and the damage of one hit.
 import { ARENA, BLESSINGS, BLESSING_IDS, BlessingId } from "shared/config/arena";
-import type { WeaponClassDef, WeaponDef } from "shared/config/weapons";
+import { TEMPER_DAMAGE_PER_LEVEL, WeaponClassDef, WeaponDef } from "shared/config/weapons";
 import { CRYSTAL_CRIT_BONUS, MASTERY_DAMAGE_PER_LEVEL, MASTERY_XP } from "./tuning";
 
 export type BlessingStacks = { [K in BlessingId]?: number };
@@ -90,9 +90,13 @@ export function rollDamage(
 	mastery: number,
 	bonuses: Bonuses,
 	critRoll: number,
+	temper = 0,
 ): DamageRoll {
 	const chance = weaponClass.critChance + bonuses.crit + (weapon.element === "crystal" ? CRYSTAL_CRIT_BONUS : 0);
 	const crit = critRoll < chance;
-	const base = weapon.damage * power * (1 + mastery * MASTERY_DAMAGE_PER_LEVEL + bonuses.damage);
+	const base =
+		weapon.damage *
+		power *
+		(1 + mastery * MASTERY_DAMAGE_PER_LEVEL + temper * TEMPER_DAMAGE_PER_LEVEL + bonuses.damage);
 	return { amount: math.max(1, math.floor(base * (crit ? weaponClass.critMultiplier : 1) + 0.5)), crit };
 }

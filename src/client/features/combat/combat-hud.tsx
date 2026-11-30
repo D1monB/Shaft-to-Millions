@@ -1,7 +1,7 @@
 // The screen during a fight: four big buttons by the jump button, the wave banner, the boss bar, the style rank and
 // the blessing cards. Everything else of the HUD is hidden in the arena so the fight is seen.
 import React, { useEffect, useState } from "@rbxts/react";
-import { BlessingId, StyleRank } from "shared/config/arena";
+import { ARENA_MODIFIERS, BlessingId, StyleRank } from "shared/config/arena";
 import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
 import { formatCompact } from "shared/lib/format";
@@ -154,7 +154,12 @@ function Banner(props: { arena: ArenaView }) {
 			Size={new UDim2(0, 340, 0, 96)}
 			BackgroundTransparency={1}
 		>
-			<Words text={t("arena.wave", { wave: arena.wave })} size={28} color={COLORS.gold} y={0} />
+			<Words
+				text={`${ARENA_MODIFIERS.find((rule) => rule.id === arena.modifier)?.icon ?? ""} ${t("arena.wave", { wave: arena.wave })}`}
+				size={28}
+				color={COLORS.gold}
+				y={0}
+			/>
 			<Words text={status} size={17} y={34} />
 			{boss !== undefined && (
 				<frame Position={new UDim2(0, 0, 0, 62)} Size={new UDim2(1, 0, 0, 22)} BackgroundColor3={COLORS.well}>

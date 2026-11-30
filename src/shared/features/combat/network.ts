@@ -1,5 +1,5 @@
 // Remote names and the shapes of what the server tells the client about a fight.
-import type { BlessingId, StyleRank } from "shared/config/arena";
+import type { ArenaModifierId, BlessingId, StyleRank } from "shared/config/arena";
 import type { EnemyId } from "shared/config/enemies";
 import type { SkillVfx } from "shared/config/weapons";
 
@@ -13,6 +13,7 @@ export const SKILL_REMOTE = "CombatSkill";
 export const DODGE_REMOTE = "CombatDodge";
 export const FORGE_WEAPON_REMOTE = "CombatForge";
 export const EQUIP_WEAPON_REMOTE = "CombatEquip";
+export const TEMPER_WEAPON_REMOTE = "CombatTemper";
 export const ARENA_ENTER_REMOTE = "ArenaEnter";
 export const ARENA_LEAVE_REMOTE = "ArenaLeave";
 export const ARENA_BLESSING_REMOTE = "ArenaBlessing";
@@ -30,6 +31,7 @@ export interface ArenaView {
 	readonly inside: boolean;
 	readonly phase: ArenaPhase;
 	readonly wave: number;
+	readonly modifier: ArenaModifierId;
 	readonly enemiesLeft: number;
 	/** Seconds until the next wave, during a break. */
 	readonly startsIn: number;
@@ -45,6 +47,7 @@ export const OUTSIDE_VIEW: ArenaView = {
 	inside: false,
 	phase: "break",
 	wave: 0,
+	modifier: "calm",
 	enemiesLeft: 0,
 	startsIn: 0,
 	offer: [],

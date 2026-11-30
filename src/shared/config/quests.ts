@@ -14,7 +14,9 @@ export type QuestEventKind =
 	| "earnMoney" // dollars earned (sales and line income)
 	| "lineSold" // items the line sold
 	| "upgradeMachine" // machine or conveyor upgrades bought
-	| "openChest"; // chests opened
+	| "openChest" // chests opened
+	| "arenaWaves" // arena waves the player helped to clear
+	| "slay"; // monsters the player helped to defeat
 
 export type QuestStateKind =
 	| "machines" // machines owned
@@ -39,6 +41,8 @@ export interface QuestDef {
 	/** gear only: the item id to own. */
 	readonly gear?: string;
 	readonly reward: QuestReward;
+	/** The target does not grow with the layer: arena waves are as long for a deep miner as for a new one. */
+	readonly flatTarget?: boolean;
 }
 
 /**
@@ -55,6 +59,8 @@ export const DAILY_QUESTS: ReadonlyArray<QuestDef> = [
 	{ id: "d_upgrade", kind: "upgradeMachine", target: 3, reward: { money: 500, crystals: 5 } },
 	{ id: "d_line", kind: "lineSold", target: 150, reward: { money: 500, crystals: 4 } },
 	{ id: "d_chest", kind: "openChest", target: 1, reward: { money: 300, crystals: 3 } },
+	{ id: "d_waves", kind: "arenaWaves", target: 5, flatTarget: true, reward: { money: 500, crystals: 5 } },
+	{ id: "d_slay", kind: "slay", target: 30, flatTarget: true, reward: { money: 400, crystals: 4 } },
 ];
 
 /** Daily quests offered each day. */

@@ -6,6 +6,7 @@ import {
 	WEAPONS,
 	WEAPON_CLASSES,
 	WEAPON_CLASS_IDS,
+	TEMPER_DAMAGE_PER_LEVEL,
 	WeaponClassId,
 	WeaponDef,
 	WeaponRarity,
@@ -13,6 +14,10 @@ import {
 import {
 	EQUIP_WEAPON_REMOTE,
 	FORGE_WEAPON_REMOTE,
+	TEMPER_WEAPON_REMOTE,
+	checkTemper,
+	temperCost,
+	temperOf,
 	checkForge,
 	masteryLevel,
 	masteryToNext,
@@ -68,20 +73,24 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 	const weaponClass = WEAPON_CLASSES[weapon.class];
 	const owned = view.combat.weapons.includes(weapon.id);
 	const held = view.combat.equipped === weapon.id;
-	const dps = math.floor((weapon.damage / weaponClass.swingSeconds) * 10) / 10;
+	const temper = temperOf(view.combat, weapon.id);
+	const damage = math.floor(weapon.damage * (1 + temper * TEMPER_DAMAGE_PER_LEVEL) + 0.5);
+	const dps = math.floor((damage / weaponClass.swingSeconds) * 10) / 10;
+	const price = owned ? temperCost(view.combat, weapon.id) : undefined;
+	const wallet = { money: view.money, bag: view.bag, combat: view.combat };
 	const element = weapon.element === "none" ? "" : `  •  ${elementName(weapon.element)}`;
 	const ready = !owned && checkForge({ money: view.money, bag: view.bag, combat: view.combat }, weapon.id) === "ok";
 	return (
 		<Card order={props.order} accent={RARITY[weapon.rarity]} gap={6}>
 			<Label
-				text={`${weaponClass.icon} ${weaponName(weapon)}`}
+				text={`${weaponClass.icon} ${weaponName(weapon)}${temper > 0 ? `  +${temper}` : ""}`}
 				display={true}
 				color={RARITY[weapon.rarity]}
 				size={21}
 				order={1}
 			/>
 			<Label
-				text={`${t(nameKeys.rarity(weapon.rarity))}  •  ${t("combat.damage", { damage: weapon.damage, dps })}${element}`}
+				text={`${t(nameKeys.rarity(weapon.rarity))}  •  ${t("combat.damage", { damage, dps })}${element}`}
 				tone="muted"
 				order={2}
 			/>
@@ -105,6 +114,20 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 					disabled={!ready}
 					onClick={() => sendToServer(FORGE_WEAPON_REMOTE, weapon.id)}
 					order={4}
+				/>
+			)}
+			{price !== undefined && (
+				<Button
+					text={t("combat.temper", {
+						level: temper + 1,
+						money: formatMoney(price.money),
+						essence: formatCompact(price.essence),
+					})}
+					variant="primary"
+					height={48}
+					disabled={checkTemper(wallet, weapon.id) !== "ok"}
+					onClick={() => sendToServer(TEMPER_WEAPON_REMOTE, weapon.id)}
+					order={5}
 				/>
 			)}
 		</Card>

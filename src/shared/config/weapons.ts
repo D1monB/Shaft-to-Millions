@@ -316,3 +316,16 @@ export const WEAPONS: ReadonlyArray<WeaponDef> = [
 	),
 	weapon("scythe_void", "scythe", "mythic", 165, "storm", [140, 60, 200], cost(3_500_000, { titanium: 25 }, 850, 40)),
 ];
+
+/** Tempering (+1..+MAX_TEMPER) makes a forged weapon stronger. Never random, it cannot fail. */
+export const MAX_TEMPER = 5;
+export const TEMPER_DAMAGE_PER_LEVEL = 0.1;
+
+/** The price of level 1; level N costs N times the essence and N*N times the money. */
+export const TEMPER_COST: { readonly [K in WeaponRarity]: { readonly essence: number; readonly money: number } } = {
+	common: { essence: 8, money: 200 },
+	rare: { essence: 20, money: 1_500 },
+	epic: { essence: 45, money: 9_000 },
+	legendary: { essence: 110, money: 90_000 },
+	mythic: { essence: 260, money: 800_000 },
+};

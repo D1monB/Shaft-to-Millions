@@ -7,7 +7,9 @@ import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newC
 import { repairCombat } from "./armory";
 import { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 import { selectTargets } from "./targeting";
-import { buildWave, checkpointWave, offersBlessing, waveReward } from "./waves";
+import { buildWave, checkpointWave, modifierAt, offersBlessing, waveReward } from "./waves";
+import { checkTemper, temperCost, temperOf, temperWeapon } from "./armory";
+import { ARENA_MODIFIERS } from "shared/config/arena";
 import { PlainTable } from "shared/lib/tables";
 
 const HERE = { x: 0, z: 0 };
@@ -218,6 +220,44 @@ class CombatTests {
 		Assert.equal("daggers_copper", nextWeapon(combat)?.id);
 		combat.equipped = "from_the_future";
 		Assert.equal(STARTER_WEAPON, equippedWeapon(combat).id);
+	}
+
+	@Test
+	public temperingCostsMoreEachLevelAndStopsAtTheTop() {
+		const data = wallet();
+		data.money = 1_000_000;
+		data.combat.essence = 1_000;
+		let lastPrice = 0;
+		for (let level = 1; level <= 5; level++) {
+			const price = temperCost(data.combat, STARTER_WEAPON);
+			Assert.true((price?.money ?? 0) > lastPrice);
+			lastPrice = price?.money ?? 0;
+			Assert.equal("ok", temperWeapon(data, STARTER_WEAPON));
+			Assert.equal(level, temperOf(data.combat, STARTER_WEAPON));
+		}
+		Assert.equal("maxed", temperWeapon(data, STARTER_WEAPON));
+		Assert.equal("unknown", temperWeapon(data, "sword_dawn"));
+		Assert.equal("unknown", temperWeapon(data, "nope"));
+	}
+
+	@Test
+	public temperingRefusesWithoutPaying() {
+		const data = wallet();
+		data.combat.essence = 1;
+		Assert.equal("essence", temperWeapon(data, STARTER_WEAPON));
+		data.combat.essence = 100;
+		data.money = 5;
+		Assert.equal("money", checkTemper(data, STARTER_WEAPON));
+		Assert.equal(100, data.combat.essence);
+		Assert.equal(0, temperOf(data.combat, STARTER_WEAPON));
+	}
+
+	@Test
+	public everyDayHasAnArenaRuleEvenForBrokenTime() {
+		Assert.equal(ARENA_MODIFIERS[0].id, modifierAt(NAN).id);
+		Assert.equal(ARENA_MODIFIERS[0].id, modifierAt(-5).id);
+		Assert.false(modifierAt(86_400).id === modifierAt(2 * 86_400).id);
+		Assert.equal(modifierAt(86_400).id, modifierAt(86_400 + 86_399).id);
 	}
 
 	@Test

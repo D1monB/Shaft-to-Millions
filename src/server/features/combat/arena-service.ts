@@ -29,6 +29,8 @@ import {
 	equippedWeapon,
 	isInvulnerable,
 	masteryLevel,
+	modifierAt,
+	temperOf,
 	newActionState,
 	newStyleState,
 	offerBlessings,
@@ -42,6 +44,7 @@ import { text } from "shared/features/i18n";
 import { formatMoney } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { teleportCharacter } from "server/features/movement";
+import { trackQuest } from "server/features/quests";
 import { getProfileData, markDirty } from "server/features/profile";
 import { notify } from "server/lib/notify";
 import { getRootPosition } from "server/lib/proximity";
@@ -66,6 +69,8 @@ let fxEvent: UnreliableRemoteEvent | undefined;
 let stateDirty = false;
 
 const roll = () => random.NextNumber();
+/** Today's arena rule, the same on every server. */
+const today = () => modifierAt(os.time());
 
 interface Body {
 	readonly character: Model;
@@ -98,6 +103,7 @@ function viewOf(fighter: Fighter): ArenaView {
 		inside: true,
 		phase: run.phase,
 		wave: run.wave,
+		modifier: today().id,
 		enemiesLeft: run.enemies.size(),
 		startsIn: run.phase === "break" ? math.max(0, math.ceil(run.breakEndsAt - now)) : 0,
 		boss,
@@ -157,7 +163,7 @@ function startWave(): void {
 	run.phase = "fight";
 	run.mutationBonus = 0;
 	const { center, radius } = arenaPlace();
-	const spawns = buildWave(run.wave, fighters.size(), roll);
+	const spawns = buildWave(run.wave, fighters.size(), roll, today().mutations);
 	spawns.forEach((spawn, index) => {
 		// A ring around the middle: enemies come to the players, nobody has to run looking for them.
 		const angle = (index / spawns.size()) * math.pi * 2 + roll();
@@ -197,11 +203,14 @@ function payWave(): void {
 			continue;
 		}
 		const rank = styleRank(fighter.style.best);
-		const money = waveReward(run.wave, rank.money, bonusesOf(fighter.blessings).greed, run.mutationBonus);
+		const base = waveReward(run.wave, rank.money, bonusesOf(fighter.blessings).greed, run.mutationBonus);
+		const money = math.floor(base * today().money);
 		data.money = math.min(data.money + money, MAX_COUNTER);
 		data.stats.totalEarned = math.min(data.stats.totalEarned + money, MAX_COUNTER);
 		data.combat.bestWave = math.max(data.combat.bestWave, run.wave);
 		markDirty(player);
+		trackQuest(player, "arenaWaves", 1);
+		trackQuest(player, "earnMoney", money);
 		notify(
 			player,
 			text("arena.waveCleared", { wave: run.wave, money: formatMoney(money), rank: rank.rank }),
@@ -254,7 +263,7 @@ function defeat(enemy: Enemy): void {
 	enemy.actor.destroy();
 	const change = enemy.mutation === undefined ? undefined : MUTATIONS[enemy.mutation];
 	run.mutationBonus += change?.moneyBonus ?? 0;
-	const essence = ENEMIES[enemy.kind].essence * (change?.essence ?? 1);
+	const essence = math.floor(ENEMIES[enemy.kind].essence * (change?.essence ?? 1) * today().essence + 0.5);
 	for (const [player, classId] of enemy.helpers) {
 		const data = getProfileData(player);
 		const fighter = fighters.get(player);
@@ -268,6 +277,7 @@ function defeat(enemy: Enemy): void {
 			notify(player, text("combat.masteryUp", { level: masteryLevel(before + 1) }), "success");
 		}
 		markDirty(player);
+		trackQuest(player, "slay", 1);
 		stealHealth(player, fighter, bonusesOf(fighter.blessings).leech);
 	}
 	stateDirty = true;
@@ -339,7 +349,15 @@ export function strike(player: Player, fighter: Fighter, move: Strike): void {
 	let dealt = 0;
 	const now = os.clock();
 	const apply = (enemy: Enemy, power: number) => {
-		const damage = rollDamage(weapon, weaponClass, power, mastery, bonuses, roll());
+		const damage = rollDamage(
+			weapon,
+			weaponClass,
+			power,
+			mastery,
+			bonuses,
+			roll(),
+			temperOf(data.combat, weapon.id),
+		);
 		hits.push({ position: enemy.actor.position(), damage: damage.amount, crit: damage.crit });
 		dealt += math.min(damage.amount, enemy.health);
 		enemy.helpers.set(player, weapon.class);
@@ -536,7 +554,7 @@ function stepEnemy(enemy: Enemy, now: number): void {
 	const goal = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
 	const mutation = enemy.mutation === undefined ? 1 : MUTATIONS[enemy.mutation].speed;
 	const slow = now < enemy.slowedUntil ? 1 - FROST_SLOW : 1;
-	enemy.actor.move(goal, def.speed * mutation * slow, victim.position);
+	enemy.actor.move(goal, def.speed * mutation * slow * today().speed, victim.position);
 }
 
 // ---------------------------------------------------------------- entering and leaving
