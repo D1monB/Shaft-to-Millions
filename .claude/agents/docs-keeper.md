@@ -13,7 +13,7 @@ Leave a file alone if it has uncommitted changes you did not make (check `git st
 may be editing it by hand. Report it instead.
 
 ## What to keep in step
-- `docs/roadmap.md`: tick items the diff finished; never tick something only planned. Keep the [код] / [модель] /
+- `docs/TASK_BACKLOG.md` and `docs/DEVELOPMENT_ROADMAP.md`: tick items the diff finished; never tick something only planned. Keep the [код] / [модель] /
   [разом] marks.
 - `docs/economy.md`: tables must match `src/shared/config/*` exactly (prices, times, capacities, materials). Recompute
   from the config files, do not trust the old table.
