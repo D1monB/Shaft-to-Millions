@@ -10,7 +10,7 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
 import { Button, COLORS, FONTS, RADIUS, STROKE } from "client/lib/ui-kit";
-import { Wait, arenaStore, dodge, dodgeWait, setAttackHeld, skillWaits, castSkill } from "./combat-controller";
+import { Wait, arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "./combat-controller";
 import { blessingName, blessingText, enemyName } from "./names";
 
 /** Re-renders a few times a second while something is counting down. */
@@ -40,8 +40,7 @@ interface RoundButtonProps {
 	readonly color: Color3;
 	readonly wait?: Wait;
 	readonly now: number;
-	readonly onDown: () => void;
-	readonly onUp?: () => void;
+	readonly onDown: (input: InputObject) => void;
 }
 
 function RoundButton(props: RoundButtonProps) {
@@ -62,18 +61,9 @@ function RoundButton(props: RoundButtonProps) {
 						input.UserInputType === Enum.UserInputType.Touch ||
 						input.UserInputType === Enum.UserInputType.MouseButton1
 					) {
-						props.onDown();
+						props.onDown(input);
 					}
 				},
-				InputEnded: (_, input) => {
-					if (
-						input.UserInputType === Enum.UserInputType.Touch ||
-						input.UserInputType === Enum.UserInputType.MouseButton1
-					) {
-						props.onUp?.();
-					}
-				},
-				MouseLeave: () => props.onUp?.(),
 			}}
 		>
 			<uicorner CornerRadius={RADIUS.round} />
@@ -210,14 +200,14 @@ function BlessingCard(props: { id: BlessingId; owned: number; order: number }) {
 		<textbutton
 			AutoButtonColor={true}
 			BackgroundColor3={COLORS.wood}
-			Size={new UDim2(0, 170, 0, 150)}
+			Size={new UDim2(0, 150, 0, 150)}
 			LayoutOrder={props.order}
 			Text=""
 			Event={{ Activated: () => sendToServer(ARENA_BLESSING_REMOTE, props.id) }}
 		>
 			<uicorner CornerRadius={RADIUS.large} />
 			<uistroke Color={COLORS.gold} Thickness={3} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-			<Words text={blessingName(props.id)} size={19} color={COLORS.gold} y={10} height={26} />
+			<Words text={blessingName(props.id)} size={17} color={COLORS.gold} y={10} height={26} />
 			<textlabel
 				BackgroundTransparency={1}
 				Position={new UDim2(0, 8, 0, 42)}
@@ -240,8 +230,8 @@ function Blessings(props: { arena: ArenaView }) {
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0.5)}
-			Position={new UDim2(0.5, 0, 0.43, 0)}
-			Size={new UDim2(0, 560, 0, 190)}
+			Position={new UDim2(0.5, -60, 0.55, 0)}
+			Size={new UDim2(0, 470, 0, 190)}
 			BackgroundTransparency={1}
 		>
 			<Words text={t("arena.pick")} size={22} y={0} />
@@ -249,7 +239,7 @@ function Blessings(props: { arena: ArenaView }) {
 				<uilistlayout
 					FillDirection={Enum.FillDirection.Horizontal}
 					HorizontalAlignment={Enum.HorizontalAlignment.Center}
-					Padding={new UDim(0, 14)}
+					Padding={new UDim(0, 10)}
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
 				{props.arena.offer.map((id, index) => (
@@ -260,14 +250,15 @@ function Blessings(props: { arena: ArenaView }) {
 	);
 }
 
-export function CombatHud() {
-	const arena = useStore(arenaStore);
+/** Mounted only during a fight, so the countdown timer costs nothing the rest of the time. */
+function CombatScreen(props: { arena: ArenaView }) {
+	const { arena } = props;
 	const view = useView();
 	const first = useStore(skillWaits[0]);
 	const second = useStore(skillWaits[1]);
 	const roll = useStore(dodgeWait);
 	const now = useClock();
-	if (!arena.inside || view === undefined) {
+	if (view === undefined) {
 		return undefined;
 	}
 	const weapon = equippedWeapon(view.combat);
@@ -298,8 +289,7 @@ export function CombatHud() {
 				bottom={24}
 				color={Color3.fromRGB(255, 140, 40)}
 				now={now}
-				onDown={() => setAttackHeld(true)}
-				onUp={() => setAttackHeld(false)}
+				onDown={holdAttack}
 			/>
 			<RoundButton
 				icon={SKILLS[weaponClass.skills[0]].icon}
@@ -333,4 +323,9 @@ export function CombatHud() {
 			/>
 		</frame>
 	);
+}
+
+export function CombatHud() {
+	const arena = useStore(arenaStore);
+	return arena.inside ? <CombatScreen arena={arena} /> : undefined;
 }

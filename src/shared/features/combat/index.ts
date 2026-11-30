@@ -18,7 +18,16 @@ export {
 export type { ActionState, StyleState } from "./actions";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
-export { buildWave, checkpointWave, isBossWave, modifierAt, offersBlessing, waveReward } from "./waves";
+export {
+	buildWave,
+	canProgress,
+	checkpointWave,
+	isBossWave,
+	modifierAt,
+	offersBlessing,
+	tookPart,
+	waveReward,
+} from "./waves";
 export type { EnemySpawn } from "./waves";
 export {
 	checkForge,
@@ -59,8 +68,8 @@ export {
 	FROST_SECONDS,
 	FROST_SLOW,
 	HEAL_CAP_PER_SECOND,
+	HELPER_DAMAGE_SHARE,
 	MASTERY_DAMAGE_PER_LEVEL,
-	MIN_HITS_FOR_REWARD,
 	STORM_POWER,
 	STORM_RADIUS,
 } from "./tuning";

@@ -1,6 +1,7 @@
 // What a wave contains, what it pays, and where a new run starts.
 import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
 import { ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
+import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "./tuning";
 
 export interface EnemySpawn {
 	readonly enemy: EnemyId;
@@ -76,6 +77,19 @@ const SECONDS_PER_DAY = 86_400;
 export function modifierAt(unixSeconds: number): ArenaModifier {
 	const day = unixSeconds === unixSeconds && unixSeconds > 0 ? math.floor(unixSeconds / SECONDS_PER_DAY) : 0;
 	return ARENA_MODIFIERS[day % ARENA_MODIFIERS.size()];
+}
+
+/**
+ * A wave pays (money, essence, record) only near the player's own record: at most one boss ahead of it. A strong
+ * friend cannot carry a new account to wave 30 and unlock every weapon at once.
+ */
+export function canProgress(wave: number, bestWave: number): boolean {
+	return wave <= bestWave + ARENA.bossEveryWaves;
+}
+
+/** Took part in a wave: enough hits, or a real share of its health (a strong player may need only one swing). */
+export function tookPart(hits: number, damage: number, waveHealth: number): boolean {
+	return hits >= MIN_HITS_FOR_REWARD || (waveHealth > 0 && damage >= waveHealth * MIN_DAMAGE_SHARE);
 }
 
 export function offersBlessing(wave: number): boolean {

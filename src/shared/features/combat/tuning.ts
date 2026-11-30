@@ -20,7 +20,7 @@ export const HEAL_CAP_PER_SECOND = 12;
 
 export const CRYSTAL_CRIT_BONUS = 0.12;
 /** Fire: this share of the hit again, spread over the burn time. A new hit refreshes it, it never stacks. */
-export const BURN_SHARE = 0.3;
+export const BURN_SHARE = 0.9;
 export const BURN_SECONDS = 3;
 export const FROST_SLOW = 0.4;
 export const FROST_SECONDS = 2;
@@ -30,3 +30,7 @@ export const STORM_POWER = 0.5;
 
 /** A wave pays a player who landed at least this many hits in it. One tap is not taking part. */
 export const MIN_HITS_FOR_REWARD = 3;
+/** ... or at least this share of the wave's whole health. */
+export const MIN_DAMAGE_SHARE = 0.1;
+/** An enemy's essence and mastery go to those who dealt at least this share of its health. */
+export const HELPER_DAMAGE_SHARE = 0.05;

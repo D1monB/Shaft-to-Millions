@@ -16,6 +16,7 @@ export interface Fighter {
 	/** The first wave this player can be paid for (a late joiner starts with the next one). */
 	readonly paidFromWave: number;
 	hitsThisWave: number;
+	damageThisWave: number;
 	/** Lifesteal healing in the current second, for the cap. */
 	healSecond: number;
 	healed: number;
@@ -39,8 +40,8 @@ export interface Enemy {
 	/** A marked attack that has not landed yet. */
 	strike?: { readonly at: number; readonly points: Vector3[]; readonly radius: number };
 	burn?: { until: number; nextTick: number; readonly perTick: number; readonly by: Player };
-	/** Who hurt it, with the weapon class they used last: they share essence and mastery. */
-	readonly helpers: Map<Player, WeaponClassId>;
+	/** Who hurt it, how much, and the weapon class they used last: they share essence and mastery. */
+	readonly helpers: Map<Player, { classId: WeaponClassId; damage: number }>;
 }
 
 export interface Run {
@@ -50,6 +51,8 @@ export interface Run {
 	phase: ArenaPhase;
 	breakEndsAt: number;
 	readonly enemies: Set<Enemy>;
+	/** The whole health of this wave's enemies, to measure who took part. */
+	waveHealth: number;
 	/** Money share added to this wave by defeated mutated enemies. */
 	mutationBonus: number;
 }

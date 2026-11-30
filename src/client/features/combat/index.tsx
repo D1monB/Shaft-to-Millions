@@ -41,6 +41,7 @@ function ArenaPanel() {
 				onClick={() => sendToServer(ARENA_ENTER_REMOTE)}
 				order={2}
 			/>
+			<Button text={t("arena.armory")} variant="crystal" height={48} onClick={openArmory} order={3} />
 		</>
 	);
 }
@@ -66,30 +67,26 @@ export function startCombatController(): void {
 		return [{ label: nameKeys.weapon(weapon.id), price: recipe.money, priority: 40, missing }];
 	});
 	registerHudButton(
-		"🏟️",
+		"⚔️",
 		() => t("menu.arena"),
 		() =>
 			openPanel({
 				key: "arena",
 				title: t("arena.title"),
-				icon: "🏟️",
+				icon: "⚔️",
 				render: () => <ArenaPanel />,
 			}),
 		2,
 		"primary",
 	);
-	registerHudButton(
-		"⚔️",
-		() => t("menu.weapons"),
-		() =>
-			openPanel({
-				key: "armory",
-				title: t("combat.title"),
-				icon: "⚔️",
-				accent: "pickaxeAura",
-				render: () => <ArmoryPanel />,
-			}),
-		3,
-		"secondary",
-	);
+}
+
+function openArmory(): void {
+	openPanel({
+		key: "armory",
+		title: t("combat.title"),
+		icon: "⚔️",
+		accent: "pickaxeAura",
+		render: () => <ArmoryPanel />,
+	});
 }

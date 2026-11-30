@@ -7,7 +7,7 @@ import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newC
 import { repairCombat } from "./armory";
 import { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 import { selectTargets } from "./targeting";
-import { buildWave, checkpointWave, modifierAt, offersBlessing, waveReward } from "./waves";
+import { buildWave, canProgress, checkpointWave, modifierAt, offersBlessing, tookPart, waveReward } from "./waves";
 import { checkTemper, temperCost, temperOf, temperWeapon } from "./armory";
 import { ARENA_MODIFIERS } from "shared/config/arena";
 import { PlainTable } from "shared/lib/tables";
@@ -171,9 +171,9 @@ class CombatTests {
 
 	@Test
 	public rewardGrowsThenCaps() {
-		Assert.equal(30, waveReward(1, 1, 0, 0));
+		Assert.equal(18, waveReward(1, 1, 0, 0));
 		Assert.equal(waveReward(ARENA.rewardCapWave, 1, 0, 0), waveReward(90, 1, 0, 0));
-		Assert.equal(45, waveReward(1, 1.5, 0, 0));
+		Assert.equal(27, waveReward(1, 1.5, 0, 0));
 	}
 
 	@Test
@@ -184,6 +184,24 @@ class CombatTests {
 		Assert.equal(1, checkpointWave(NAN));
 		Assert.true(offersBlessing(1));
 		Assert.false(offersBlessing(2));
+	}
+
+	@Test
+	public aStrongFriendCannotCarryANewAccount() {
+		Assert.true(canProgress(1, 0));
+		Assert.true(canProgress(5, 0));
+		Assert.false(canProgress(6, 0));
+		Assert.false(canProgress(30, 4));
+		Assert.false(canProgress(NAN, 4));
+	}
+
+	@Test
+	public takingPartNeedsHitsOrRealDamage() {
+		Assert.true(tookPart(3, 0, 1_000));
+		Assert.true(tookPart(1, 100, 1_000));
+		Assert.false(tookPart(1, 99, 1_000));
+		Assert.false(tookPart(0, 0, 0));
+		Assert.false(tookPart(0, NAN, 1_000));
 	}
 
 	@Test

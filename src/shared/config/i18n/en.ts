@@ -603,7 +603,6 @@ export const EN = {
 	"kind.pickaxeAura": "Pickaxe aura",
 	// ---- combat (decision 074)
 	"menu.arena": "Arena",
-	"menu.weapons": "Weapons",
 	"arena.title": "Endless Arena",
 	"arena.info":
 		"Fight waves of cave monsters, alone or with friends. A boss comes every 5th wave. Every other wave pick a blessing. You get money for each wave you help to clear, and essence to forge new weapons.",
@@ -631,7 +630,7 @@ export const EN = {
 	"combat.essenceShort": "🔷 {count}",
 	"combat.waveGate": "Arena wave {wave}",
 	"combat.damage": "Damage {damage} ({dps}/s)",
-	"combat.summary": "🔷 Essence: {essence}   •   Best wave: {wave}",
+	"combat.summary": "🔷 Essence: {essence}   ·   Best wave: {wave}",
 	"combat.nextWeapon": "Next goal: {weapon}",
 	"combat.mastery": "Mastery {level}. Enemies to next level: {left}",
 	"combat.masteryMax": "Mastery {level} (max)",
@@ -725,6 +724,9 @@ export const EN = {
 	"modifier.essence_storm.desc": "+50% monster essence.",
 	"modifier.frenzy": "Frenzy",
 	"modifier.frenzy.desc": "Monsters are 20% faster. Waves pay 30% more.",
+	"arena.tooHigh": "This wave is far above your record: no reward yet. Climb from your own waves.",
+	"arena.notNow": "Can't enter right now. Try again in a moment.",
+	"arena.armory": "🗡️ Weapons and forge",
 } as const;
 
 export type StringKey = keyof typeof EN;

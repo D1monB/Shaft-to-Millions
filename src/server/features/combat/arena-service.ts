@@ -5,6 +5,7 @@ import { ARENA } from "shared/config/arena";
 import { ENEMIES, MUTATIONS } from "shared/config/enemies";
 import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/weapons";
 import {
+	ActionState,
 	ARENA_STATE_REMOTE,
 	ARENA_TELEGRAPH_REMOTE,
 	ArenaView,
@@ -16,7 +17,7 @@ import {
 	FROST_SLOW,
 	FxHit,
 	HEAL_CAP_PER_SECOND,
-	MIN_HITS_FOR_REWARD,
+	HELPER_DAMAGE_SHARE,
 	OUTSIDE_VIEW,
 	STORM_POWER,
 	STORM_RADIUS,
@@ -25,6 +26,8 @@ import {
 	bonusesOf,
 	breakStyle,
 	buildWave,
+	canProgress,
+	tookPart,
 	checkpointWave,
 	equippedWeapon,
 	isInvulnerable,
@@ -43,11 +46,10 @@ import {
 import { text } from "shared/features/i18n";
 import { formatMoney } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
-import { teleportCharacter } from "server/features/movement";
+import { lastHonestPosition, teleportCharacter } from "server/features/movement";
 import { trackQuest } from "server/features/quests";
 import { getProfileData, markDirty } from "server/features/profile";
 import { notify } from "server/lib/notify";
-import { getRootPosition } from "server/lib/proximity";
 import { declareClientEvent, declareUnreliableClientEvent, fireClient, logAbuse } from "server/lib/remotes";
 import { arenaPlace, insideArena } from "./arena-place";
 import { Enemy, Fighter, Run } from "./arena-types";
@@ -56,7 +58,10 @@ import { holdWeapon, removeWeapon } from "./weapon-visual";
 
 const TICK = 0.1;
 const STATE_EVERY_SECONDS = 0.5;
-const ENTER_COOLDOWN = 4;
+/** Counted from the last entry or exit, so hopping out and in cannot be used to reset a fight. */
+const ENTER_COOLDOWN = 8;
+/** Higher than this above the floor no attack counts: nobody fights hovering out of the enemies' reach. */
+const MAX_ATTACK_HEIGHT = 14;
 /** A fighter who just arrived is not thrown out while their device still reports the old spot. */
 const ARRIVAL_GRACE = 4;
 
@@ -64,7 +69,17 @@ const random = new Random();
 const fighters = new Map<Player, Fighter>();
 const entering = new Set<Player>();
 const lastEnterAt = new Map<Player, number>();
-const run: Run = { id: 0, wave: 1, phase: "break", breakEndsAt: 0, enemies: new Set(), mutationBonus: 0 };
+/** Cooldowns outlive a fight: leaving and coming back does not refresh skills or the dodge. */
+const actionsOf = new Map<Player, ActionState>();
+const run: Run = {
+	id: 0,
+	wave: 1,
+	phase: "break",
+	breakEndsAt: 0,
+	enemies: new Set(),
+	waveHealth: 0,
+	mutationBonus: 0,
+};
 let fxEvent: UnreliableRemoteEvent | undefined;
 let stateDirty = false;
 
@@ -158,10 +173,15 @@ function startWave(): void {
 			fighter.offer = [];
 		}
 		fighter.hitsThisWave = 0;
+		fighter.damageThisWave = 0;
+		if (os.clock() > fighter.style.expiresAt) {
+			breakStyle(fighter.style);
+		}
 		fighter.style.best = fighter.style.hits;
 	}
 	run.phase = "fight";
 	run.mutationBonus = 0;
+	run.waveHealth = 0;
 	const { center, radius } = arenaPlace();
 	const spawns = buildWave(run.wave, fighters.size(), roll, today().mutations);
 	spawns.forEach((spawn, index) => {
@@ -171,6 +191,7 @@ function startWave(): void {
 		const height = ENEMIES[spawn.enemy].size * 0.4 + 0.5;
 		const position = center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
 		const actor = spawnEnemyActor(spawn.enemy, spawn.mutation, position);
+		run.waveHealth += spawn.health;
 		run.enemies.add({
 			kind: spawn.enemy,
 			mutation: spawn.mutation,
@@ -198,8 +219,15 @@ function payWave(): void {
 		if (data === undefined || body === undefined || !insideArena(body.root.Position)) {
 			continue;
 		}
-		if (fighter.paidFromWave > run.wave || fighter.hitsThisWave < MIN_HITS_FOR_REWARD) {
+		if (
+			fighter.paidFromWave > run.wave ||
+			!tookPart(fighter.hitsThisWave, fighter.damageThisWave, run.waveHealth)
+		) {
 			notify(player, text("arena.noReward"), "info");
+			continue;
+		}
+		if (!canProgress(run.wave, data.combat.bestWave)) {
+			notify(player, text("arena.tooHigh"), "info");
 			continue;
 		}
 		const rank = styleRank(fighter.style.best);
@@ -264,12 +292,17 @@ function defeat(enemy: Enemy): void {
 	const change = enemy.mutation === undefined ? undefined : MUTATIONS[enemy.mutation];
 	run.mutationBonus += change?.moneyBonus ?? 0;
 	const essence = math.floor(ENEMIES[enemy.kind].essence * (change?.essence ?? 1) * today().essence + 0.5);
-	for (const [player, classId] of enemy.helpers) {
+	for (const [player, help] of enemy.helpers) {
 		const data = getProfileData(player);
 		const fighter = fighters.get(player);
-		if (data === undefined || fighter === undefined) {
+		const body = bodyOf(player);
+		if (data === undefined || fighter === undefined || body === undefined || !insideArena(body.root.Position)) {
 			continue;
 		}
+		if (help.damage < enemy.maxHealth * HELPER_DAMAGE_SHARE || !canProgress(run.wave, data.combat.bestWave)) {
+			continue;
+		}
+		const classId = help.classId;
 		data.combat.essence = math.min(data.combat.essence + essence, MAX_COUNTER);
 		const before = data.combat.mastery[classId] ?? 0;
 		data.combat.mastery[classId] = math.min(before + 1, MAX_COUNTER);
@@ -322,6 +355,9 @@ export function strike(player: Player, fighter: Fighter, move: Strike): void {
 		logAbuse(player, "attack from outside the arena");
 		return;
 	}
+	if (body.root.Position.Y - arenaPlace().center.Y > MAX_ATTACK_HEIGHT) {
+		return;
+	}
 	const weapon = equippedWeapon(data.combat);
 	const weaponClass = WEAPON_CLASSES[weapon.class];
 	const bonuses = bonusesOf(fighter.blessings);
@@ -359,8 +395,10 @@ export function strike(player: Player, fighter: Fighter, move: Strike): void {
 			temperOf(data.combat, weapon.id),
 		);
 		hits.push({ position: enemy.actor.position(), damage: damage.amount, crit: damage.crit });
-		dealt += math.min(damage.amount, enemy.health);
-		enemy.helpers.set(player, weapon.class);
+		const real = math.min(damage.amount, enemy.health);
+		dealt += real;
+		fighter.damageThisWave += real;
+		enemy.helpers.set(player, { classId: weapon.class, damage: (enemy.helpers.get(player)?.damage ?? 0) + real });
 		if (weapon.element === "frost") {
 			enemy.slowedUntil = now + FROST_SECONDS;
 		} else if (weapon.element === "fire") {
@@ -447,7 +485,7 @@ function nearestFighter(from: Vector3): { player: Player; position: Vector3; awa
 	let best: { player: Player; position: Vector3; away: number } | undefined;
 	for (const [player] of fighters) {
 		const body = bodyOf(player);
-		if (body === undefined) {
+		if (body === undefined || !insideArena(body.root.Position, 0)) {
 			continue;
 		}
 		const away = body.root.Position.sub(from).Magnitude;
@@ -462,14 +500,11 @@ function landStrike(enemy: Enemy, points: Vector3[], radius: number, now: number
 	for (const [player, fighter] of fighters) {
 		const body = bodyOf(player);
 		// Checked now, not when the circle appeared: walking out or dodging both work.
-		if (body === undefined || isInvulnerable(fighter.actions, now)) {
+		if (body === undefined || !insideArena(body.root.Position) || isInvulnerable(fighter.actions, now)) {
 			continue;
 		}
 		const at = body.root.Position;
-		const hit = points.some(
-			(point) =>
-				new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= radius && math.abs(at.Y - point.Y) < 10,
-		);
+		const hit = points.some((point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= radius);
 		if (hit) {
 			body.humanoid.TakeDamage(enemy.damage * (1 - bonusesOf(fighter.blessings).guard));
 			breakStyle(fighter.style);
@@ -551,7 +586,13 @@ function stepEnemy(enemy: Enemy, now: number): void {
 	}
 	const keep = def.behaviour === "spit" ? def.attackRange * 0.6 : enemy.actor.radius + 2;
 	const side = new Vector3(math.cos(enemy.angle) * keep, 0, math.sin(enemy.angle) * keep);
-	const goal = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
+	const wanted = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
+	const { center, radius } = arenaPlace();
+	const goal = new Vector3(
+		math.clamp(wanted.X, center.X - radius, center.X + radius),
+		wanted.Y,
+		math.clamp(wanted.Z, center.Z - radius, center.Z + radius),
+	);
 	const mutation = enemy.mutation === undefined ? 1 : MUTATIONS[enemy.mutation].speed;
 	const slow = now < enemy.slowedUntil ? 1 - FROST_SLOW : 1;
 	enemy.actor.move(goal, def.speed * mutation * slow * today().speed, victim.position);
@@ -582,6 +623,10 @@ function removeFighter(player: Player, sendBack: boolean): void {
 		return;
 	}
 	fighters.delete(player);
+	lastEnterAt.set(player, os.clock());
+	for (const enemy of run.enemies) {
+		enemy.helpers.delete(player);
+	}
 	fighter.connections.forEach((connection) => connection.Disconnect());
 	const character = player.Character;
 	if (character !== undefined) {
@@ -590,7 +635,6 @@ function removeFighter(player: Player, sendBack: boolean): void {
 	const body = bodyOf(player);
 	if (sendBack && body !== undefined) {
 		teleportCharacter(player, fighter.returnTo);
-		body.humanoid.Health = body.humanoid.MaxHealth;
 	}
 	if (player.Parent !== undefined) {
 		fireClient(ARENA_STATE_REMOTE, player, OUTSIDE_VIEW);
@@ -625,17 +669,25 @@ export function enterArena(player: Player): void {
 	entering.delete(player);
 	const data = getProfileData(player);
 	const body = bodyOf(player);
-	const returnTo = getRootPosition(player);
-	if (data === undefined || body === undefined || returnTo === undefined || player.Parent === undefined) {
+	// Only a position the movement check approved: otherwise Leave would be a free teleport for a cheater.
+	const returnTo = lastHonestPosition(player);
+	if (data === undefined || body === undefined || player.Parent === undefined) {
 		return;
 	}
+	if (returnTo === undefined) {
+		lastEnterAt.delete(player);
+		notify(player, text("arena.notNow"), "info");
+		return;
+	}
+	const actions = actionsOf.get(player) ?? newActionState();
+	actionsOf.set(player, actions);
 	const first = fighters.size() === 0;
 	if (first) {
 		resetRun();
 		run.wave = checkpointWave(data.combat.bestWave);
 	}
 	const fighter: Fighter = {
-		actions: newActionState(),
+		actions,
 		style: newStyleState(),
 		blessings: {},
 		// A run from a checkpoint skips the early blessings, so one is offered at once.
@@ -644,6 +696,7 @@ export function enterArena(player: Player): void {
 		enteredAt: os.clock(),
 		paidFromWave: !first && run.phase === "fight" ? run.wave + 1 : run.wave,
 		hitsThisWave: 0,
+		damageThisWave: 0,
 		healSecond: 0,
 		healed: 0,
 		connections: [],
@@ -729,6 +782,7 @@ export function startArenaService(): void {
 		removeFighter(player, false);
 		entering.delete(player);
 		lastEnterAt.delete(player);
+		actionsOf.delete(player);
 	});
 	task.spawn(() => {
 		let nextState = 0;
@@ -742,7 +796,10 @@ export function startArenaService(): void {
 			const now = Workspace.GetServerTimeNow();
 			if (stateDirty || now >= nextState) {
 				nextState = now + STATE_EVERY_SECONDS;
-				sendStates();
+				const [sent, sendError] = pcall(sendStates);
+				if (!sent) {
+					warn(`[arena] state failed: ${sendError}`);
+				}
 			}
 		}
 	});

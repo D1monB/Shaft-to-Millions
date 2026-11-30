@@ -603,7 +603,6 @@ export const PL: Strings = {
 	"kind.pickaxeAura": "Aura kilofa",
 	// ---- combat (decision 074)
 	"menu.arena": "Arena",
-	"menu.weapons": "Broń",
 	"arena.title": "Niekończąca się arena",
 	"arena.info":
 		"Walcz z falami jaskiniowych potworów, sam lub ze znajomymi. Co 5. falę przychodzi boss. Co drugą falę wybierasz błogosławieństwo. Za każdą pokonaną falę dostajesz pieniądze, a esencja służy do kucia nowej broni.",
@@ -631,7 +630,7 @@ export const PL: Strings = {
 	"combat.essenceShort": "🔷 {count}",
 	"combat.waveGate": "Fala areny {wave}",
 	"combat.damage": "Obrażenia {damage} ({dps}/s)",
-	"combat.summary": "🔷 Esencja: {essence}   •   Najlepsza fala: {wave}",
+	"combat.summary": "🔷 Esencja: {essence}   ·   Najlepsza fala: {wave}",
 	"combat.nextWeapon": "Następny cel: {weapon}",
 	"combat.mastery": "Mistrzostwo {level}. Wrogów do następnego poziomu: {left}",
 	"combat.masteryMax": "Mistrzostwo {level} (maks.)",
@@ -725,4 +724,7 @@ export const PL: Strings = {
 	"modifier.essence_storm.desc": "+50% esencji z potworów.",
 	"modifier.frenzy": "Szał",
 	"modifier.frenzy.desc": "Potwory są o 20% szybsze. Fale płacą o 30% więcej.",
+	"arena.tooHigh": "Ta fala jest dużo powyżej twojego rekordu: na razie bez nagrody. Wspinaj się od swoich fal.",
+	"arena.notNow": "Teraz nie można wejść. Spróbuj za chwilę.",
+	"arena.armory": "🗡️ Broń i kuźnia",
 };

@@ -19,6 +19,7 @@ import {
 	bonusesOf,
 	equippedWeapon,
 } from "shared/features/combat";
+import { closePanel } from "client/lib/panels";
 import { onServerMessage, onServerUnreliable, sendToServer } from "client/lib/remotes";
 import { Store } from "client/lib/store";
 import { getView } from "client/features/profile";
@@ -93,17 +94,21 @@ function swingWeapon(character: Model, step: number): void {
 		if (descendant.Name !== WEAPON_GRIP_NAME || !descendant.IsA("Weld")) {
 			continue;
 		}
-		const rest = restingGrips.get(descendant) ?? descendant.C0;
-		restingGrips.set(descendant, rest);
+		let rest = restingGrips.get(descendant);
+		if (rest === undefined) {
+			rest = descendant.C0;
+			restingGrips.set(descendant, rest);
+			descendant.Destroying.Once(() => restingGrips.delete(descendant));
+		}
+		const home = rest;
 		const side = step % 2 === 0 ? -1 : 1;
 		descendant.C0 = rest.mul(CFrame.Angles(math.rad(55), 0, math.rad(70 * side)));
 		TweenService.Create(descendant, new TweenInfo(0.12, Enum.EasingStyle.Quad), {
 			C0: rest.mul(CFrame.Angles(math.rad(-80), 0, math.rad(-60 * side))),
 		}).Play();
 		task.delay(0.14, () => {
-			TweenService.Create(descendant, new TweenInfo(0.14), { C0: rest }).Play();
+			TweenService.Create(descendant, new TweenInfo(0.14), { C0: home }).Play();
 		});
-		descendant.Destroying.Once(() => restingGrips.delete(descendant));
 	}
 }
 
@@ -178,12 +183,14 @@ export function dodge(): void {
 	});
 }
 
-/** Held attack button: keeps swinging at the weapon's own speed. */
-export function setAttackHeld(held: boolean): void {
-	holding = held;
-	if (held) {
-		attack();
-	}
+/** The finger or button holding the attack: only its own release ends the hold, even outside the button. */
+let holdInput: InputObject | undefined;
+
+/** Held attack: keeps swinging at the weapon's own speed until that same input ends. */
+export function holdAttack(input: InputObject): void {
+	holdInput = input;
+	holding = true;
+	attack();
 }
 
 /** Turns the character toward what it just hit. Only a turn, never a move. */
@@ -217,6 +224,10 @@ export function startCombatInput(): void {
 			skillWaits[1].set(READY);
 			dodgeWait.set(READY);
 		}
+		// The arena panel and its dim backdrop must not stay over the fight.
+		if (updated.inside && !arenaStore.get().inside) {
+			closePanel();
+		}
 		arenaStore.set(updated);
 	});
 	onServerMessage(ARENA_TELEGRAPH_REMOTE, (points, radius, seconds) =>
@@ -235,7 +246,7 @@ export function startCombatInput(): void {
 			return;
 		}
 		if (isAttackInput(input)) {
-			setAttackHeld(true);
+			holdAttack(input);
 			return;
 		}
 		for (const [key, action] of KEYS) {
@@ -245,8 +256,9 @@ export function startCombatInput(): void {
 		}
 	});
 	UserInputService.InputEnded.Connect((input) => {
-		if (isAttackInput(input)) {
+		if (input === holdInput || isAttackInput(input)) {
 			holding = false;
+			holdInput = undefined;
 		}
 	});
 	task.spawn(() => {

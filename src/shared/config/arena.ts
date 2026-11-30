@@ -26,8 +26,8 @@ export const ARENA = {
 	/** Share of full health given back after a cleared wave. */
 	healBetweenWaves: 0.35,
 	/** Money for a cleared wave: perWave * wave + perWaveSquared * wave^2, no more growth after rewardCapWave. */
-	rewardPerWave: 25,
-	rewardPerWaveSquared: 5,
+	rewardPerWave: 15,
+	rewardPerWaveSquared: 3,
 	rewardCapWave: 30,
 	/** No hit for this long ends the style combo. */
 	comboResetSeconds: 4,

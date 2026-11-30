@@ -78,7 +78,7 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 	const dps = math.floor((damage / weaponClass.swingSeconds) * 10) / 10;
 	const price = owned ? temperCost(view.combat, weapon.id) : undefined;
 	const wallet = { money: view.money, bag: view.bag, combat: view.combat };
-	const element = weapon.element === "none" ? "" : `  •  ${elementName(weapon.element)}`;
+	const element = weapon.element === "none" ? "" : `  ·  ${elementName(weapon.element)}`;
 	const ready = !owned && checkForge({ money: view.money, bag: view.bag, combat: view.combat }, weapon.id) === "ok";
 	return (
 		<Card order={props.order} accent={RARITY[weapon.rarity]} gap={6}>
@@ -90,7 +90,7 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 				order={1}
 			/>
 			<Label
-				text={`${t(nameKeys.rarity(weapon.rarity))}  •  ${t("combat.damage", { damage, dps })}${element}`}
+				text={`${t(nameKeys.rarity(weapon.rarity))}  ·  ${t("combat.damage", { damage, dps })}${element}`}
 				tone="muted"
 				order={2}
 			/>

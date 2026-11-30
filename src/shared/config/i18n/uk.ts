@@ -602,7 +602,6 @@ export const UK: Strings = {
 	"kind.pickaxeAura": "Аура кирки",
 	// ---- combat (decision 074)
 	"menu.arena": "Арена",
-	"menu.weapons": "Зброя",
 	"arena.title": "Нескінченна арена",
 	"arena.info":
 		"Бийся з хвилями печерних монстрів, сам або з друзями. Кожна 5-та хвиля приводить боса. Через хвилю обирай благословення. За кожну пройдену хвилю отримуєш гроші, а есенція потрібна для кування нової зброї.",
@@ -630,7 +629,7 @@ export const UK: Strings = {
 	"combat.essenceShort": "🔷 {count}",
 	"combat.waveGate": "Хвиля арени {wave}",
 	"combat.damage": "Шкода {damage} ({dps}/с)",
-	"combat.summary": "🔷 Есенція: {essence}   •   Найкраща хвиля: {wave}",
+	"combat.summary": "🔷 Есенція: {essence}   ·   Найкраща хвиля: {wave}",
 	"combat.nextWeapon": "Наступна ціль: {weapon}",
 	"combat.mastery": "Майстерність {level}. Ворогів до наступного рівня: {left}",
 	"combat.masteryMax": "Майстерність {level} (максимум)",
@@ -724,4 +723,7 @@ export const UK: Strings = {
 	"modifier.essence_storm.desc": "+50% есенції з монстрів.",
 	"modifier.frenzy": "Шаленство",
 	"modifier.frenzy.desc": "Монстри на 20% швидші. Хвилі платять на 30% більше.",
+	"arena.tooHigh": "Ця хвиля набагато вища за твій рекорд: нагороди поки немає. Піднімайся зі своїх хвиль.",
+	"arena.notNow": "Зараз увійти не можна. Спробуй за мить.",
+	"arena.armory": "🗡️ Зброя та кузня",
 };

@@ -602,7 +602,6 @@ export const RU: Strings = {
 	"kind.pickaxeAura": "Аура кирки",
 	// ---- combat (decision 074)
 	"menu.arena": "Арена",
-	"menu.weapons": "Оружие",
 	"arena.title": "Бесконечная арена",
 	"arena.info":
 		"Сражайся с волнами пещерных монстров, один или с друзьями. Каждая 5-я волна приводит босса. Через волну выбирай благословение. За каждую пройденную волну получаешь деньги, а эссенция нужна для ковки нового оружия.",
@@ -630,7 +629,7 @@ export const RU: Strings = {
 	"combat.essenceShort": "🔷 {count}",
 	"combat.waveGate": "Волна арены {wave}",
 	"combat.damage": "Урон {damage} ({dps}/с)",
-	"combat.summary": "🔷 Эссенция: {essence}   •   Лучшая волна: {wave}",
+	"combat.summary": "🔷 Эссенция: {essence}   ·   Лучшая волна: {wave}",
 	"combat.nextWeapon": "Следующая цель: {weapon}",
 	"combat.mastery": "Мастерство {level}. Врагов до следующего уровня: {left}",
 	"combat.masteryMax": "Мастерство {level} (максимум)",
@@ -724,4 +723,7 @@ export const RU: Strings = {
 	"modifier.essence_storm.desc": "+50% эссенции с монстров.",
 	"modifier.frenzy": "Ярость",
 	"modifier.frenzy.desc": "Монстры на 20% быстрее. Волны платят на 30% больше.",
+	"arena.tooHigh": "Эта волна намного выше твоего рекорда: награды пока нет. Поднимайся со своих волн.",
+	"arena.notNow": "Сейчас войти нельзя. Попробуй через мгновение.",
+	"arena.armory": "🗡️ Оружие и кузница",
 };
