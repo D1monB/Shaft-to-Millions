@@ -721,3 +721,33 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   - Copper pickaxe $13,000 -> $2,500, the first long wall.
 - **Why:** testers found the game slow, boring and far to walk (GDD section 0).
 - **Note:** not verified in Studio; the price is an estimate until play-tested.
+
+## 074. Combat: weapons and the Endless Arena (2026-11-30)
+
+- **Decision:** 8 weapon classes (3 weapons each), 2 skills per class, dodge; auto-aim; weapons only forged (money +
+  bag ore + monster essence + best wave), never random, never sold. Endless Arena on the same server (up to 6):
+  waves, boss every 5th, mutations, 1-of-3 blessings for one run, style rank multiplies wave money, class mastery.
+- **Why:** testers found the game boring; the developer asked for flashy sword fights and many weapons. The arena is
+  testable now with placeholders; raids on a separate place come later and reuse the same rules.
+- **Note:** forging is in a menu, not on the factory yet. Not verified in Studio.
+
+## 075. Tempering, arena of the day, combat dailies, next-weapon goal (2026-11-30)
+
+- **Decision:** weapons temper +1..+5 (+10% damage each, cannot fail); one arena rule per UTC day; two combat daily
+  quests with targets that do not grow with the layer; the goal banner can show the next weapon.
+- **Why:** long goals and reasons to come back, with nothing random.
+
+## 076. Fixes after combat reviews (2026-11-30)
+
+- **Decision:** return spot from the movement check only; red circles hit at any height and attacks above jump height
+  do not count; rewards only near the own record (best wave + 5); taking part = 3 hits or 10% of the wave's health;
+  essence needs 5% of an enemy's health; cooldowns survive leaving; leaving never heals; no re-entry into the same
+  wave; 3 idle waves send the player home. Balance: early arena money lowered, weak classes and fire buffed, epic
+  recipes use iron and legendary ones silver.
+- **Known trade-off:** a strong friend can still raise a newcomer wave by wave.
+
+## 077. Playtime gifts (2026-11-30)
+
+- **Decision:** six free gifts for minutes played per UTC day (money, essence, crystals), claimed in order in the
+  quests panel. Minutes are saved, so rejoining gives nothing extra.
+- **Why:** a reason to stay longer; free and deterministic, so it is allowed for every player.

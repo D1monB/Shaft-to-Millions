@@ -7,7 +7,9 @@
 | Документ | Про що |
 |---|---|
 | [GAME_DESIGN_DOCUMENT.md](GAME_DESIGN_DOCUMENT.md) | GDD v2 |
-| [REPORT-2026-11-30.md](REPORT-2026-11-30.md) | останній звіт і чек-лист Studio |
+| [REPORT-combat.md](REPORT-combat.md) | останній звіт (бої) і чек-лист Studio |
+| [REPORT-2026-11-30.md](REPORT-2026-11-30.md) | попередній чек-лист (073) |
+| [COMBAT_DESIGN.md](COMBAT_DESIGN.md) | бої, зброя, арена |
 | [briefs/for-designer.md](briefs/for-designer.md) | бриф для дизайнера (що моделювати) |
 | [TASK_BACKLOG.md](TASK_BACKLOG.md) | малі задачі за пріоритетом |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | фази |
