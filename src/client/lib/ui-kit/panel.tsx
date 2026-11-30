@@ -130,7 +130,12 @@ export function Panel(props: PanelProps) {
 					</frame>
 					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
 						<uicorner CornerRadius={RADIUS.xlarge} />
-						<uistroke Color={accent} Thickness={STROKE.thick} Transparency={0.15} />
+						<uistroke Color={COLORS.white} Thickness={STROKE.heavy}>
+							<uigradient
+								Rotation={25}
+								Color={new ColorSequence(accent, accent.Lerp(COLORS.glowBlue, 0.7))}
+							/>
+						</uistroke>
 						<uipadding
 							PaddingTop={new UDim(0, 8)}
 							PaddingBottom={new UDim(0, PADDING)}
@@ -202,11 +207,13 @@ function Header(props: { title: string; accent: Color3; onClose: () => void }) {
 				Size={new UDim2(1, -(14 + MIN_TOUCH + 8), 1, -4)}
 				Font={FONTS.display}
 				Text={props.title}
-				TextSize={TEXT_SIZES.title}
-				TextColor3={COLORS.text}
+				TextSize={TEXT_SIZES.title + 2}
+				TextColor3={COLORS.gold}
 				TextXAlignment={Enum.TextXAlignment.Left}
 				TextTruncate={Enum.TextTruncate.AtEnd}
-			/>
+			>
+				<uistroke Color={COLORS.outline} Thickness={3} />
+			</textlabel>
 			<CloseButton onClose={props.onClose} />
 			<frame
 				AnchorPoint={new Vector2(0, 1)}
@@ -229,8 +236,7 @@ function CloseButton(props: { onClose: () => void }) {
 			Position={new UDim2(1, 0, 0.5, -2)}
 			Size={new UDim2(0, size, 0, size)}
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.woodLight}
-			BackgroundTransparency={0.2}
+			BackgroundColor3={COLORS.danger}
 			BorderSizePixel={0}
 			Text=""
 			Event={{
@@ -240,8 +246,8 @@ function CloseButton(props: { onClose: () => void }) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<uicorner CornerRadius={RADIUS.round} />
-			<uistroke Color={COLORS.danger} Thickness={STROKE.thin} Transparency={0.3} />
+			<uicorner CornerRadius={RADIUS.medium} />
+			<uistroke Color={COLORS.outline} Thickness={STROKE.thick} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
 			{/* The cross is drawn with two bars: BuilderSans has no "✕" glyph and showed an empty box. */}
 			{[45, -45].map((angle) => (
 				<frame

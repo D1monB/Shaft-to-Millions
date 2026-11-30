@@ -10,13 +10,17 @@ function rgb(r: number, g: number, b: number): Color3 {
 
 export const COLORS = {
 	// Graphite glass: panels are dark slate; cards inside them are darker wells.
-	woodDark: rgb(26, 24, 56),
-	wood: rgb(42, 38, 89),
-	woodLight: rgb(62, 56, 120),
+	woodDark: rgb(16, 13, 34),
+	wood: rgb(30, 25, 60),
+	woodLight: rgb(54, 45, 104),
 	/** Inset wells inside panels (lists, card grids). */
-	well: rgb(17, 15, 40),
+	well: rgb(9, 8, 22),
 	/** Every outline and every small "3D" shadow block uses this one colour. */
-	outline: rgb(11, 10, 26),
+	outline: rgb(6, 5, 16),
+
+	/** The neon outline of every slab, and the blue it fades into. */
+	glow: rgb(155, 77, 255),
+	glowBlue: rgb(78, 156, 255),
 
 	gold: rgb(255, 200, 58),
 	goldDark: rgb(196, 132, 15),
@@ -40,7 +44,7 @@ export const COLORS = {
 /** Neon accent per section, taken from the friend's terminals. Panels glow in their section's colour. */
 export const ACCENTS = {
 	/** Default: shops, factory, everything without its own colour. */
-	orange: rgb(255, 140, 40),
+	orange: rgb(155, 77, 255),
 	pets: rgb(255, 92, 190),
 	pickaxeAura: rgb(176, 104, 255),
 	speedAura: rgb(40, 226, 210),
@@ -61,6 +65,8 @@ export const DEFAULT_PLAYER_COLOR = COLORS.gold;
  * Chosen after comparing fonts in the UI showcase, see docs/decisions.md 018.
  */
 export const FONTS = {
+	/** Big game numbers (money, damage, waves). Latin and digits only: it has no Cyrillic, so never use it for words. */
+	number: Enum.Font.LuckiestGuy,
 	/** Titles, numbers, buttons: the heaviest weight, always with an outline. */
 	display: Enum.Font.BuilderSansExtraBold,
 	/** Readable body text. */
@@ -78,10 +84,10 @@ export const TEXT_SIZES = {
 };
 
 export const RADIUS = {
-	small: new UDim(0, 6),
-	medium: new UDim(0, 10),
-	large: new UDim(0, 14),
-	xlarge: new UDim(0, 18),
+	small: new UDim(0, 5),
+	medium: new UDim(0, 8),
+	large: new UDim(0, 10),
+	xlarge: new UDim(0, 14),
 	round: new UDim(1, 0),
 };
 
@@ -142,13 +148,13 @@ export function rampSequence(ramp: Ramp, lighten = 0): ColorSequence {
 }
 
 export const RAMPS = {
-	panel: { top: rgb(46, 42, 94), mid: rgb(32, 29, 70), bottom: rgb(24, 22, 54) },
-	ribbon: { top: rgb(255, 176, 72), mid: rgb(255, 140, 40), bottom: rgb(234, 98, 20) },
+	panel: { top: rgb(32, 26, 66), mid: rgb(20, 16, 42), bottom: rgb(12, 10, 28) },
+	ribbon: { top: rgb(172, 112, 255), mid: rgb(130, 70, 236), bottom: rgb(86, 40, 178) },
 	close: { top: rgb(255, 120, 120), mid: rgb(236, 72, 72), bottom: rgb(180, 36, 48) },
 	/** Stat tiles and quiet buttons: a lighter slate fading to a dark one. */
-	plank: { top: rgb(70, 62, 132), mid: rgb(50, 44, 100), bottom: rgb(34, 30, 74) },
+	plank: { top: rgb(52, 43, 100), mid: rgb(34, 28, 68), bottom: rgb(22, 18, 46) },
 	/** HUD capsules (money, bag, goal): darker than tiles so the coloured badges pop. */
-	capsule: { top: rgb(42, 38, 86), mid: rgb(30, 27, 64), bottom: rgb(22, 20, 48) },
+	capsule: { top: rgb(30, 25, 60), mid: rgb(19, 15, 40), bottom: rgb(12, 10, 28) },
 	coin: { top: rgb(253, 224, 71), mid: rgb(251, 191, 36), bottom: rgb(249, 115, 22) },
 	/** Crystals, the second currency (decision 043). */
 	gem: { top: rgb(165, 243, 252), mid: rgb(80, 220, 235), bottom: rgb(24, 140, 170) },
@@ -158,8 +164,8 @@ export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "cr
 
 /** Button ramps. Text is always white with a dark outline, like the reference design. */
 export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
-	primary: { top: rgb(255, 176, 72), mid: rgb(255, 140, 40), bottom: rgb(226, 92, 18) },
-	secondary: RAMPS.plank,
+	primary: { top: rgb(112, 238, 112), mid: rgb(56, 194, 76), bottom: rgb(28, 128, 50) },
+	secondary: RAMPS.ribbon,
 	success: { top: rgb(52, 211, 153), mid: rgb(34, 197, 94), bottom: rgb(21, 128, 61) },
 	danger: RAMPS.close,
 	crystal: { top: rgb(56, 189, 248), mid: rgb(59, 130, 246), bottom: rgb(37, 99, 235) },

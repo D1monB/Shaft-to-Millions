@@ -10,6 +10,8 @@ export { Label } from "./label";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
+export { SlabFace } from "./slab";
+export type { SlabFaceProps } from "./slab";
 export { Tabs } from "./tabs";
 export type { TabItem } from "./tabs";
 export {

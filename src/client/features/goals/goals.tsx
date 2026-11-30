@@ -14,18 +14,7 @@ import { getPickaxe } from "shared/features/mining";
 import { GearSlot, nextGearToBuy } from "shared/features/upgrades";
 import { PlayerView } from "shared/features/profile";
 import { useView } from "client/features/profile";
-import {
-	COLORS,
-	CapsuleBadge,
-	DEPTH,
-	FONTS,
-	ProgressBar,
-	RADIUS,
-	RAMPS,
-	STROKE,
-	TEXT_SIZES,
-	rampSequence,
-} from "client/lib/ui-kit";
+import { COLORS, CapsuleBadge, SlabFace, DEPTH, FONTS, ProgressBar, RAMPS, TEXT_SIZES } from "client/lib/ui-kit";
 
 const sources: Array<(view: PlayerView) => GoalCandidate[]> = [];
 
@@ -134,18 +123,8 @@ export function GoalBanner() {
 			BackgroundTransparency={1}
 		>
 			<uiscale Scale={scale} />
-			<frame
-				BackgroundColor3={COLORS.outline}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, DEPTH.button)}
-				Size={new UDim2(1, 0, 0, BANNER_HEIGHT)}
-			>
-				<uicorner CornerRadius={RADIUS.round} />
-			</frame>
-			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={new UDim2(1, 0, 0, BANNER_HEIGHT)}>
-				<uicorner CornerRadius={RADIUS.round} />
-				<uistroke Color={COLORS.gold} Thickness={STROKE.thick} />
-				<uigradient Rotation={90} Color={rampSequence(RAMPS.capsule)} />
+			<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, BANNER_HEIGHT)}>
+				<SlabFace accent={COLORS.gold} />
 				<CapsuleBadge icon="🎯" ramp={RAMPS.close} size={36} round={true} />
 				<frame
 					BackgroundTransparency={1}
