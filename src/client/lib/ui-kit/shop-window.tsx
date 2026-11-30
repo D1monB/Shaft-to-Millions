@@ -4,9 +4,8 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { createContext, useContext, useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
-import { Button } from "./button";
 import { Glyph } from "./glyph";
-import { ButtonVariant, COLORS, DEPTH, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
+import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -27,27 +26,27 @@ function fade(top: Color3, middle: Color3, bottom: Color3): ColorSequence {
  */
 const FULL = {
 	compact: false,
-	window: new Vector2(954, 712),
+	window: new Vector2(954, 572),
 	crown: { x: 32, y: 22, size: 62 },
 	title: { x: 114, y: 20, height: 66, text: 50 },
 	close: { right: 40, y: 23, size: 60 },
 	tabs: { x: 26, y: 131, width: 194, height: 70, gap: 10, icon: 48, text: 26 },
-	well: { x: 236, y: 104, width: 709, height: 546 },
+	well: { x: 236, y: 104, width: 709, height: 446 },
 	strip: { x: 16, y: 24, gap: 18 },
 	card: {
 		width: 212,
-		height: 482,
-		nameY: 24,
-		nameHeight: 82,
-		nameText: 34,
-		effectHeight: 40,
+		height: 400,
+		nameY: 10,
+		nameHeight: 64,
+		nameText: 30,
+		effectHeight: 36,
 		effectText: 15,
-		priceHeight: 44,
-		priceText: 33,
-		buttonHeight: 62,
-		buttonText: 33,
-		buttonSide: 19,
-		bottom: 18,
+		priceHeight: 38,
+		priceText: 30,
+		buttonHeight: 56,
+		buttonText: 31,
+		buttonSide: 17,
+		bottom: 14,
 	},
 };
 
@@ -81,6 +80,9 @@ const COMPACT: ShopLayout = {
 
 const LayoutContext = createContext<ShopLayout>(FULL);
 
+/** The window never fills the whole screen: at most this much of the mockup's size, and of the free room. */
+const MAX_FULL_SCALE = 0.86;
+const ROOM_SHARE = 0.9;
 /** Under this scale the full layout is too small to tap, so the compact one is used. */
 const SMALLEST_FULL = 0.82;
 /** Roblox's top bar, which the UI keeps clear of, in screen pixels. */
@@ -94,7 +96,7 @@ function pickLayout(): { layout: ShopLayout; scale: number } {
 	const fit = (layout: ShopLayout) => math.min(room.X / layout.window.X, room.Y / layout.window.Y);
 	const full = fit(FULL);
 	return full >= SMALLEST_FULL
-		? { layout: FULL, scale: math.min(full, 1) }
+		? { layout: FULL, scale: math.min(full * ROOM_SHARE, MAX_FULL_SCALE) }
 		: { layout: COMPACT, scale: math.min(fit(COMPACT), 1.15) };
 }
 
@@ -150,15 +152,21 @@ function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
 			<uicorner CornerRadius={RADIUS.xlarge} />
 			<uigradient Rotation={90} Color={new ColorSequence(rgb(222, 46, 76), rgb(160, 18, 50))} />
 			<uistroke Color={rgb(240, 104, 128)} Thickness={2.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-			<textlabel
-				BackgroundTransparency={1}
-				Size={UDim2.fromScale(1, 1)}
-				Font={FONTS.display}
-				Text="✕"
-				TextSize={size * 0.66}
-				TextColor3={COLORS.white}
-				ZIndex={6}
-			/>
+			{/* Two crossed bars: the font has no cross sign and drew an empty box. */}
+			{[45, -45].map((angle) => (
+				<frame
+					key={`bar_${angle}`}
+					AnchorPoint={new Vector2(0.5, 0.5)}
+					Position={UDim2.fromScale(0.5, 0.5)}
+					Size={new UDim2(0.62, 0, 0.13, 0)}
+					Rotation={angle}
+					BackgroundColor3={COLORS.white}
+					BorderSizePixel={0}
+					ZIndex={6}
+				>
+					<uicorner CornerRadius={RADIUS.round} />
+				</frame>
+			))}
 		</textbutton>
 	);
 }
@@ -343,37 +351,261 @@ interface ToneLook {
 
 const TONES: { readonly [K in ShopCardTone]: ToneLook } = {
 	grey: {
-		body: fade(rgb(62, 68, 100), rgb(46, 50, 80), rgb(30, 32, 56)),
-		glow: rgb(190, 202, 236),
-		border: rgb(116, 126, 170),
+		body: fade(rgb(72, 80, 122), rgb(54, 58, 98), rgb(30, 32, 62)),
+		glow: rgb(196, 212, 255),
+		border: rgb(128, 142, 196),
 	},
 	green: {
-		body: fade(rgb(14, 84, 60), rgb(10, 60, 46), rgb(8, 38, 34)),
-		glow: rgb(64, 232, 144),
-		border: rgb(44, 176, 112),
+		body: fade(rgb(10, 104, 70), rgb(8, 74, 54), rgb(6, 40, 38)),
+		glow: rgb(58, 255, 150),
+		border: rgb(42, 200, 122),
 	},
 	blue: {
-		body: fade(rgb(16, 56, 134), rgb(12, 38, 100), rgb(10, 24, 68)),
-		glow: rgb(54, 156, 255),
-		border: rgb(44, 112, 224),
+		body: fade(rgb(14, 66, 166), rgb(10, 44, 122), rgb(8, 22, 74)),
+		glow: rgb(48, 166, 255),
+		border: rgb(48, 128, 250),
 	},
 	purple: {
-		body: fade(rgb(70, 22, 116), rgb(50, 14, 90), rgb(32, 10, 62)),
-		glow: rgb(204, 72, 255),
-		border: rgb(150, 62, 230),
+		body: fade(rgb(88, 22, 146), rgb(60, 12, 110), rgb(34, 8, 70)),
+		glow: rgb(218, 70, 255),
+		border: rgb(168, 66, 250),
 	},
 	gold: {
-		body: fade(rgb(104, 58, 12), rgb(76, 40, 10), rgb(48, 24, 12)),
-		glow: rgb(255, 174, 40),
-		border: rgb(216, 142, 42),
+		body: fade(rgb(132, 70, 8), rgb(94, 46, 6), rgb(54, 24, 10)),
+		glow: rgb(255, 178, 30),
+		border: rgb(238, 156, 40),
 	},
 };
+
+/** A four-pointed sparkle from two thin bars that fade at their tips. Nothing is rotated: Roblox cannot clip that. */
+function Sparkle(props: { position: UDim2; size: number; color: Color3; zIndex: number }) {
+	const tips = new NumberSequence([
+		new NumberSequenceKeypoint(0, 1),
+		new NumberSequenceKeypoint(0.5, 0),
+		new NumberSequenceKeypoint(1, 1),
+	]);
+	const thin = math.max(2, math.floor(props.size / 7));
+	return (
+		<frame
+			AnchorPoint={new Vector2(0.5, 0.5)}
+			Position={props.position}
+			Size={new UDim2(0, props.size, 0, props.size)}
+			BackgroundTransparency={1}
+			ZIndex={props.zIndex}
+		>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(1, 0, 0, thin)}
+				BackgroundColor3={props.color}
+				BorderSizePixel={0}
+				ZIndex={props.zIndex}
+			>
+				<uigradient Transparency={tips} />
+			</frame>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(0, thin, 1.3, 0)}
+				BackgroundColor3={props.color}
+				BorderSizePixel={0}
+				ZIndex={props.zIndex}
+			>
+				<uigradient Rotation={90} Transparency={tips} />
+			</frame>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(0, thin + 2, 0, thin + 2)}
+				BackgroundColor3={COLORS.white}
+				BorderSizePixel={0}
+				ZIndex={props.zIndex}
+			>
+				<uicorner CornerRadius={RADIUS.round} />
+			</frame>
+		</frame>
+	);
+}
+
+/** Thin upright streaks of light rising behind the picture: x as a share of the card, height as a share too. */
+const STREAKS: ReadonlyArray<readonly [number, number]> = [
+	[0.14, 0.5],
+	[0.27, 0.78],
+	[0.39, 0.6],
+	[0.62, 0.84],
+	[0.76, 0.54],
+	[0.87, 0.7],
+];
+
+/** Light inside the card: a bright edge at the top, a coloured rise from the bottom and the streaks. */
+function CardLight(props: { glow: Color3 }) {
+	const rise = new NumberSequence([new NumberSequenceKeypoint(0, 1), new NumberSequenceKeypoint(1, 0.7)]);
+	const beam = new NumberSequence([
+		new NumberSequenceKeypoint(0, 1),
+		new NumberSequenceKeypoint(0.5, 0.74),
+		new NumberSequenceKeypoint(1, 1),
+	]);
+	return (
+		<>
+			<frame
+				BackgroundColor3={props.glow}
+				BorderSizePixel={0}
+				Position={UDim2.fromScale(0, 0.55)}
+				Size={UDim2.fromScale(1, 0.45)}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uigradient Rotation={90} Transparency={rise} />
+			</frame>
+			{STREAKS.map(([x, height]) => (
+				<frame
+					key={`streak_${x}`}
+					AnchorPoint={new Vector2(0.5, 0.5)}
+					Position={UDim2.fromScale(x, 0.43)}
+					Size={new UDim2(0, 3, height * 0.66, 0)}
+					BackgroundColor3={props.glow}
+					BorderSizePixel={0}
+					ZIndex={2}
+				>
+					<uigradient Rotation={90} Transparency={beam} />
+				</frame>
+			))}
+			{/* The inner glow: a soft coloured line just inside the border. */}
+			{[4, 7].map((inset) => (
+				<frame
+					key={`inner_${inset}`}
+					BackgroundTransparency={1}
+					Position={new UDim2(0, inset, 0, inset)}
+					Size={new UDim2(1, -inset * 2, 1, -inset * 2)}
+					ZIndex={2}
+				>
+					<uicorner CornerRadius={RADIUS.xlarge} />
+					<uistroke Color={props.glow} Thickness={3} Transparency={inset > 5 ? 0.9 : 0.74} />
+				</frame>
+			))}
+		</>
+	);
+}
 
 export interface ShopButtonSpec {
 	readonly text: string;
 	readonly variant: ButtonVariant;
 	readonly disabled?: boolean;
 	readonly onClick: () => void;
+}
+
+interface ButtonLook {
+	readonly top: Color3;
+	readonly bottom: Color3;
+	/** The darker edge under the face. */
+	readonly lip: Color3;
+	/** Light line along the top of the face. */
+	readonly rim: Color3;
+	/** Outline of the words. */
+	readonly text: Color3;
+}
+
+const GOLD_BUTTON: ButtonLook = {
+	top: rgb(255, 208, 56),
+	bottom: rgb(246, 152, 12),
+	lip: rgb(176, 96, 6),
+	rim: rgb(255, 236, 140),
+	text: rgb(140, 72, 0),
+};
+const GREEN_BUTTON: ButtonLook = {
+	top: rgb(102, 232, 78),
+	bottom: rgb(38, 178, 44),
+	lip: rgb(18, 112, 30),
+	rim: rgb(190, 255, 160),
+	text: rgb(10, 84, 22),
+};
+/** Nothing left to do on this card, e.g. the item is already worn. */
+const MUTED_BUTTON: ButtonLook = {
+	top: rgb(88, 84, 150),
+	bottom: rgb(66, 62, 120),
+	lip: rgb(40, 38, 82),
+	rim: rgb(130, 126, 196),
+	text: rgb(28, 26, 62),
+};
+
+function lookOf(button: ShopButtonSpec): ButtonLook {
+	if (button.disabled === true) {
+		return MUTED_BUTTON;
+	}
+	return button.variant === "success" ? GREEN_BUTTON : GOLD_BUTTON;
+}
+
+const LIP = 6;
+
+/** The mockup's button: a bright face standing on a darker lip, which it presses into. */
+function ShopButton(props: { button: ShopButtonSpec; height: number; textSize: number; order: number }) {
+	const look = lookOf(props.button);
+	const disabled = props.button.disabled === true;
+	const [press, pressMotion] = useMotion(0);
+	const [scale, scaleMotion] = useMotion(1);
+	return (
+		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, props.height + LIP)} LayoutOrder={props.order}>
+			<uiscale Scale={scale} />
+			<frame
+				BackgroundColor3={look.lip}
+				BorderSizePixel={0}
+				Position={new UDim2(0, 0, 0, LIP)}
+				Size={new UDim2(1, 0, 0, props.height)}
+				ZIndex={5}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+			</frame>
+			<textbutton
+				AutoButtonColor={false}
+				Active={!disabled}
+				BackgroundColor3={COLORS.white}
+				BorderSizePixel={0}
+				Position={press.map((p) => new UDim2(0, 0, 0, p * (LIP - 1)))}
+				Size={new UDim2(1, 0, 0, props.height)}
+				Text=""
+				ZIndex={6}
+				Event={{
+					Activated: () => {
+						if (!disabled) {
+							props.button.onClick();
+						}
+					},
+					MouseEnter: () => scaleMotion.spring(disabled ? 1 : 1.03, SPRINGS.bouncy),
+					MouseLeave: () => {
+						scaleMotion.spring(1, SPRINGS.bouncy);
+						pressMotion.spring(0, SPRINGS.snappy);
+					},
+					MouseButton1Down: () => pressMotion.spring(disabled ? 0 : 1, SPRINGS.snappy),
+					MouseButton1Up: () => pressMotion.spring(0, SPRINGS.snappy),
+				}}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uigradient Rotation={90} Color={new ColorSequence(look.top, look.bottom)} />
+				<frame
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 2, 0, 2)}
+					Size={new UDim2(1, -4, 1, -4)}
+					ZIndex={6}
+				>
+					<uicorner CornerRadius={RADIUS.xlarge} />
+					<uistroke Color={look.rim} Thickness={2} Transparency={0.25} />
+				</frame>
+				<textlabel
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 8, 0, 0)}
+					Size={new UDim2(1, -16, 1, 0)}
+					Font={FONTS.display}
+					Text={props.button.text}
+					TextColor3={COLORS.white}
+					TextScaled={true}
+					ZIndex={7}
+				>
+					<uitextsizeconstraint MaxTextSize={props.textSize} MinTextSize={11} />
+					<uistroke Color={look.text} Thickness={2} />
+				</textlabel>
+			</textbutton>
+		</frame>
+	);
 }
 
 export interface ShopCardProps {
@@ -397,19 +629,21 @@ export interface ShopCardProps {
 
 /** Little sparks around the picture, as in the mockup: x and y as shares of the art area, and a size. */
 const SPARKS: ReadonlyArray<readonly [number, number, number]> = [
-	[0.12, 0.06, 20],
-	[0.88, 0.18, 14],
-	[0.06, 0.66, 12],
-	[0.92, 0.76, 18],
-	[0.74, 0.02, 11],
-	[0.24, 0.94, 10],
+	[0.13, 0.1, 22],
+	[0.86, 0.2, 16],
+	[0.09, 0.68, 13],
+	[0.9, 0.74, 20],
+	[0.7, 0.03, 12],
+	[0.28, 0.93, 11],
+	[0.8, 0.48, 9],
+	[0.2, 0.4, 9],
 ];
 
 export function ShopCard(props: ShopCardProps) {
 	const layout = useContext(LayoutContext);
 	const card = layout.card;
 	const look = TONES[props.tone];
-	const row = card.buttonHeight + DEPTH.button + 4;
+	const row = card.buttonHeight + LIP + 4;
 	const buttons = props.rows * row - 4;
 	const priceTop = card.bottom + buttons + card.priceHeight + 4;
 	const artTop = card.nameY + card.nameHeight + 4;
@@ -420,6 +654,7 @@ export function ShopCard(props: ShopCardProps) {
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uigradient Rotation={90} Color={look.body} />
 			</frame>
+			<CardLight glow={look.glow} />
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uistroke
@@ -448,14 +683,14 @@ export function ShopCard(props: ShopCardProps) {
 				ZIndex={3}
 			>
 				{/* Rings of light, one inside another, read as a soft glow behind the picture. */}
-				{[1, 0.8, 0.6, 0.4].map((share) => (
+				{[1.06, 0.92, 0.78, 0.64, 0.5, 0.36].map((share) => (
 					<frame
 						key={`glow_${share}`}
 						AnchorPoint={new Vector2(0.5, 0.5)}
 						Position={UDim2.fromScale(0.5, 0.5)}
 						Size={UDim2.fromScale(share, share)}
-						BackgroundColor3={look.glow}
-						BackgroundTransparency={0.88}
+						BackgroundColor3={share < 0.4 ? look.glow.Lerp(COLORS.white, 0.35) : look.glow}
+						BackgroundTransparency={0.9}
 						BorderSizePixel={0}
 						ZIndex={3}
 					>
@@ -464,23 +699,18 @@ export function ShopCard(props: ShopCardProps) {
 					</frame>
 				))}
 				{SPARKS.map(([x, y, size], index) => (
-					<textlabel
+					<Sparkle
 						key={`spark_${index}`}
-						AnchorPoint={new Vector2(0.5, 0.5)}
-						Position={UDim2.fromScale(x, y)}
-						Size={new UDim2(0, size, 0, size)}
-						BackgroundTransparency={1}
-						Font={FONTS.display}
-						Text="✦"
-						TextSize={size}
-						TextColor3={look.glow.Lerp(COLORS.white, 0.45)}
-						ZIndex={4}
+						position={UDim2.fromScale(x, y)}
+						size={size}
+						color={look.glow.Lerp(COLORS.white, 0.55)}
+						zIndex={6}
 					/>
 				))}
 				<frame
 					AnchorPoint={new Vector2(0.5, 0.5)}
 					Position={UDim2.fromScale(0.5, 0.5)}
-					Size={UDim2.fromScale(0.94, 0.94)}
+					Size={UDim2.fromScale(1.04, 1.04)}
 					BackgroundTransparency={1}
 					ZIndex={5}
 				>
@@ -548,8 +778,8 @@ export function ShopCard(props: ShopCardProps) {
 			<frame
 				AnchorPoint={new Vector2(0.5, 1)}
 				BackgroundTransparency={1}
-				Position={new UDim2(0.5, 0, 1, -(card.bottom - DEPTH.button))}
-				Size={new UDim2(1, -card.buttonSide * 2, 0, buttons + DEPTH.button)}
+				Position={new UDim2(0.5, 0, 1, -(card.bottom - LIP))}
+				Size={new UDim2(1, -card.buttonSide * 2, 0, buttons + LIP)}
 				ZIndex={5}
 			>
 				<uilistlayout
@@ -558,14 +788,11 @@ export function ShopCard(props: ShopCardProps) {
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
 				{props.buttons.map((button, index) => (
-					<Button
+					<ShopButton
 						key={`button_${index}`}
-						text={button.text}
-						variant={button.variant}
-						disabled={button.disabled}
+						button={button}
 						height={card.buttonHeight}
 						textSize={card.buttonText}
-						onClick={button.onClick}
 						order={index}
 					/>
 				))}
@@ -590,17 +817,12 @@ export function ShopStrip(props: React.PropsWithChildren) {
 	return (
 		<>
 			{TOP_SPARKS.map(([x, y, size], index) => (
-				<textlabel
+				<Sparkle
 					key={`top_spark_${index}`}
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={new UDim2(0, x, 0, y)}
-					Size={new UDim2(0, size, 0, size)}
-					BackgroundTransparency={1}
-					Font={FONTS.display}
-					Text="✦"
-					TextSize={size}
-					TextColor3={rgb(255, 214, 140)}
-					ZIndex={6}
+					position={new UDim2(0, x, 0, y)}
+					size={size}
+					color={rgb(255, 214, 140)}
+					zIndex={6}
 				/>
 			))}
 			<scrollingframe

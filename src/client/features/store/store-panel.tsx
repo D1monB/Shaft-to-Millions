@@ -15,6 +15,7 @@ import { formatDuration, formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
+import { toast } from "client/lib/toasts";
 import { ART } from "shared/config/icons";
 import { closePanel } from "client/lib/panels";
 import { Label, ShopButtonSpec, ShopCard, ShopCardTone, ShopStrip, ShopWindow } from "client/lib/ui-kit";
@@ -63,8 +64,14 @@ function BoosterCard(props: { id: BoosterId; view: PlayerView; robux?: StoreProd
 		{
 			text: t("common.buy"),
 			variant: "gold",
-			disabled: !affordable,
-			onClick: () => sendToServer(BUY_BOOST_REMOTE, props.id),
+			// Always bright, as in the mockup. Without the crystals it only explains; the server checks the price anyway.
+			onClick: () => {
+				if (affordable) {
+					sendToServer(BUY_BOOST_REMOTE, props.id);
+				} else {
+					toast(t("common.notEnoughCrystals"), "error");
+				}
+			},
 		},
 	];
 	if (robux !== undefined) {

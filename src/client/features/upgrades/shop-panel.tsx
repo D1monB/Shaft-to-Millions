@@ -28,6 +28,7 @@ import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
 import { closePanel, openPanel } from "client/lib/panels";
 import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
+import { toast } from "client/lib/toasts";
 import { hideDefaultBackpack } from "./pickaxe-hotbar";
 import { startPickaxeSwing } from "./pickaxe-swing";
 import {
@@ -105,8 +106,14 @@ function offerOf(def: GearBase, view: PlayerView): { price: ShopCardProps["price
 		button: {
 			text: t("common.buy"),
 			variant: "gold",
-			disabled: !affordable,
-			onClick: () => sendToServer(BUY_GEAR_REMOTE, def.id),
+			// Always bright, as in the mockup. Without the money it only explains; the server checks the price anyway.
+			onClick: () => {
+				if (affordable) {
+					sendToServer(BUY_GEAR_REMOTE, def.id);
+				} else {
+					toast(t("common.notEnoughMoney"), "error");
+				}
+			},
 		},
 	};
 }
