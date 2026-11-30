@@ -2,6 +2,7 @@ import { t } from "../i18n";
 import React from "@rbxts/react";
 import { formatCompact, formatMoney } from "shared/lib/format";
 import { Button } from "./button";
+import { ButtonVariant } from "./theme";
 
 export interface BuyButtonProps {
 	readonly price: number;
@@ -19,6 +20,8 @@ export interface BuyButtonProps {
 	readonly icon?: string;
 	/** What `price` and `money` count: dollars (default) or crystals (decision 043). */
 	readonly currency?: "money" | "crystals";
+	/** Default gold, the shop look. */
+	readonly variant?: ButtonVariant;
 }
 
 function formatPrice(value: number, currency: "money" | "crystals" | undefined): string {
@@ -42,7 +45,7 @@ export function BuyButton(props: BuyButtonProps) {
 			text={text}
 			onClick={props.onClick}
 			disabled={!affordable || props.blocked === true}
-			variant="gold"
+			variant={props.variant ?? "gold"}
 			shine={affordable && props.blocked !== true}
 			order={props.order}
 			width={props.width}

@@ -763,3 +763,9 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** one surface, the neon slab (`SlabFace`), for menu, currency, panels, messages and combat screen; menu moves to the left in two columns; small stat tiles and messages move to the top right; green main button, purple second; square ability buttons with PC keys; boss bar with percentage. Replaces the right-side dock of decision 067.
 - **Why:** the developer said only colours had changed, not the style.
 - **Note:** checked in Studio on a wide desktop window only, not on a phone.
+
+## 080. Panels laid out after the panel mockup (2026-11-30)
+
+- **Decision:** shared showcase pieces (art tile, row card, side tabs, item slots); shop and store as category column plus rarity cards, inventory as a slot grid, quests in tabs, travel as numbered islands, upgrades and buildings as art rows, new profile window, notification cards. Expeditions is a preview only: its buttons say "Soon" and send nothing.
+- **Why:** the developer said the windows were plain lists and asked for the mockup. No Collect or Track buttons, because those mechanics do not exist.
+- **Pictures:** the DevJoob "Simulator Icon Pack" already in the place; drawn art still needs the designer.

@@ -163,7 +163,7 @@ export const RAMPS = {
 	gem: { top: rgb(165, 243, 252), mid: rgb(80, 220, 235), bottom: rgb(24, 140, 170) },
 } satisfies Record<string, Ramp>;
 
-export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "crystal" | "slate" | "gold";
+export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "crystal" | "slate" | "gold" | "orange";
 
 /** Button ramps. Text is always white with a dark outline, like the reference design. */
 export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
@@ -176,6 +176,8 @@ export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
 	slate: { top: rgb(66, 59, 140), mid: rgb(50, 44, 110), bottom: rgb(38, 33, 88) },
 	/** Buy buttons in the shop. */
 	gold: { top: rgb(255, 218, 96), mid: rgb(250, 178, 40), bottom: rgb(212, 126, 16) },
+	/** Quests, selected shop category: the orange of the mockup. */
+	orange: { top: rgb(255, 176, 72), mid: rgb(244, 128, 36), bottom: rgb(196, 82, 18) },
 };
 
 export const DISABLED_RAMP: Ramp = { top: rgb(100, 116, 139), mid: rgb(71, 85, 105), bottom: rgb(51, 65, 85) };

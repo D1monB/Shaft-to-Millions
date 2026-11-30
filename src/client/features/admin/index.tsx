@@ -14,7 +14,7 @@ export function startAdminController(): void {
 		"Dev",
 		() => openPanel({ key: "admin", title: "Dev", icon: "👑", render: () => <AdminPanel /> }),
 		80,
-		"primary",
+		"slate",
 		false,
 		() => ownRole() !== undefined,
 	);

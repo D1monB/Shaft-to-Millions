@@ -14,11 +14,23 @@ export {
 } from "./badges";
 export { CurrencyLabel } from "./currency-label";
 export { PanelHost, ToastHost } from "./hosts";
+export { Glyph } from "./glyph";
 export { Label } from "./label";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
 export { SlabFace } from "./slab";
+export {
+	ArtTile,
+	ItemSlot,
+	ROW_CARD_HEIGHT,
+	RowCard,
+	SIDE_TABS_WIDTH,
+	SideLayout,
+	SideTabs,
+	SlotGrid,
+} from "./showcase";
+export type { SideTabItem } from "./showcase";
 export type { SlabFaceProps } from "./slab";
 export { Tabs } from "./tabs";
 export type { TabItem } from "./tabs";
@@ -36,5 +48,5 @@ export {
 	TEXT_SIZES,
 	toneColor,
 } from "./theme";
-export { rampSequence } from "./theme";
+export { BUTTON_RAMPS, rampSequence } from "./theme";
 export type { Accent, ButtonVariant, Ramp, Tone } from "./theme";

@@ -15,7 +15,7 @@ function openStore(): void {
 
 export function startStoreController(): void {
 	setCrystalShortcut(openStore);
-	registerHudButton("💎", () => t("menu.store"), openStore, 6, "success");
+	registerHudButton("💎", () => t("menu.store"), openStore, 6, "secondary");
 	registerHudStat(5, (view) => {
 		const now = os.time();
 		const active = activeBoosters(view.boosts, now);

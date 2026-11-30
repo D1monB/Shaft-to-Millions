@@ -2,7 +2,11 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect } from "@rbxts/react";
 import { UserInputService } from "@rbxts/services";
+import { StringKey } from "shared/config/i18n";
+import { ART } from "shared/config/icons";
 import { NotifyKind } from "shared/lib/remote-names";
+import { t } from "../i18n";
+import { Glyph } from "./glyph";
 import { closePanel, useOpenPanel } from "../panels";
 import { ToastEntry, toastText, useToasts } from "../toasts";
 import { Panel } from "./panel";
@@ -34,64 +38,78 @@ const TOAST_COLORS: { [K in NotifyKind]: Color3 } = {
 	error: COLORS.danger,
 };
 
+const TOAST_ICONS: { [K in NotifyKind]: string } = { info: "🔔", success: ART.rewards, error: "⚠️" };
+
+const TOAST_TITLES: { [K in NotifyKind]: StringKey } = {
+	info: "toast.info",
+	success: "toast.success",
+	error: "toast.error",
+};
+
 /** Width of a message, and how far from the top the stack starts (under the goal and the small tiles). */
-const TOAST_WIDTH = 280;
+const TOAST_WIDTH = 290;
 const TOAST_TOP = 138;
 /** A phone shows only the newest messages: a tall stack would hide the buttons on the right. */
 const PHONE_TOASTS = 2;
+const TOAST_ART = 38;
 
 function Toast(props: { entry: ToastEntry; order: number }) {
-	// Fades in instead of sliding: a slide moved the label outside its wrapper, so the wrapper was shorter than the
-	// toast for a moment and the next toast was drawn over it (the stack looked overlapped).
-	const [fade, fadeMotion] = useMotion(1);
+	// Pops in with a small spring. A slide moved the card outside its wrapper, so the next one was drawn over it.
+	const [pop, popMotion] = useMotion(0.85);
 	useEffect(() => {
-		fadeMotion.spring(0, SPRINGS.bouncy);
-	}, [fadeMotion]);
+		popMotion.spring(1, SPRINGS.bouncy);
+	}, [popMotion]);
 	const accent = TOAST_COLORS[props.entry.kind];
 	return (
 		<frame
-			BackgroundTransparency={1}
+			BackgroundColor3={COLORS.woodDark}
+			BackgroundTransparency={0.05}
+			BorderSizePixel={0}
 			Size={new UDim2(1, 0, 0, 0)}
 			AutomaticSize={Enum.AutomaticSize.Y}
 			LayoutOrder={props.order}
 		>
-			<textlabel
-				Size={new UDim2(1, 0, 0, 0)}
-				AutomaticSize={Enum.AutomaticSize.Y}
-				BackgroundTransparency={fade.map((value) => 0.08 + value * 0.92)}
-				TextTransparency={fade}
-				BackgroundColor3={COLORS.woodDark}
-				Font={FONTS.display}
-				Text={toastText(props.entry)}
-				TextSize={TEXT_SIZES.body - 1}
-				TextColor3={COLORS.text}
-				TextWrapped={true}
-				TextXAlignment={Enum.TextXAlignment.Left}
-			>
-				<uicorner CornerRadius={RADIUS.medium} />
-				<uistroke
-					Color={accent}
-					Thickness={STROKE.thick}
-					Transparency={fade}
-					ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-				/>
-				<uipadding
-					PaddingTop={new UDim(0, 9)}
-					PaddingBottom={new UDim(0, 9)}
-					PaddingLeft={new UDim(0, 20)}
-					PaddingRight={new UDim(0, 12)}
-				/>
-			</textlabel>
-			{/* A bar in the colour of the news, like the reward slabs in the concept art. */}
+			<uiscale Scale={pop} />
+			<uicorner CornerRadius={RADIUS.large} />
+			<uistroke Color={accent} Thickness={STROKE.thick} />
+			<uipadding
+				PaddingTop={new UDim(0, 7)}
+				PaddingBottom={new UDim(0, 8)}
+				PaddingLeft={new UDim(0, 8)}
+				PaddingRight={new UDim(0, 10)}
+			/>
+			<Glyph icon={TOAST_ICONS[props.entry.kind]} size={new UDim2(0, TOAST_ART, 0, TOAST_ART)} textSize={26} />
 			<frame
-				Position={new UDim2(0, 7, 0, 8)}
-				Size={new UDim2(0, 5, 1, -16)}
-				BackgroundColor3={accent}
-				BackgroundTransparency={fade}
-				BorderSizePixel={0}
-				ZIndex={2}
+				BackgroundTransparency={1}
+				Position={new UDim2(0, TOAST_ART + 8, 0, 0)}
+				Size={new UDim2(1, -(TOAST_ART + 8), 0, 0)}
+				AutomaticSize={Enum.AutomaticSize.Y}
 			>
-				<uicorner CornerRadius={RADIUS.round} />
+				<uilistlayout SortOrder={Enum.SortOrder.LayoutOrder} />
+				<textlabel
+					BackgroundTransparency={1}
+					Size={new UDim2(1, 0, 0, 18)}
+					Font={FONTS.display}
+					Text={t(TOAST_TITLES[props.entry.kind])}
+					TextColor3={accent.Lerp(COLORS.white, 0.35)}
+					TextSize={TEXT_SIZES.body - 1}
+					TextXAlignment={Enum.TextXAlignment.Left}
+					LayoutOrder={1}
+				>
+					<uistroke Color={COLORS.outline} Thickness={1.5} />
+				</textlabel>
+				<textlabel
+					BackgroundTransparency={1}
+					Size={new UDim2(1, 0, 0, 0)}
+					AutomaticSize={Enum.AutomaticSize.Y}
+					Font={FONTS.body}
+					Text={toastText(props.entry)}
+					TextColor3={COLORS.text}
+					TextSize={TEXT_SIZES.small + 1}
+					TextWrapped={true}
+					TextXAlignment={Enum.TextXAlignment.Left}
+					LayoutOrder={2}
+				/>
 			</frame>
 		</frame>
 	);
