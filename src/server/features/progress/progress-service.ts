@@ -23,6 +23,7 @@ import {
 	statsOfProfile,
 } from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
+import { boardLayer } from "shared/features/leaderboard";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
@@ -82,7 +83,7 @@ function resetForRebirth(data: ProfileData): void {
 	data.line = fresh.line;
 	data.drills = fresh.drills;
 	// Money packs stay the size of the deepest layer ever reached; an admin gift ends with the layers it opened.
-	data.peakLayer = math.max(data.peakLayer, data.deepestLayer);
+	data.peakLayer = math.max(data.peakLayer, boardLayer(data.deepestLayer, data.giftedFromLayer));
 	data.giftedFromLayer = 0;
 	data.deepestLayer = fresh.deepestLayer;
 }

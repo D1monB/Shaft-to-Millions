@@ -13,7 +13,7 @@ export function isListedDeveloper(userId: number): boolean {
 	return developers.includes(userId);
 }
 
-/** YIELDS. Adds or removes a developer. False when the store failed (the cache is then unchanged). */
+/** YIELDS. Adds or removes a developer. False when the store failed or the list is full. */
 export function setListedDeveloper(userId: number, grant: boolean): boolean {
 	const [ok, err] = pcall(() => {
 		let written: number[] = [];
@@ -27,7 +27,8 @@ export function setListedDeveloper(userId: number, grant: boolean): boolean {
 	if (!ok) {
 		warn(`[admin] developer list write failed: ${err}`);
 	}
-	return ok;
+	// A full list silently leaves a grant out: that must not be reported as done.
+	return ok && developers.includes(userId) === grant;
 }
 
 export function startDevStore(onChanged: () => void): void {
