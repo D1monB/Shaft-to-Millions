@@ -21,13 +21,16 @@ const WIDTH = 132;
 const HEIGHT = math.max(MIN_TOUCH, 46);
 
 /** True once the player has claimed a factory plot (the server publishes its place for the guide). */
+function plotClaimed(): boolean {
+	return Players.LocalPlayer.GetAttribute(GUIDE_SPOTS.plot) !== undefined;
+}
+
 function useHasPlot(): boolean {
-	const player = Players.LocalPlayer;
-	const read = () => player.GetAttribute(GUIDE_SPOTS.plot) !== undefined;
-	const [has, setHas] = useState(read);
+	const [has, setHas] = useState(plotClaimed);
 	useEffect(() => {
-		const connection = player.GetAttributeChangedSignal(GUIDE_SPOTS.plot).Connect(() => setHas(read()));
-		setHas(read());
+		const signal = Players.LocalPlayer.GetAttributeChangedSignal(GUIDE_SPOTS.plot);
+		const connection = signal.Connect(() => setHas(plotClaimed()));
+		setHas(plotClaimed());
 		return () => connection.Disconnect();
 	}, []);
 	return has;

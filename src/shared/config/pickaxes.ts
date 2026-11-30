@@ -16,7 +16,7 @@ export interface PickaxeDef extends GearBase {
 
 export const PICKAXES: ReadonlyArray<PickaxeDef> = [
 	{ id: "pickaxe_wood", tool: "WoodPickaxe", tier: 1, power: 1, swingSeconds: 0.8, price: 0 },
-	{ id: "pickaxe_copper", tool: "CopperPickaxe", tier: 2, power: 2, swingSeconds: 0.75, price: 13_000 },
+	{ id: "pickaxe_copper", tool: "CopperPickaxe", tier: 2, power: 2, swingSeconds: 0.75, price: 2_500 },
 	{ id: "pickaxe_iron", tool: "IronPickaxe", tier: 2, power: 3, swingSeconds: 0.7, price: 42_000 },
 	{ id: "pickaxe_silver", tool: "SilverPickaxe", tier: 3, power: 4, swingSeconds: 0.66, price: 290_000 },
 	{ id: "pickaxe_obsidian", tool: "ObsidianPickaxe", tier: 3, power: 5, swingSeconds: 0.62, price: 900_000 },
