@@ -21,12 +21,13 @@ import {
 	beltSpeed,
 	BELT_TRACK_FIELD,
 	BELT_POINT_TAG,
-	depositOre,
 	isLineIdle,
 	lineIncome,
 	tryBeltUpgrade,
 	tryBuyLineMachine,
 	tryLineUpgrade,
+	SEND_UP_REMOTE,
+	moveBagToBelt,
 } from "shared/features/line";
 import { Text, nameKeys, ref, text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
@@ -416,14 +417,12 @@ function dropOre(player: Player, plot: Plot): void {
 	if (data === undefined) {
 		return;
 	}
-	const taken = depositOre(data.line, data.bag, ORE_IDS);
-	let total = 0;
-	for (const [ore, amount] of taken) {
-		const oreId = ore as keyof typeof ORES;
-		const left = (data.bag[oreId] ?? 0) - amount;
-		data.bag[oreId] = left > 0 ? left : undefined;
-		total += amount;
-	}
+	sendBag(player, data);
+}
+
+/** Puts the bag on the player's belt and says what happened. No yield: bag and belt change together. */
+function sendBag(player: Player, data: ProfileData): void {
+	const total = moveBagToBelt(data.line, data.bag, ORE_IDS);
 	if (total === 0) {
 		const empty = ORE_IDS.every((id) => (data.bag[id] ?? 0) <= 0);
 		notify(player, empty ? text("line.bagEmpty") : text("line.beltFull"), "error");
@@ -431,6 +430,25 @@ function dropOre(player: Player, plot: Plot): void {
 	}
 	markDirty(player);
 	notify(player, text("line.dropped", { count: total }), "success");
+}
+
+// ---- send up (remote, decision 073) ----
+
+/** From anywhere, but only to the player's own factory: no plot, no belt. */
+function handleSendUp(player: Player, args: Array<unknown>): void {
+	if (args.size() !== 0) {
+		logAbuse(player, "bad SendUp arguments");
+		return;
+	}
+	const data = getProfileData(player);
+	if (data === undefined) {
+		return;
+	}
+	if (plotOf.get(player) === undefined) {
+		notify(player, text("line.noPlot"), "error");
+		return;
+	}
+	sendBag(player, data);
 }
 
 // ---- upgrades (remote from the UI) ----
@@ -844,6 +862,7 @@ export function startLineService(): void {
 	publishFreePlot();
 	onClientRequest(UPGRADE_LINE_MACHINE_REMOTE, new RateLimiter(6, 3), handleUpgrade);
 	onClientRequest(UPGRADE_BELT_REMOTE, new RateLimiter(4, 2), handleBeltUpgrade);
+	onClientRequest(SEND_UP_REMOTE, new RateLimiter(3, 1), handleSendUp);
 	onProfileLoaded(onLoaded);
 	onProfileReleasing((player) => {
 		const data = getProfileData(player);

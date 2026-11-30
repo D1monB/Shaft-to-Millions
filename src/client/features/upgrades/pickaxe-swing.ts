@@ -2,8 +2,18 @@
 // the ore node under the cursor (or the tap) to the server, which decides everything. The slash itself is Roblox's
 // default tool animation (a "toolanim" value), so no animation asset is needed.
 import { CollectionService, Debris, Players } from "@rbxts/services";
-import { TAGS } from "shared/config/map-contract";
-import { MAX_MINING_DISTANCE, MINE_HIT_REMOTE, getPickaxe } from "shared/features/mining";
+import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
+import { ORES, isOreId } from "shared/config/ores";
+import {
+	AutoCandidate,
+	LOCAL_DEPLETED_ATTRIBUTE,
+	MAX_MINING_DISTANCE,
+	MINE_HIT_REMOTE,
+	canMineTier,
+	getPickaxe,
+	pickAutoTarget,
+} from "shared/features/mining";
+import { Store } from "client/lib/store";
 import { PICKAXE_ID_ATTRIBUTE } from "shared/features/upgrades";
 import { getView } from "client/features/profile";
 import { sendToServer } from "client/lib/remotes";
@@ -31,7 +41,8 @@ function playSlash(tool: Tool): void {
 	Debris.AddItem(anim, 1);
 }
 
-function swing(tool: Tool): void {
+/** `aimed` is auto mining's block; without it the swing takes what is under the cursor or the tap. */
+function swing(tool: Tool, aimed?: Instance): void {
 	const view = getView();
 	const pickaxe = getPickaxe(view?.gear.equipped.pickaxe ?? "");
 	const now = os.clock();
@@ -41,8 +52,7 @@ function swing(tool: Tool): void {
 	}
 	lastSwing = now;
 	playSlash(tool);
-	const mouse = player.GetMouse();
-	const node = oreNodeOf(mouse.Target);
+	const node = aimed ?? oreNodeOf(player.GetMouse().Target);
 	const root = player.Character?.FindFirstChild("HumanoidRootPart");
 	if (node === undefined || root === undefined || !root.IsA("BasePart")) {
 		return;
@@ -55,6 +65,57 @@ function swing(tool: Tool): void {
 		playSound("hit");
 		sendToServer(MINE_HIT_REMOTE, node);
 	}
+}
+
+// ---- auto mining (decision 073) ----
+
+/** How often auto mining looks for a block. The swing itself still waits for the pickaxe's cooldown. */
+const AUTO_TICK_SECONDS = 0.1;
+
+export const autoMining = new Store(false);
+let autoNode: Instance | undefined;
+
+function heldPickaxe(): Tool | undefined {
+	for (const child of player.Character?.GetChildren() ?? []) {
+		if (child.IsA("Tool") && child.GetAttribute(PICKAXE_ID_ATTRIBUTE) !== undefined) {
+			return child;
+		}
+	}
+	return undefined;
+}
+
+function autoSwing(): void {
+	const tool = heldPickaxe();
+	const root = player.Character?.FindFirstChild("HumanoidRootPart");
+	const view = getView();
+	if (tool === undefined || root === undefined || !root.IsA("BasePart") || view === undefined) {
+		return;
+	}
+	const pickaxe = getPickaxe(view.gear.equipped.pickaxe);
+	// Cheap early exit: no need to look at blocks while the pickaxe is still cooling down.
+	if (os.clock() - lastSwing < pickaxe.swingSeconds) {
+		return;
+	}
+	const nodes = CollectionService.GetTagged(TAGS.OreNode);
+	const candidates: AutoCandidate[] = nodes.map((node) => {
+		const oreId = node.GetAttribute(ATTRIBUTES.OreId);
+		const place = node.IsA("PVInstance") ? node.GetPivot().Position : undefined;
+		return {
+			distance: place === undefined ? math.huge : place.sub(root.Position).Magnitude,
+			mineable: isOreId(oreId) && canMineTier(ORES[oreId], pickaxe),
+			depleted: node.GetAttribute(LOCAL_DEPLETED_ATTRIBUTE) === true,
+		};
+	});
+	const current = autoNode === undefined ? -1 : nodes.indexOf(autoNode);
+	const index = pickAutoTarget(candidates, MAX_MINING_DISTANCE, current >= 0 ? current : undefined);
+	autoNode = index === undefined ? undefined : nodes[index];
+	if (autoNode !== undefined) {
+		swing(tool, autoNode);
+	}
+}
+
+export function toggleAutoMining(): void {
+	autoMining.set(!autoMining.get());
 }
 
 /** Tools already connected: a tool enters the character again each time it is taken out of the backpack. */
@@ -76,4 +137,12 @@ export function startPickaxeSwing(): void {
 		watchCharacter(player.Character);
 	}
 	player.CharacterAdded.Connect(watchCharacter);
+	task.spawn(() => {
+		for (;;) {
+			task.wait(AUTO_TICK_SECONDS);
+			if (autoMining.get()) {
+				autoSwing();
+			}
+		}
+	});
 }

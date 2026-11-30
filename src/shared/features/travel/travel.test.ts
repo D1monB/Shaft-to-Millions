@@ -84,7 +84,7 @@ class TravelTests {
 	@Test
 	public cooldownCountsDownAndEnds() {
 		Assert.equal(travelCooldownLeft(100, 100), TRAVEL_COOLDOWN);
-		Assert.equal(travelCooldownLeft(110, 100), TRAVEL_COOLDOWN - 10);
+		Assert.equal(travelCooldownLeft(102, 100), TRAVEL_COOLDOWN - 2);
 		Assert.equal(travelCooldownLeft(100 + TRAVEL_COOLDOWN, 100), 0);
 		Assert.equal(travelCooldownLeft(100 + TRAVEL_COOLDOWN + 500, 100), 0);
 	}

@@ -6,6 +6,8 @@ export const UPGRADE_LINE_MACHINE_REMOTE = "UpgradeLineMachine";
 
 /** Client -> server: (track: "speed" | "capacity" | "polish"). Buys the next belt level. Near the own belt. */
 export const UPGRADE_BELT_REMOTE = "UpgradeBelt";
+/** Client -> server: () sends the bag to the player's own factory belt from anywhere (decision 073). */
+export const SEND_UP_REMOTE = "SendUp";
 
 /** Tag the server puts on the conveyor pieces of a built plot; their prompt opens the belt panel. */
 export const BELT_POINT_TAG = "BeltPoint";
