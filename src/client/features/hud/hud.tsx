@@ -1,25 +1,31 @@
 // The always-visible main screen, laid out after the developer's mockup:
 //   top left: the profile card with the one avatar (opens the profile), then four buttons;
 //   top right: money and crystals, then friends, gift and the menu; under them the goal, stat tiles and messages;
-//   bottom right: the factory card (computer only; a phone needs that room for thumbs).
+//   bottom right: the bag and, under it, the factory card (a phone shows only the bag, above the hotbar).
+// A compact screen (a phone) keeps only the profile card, four slim buttons and the top bar: what the stat tiles and
+// the factory card say moves into the menu, so the right side stays free for the camera and jumping.
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
 import { t } from "client/lib/i18n";
-import React, { useEffect, useState } from "@rbxts/react";
-import { UserInputService } from "@rbxts/services";
+import React from "@rbxts/react";
 import { ART } from "shared/config/icons";
 import { PlayerView } from "shared/features/profile";
 import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
+import { HOTBAR_COMPACT_TOP, hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
 import { Store, useStore } from "client/lib/store";
-import { Button, ButtonVariant, MIN_TOUCH, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
+import { Button, ButtonVariant, Label, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
+import { LINE_MACHINES } from "shared/config/line";
 import { HudAction, hasHudBadge, hudAction, runHudAction } from "./actions";
 import {
-	BigPill,
+	BagCard,
+	COMPACT_PROFILE_HEIGHT,
 	CardOpener,
+	FACTORY_HEIGHT,
+	FACTORY_WIDTH,
 	CurrencyPill,
 	FactoryCard,
 	PROFILE_HEIGHT,
-	PillTone,
+	NavButton,
 	ProfileCard,
 	SquareButton,
 	TOP_BAR_HEIGHT,
@@ -111,20 +117,6 @@ export function registerSettingsButton(
 	addButton({ order, icon, label, onClick, variant: "secondary", settings: true, visible: () => true });
 }
 
-/**
- * True while touch is the player's main input. PreferredInput follows the device actually in use; TouchEnabled only
- * says a touch screen exists (a touch laptop has one too).
- */
-function useTouchFirst(): boolean {
-	const read = () => UserInputService.PreferredInput === Enum.PreferredInput.Touch;
-	const [touch, setTouch] = useState(read);
-	useEffect(() => {
-		const connection = UserInputService.GetPropertyChangedSignal("PreferredInput").Connect(() => setTouch(read()));
-		return () => connection.Disconnect();
-	}, []);
-	return touch;
-}
-
 function labelOf(button: ButtonEntry): string {
 	return typeIs(button.label, "function") ? button.label() : button.label;
 }
@@ -154,8 +146,47 @@ function EntryList(props: { settings: boolean }) {
 	);
 }
 
+/** On a compact screen the menu also says what the hidden stat tiles and factory card would. Words, not buttons. */
+function CompactInfo() {
+	const compact = useCompactScreen();
+	const view = useView();
+	useStore(hudVersion);
+	if (!compact || view === undefined) {
+		return undefined;
+	}
+	const lines = [`🏭 ${t("hud.factory")}  ${view.line.machines.size()}/${LINE_MACHINES.size()}`];
+	stats.forEach((entry) => {
+		const stat = entry.render(view);
+		if (stat !== undefined) {
+			lines.push(`${stat.icon} ${stat.text}`);
+		}
+	});
+	return (
+		<>
+			{lines.map((line, index) => (
+				<Label key={`info_${index}`} text={line} order={1000 + index} />
+			))}
+		</>
+	);
+}
+
+/** True when a hidden stat tile asks for attention (its short value is "!"), so the menu button shows the mark. */
+function statNeedsAttention(view: PlayerView): boolean {
+	return stats.some((entry) => entry.render(view)?.short === "!");
+}
+
 function openMenu(): void {
-	openPanel({ key: "more", title: t("menu.more"), icon: "⋯", render: () => <EntryList settings={false} /> });
+	openPanel({
+		key: "more",
+		title: t("menu.more"),
+		icon: "⋯",
+		render: () => (
+			<>
+				<EntryList settings={false} />
+				<CompactInfo />
+			</>
+		),
+	});
 }
 
 function openSettings(): void {
@@ -165,54 +196,56 @@ function openSettings(): void {
 // ---------------------------------------------------------------- left: the four big buttons
 
 interface MainButton {
-	readonly tone: PillTone;
+	readonly key: string;
 	readonly icon: string;
 	readonly label: () => string;
 	readonly run: () => void;
 }
 
 const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
-	{ tone: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
-	{ tone: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
-	{ tone: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
-	{ tone: "inventory", icon: ART.inventory, label: () => t("inventory.title"), run: () => runHudAction("inventory") },
+	{ key: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
+	{ key: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
+	{ key: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
+	{ key: "inventory", icon: ART.inventory, label: () => t("inventory.title"), run: () => runHudAction("inventory") },
 ];
 
-const TOP_Y = 8;
-const MENU_TOP = TOP_Y + PROFILE_HEIGHT + 22;
-/** A phone gets smaller buttons that end above the thumbstick. */
-const PHONE_MENU_TOP = TOP_Y + PROFILE_HEIGHT + 8;
+/** Space between Roblox's top bar and the profile card. */
+const UNDER_TOPBAR = 10;
+const MENU_GAP = 18;
+const COMPACT_MENU_GAP = 6;
 
-/** One column on a computer. A phone gets two columns, so the menu ends above the thumbstick. */
-function MainMenu(props: { touch: boolean }) {
-	const width = props.touch ? PHONE_PILL_WIDTH : MENU_WIDTH;
-	const height = props.touch ? MIN_TOUCH : MENU_HEIGHT;
+interface NavSize {
+	readonly width: number;
+	readonly height: number;
+	readonly gap: number;
+	readonly text: number;
+}
+
+/** Slim rows, and still tall enough for a finger. */
+const NAV: NavSize = { width: 164, height: 44, gap: 9, text: 17 };
+const COMPACT_NAV: NavSize = { width: 138, height: 42, gap: 7, text: 16 };
+
+/** One slim column under the profile card. */
+function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) {
+	const compact = props.compact;
+	const size = compact ? COMPACT_NAV : NAV;
+	const below = UNDER_TOPBAR + (compact ? COMPACT_PROFILE_HEIGHT + COMPACT_MENU_GAP : PROFILE_HEIGHT + MENU_GAP);
 	return (
 		<frame
-			Position={new UDim2(0, 20, 0, props.touch ? PHONE_MENU_TOP : MENU_TOP)}
-			Size={new UDim2(0, props.touch ? width * 2 + PHONE_PILL_GAP : width, 0, 0)}
+			Position={props.topClear.map((top) => new UDim2(0, compact ? 10 : 18, 0, top + below))}
+			Size={new UDim2(0, size.width, 0, 0)}
 			AutomaticSize={Enum.AutomaticSize.Y}
 			BackgroundTransparency={1}
 		>
-			{props.touch ? (
-				<uigridlayout
-					CellSize={new UDim2(0, width, 0, height)}
-					CellPadding={new UDim2(0, PHONE_PILL_GAP, 0, PHONE_PILL_GAP)}
-					FillDirectionMaxCells={2}
-					SortOrder={Enum.SortOrder.LayoutOrder}
-				/>
-			) : (
-				<uilistlayout Padding={new UDim(0, 11)} SortOrder={Enum.SortOrder.LayoutOrder} />
-			)}
+			<uilistlayout Padding={new UDim(0, size.gap)} SortOrder={Enum.SortOrder.LayoutOrder} />
 			{MAIN_BUTTONS.map((button, index) => (
-				<BigPill
-					key={button.tone}
-					tone={button.tone}
+				<NavButton
+					key={button.key}
 					icon={button.icon}
 					label={button.label()}
-					width={width}
-					height={height}
-					textSize={props.touch ? 17 : 18}
+					width={size.width}
+					height={size.height}
+					textSize={size.text}
 					onClick={button.run}
 					order={index}
 				/>
@@ -221,19 +254,13 @@ function MainMenu(props: { touch: boolean }) {
 	);
 }
 
-const MENU_WIDTH = 186;
-/** Still a comfortable target, but the column no longer fills the left side. */
-const MENU_HEIGHT = 46;
-const PHONE_PILL_WIDTH = 150;
-const PHONE_PILL_GAP = 6;
-
 // ---------------------------------------------------------------- top right
 
 const TILE_GAP = 8;
-/** The goal banner sits under the top bar (goals feature), the stat tiles under the goal. */
-const STATS_TOP = 132;
+/** The goal banner sits under the top bar (goals feature), the stat tiles under the goal; counted from the top of the group. */
+const STATS_BELOW_TOP = 126;
 
-function TopBar(props: { view: PlayerView; touch: boolean }) {
+function TopBar(props: { view: PlayerView; compact: boolean }) {
 	const square = (name: HudAction, icon: string, order: number) => {
 		const run = hudAction(name);
 		return run !== undefined ? (
@@ -243,7 +270,7 @@ function TopBar(props: { view: PlayerView; touch: boolean }) {
 	return (
 		<frame
 			AnchorPoint={new Vector2(1, 0)}
-			Position={new UDim2(1, -18, 0, TOP_Y)}
+			Position={new UDim2(1, -hudEdge(props.compact), 0, hudTop(props.compact))}
 			Size={new UDim2(0, 520, 0, TOP_BAR_HEIGHT)}
 			BackgroundTransparency={1}
 		>
@@ -251,21 +278,33 @@ function TopBar(props: { view: PlayerView; touch: boolean }) {
 				FillDirection={Enum.FillDirection.Horizontal}
 				HorizontalAlignment={Enum.HorizontalAlignment.Right}
 				VerticalAlignment={Enum.VerticalAlignment.Center}
-				Padding={new UDim(0, props.touch ? 10 : 14)}
+				Padding={new UDim(0, props.compact ? 8 : 14)}
 				SortOrder={Enum.SortOrder.LayoutOrder}
 			/>
 			<CurrencyPill
 				icon="$"
 				value={props.view.money}
 				money={true}
-				width={148}
+				width={props.compact ? 132 : 148}
 				order={1}
 				onPlus={hudAction("money")}
 			/>
-			<CurrencyPill icon="💎" value={props.view.crystals} width={138} order={2} onPlus={hudAction("crystals")} />
+			<CurrencyPill
+				icon="💎"
+				value={props.view.crystals}
+				width={props.compact ? 122 : 138}
+				order={2}
+				onPlus={hudAction("crystals")}
+			/>
 			{square("friends", "👥", 3)}
 			{square("gift", "🎁", 4)}
-			<SquareButton icon="" bars={true} order={5} onClick={openMenu} />
+			<SquareButton
+				icon=""
+				bars={true}
+				order={5}
+				badge={props.compact && statNeedsAttention(props.view)}
+				onClick={openMenu}
+			/>
 		</frame>
 	);
 }
@@ -273,6 +312,35 @@ function TopBar(props: { view: PlayerView; touch: boolean }) {
 // ---------------------------------------------------------------- bottom corners
 
 const factoryOpen = new Store(true);
+
+const CORNER_BOTTOM = 12;
+const BAG_GAP = 10;
+const BAG_HEIGHT = 46;
+const COMPACT_BAG = new Vector2(200, 36);
+
+/** On a computer the bag stands on the factory card, or on the house button left when the card is closed. */
+function BagSpot(props: { view: PlayerView; compact: boolean }) {
+	const factory = useStore(factoryOpen);
+	if (props.compact) {
+		return (
+			<BagCard
+				view={props.view}
+				position={new UDim2(0.5, 0, 1, -(HOTBAR_COMPACT_TOP + BAG_GAP))}
+				width={COMPACT_BAG.X}
+				height={COMPACT_BAG.Y}
+			/>
+		);
+	}
+	const under = CORNER_BOTTOM + (factory ? FACTORY_HEIGHT : TOP_BAR_HEIGHT);
+	return (
+		<BagCard
+			view={props.view}
+			position={new UDim2(1, -16, 1, -(under + BAG_GAP))}
+			width={FACTORY_WIDTH}
+			height={BAG_HEIGHT}
+		/>
+	);
+}
 
 /** The factory card, bottom right; closed, it leaves a small house button that brings it back. */
 function BottomCards(props: { view: PlayerView }) {
@@ -306,7 +374,7 @@ function StatRow(props: { view: PlayerView }) {
 	return (
 		<frame
 			AnchorPoint={new Vector2(1, 0)}
-			Position={new UDim2(1, -18, 0, STATS_TOP)}
+			Position={new UDim2(1, -hudEdge(false), 0, hudTop(false) + STATS_BELOW_TOP)}
 			Size={new UDim2(0, 360, 0, STAT_TILE_SIZE)}
 			BackgroundTransparency={1}
 			ZIndex={4}
@@ -322,9 +390,9 @@ function StatRow(props: { view: PlayerView }) {
 	);
 }
 
-export function Hud() {
+export function Hud(props: { topClear: React.Binding<number> }) {
 	const view = useView();
-	const touch = useTouchFirst();
+	const compact = useCompactScreen();
 	latestView = view;
 	useStore(hudVersion);
 	if (view === undefined) {
@@ -332,11 +400,17 @@ export function Hud() {
 	}
 	return (
 		<>
-			<ProfileCard view={view} onClick={hudAction("profile")} />
-			<MainMenu touch={touch} />
-			<TopBar view={view} touch={touch} />
-			<StatRow view={view} />
-			{!touch && <BottomCards view={view} />}
+			<ProfileCard
+				view={view}
+				compact={compact}
+				top={props.topClear.map((top) => top + UNDER_TOPBAR)}
+				onClick={hudAction("profile")}
+			/>
+			<MainMenu compact={compact} topClear={props.topClear} />
+			<TopBar view={view} compact={compact} />
+			{!compact && <StatRow view={view} />}
+			{!compact && <BottomCards view={view} />}
+			<BagSpot view={view} compact={compact} />
 		</>
 	);
 }

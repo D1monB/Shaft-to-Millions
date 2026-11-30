@@ -10,10 +10,11 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { COLORS, FONTS, RADIUS, STROKE } from "client/lib/ui-kit";
+import { COLORS, FONTS, GLASS_TRANSPARENCY, GlassSheen, RADIUS, STROKE } from "client/lib/ui-kit";
 import { autoMining, toggleAutoMining } from "./pickaxe-swing";
 
 const TILE_WIDTH = 78;
+const COMPACT_TILE_WIDTH = 66;
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -42,18 +43,28 @@ function useHasPlot(): boolean {
 }
 
 /** The look every tile shares: a navy pill with a thin line and a soft glow in the line's colour. */
-function Tile(props: React.PropsWithChildren<{ line: Color3; height: number; order: number; onClick: () => void }>) {
+function Tile(
+	props: React.PropsWithChildren<{
+		line: Color3;
+		width: number;
+		height: number;
+		order: number;
+		onClick: () => void;
+	}>,
+) {
 	return (
 		<textbutton
 			AutoButtonColor={false}
 			BackgroundColor3={COLORS.white}
-			Size={new UDim2(0, TILE_WIDTH, 0, props.height)}
+			BackgroundTransparency={GLASS_TRANSPARENCY}
+			Size={new UDim2(0, props.width, 0, props.height)}
 			LayoutOrder={props.order}
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
 			<uicorner CornerRadius={RADIUS.large} />
 			<uigradient Rotation={90} Color={NAVY} />
+			<GlassSheen radius={RADIUS.large} zIndex={1} />
 			{/* The outline sits on its own frame: the button's gradient would also tint a stroke drawn on it. */}
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
 				<uicorner CornerRadius={RADIUS.large} />
@@ -114,7 +125,8 @@ function Switch(props: { on: boolean }) {
 }
 
 /** The tiles themselves; the hotbar places them next to its tray. `height` is the tray's height. */
-export function QuickActions(props: { height: number }) {
+export function QuickActions(props: { height: number; compact: boolean }) {
+	const width = props.compact ? COMPACT_TILE_WIDTH : TILE_WIDTH;
 	const view = useView();
 	const auto = useStore(autoMining);
 	const hasPlot = useHasPlot();
@@ -125,7 +137,13 @@ export function QuickActions(props: { height: number }) {
 	const full = used >= bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
 	return (
 		<>
-			<Tile line={auto ? ON_COLOR : VIOLET_LINE} height={props.height} order={1} onClick={toggleAutoMining}>
+			<Tile
+				line={auto ? ON_COLOR : VIOLET_LINE}
+				width={width}
+				height={props.height}
+				order={1}
+				onClick={toggleAutoMining}
+			>
 				<Words text={t("hud.auto")} y={0.08} height={0.24} size={14} />
 				<Switch on={auto} />
 				<Words
@@ -139,6 +157,7 @@ export function QuickActions(props: { height: number }) {
 			{hasPlot && used > 0 && (
 				<Tile
 					line={full ? ON_COLOR : VIOLET_LINE}
+					width={width}
 					height={props.height}
 					order={2}
 					onClick={() => sendToServer(SEND_UP_REMOTE)}

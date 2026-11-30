@@ -3,6 +3,7 @@
 import { StarterGui } from "@rbxts/services";
 import { nameKeys } from "shared/features/i18n";
 import { t, tx } from "client/lib/i18n";
+import { hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect } from "@rbxts/react";
 import { ORES, ORE_IDS } from "shared/config/ores";
@@ -77,6 +78,8 @@ export function startGoalsController(): void {
 }
 
 const BANNER_WIDTH = 300;
+/** From the top of the group to the banner: under the money bar of the HUD. */
+const BELOW_TOP_BAR = 62;
 const BANNER_HEIGHT = 42;
 const BADGE_ROOM = 42;
 
@@ -98,6 +101,7 @@ function statusColor(info: GoalInfo): Color3 {
  */
 export function GoalBanner() {
 	const view = useView();
+	const compact = useCompactScreen();
 	const info = view === undefined ? undefined : currentGoal(view);
 	// The words, not the object: a new object arrives on every render, the words change only with the goal.
 	const key = info !== undefined ? tx(info.text) : undefined;
@@ -118,7 +122,7 @@ export function GoalBanner() {
 	return (
 		<frame
 			AnchorPoint={new Vector2(1, 0)}
-			Position={new UDim2(1, -18, 0, 72)}
+			Position={new UDim2(1, -hudEdge(compact), 0, hudTop(compact) + BELOW_TOP_BAR)}
 			Size={new UDim2(0, BANNER_WIDTH, 0, BANNER_HEIGHT + DEPTH.button)}
 			BackgroundTransparency={1}
 		>

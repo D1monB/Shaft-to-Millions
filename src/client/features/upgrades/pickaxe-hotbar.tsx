@@ -9,18 +9,16 @@ import { EQUIP_GEAR_REMOTE, PICKAXE_ID_ATTRIBUTE } from "shared/features/upgrade
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
+import { useCompactScreen } from "client/lib/screen";
 import { COLORS, FONTS, RADIUS, STROKE, TEXT_SIZES } from "client/lib/ui-kit";
 import { CHOSEN_LIFT, HotbarSlot } from "./hotbar-slot";
 import { QuickActions } from "./quick-actions";
 
 const SLOT = 60;
-/** On a touch screen (phones): smaller, so ten slots leave room for the thumbs. */
-const TOUCH_SLOT = 46;
-
-/** Read on every render: PreferredInput follows the device in use, so it switches with the player. */
-function slotSize(): number {
-	return UserInputService.PreferredInput === Enum.PreferredInput.Touch ? TOUCH_SLOT : SLOT;
-}
+/** On a compact screen (phones): smaller, so ten slots leave room for the thumbs, but still easy to tap. */
+const COMPACT_SLOT = 50;
+/** Room for the pickaxe's name over the tray; a compact screen leaves it out to show more of the world. */
+const NAME_HEIGHT = 30;
 const GAP = 8;
 /** At the bottom edge, like Roblox's own bar; the goal banner moved to the top centre. */
 const BOTTOM_OFFSET = 10;
@@ -94,6 +92,7 @@ function choose(def: PickaxeDef, equipped: string): void {
 export function PickaxeHotbar() {
 	const view = useView();
 	const held = useHeldPickaxe();
+	const compact = useCompactScreen();
 	const owned = view === undefined ? [] : PICKAXES.filter((def) => view.gear.owned.includes(def.id));
 	const equipped = view?.gear.equipped.pickaxe ?? "";
 
@@ -116,17 +115,18 @@ export function PickaxeHotbar() {
 		return undefined;
 	}
 	const chosen = PICKAXES.find((def) => def.id === equipped);
-	const size = slotSize();
+	const size = compact ? COMPACT_SLOT : SLOT;
+	const nameHeight = compact ? 0 : NAME_HEIGHT;
 	const trayHeight = size + CHOSEN_LIFT + 14;
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 1)}
 			Position={new UDim2(0.5, 0, 1, -BOTTOM_OFFSET)}
-			Size={UDim2.fromOffset(0, trayHeight + 30)}
+			Size={UDim2.fromOffset(0, trayHeight + nameHeight)}
 			AutomaticSize={Enum.AutomaticSize.X}
 			BackgroundTransparency={1}
 		>
-			{chosen !== undefined && (
+			{!compact && chosen !== undefined && (
 				<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, 24)}>
 					<textlabel
 						AnchorPoint={new Vector2(0.5, 0)}
@@ -148,7 +148,7 @@ export function PickaxeHotbar() {
 			{/* The tray and the tiles docked to it, centred together under the tool's name. */}
 			<frame
 				BackgroundTransparency={1}
-				Position={UDim2.fromOffset(0, 30)}
+				Position={UDim2.fromOffset(0, nameHeight)}
 				Size={UDim2.fromOffset(0, trayHeight)}
 				AutomaticSize={Enum.AutomaticSize.X}
 			>
@@ -159,7 +159,7 @@ export function PickaxeHotbar() {
 				/>
 				<frame
 					BackgroundColor3={Color3.fromRGB(26, 22, 66)}
-					BackgroundTransparency={0.12}
+					BackgroundTransparency={0.24}
 					Size={UDim2.fromOffset(0, trayHeight)}
 					AutomaticSize={Enum.AutomaticSize.X}
 					LayoutOrder={0}
@@ -184,7 +184,7 @@ export function PickaxeHotbar() {
 						/>
 					))}
 				</frame>
-				<QuickActions height={trayHeight} />
+				<QuickActions height={trayHeight} compact={compact} />
 			</frame>
 		</frame>
 	);

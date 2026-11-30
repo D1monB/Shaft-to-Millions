@@ -11,8 +11,9 @@ import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
 import { CombatHud, useInArena } from "client/features/combat";
 import { useLanguageChoice } from "client/lib/i18n";
-import { useOpenPanel } from "client/lib/panels";
-import { PanelHost, ToastHost } from "client/lib/ui-kit";
+import { closePanel, useOpenPanel } from "client/lib/panels";
+import { useTopbarHeight } from "client/lib/screen";
+import { COLORS, PanelHost, ToastHost } from "client/lib/ui-kit";
 
 /**
  * The UI is designed at this screen height; smaller screens (phones) scale it down, big ones up.
@@ -35,7 +36,11 @@ function App() {
 	// In a fight only the combat screen, health, messages and panels stay.
 	const fighting = useInArena();
 	// A window of its own (the shop) takes the whole screen, as in its mockup; messages still show over it.
-	const fullScreen = useOpenPanel()?.ownWindow === true;
+	const panel = useOpenPanel();
+	const fullScreen = panel?.ownWindow === true;
+	// Roblox's top bar in our own units (the UIScale below shrinks or grows everything).
+	const topbar = useTopbarHeight();
+	const topClear = viewport.map((value) => topbar / scaleFor(value));
 	const playing = !fighting && !fullScreen;
 	return (
 		<screengui
@@ -44,22 +49,45 @@ function App() {
 			// auto-translated by Roblox (decision 033).
 			AutoLocalize={choice.robloxTranslates}
 			ResetOnSpawn={false}
-			IgnoreGuiInset={false}
+			// The whole screen inside the device's safe area (clear of a notch), so the HUD's top bar can sit level
+			// with Roblox's own buttons. Whatever would run under those buttons keeps below them.
+			IgnoreGuiInset={true}
 			ZIndexBehavior={Enum.ZIndexBehavior.Sibling}
-			ScreenInsets={Enum.ScreenInsets.CoreUISafeInsets}
+			ScreenInsets={Enum.ScreenInsets.DeviceSafeInsets}
 		>
 			{/* UIScale also shrinks sizes, so the root frame is enlarged by 1/scale to still fill the screen. */}
 			<frame BackgroundTransparency={1} Size={scale.map((value) => new UDim2(1 / value, 0, 1 / value, 0))}>
 				<uiscale Scale={scale} />
-				{playing && <Hud />}
+				{playing && <Hud topClear={topClear} />}
 				{playing && <GoalBanner />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
-				{/* Outside a fight health lives in the profile card. */}
-				{fighting && !fullScreen && <HealthBar />}
-				<CombatHud />
-				<ToastHost />
-				<PanelHost />
+				{/* A window also dims the strip beside Roblox's buttons, so the HUD's top bar there cannot be tapped. */}
+				{panel !== undefined && !fullScreen && (
+					<textbutton
+						Text=""
+						AutoButtonColor={false}
+						BackgroundColor3={COLORS.black}
+						BackgroundTransparency={0.5}
+						BorderSizePixel={0}
+						Size={topClear.map((value) => new UDim2(1, 0, 0, value))}
+						ZIndex={10}
+						Event={{ Activated: closePanel }}
+					/>
+				)}
+				{/* Fights, messages and windows stay where they were: below Roblox's top bar. */}
+				<frame
+					BackgroundTransparency={1}
+					Position={topClear.map((value) => new UDim2(0, 0, 0, value))}
+					Size={topClear.map((value) => new UDim2(1, 0, 1, -value))}
+					ZIndex={10}
+				>
+					{/* Outside a fight health lives in the profile card. */}
+					{fighting && !fullScreen && <HealthBar />}
+					<CombatHud />
+					<ToastHost />
+					<PanelHost />
+				</frame>
 			</frame>
 		</screengui>
 	);

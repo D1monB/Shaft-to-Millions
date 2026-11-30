@@ -798,3 +798,24 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - **Decision:** `BuyGear` and `EquipGear` are refused for a fighter while a wave is running, with the same rule and message as changing the weapon (a purchase is put on at once). Outside the arena and between waves both work. The currency "+" buttons show only while this player has a pack to buy.
 - **Why:** security review of PR #45: faster shoes could be bought and worn mid-wave.
+
+## 086. Phone HUD and the top strip (2026-11-30)
+
+- **Decision:** the main screen uses the whole device safe area (`ScreenInsets = DeviceSafeInsets`). The money bar sits level with the Roblox buttons; the profile card stays under them. Fights, messages and windows keep their old place under the top bar. A compact screen (touch first, or lower than 500 px) shows a smaller profile card and a narrower menu column; the stat tiles and the factory card are hidden there and the menu lists what they said, as text.
+- **Why:** on a phone the HUD left an empty strip at the top and covered too much of the world and of the thumb area.
+- **Update, same day:** the four menu buttons are one slim column of dark slabs on every screen (icon left, word right), in place of the coloured pills and the phone grid. The top right group (money bar, goal banner, stat tiles) keeps about 12 to 17 px from the top and right edges.
+
+## 087. Glass surfaces and room above (2026-11-30)
+
+- **Decision:** panels, slabs, mockup windows, shop tabs and cards are more see-through and share one `GlassSheen` (a light wash on the upper half and a thin bright top edge); the slab glow is a faint wide line instead of a filled backing; plain panels blur the world like the mockup windows do. The top right group, the guide card, the profile card and the windows keep more room above them.
+- **Why:** the developer asked for a stronger glass look and for nothing to sit against the top of the screen. Roblox cannot blur behind a single element, so the light on the surface does that part.
+
+## 088. Player level from experience; the bag has its own pill (2026-12-01)
+
+- **Decision:** a new saved field `xp` (default 0, no schema bump). The server adds it for ore that goes into the bag (per piece: copper 1, iron 2, silver 3, gold 4, titanium 5, iridium 8) and for each defeated arena enemy to everyone who earns its essence (crawler 12, spitter 22, brute 35, golem 180, crystal tyrant 320; a mutated one is multiplied like its essence). Level 2 takes 100, each next level 50 more, up to 100. A rebirth keeps it; the developer reset clears it. "Level" now means this, not rebirths + 1, and it gives nothing but the number. The profile card and window show its bar; the bag moved to a glass pill above the factory card (a phone: above the hotbar).
+- **Why:** the developer wants experience from both ore and enemies, more from enemies. Existing saves start at level 1.
+
+## 089. Profile window layout (2026-12-01)
+
+- **Decision:** the profile is a player card on top (avatar, name, rank badge, level, experience bar), the six stats in a card bottom left, and two counter cards with the titles button bottom right, all glass cards with more room between them. Nothing was added or removed.
+- **Why:** the developer found the window cramped. A picture sent with the request showed blocks the game does not have; they were not added.

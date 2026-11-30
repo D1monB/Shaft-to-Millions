@@ -1,5 +1,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
+import { useWorldBlur } from "./mockup-window";
+import { GlassSheen } from "./slab";
 import {
 	ACCENTS,
 	Accent,
@@ -81,6 +83,7 @@ export function Panel(props: PanelProps) {
 		measure();
 		return () => connections.forEach((connection) => connection.Disconnect());
 	}, []);
+	useWorldBlur();
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 1, 0)} ZIndex={10}>
 			<textbutton
@@ -128,6 +131,7 @@ export function Panel(props: PanelProps) {
 						<uicorner CornerRadius={RADIUS.xlarge} />
 						<uigradient Rotation={90} Color={rampSequence(RAMPS.panel)} />
 					</frame>
+					<GlassSheen radius={RADIUS.xlarge} wash={0.92} />
 					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
 						<uicorner CornerRadius={RADIUS.xlarge} />
 						<uistroke Color={COLORS.frame} Thickness={3} />

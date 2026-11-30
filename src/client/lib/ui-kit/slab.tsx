@@ -1,7 +1,62 @@
 // The game's signature surface, taken from the developer's concept art: a dark slab with a neon outline that fades
 // from purple to blue and a faint glow around it. Menu tiles, currency, messages, boss bar and panels are all slabs.
 import React from "@rbxts/react";
-import { COLORS, RADIUS, RAMPS, STROKE, rampSequence } from "./theme";
+import { COLORS, GLASS_TRANSPARENCY, RADIUS, RAMPS, STROKE, rampSequence } from "./theme";
+
+export interface GlassSheenProps {
+	readonly radius?: UDim;
+	readonly zIndex?: number;
+	/** Transparency of the wash of light at the very top; closer to 1 is fainter. */
+	readonly wash?: number;
+}
+
+/**
+ * What makes a surface read as glass: a wash of light over the upper half and a thin bright line along the top edge.
+ * It fills its parent and never takes input. Roblox cannot blur behind one panel, so the light does that work.
+ */
+export function GlassSheen(props: GlassSheenProps) {
+	const radius = props.radius ?? RADIUS.medium;
+	const zIndex = props.zIndex ?? 0;
+	const wash = props.wash ?? 0.88;
+	return (
+		<>
+			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={zIndex}>
+				<uicorner CornerRadius={radius} />
+				<uigradient
+					Rotation={90}
+					Transparency={
+						new NumberSequence([
+							new NumberSequenceKeypoint(0, wash),
+							new NumberSequenceKeypoint(0.45, 0.97),
+							new NumberSequenceKeypoint(0.55, 1),
+							new NumberSequenceKeypoint(1, 1),
+						])
+					}
+				/>
+			</frame>
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, 2, 0, 2)}
+				Size={new UDim2(1, -4, 1, -4)}
+				ZIndex={zIndex}
+			>
+				<uicorner CornerRadius={radius} />
+				<uistroke Color={COLORS.white} Thickness={1}>
+					<uigradient
+						Rotation={90}
+						Transparency={
+							new NumberSequence([
+								new NumberSequenceKeypoint(0, 0.5),
+								new NumberSequenceKeypoint(0.35, 0.92),
+								new NumberSequenceKeypoint(1, 0.92),
+							])
+						}
+					/>
+				</uistroke>
+			</frame>
+		</>
+	);
+}
 
 export interface SlabFaceProps {
 	/** Colour of the outline and the glow. Default: the game's neon purple. */
@@ -20,22 +75,16 @@ export function SlabFace(props: SlabFaceProps) {
 	const radius = props.radius ?? RADIUS.medium;
 	return (
 		<>
+			{/* The glow is a wide faint line outside the edge: a filled backing would tint the see-through fill. */}
 			{props.glow !== false && (
-				<frame
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={new UDim2(0.5, 0, 0.5, 0)}
-					Size={new UDim2(1, 7, 1, 7)}
-					BackgroundColor3={accent}
-					BackgroundTransparency={0.82}
-					BorderSizePixel={0}
-					ZIndex={0}
-				>
+				<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
 					<uicorner CornerRadius={radius} />
+					<uistroke Color={accent} Thickness={5} Transparency={0.8} />
 				</frame>
 			)}
 			<frame
 				BackgroundColor3={COLORS.white}
-				BackgroundTransparency={props.transparency ?? 0.08}
+				BackgroundTransparency={props.transparency ?? GLASS_TRANSPARENCY}
 				BorderSizePixel={0}
 				Size={UDim2.fromScale(1, 1)}
 				ZIndex={0}
@@ -43,6 +92,7 @@ export function SlabFace(props: SlabFaceProps) {
 				<uicorner CornerRadius={radius} />
 				<uigradient Rotation={90} Color={rampSequence(RAMPS.panel)} />
 			</frame>
+			<GlassSheen radius={radius} />
 			{/* The outline sits on its own frame: a UIGradient would also tint a sibling UIStroke. */}
 			<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
 				<uicorner CornerRadius={radius} />

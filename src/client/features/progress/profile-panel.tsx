@@ -1,6 +1,6 @@
-// The player profile, laid out in the pixels of its mockup (docs/concept/profile.png, a 782x586 window). Read-only:
-// every number comes from the player's own view. The mockup's "Defense" and "Top 1%" do not exist in the game: the
-// sell bonus takes the first one's row, and the purple button opens the titles.
+// The player profile (docs/concept/profile.png is where it started; decision 089 is the current layout): the player's
+// card on top, the six stats bottom left, the two counters and the titles button bottom right, all on glass cards.
+// Read-only: every number comes from the player's own view, and nothing here is shown that the game does not have.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
@@ -19,16 +19,26 @@ import {
 import { computeBonuses } from "shared/features/equipment";
 import { getPickaxe } from "shared/features/mining";
 import { walkSpeedFor } from "shared/features/movement";
-import { ACHIEVEMENTS, isUnlocked, rankOf, rebirthPrice, statsOfProfile } from "shared/features/progress";
+import { ACHIEVEMENTS, isUnlocked, levelOfXp, rankOf, statsOfProfile } from "shared/features/progress";
 import { PlayerView } from "shared/features/profile";
-import { formatMoney, formatPercent } from "shared/lib/format";
+import { formatPercent } from "shared/lib/format";
 import { useHealth } from "client/features/health";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { closePanel } from "client/lib/panels";
-import { COLORS, CloseSquare, FONTS, Glyph, MockupWindow, RADIUS, useFromScreen, windowRoom } from "client/lib/ui-kit";
+import {
+	COLORS,
+	CloseSquare,
+	FONTS,
+	GlassSheen,
+	Glyph,
+	MockupWindow,
+	RADIUS,
+	useFromScreen,
+	windowRoom,
+} from "client/lib/ui-kit";
 
-const SIZE = new Vector2(782, 586);
+const SIZE = new Vector2(824, 612);
 /** The window never covers the whole screen. */
 const MAX_SCALE = 0.92;
 const ROOM_SHARE = 0.96;
@@ -40,8 +50,21 @@ function rgb(r: number, g: number, b: number): Color3 {
 
 const GOLD = rgb(255, 204, 64);
 const ORANGE = rgb(252, 168, 72);
-const LINE = rgb(58, 52, 128);
-const BOX = rgb(24, 20, 66);
+const LINE = rgb(124, 108, 232);
+const CARD_FILL = new ColorSequence(rgb(58, 48, 132), rgb(26, 21, 66));
+const CARD_CORNER = new UDim(0, 18);
+
+/** Where the blocks stand, in the window's own pixels. */
+const MARGIN = 24;
+const HERO = { y: 90, height: 176 };
+const LOWER_Y = HERO.y + HERO.height + 18;
+const LOWER_HEIGHT = 304;
+const STATS_WIDTH = 468;
+const SIDE_X = MARGIN + STATS_WIDTH + 18;
+const SIDE_WIDTH = SIZE.X - SIDE_X - MARGIN;
+const COUNTER_HEIGHT = 104;
+const COUNTER_GAP = 14;
+const TITLES_HEIGHT = 62;
 
 /** A line of text placed in the mockup's pixels. Long translations shrink instead of being cut. */
 function Words(props: {
@@ -84,33 +107,52 @@ function Picture(props: { icon: string; x: number; y: number; size: number }) {
 	);
 }
 
-/** A rounded box with a thin violet line, used by the counters on the right. */
-function Box(props: { x: number; y: number; width: number; height: number }) {
+/** A layer of glass: a see-through navy-purple fill, light along the top, a thin line with a faint glow outside it. */
+function GlassCard(props: { x: number; y: number; width: number; height: number }) {
 	return (
 		<frame
-			BackgroundColor3={BOX}
-			BackgroundTransparency={0.15}
+			BackgroundTransparency={1}
 			Position={new UDim2(0, props.x, 0, props.y)}
 			Size={new UDim2(0, props.width, 0, props.height)}
-			ZIndex={3}
+			ZIndex={2}
 		>
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			<uistroke Color={LINE} Thickness={1.5} />
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+				<uicorner CornerRadius={CARD_CORNER} />
+				<uistroke Color={LINE} Thickness={5} Transparency={0.86} />
+			</frame>
+			<frame BackgroundColor3={COLORS.white} BackgroundTransparency={0.38} Size={UDim2.fromScale(1, 1)}>
+				<uicorner CornerRadius={CARD_CORNER} />
+				<uigradient Rotation={90} Color={CARD_FILL} />
+			</frame>
+			<GlassSheen radius={CARD_CORNER} zIndex={2} wash={0.92} />
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
+				<uicorner CornerRadius={CARD_CORNER} />
+				<uistroke Color={LINE} Thickness={1.5} Transparency={0.35} />
+			</frame>
 		</frame>
 	);
 }
 
+const AVATAR_SIZE = 144;
+const AVATAR_CORNER = new UDim(0, 24);
+
 function Avatar() {
+	const inset = (HERO.height - AVATAR_SIZE) / 2;
 	return (
 		<frame
-			BackgroundColor3={COLORS.white}
-			Position={new UDim2(0, 22, 0, 94)}
-			Size={new UDim2(0, 196, 0, 194)}
+			BackgroundTransparency={1}
+			Position={new UDim2(0, MARGIN + inset, 0, HERO.y + inset)}
+			Size={new UDim2(0, AVATAR_SIZE, 0, AVATAR_SIZE)}
 			ZIndex={3}
 		>
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			<uigradient Rotation={90} Color={new ColorSequence(rgb(150, 64, 240), rgb(52, 22, 120))} />
-			<uistroke Color={rgb(188, 118, 255)} Thickness={3} />
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
+				<uicorner CornerRadius={AVATAR_CORNER} />
+				<uistroke Color={rgb(176, 96, 255)} Thickness={9} Transparency={0.78} />
+			</frame>
+			<frame BackgroundColor3={COLORS.white} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
+				<uicorner CornerRadius={AVATAR_CORNER} />
+				<uigradient Rotation={90} Color={new ColorSequence(rgb(150, 64, 240), rgb(52, 22, 120))} />
+			</frame>
 			{/* rbxthumb:// loads the avatar picture without a yielding call. */}
 			<imagelabel
 				BackgroundTransparency={1}
@@ -118,85 +160,116 @@ function Avatar() {
 				Image={`rbxthumb://type=AvatarBust&id=${Players.LocalPlayer.UserId}&w=420&h=420`}
 				ZIndex={4}
 			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uicorner CornerRadius={AVATAR_CORNER} />
 			</imagelabel>
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={5}>
+				<uicorner CornerRadius={AVATAR_CORNER} />
+				<uistroke Color={rgb(206, 150, 255)} Thickness={2.5} />
+			</frame>
 		</frame>
 	);
 }
 
-/** Name, title, level and the money collected toward the next rebirth. */
+/** The highest reached rank, in a small pill as wide as its words. */
+function TitleBadge(props: { text: string; x: number; y: number }) {
+	return (
+		<frame
+			BackgroundColor3={rgb(92, 56, 20)}
+			BackgroundTransparency={0.45}
+			Position={new UDim2(0, props.x, 0, props.y)}
+			Size={new UDim2(0, 0, 0, 34)}
+			AutomaticSize={Enum.AutomaticSize.X}
+			ZIndex={4}
+		>
+			<uicorner CornerRadius={RADIUS.round} />
+			<uistroke Color={ORANGE} Thickness={1.5} Transparency={0.3} />
+			<uipadding PaddingLeft={new UDim(0, 10)} PaddingRight={new UDim(0, 16)} />
+			<uilistlayout
+				FillDirection={Enum.FillDirection.Horizontal}
+				VerticalAlignment={Enum.VerticalAlignment.Center}
+				Padding={new UDim(0, 6)}
+				SortOrder={Enum.SortOrder.LayoutOrder}
+			/>
+			<Glyph icon="🏅" size={new UDim2(0, 24, 0, 24)} textSize={19} zIndex={4} />
+			<textlabel
+				BackgroundTransparency={1}
+				Size={new UDim2(0, 0, 1, 0)}
+				AutomaticSize={Enum.AutomaticSize.X}
+				Font={FONTS.display}
+				Text={props.text}
+				TextColor3={ORANGE}
+				TextSize={21}
+				LayoutOrder={2}
+				ZIndex={4}
+			>
+				<uistroke Color={COLORS.outline} Thickness={1.4} />
+			</textlabel>
+		</frame>
+	);
+}
+
+/** Name, title, level and the experience toward the next one (decision 088). */
 function Identity(props: { view: PlayerView }) {
 	const player = Players.LocalPlayer;
 	const view = props.view;
-	const price = rebirthPrice(view.rebirths);
-	const share = price !== undefined && price > 0 ? math.clamp(view.money / price, 0, 1) : 1;
-	const progress =
-		price !== undefined ? `${formatMoney(math.min(view.money, price))} / ${formatMoney(price)}` : t("line.maxed");
+	const level = levelOfXp(view.xp);
+	const share = level.need !== undefined ? math.clamp(level.into / level.need, 0, 1) : 1;
+	const progress = level.need !== undefined ? `⭐ ${level.into} / ${level.need}` : t("line.maxed");
 	// The highest reached rank. Hiding the title over the head does not hide it here: this window is the player's own.
 	const title = rankOf(statsOfProfile(view));
 	// U+E000 is the verified badge in Roblox's fonts; shown only to players Roblox has really verified.
 	const name = player.HasVerifiedBadge ? `${player.DisplayName} ${utf8.char(0xe000)}` : player.DisplayName;
+	const x = MARGIN + HERO.height + 8;
+	const width = SIZE.X - MARGIN - 24 - x;
 	return (
 		<>
-			<Words text={name} x={250} y={102} width={490} height={44} size={36} />
-			{title !== undefined && (
-				<>
-					<Picture icon="🏅" x={248} y={152} size={32} />
-					<Words
-						text={t(`title.${title.id}` as StringKey)}
-						x={286}
-						y={154}
-						width={450}
-						height={28}
-						size={23}
-						color={ORANGE}
-					/>
-				</>
-			)}
+			<Words text={name} x={x} y={HERO.y + 16} width={width} height={42} size={36} />
+			{title !== undefined && <TitleBadge text={t(`title.${title.id}` as StringKey)} x={x} y={HERO.y + 62} />}
 			<Words
-				text={t("hud.level", { level: view.rebirths + 1 })}
-				x={250}
-				y={194}
-				width={300}
-				height={46}
-				size={40}
+				text={t("hud.level", { level: level.level })}
+				x={x}
+				y={HERO.y + 104}
+				width={220}
+				height={34}
+				size={30}
 				color={GOLD}
 			/>
+			<Words
+				text={progress}
+				x={x + width - 240}
+				y={HERO.y + 110}
+				width={240}
+				height={24}
+				size={19}
+				color={rgb(222, 218, 255)}
+				align={Enum.TextXAlignment.Right}
+			/>
 			<frame
-				BackgroundColor3={rgb(14, 12, 42)}
-				Position={new UDim2(0, 250, 0, 247)}
-				Size={new UDim2(0, 488, 0, 33)}
+				BackgroundColor3={rgb(10, 8, 32)}
+				BackgroundTransparency={0.25}
+				Position={new UDim2(0, x, 0, HERO.y + 142)}
+				Size={new UDim2(0, width, 0, 18)}
 				ZIndex={3}
 			>
 				<uicorner CornerRadius={RADIUS.round} />
-				<uistroke Color={LINE} Thickness={1.5} />
-				{/* The fill stops before the numbers, which sit at the right end of the bar. */}
+				<uistroke Color={LINE} Thickness={1.5} Transparency={0.3} />
 				<frame
 					BackgroundColor3={COLORS.white}
 					Position={new UDim2(0, 2, 0, 2)}
-					Size={new UDim2(0, math.floor(296 * share), 1, -4)}
+					Size={new UDim2(0, math.floor((width - 4) * share), 1, -4)}
 					Visible={share > 0}
 					ZIndex={3}
 				>
 					<uicorner CornerRadius={RADIUS.round} />
 					<uigradient Rotation={90} Color={new ColorSequence(rgb(255, 224, 82), rgb(238, 160, 20))} />
 				</frame>
-				<Words
-					text={progress}
-					x={302}
-					y={4}
-					width={176}
-					height={25}
-					size={19}
-					align={Enum.TextXAlignment.Right}
-				/>
 			</frame>
 		</>
 	);
 }
 
-const STAT_TOP = 329;
-const STAT_PITCH = 43;
+const STAT_PADDING = 11;
+const STAT_PITCH = (LOWER_HEIGHT - STAT_PADDING * 2) / 6;
 
 function Stats(props: { view: PlayerView }) {
 	const view = props.view;
@@ -226,39 +299,39 @@ function Stats(props: { view: PlayerView }) {
 	];
 	return (
 		<>
-			{rows.map((row, index) => {
-				const y = STAT_TOP + index * STAT_PITCH - 21;
-				return (
-					<frame
-						key={row.label}
-						BackgroundTransparency={1}
-						Position={new UDim2(0, 0, 0, y)}
-						Size={new UDim2(0, 420, 0, STAT_PITCH)}
-						ZIndex={3}
-					>
-						<Picture icon={row.icon} x={26} y={2} size={40} />
-						<Words text={t(row.label)} x={89} y={7} width={220} height={29} size={25} />
-						<Words
-							text={row.value}
-							x={290}
-							y={7}
-							width={104}
-							height={29}
-							size={25}
-							align={Enum.TextXAlignment.Right}
+			<GlassCard x={MARGIN} y={LOWER_Y} width={STATS_WIDTH} height={LOWER_HEIGHT} />
+			{rows.map((row, index) => (
+				<frame
+					key={row.label}
+					BackgroundTransparency={1}
+					Position={new UDim2(0, MARGIN, 0, LOWER_Y + STAT_PADDING + index * STAT_PITCH)}
+					Size={new UDim2(0, STATS_WIDTH, 0, STAT_PITCH)}
+					ZIndex={3}
+				>
+					<Picture icon={row.icon} x={18} y={6} size={36} />
+					<Words text={t(row.label)} x={70} y={10} width={250} height={28} size={23} />
+					<Words
+						text={row.value}
+						x={STATS_WIDTH - 142}
+						y={10}
+						width={118}
+						height={28}
+						size={24}
+						color={rgb(255, 236, 190)}
+						align={Enum.TextXAlignment.Right}
+					/>
+					{index < rows.size() - 1 && (
+						<frame
+							BackgroundColor3={LINE}
+							BackgroundTransparency={0.72}
+							BorderSizePixel={0}
+							Position={new UDim2(0, 70, 1, -1)}
+							Size={new UDim2(0, STATS_WIDTH - 94, 0, 1)}
+							ZIndex={3}
 						/>
-						{index < rows.size() - 1 && (
-							<frame
-								BackgroundColor3={LINE}
-								BorderSizePixel={0}
-								Position={new UDim2(0, 86, 1, -1)}
-								Size={new UDim2(0, 312, 0, 1)}
-								ZIndex={3}
-							/>
-						)}
-					</frame>
-				);
-			})}
+					)}
+				</frame>
+			))}
 		</>
 	);
 }
@@ -277,8 +350,8 @@ function TitlesButton(props: { onClick: () => void }) {
 	return (
 		<frame
 			BackgroundTransparency={1}
-			Position={new UDim2(0, 460, 0, 503)}
-			Size={new UDim2(0, 268, 0, 62)}
+			Position={new UDim2(0, SIDE_X, 0, LOWER_Y + LOWER_HEIGHT - TITLES_HEIGHT - 4)}
+			Size={new UDim2(0, SIDE_WIDTH, 0, TITLES_HEIGHT)}
 			ZIndex={4}
 		>
 			<uiscale Scale={scale} />
@@ -354,7 +427,7 @@ function TitlesButton(props: { onClick: () => void }) {
 						}
 					/>
 				</frame>
-				<Picture icon="👑" x={34} y={8} size={46} />
+				<Picture icon="👑" x={36} y={8} size={46} />
 				<Words
 					text={t("menu.titles")}
 					x={90}
@@ -366,6 +439,33 @@ function TitlesButton(props: { onClick: () => void }) {
 				/>
 			</textbutton>
 		</frame>
+	);
+}
+
+/** One counter: a picture, what it counts and the number. Words only, nothing to tap. */
+function Counter(props: { y: number; icon: string; label: string; value: string; rich?: boolean }) {
+	const textX = SIDE_X + 92;
+	const textWidth = SIDE_WIDTH - 104;
+	return (
+		<>
+			<GlassCard x={SIDE_X} y={props.y} width={SIDE_WIDTH} height={COUNTER_HEIGHT} />
+			<Picture icon={props.icon} x={SIDE_X + 16} y={props.y + 20} size={64} />
+			<Words text={props.label} x={textX} y={props.y + 18} width={textWidth} height={28} size={22} />
+			<textlabel
+				BackgroundTransparency={1}
+				Position={new UDim2(0, textX, 0, props.y + 50)}
+				Size={new UDim2(0, textWidth, 0, 36)}
+				Font={FONTS.display}
+				RichText={props.rich === true}
+				Text={props.value}
+				TextColor3={COLORS.white}
+				TextSize={30}
+				TextXAlignment={Enum.TextXAlignment.Left}
+				ZIndex={4}
+			>
+				<uistroke Color={COLORS.outline} Thickness={1.6} />
+			</textlabel>
+		</>
 	);
 }
 
@@ -382,48 +482,18 @@ function Counters(props: { view: PlayerView; onTitles: () => void }) {
 	}
 	return (
 		<>
-			<Box x={434} y={303} width={320} height={272} />
-			<Box x={446} y={312} width={296} height={86} />
-			<Picture icon={ART.trophy} x={458} y={320} size={70} />
-			<Words
-				text={t("profile.achievements")}
-				x={542}
-				y={324}
-				width={192}
-				height={30}
-				size={25}
-				align={Enum.TextXAlignment.Center}
+			<Counter
+				y={LOWER_Y}
+				icon={ART.trophy}
+				label={t("profile.achievements")}
+				value={`<font color="#FFCC40">${unlocked}</font> / ${ACHIEVEMENTS.size()}`}
+				rich={true}
 			/>
-			<textlabel
-				BackgroundTransparency={1}
-				Position={new UDim2(0, 542, 0, 357)}
-				Size={new UDim2(0, 192, 0, 30)}
-				Font={FONTS.display}
-				RichText={true}
-				Text={`<font color="#FFCC40">${unlocked}</font> / ${ACHIEVEMENTS.size()}`}
-				TextColor3={COLORS.white}
-				TextSize={25}
-				ZIndex={4}
-			/>
-			<Box x={446} y={408} width={296} height={86} />
-			<Picture icon={ART.star} x={458} y={416} size={70} />
-			<Words
-				text={t("profile.collection")}
-				x={542}
-				y={420}
-				width={192}
-				height={30}
-				size={25}
-				align={Enum.TextXAlignment.Center}
-			/>
-			<Words
-				text={formatPercent(total > 0 ? kinds.size() / total : 0)}
-				x={542}
-				y={453}
-				width={192}
-				height={30}
-				size={25}
-				align={Enum.TextXAlignment.Center}
+			<Counter
+				y={LOWER_Y + COUNTER_HEIGHT + COUNTER_GAP}
+				icon={ART.star}
+				label={t("profile.collection")}
+				value={formatPercent(total > 0 ? kinds.size() / total : 0)}
 			/>
 			<TitlesButton onClick={props.onTitles} />
 		</>
@@ -441,13 +511,14 @@ export function ProfilePanel(props: { onTitles: () => void }) {
 	const scale = useFromScreen(screenScale);
 	return (
 		<MockupWindow size={SIZE} scale={scale} onClose={closePanel}>
-			<Picture icon="👑" x={22} y={16} size={56} />
-			<Words text={t("profile.title")} x={95} y={18} width={580} height={50} size={38} />
-			<CloseSquare size={47} right={18} y={20} onClose={closePanel} />
+			<Picture icon="👑" x={MARGIN} y={18} size={52} />
+			<Words text={t("profile.title")} x={92} y={20} width={600} height={48} size={36} />
+			<CloseSquare size={47} right={MARGIN} y={21} onClose={closePanel} />
 			{view === undefined ? (
 				<Words text={t("common.loading")} x={22} y={120} width={500} height={30} size={22} />
 			) : (
 				<>
+					<GlassCard x={MARGIN} y={HERO.y} width={SIZE.X - MARGIN * 2} height={HERO.height} />
 					<Avatar />
 					<Identity view={view} />
 					<Stats view={view} />
