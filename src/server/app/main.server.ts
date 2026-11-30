@@ -27,6 +27,7 @@ import { startCreatures, startProgressService } from "server/features/progress";
 import { startSellingService } from "server/features/selling";
 import { startSettingsService } from "server/features/settings";
 import { startTravelService } from "server/features/travel";
+import { startAnalyticsService } from "server/features/analytics";
 import { startUpgradesService } from "server/features/upgrades";
 import {
 	buildBasePlaceholders,
@@ -72,6 +73,7 @@ startHealthService();
 startAdminService();
 startPromoService();
 startProgressService();
+startAnalyticsService();
 startCreatures();
 
 startProfileService();

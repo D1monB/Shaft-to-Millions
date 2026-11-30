@@ -709,3 +709,15 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   - Only the owner may take money or crystals away (developers no longer can).
 - **Why:** findings of security-reviewer and exploit-hunter.
 - **Note:** not verified in Studio or against the live DataStore.
+
+## 073. Fast start (2026-11-30)
+
+- **Decision:**
+  - "Send up" button: the bag goes to the player's own factory belt from anywhere (needs a claimed plot; capacity limits stay).
+  - Auto mining toggle: the client swings at the nearest block the pickaxe can mine; the server checks every swing as before.
+  - Travel pause 30 s -> 5 s.
+  - UI colours follow the concept art (blue-violet panels).
+  - Onboarding funnel in Roblox analytics (Joined, FirstOre, FirstSale, FirstGear, ClaimedPlot, FirstMachine, SecondLayer); only steps newly reached in a session are sent.
+  - Copper pickaxe $13,000 -> $2,500, the first long wall.
+- **Why:** testers found the game slow, boring and far to walk (GDD section 0).
+- **Note:** not verified in Studio; the price is an estimate until play-tested.

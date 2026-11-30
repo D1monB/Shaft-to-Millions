@@ -250,6 +250,24 @@ export function depositOre(
 	return taken;
 }
 
+/**
+ * Moves ore from the bag to the start of the belt, as much as fits, changing both together. Returns the pieces
+ * moved (0 when the bag is empty or the belt is full). Used at the silo and by "send up" from the mine.
+ */
+export function moveBagToBelt(
+	state: LineState,
+	bag: { [ore: string]: number | undefined },
+	order: ReadonlyArray<string>,
+): number {
+	let total = 0;
+	for (const [ore, amount] of depositOre(state, bag, order)) {
+		const left = (bag[ore] ?? 0) - amount;
+		bag[ore] = left > 0 ? left : undefined;
+		total += amount;
+	}
+	return total;
+}
+
 // ---- value ----
 
 /**

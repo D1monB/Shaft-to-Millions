@@ -7,7 +7,13 @@ import { CollectionService, TweenService } from "@rbxts/services";
 import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
 import { ORES, isOreId } from "shared/config/ores";
 import { PICKAXES } from "shared/config/pickaxes";
-import { MINE_PROGRESS_REMOTE, NODE_BROKEN_REMOTE, canMineTier, getPickaxe } from "shared/features/mining";
+import {
+	MINE_PROGRESS_REMOTE,
+	NODE_BROKEN_REMOTE,
+	canMineTier,
+	getPickaxe,
+	LOCAL_DEPLETED_ATTRIBUTE,
+} from "shared/features/mining";
 import { PlayerView } from "shared/features/profile";
 import { formatMoney } from "shared/lib/format";
 import { getView, onViewChanged } from "client/features/profile";
@@ -221,7 +227,9 @@ function hideNode(node: Instance, seconds: number): void {
 	if (label !== undefined) {
 		label.Visible = false;
 	}
+	node.SetAttribute(LOCAL_DEPLETED_ATTRIBUTE, true);
 	task.delay(seconds, () => {
+		node.SetAttribute(LOCAL_DEPLETED_ATTRIBUTE, undefined);
 		for (const part of parts) {
 			part.LocalTransparencyModifier = 0;
 			part.CanCollide = true;

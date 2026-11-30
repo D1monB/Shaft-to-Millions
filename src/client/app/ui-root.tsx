@@ -6,7 +6,7 @@ import { createPortal, createRoot } from "@rbxts/react-roblox";
 import { Players } from "@rbxts/services";
 import { GoalBanner } from "client/features/goals";
 import { Hud } from "client/features/hud";
-import { PickaxeHotbar } from "client/features/upgrades";
+import { PickaxeHotbar, QuickActions } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
 import { useLanguageChoice } from "client/lib/i18n";
@@ -49,6 +49,7 @@ function App() {
 				<GuideCard />
 				<PickaxeHotbar />
 				<HealthBar />
+				<QuickActions />
 				<ToastHost />
 				<PanelHost />
 			</frame>

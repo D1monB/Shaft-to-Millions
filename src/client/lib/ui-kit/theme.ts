@@ -10,27 +10,27 @@ function rgb(r: number, g: number, b: number): Color3 {
 
 export const COLORS = {
 	// Graphite glass: panels are dark slate; cards inside them are darker wells.
-	woodDark: rgb(24, 27, 36),
-	wood: rgb(38, 42, 54),
-	woodLight: rgb(58, 64, 80),
+	woodDark: rgb(26, 24, 56),
+	wood: rgb(42, 38, 89),
+	woodLight: rgb(62, 56, 120),
 	/** Inset wells inside panels (lists, card grids). */
-	well: rgb(16, 18, 25),
+	well: rgb(17, 15, 40),
 	/** Every outline and every small "3D" shadow block uses this one colour. */
-	outline: rgb(10, 12, 18),
+	outline: rgb(11, 10, 26),
 
-	gold: rgb(255, 200, 70),
-	goldDark: rgb(196, 132, 24),
+	gold: rgb(255, 200, 58),
+	goldDark: rgb(196, 132, 15),
 	canyon: rgb(255, 128, 48),
 	canyonDark: rgb(196, 78, 22),
-	crystal: rgb(80, 220, 235),
+	crystal: rgb(90, 216, 255),
 	crystalDark: rgb(24, 140, 170),
-	success: rgb(96, 222, 120),
-	successDark: rgb(36, 150, 70),
+	success: rgb(63, 212, 90),
+	successDark: rgb(31, 143, 51),
 	stone: rgb(150, 156, 172),
 	stoneDark: rgb(90, 96, 112),
 
 	text: rgb(244, 246, 252),
-	textMuted: rgb(164, 172, 192),
+	textMuted: rgb(184, 180, 217),
 	textDark: rgb(20, 22, 30),
 	danger: rgb(255, 96, 96),
 	white: rgb(255, 255, 255),
@@ -142,13 +142,13 @@ export function rampSequence(ramp: Ramp, lighten = 0): ColorSequence {
 }
 
 export const RAMPS = {
-	panel: { top: rgb(40, 44, 58), mid: rgb(28, 31, 42), bottom: rgb(20, 22, 30) },
+	panel: { top: rgb(46, 42, 94), mid: rgb(32, 29, 70), bottom: rgb(24, 22, 54) },
 	ribbon: { top: rgb(255, 176, 72), mid: rgb(255, 140, 40), bottom: rgb(234, 98, 20) },
 	close: { top: rgb(255, 120, 120), mid: rgb(236, 72, 72), bottom: rgb(180, 36, 48) },
 	/** Stat tiles and quiet buttons: a lighter slate fading to a dark one. */
-	plank: { top: rgb(62, 68, 86), mid: rgb(42, 46, 60), bottom: rgb(28, 31, 42) },
+	plank: { top: rgb(70, 62, 132), mid: rgb(50, 44, 100), bottom: rgb(34, 30, 74) },
 	/** HUD capsules (money, bag, goal): darker than tiles so the coloured badges pop. */
-	capsule: { top: rgb(38, 42, 56), mid: rgb(28, 31, 42), bottom: rgb(20, 22, 30) },
+	capsule: { top: rgb(42, 38, 86), mid: rgb(30, 27, 64), bottom: rgb(22, 20, 48) },
 	coin: { top: rgb(253, 224, 71), mid: rgb(251, 191, 36), bottom: rgb(249, 115, 22) },
 	/** Crystals, the second currency (decision 043). */
 	gem: { top: rgb(165, 243, 252), mid: rgb(80, 220, 235), bottom: rgb(24, 140, 170) },

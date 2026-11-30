@@ -1,7 +1,7 @@
 // Fast travel numbers in one place.
 
 /**
- * Seconds between two fast travels of one player. Travel is free (going up must never feel like a punishment),
- * so the pause is what stops constant hopping and keeps the descent meaningful.
+ * Seconds between two fast travels of one player. Testers found the game slow (decision 073), so the pause only
+ * stops teleport spam.
  */
-export const TRAVEL_COOLDOWN = 30;
+export const TRAVEL_COOLDOWN = 5;

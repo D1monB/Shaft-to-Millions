@@ -26,6 +26,7 @@ export {
 	tryBuyLineMachine,
 	tryLineUpgrade,
 	upgradeValue,
+	moveBagToBelt,
 } from "./line";
 export type {
 	BeltUpgradeResult,
@@ -50,6 +51,7 @@ export {
 	UPGRADE_BELT_REMOTE,
 	UPGRADE_LINE_MACHINE_REMOTE,
 	UPGRADE_POINT_TAG,
+	SEND_UP_REMOTE,
 } from "./network";
 export { formatUpgradeValue, machineGauge, upgradeRows } from "./line-view";
 export type { GaugeStatus, MachineGauge, UpgradeRow } from "./line-view";
