@@ -1,7 +1,7 @@
 // The language switch in the menu (decision 033): "Automatic" plus each of our languages, written in itself.
 import React from "@rbxts/react";
 import { AUTO_LANGUAGE, LANGUAGES, LANGUAGE_NAMES } from "shared/features/i18n";
-import { registerHudButton } from "client/features/hud";
+import { registerSettingsButton } from "client/features/hud";
 import { onLanguageChanged, t, useLanguageChoice } from "client/lib/i18n";
 import { isPanelOpen, openPanel } from "client/lib/panels";
 import { Button, Label } from "client/lib/ui-kit";
@@ -40,7 +40,7 @@ function openLanguagePanel(): void {
 }
 
 export function startLanguagePanel(): void {
-	registerHudButton("🌐", () => t("language.title"), openLanguagePanel, 90, "secondary", true);
+	registerSettingsButton("🌐", () => t("language.title"), openLanguagePanel, 90);
 	// The open panel's title was written in the old language: open it again in the new one.
 	onLanguageChanged(() => {
 		if (isPanelOpen(PANEL_KEY)) {

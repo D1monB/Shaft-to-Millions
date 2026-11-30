@@ -170,7 +170,7 @@ function StreakCard(props: { view: PlayerView; order: number }) {
 	);
 }
 
-type QuestTab = "daily" | "story" | "rewards";
+export type QuestTab = "daily" | "story" | "rewards";
 
 function isQuestTab(value: string): value is QuestTab {
 	return value === "daily" || value === "story" || value === "rewards";
@@ -248,8 +248,8 @@ function StoryList(props: { view: PlayerView }) {
 	);
 }
 
-function QuestsList(props: { view: PlayerView }) {
-	const [tab, setTab] = useState<QuestTab>("daily");
+function QuestsList(props: { view: PlayerView; tab: QuestTab }) {
+	const [tab, setTab] = useState<QuestTab>(props.tab);
 	const tabs: QuestTab[] = ["daily", "story", "rewards"];
 	return (
 		<>
@@ -275,10 +275,10 @@ function QuestsList(props: { view: PlayerView }) {
 	);
 }
 
-export function QuestsPanel() {
+export function QuestsPanel(props: { tab?: QuestTab }) {
 	const view = useView();
 	if (view === undefined) {
 		return <Label text={t("common.loading")} tone="muted" />;
 	}
-	return <QuestsList view={view} />;
+	return <QuestsList view={view} tab={props.tab ?? "daily"} />;
 }

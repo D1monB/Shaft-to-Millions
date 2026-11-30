@@ -769,3 +769,10 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** shared showcase pieces (art tile, row card, side tabs, item slots); shop and store as category column plus rarity cards, inventory as a slot grid, quests in tabs, travel as numbered islands, upgrades and buildings as art rows, new profile window, notification cards. Expeditions is a preview only: its buttons say "Soon" and send nothing.
 - **Why:** the developer said the windows were plain lists and asked for the mockup. No Collect or Track buttons, because those mechanics do not exist.
 - **Pictures:** the DevJoob "Simulator Icon Pack" already in the place; drawn art still needs the designer.
+
+## 081. Main screen laid out after the HUD mockup (2026-11-30)
+
+- **Decision:** level badge with five big buttons on the left, text logo at the top centre, money and crystals with friends, gift and menu buttons top right, profile and factory cards in the bottom corners (`docs/concept/hud-main-menu.png`). Play opens the arena, Collection the equipment, the other former dock buttons live in the top right menu, sound, language and hints under Settings. Replaces the menu of decisions 067 and 079.
+- **Real data only:** "level" is rebirths + 1 and the bar is money toward the next rebirth; the card's second bar is the bag (no shield exists). The mockup's "Chat" card is a factory card: Roblox has its own chat. It travels home, because the server accepts upgrades only next to the belt.
+- **Changed rule:** money now has a + (it opens the store's money tab); decision 018 had none.
+- **Phone:** no logo and no bottom cards, buttons in two columns above the thumbstick.

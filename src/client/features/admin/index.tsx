@@ -15,7 +15,6 @@ export function startAdminController(): void {
 		() => openPanel({ key: "admin", title: "Dev", icon: "👑", render: () => <AdminPanel /> }),
 		80,
 		"slate",
-		false,
 		() => ownRole() !== undefined,
 	);
 	Players.LocalPlayer.GetAttributeChangedSignal(ADMIN_ROLE_ATTRIBUTE).Connect(refreshHud);

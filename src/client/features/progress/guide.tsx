@@ -197,7 +197,7 @@ export function GuideCard() {
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0)}
-			Position={new UDim2(0.5, -60, 0, 12)}
+			Position={new UDim2(0.5, 0, 0, 168)}
 			Size={new UDim2(0, 330, 0, 48)}
 			BackgroundColor3={COLORS.woodDark}
 		>

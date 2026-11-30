@@ -3,15 +3,7 @@ export { Button } from "./button";
 export { Gloss, Shine, Sunburst } from "./effects";
 export { BuyButton } from "./buy-button";
 export type { ButtonProps } from "./button";
-export {
-	CapsuleBadge,
-	MENU_BUTTON_SIZE,
-	MENU_PILL_WIDTH,
-	MenuButton,
-	MenuPill,
-	STAT_TILE_SIZE,
-	StatTile,
-} from "./badges";
+export { CapsuleBadge, STAT_TILE_SIZE, StatTile } from "./badges";
 export { CurrencyLabel } from "./currency-label";
 export { PanelHost, ToastHost } from "./hosts";
 export { Glyph } from "./glyph";

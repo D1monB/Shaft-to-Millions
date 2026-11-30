@@ -12,7 +12,7 @@ import {
 	TRAVEL_REMOTE,
 	travelDestinations,
 } from "shared/features/travel";
-import { registerHudButton } from "client/features/hud";
+import { registerHudButton, setHudAction } from "client/features/hud";
 import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
@@ -188,6 +188,7 @@ function TravelPanel() {
 }
 
 export function startTravelController(): void {
+	setHudAction("factory", () => sendToServer(TRAVEL_REMOTE, HOME));
 	// One tap home (the developer's request, decision 053): the server checks the pause and finds the plot.
 	registerHudButton(
 		"🏭",

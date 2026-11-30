@@ -18,6 +18,5 @@ export function startExpeditionsController(): void {
 			}),
 		16,
 		"secondary",
-		true,
 	);
 }

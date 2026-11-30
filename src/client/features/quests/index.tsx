@@ -1,17 +1,31 @@
-// quests feature (client): the quests panel and its dock button (decision 055).
+// quests feature (client): the quests panel, the "Quests" and gift buttons of the main screen (decision 055).
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
-import { registerHudButton } from "client/features/hud";
+import { nextGift } from "shared/features/gifts";
+import { dayOf } from "shared/features/quests";
+import { setHudAction, setHudBadge } from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
-import { QuestsPanel } from "./quests-panel";
+import { QuestTab, QuestsPanel } from "./quests-panel";
+
+function openQuests(tab: QuestTab): void {
+	openPanel({
+		key: `quests_${tab}`,
+		title: t("quests.title"),
+		icon: "📜",
+		render: () => <QuestsPanel tab={tab} />,
+	});
+}
 
 export function startQuestsController(): void {
-	registerHudButton(
-		"📜",
-		() => t("menu.quests"),
-		() => openPanel({ key: "quests", title: t("quests.title"), icon: "📜", render: () => <QuestsPanel /> }),
-		8,
-		"orange",
-	);
+	setHudAction("quests", () => openQuests("daily"));
+	// The gift button: the login streak and the playtime gift are in the "Rewards" tab.
+	setHudAction("gift", () => openQuests("rewards"));
+	setHudBadge("gift", (view) => {
+		const quests = view.quests;
+		const today = dayOf(os.time());
+		const streak = quests.loginDay === today && quests.streakClaimedDay !== today && quests.streak >= 1;
+		const gift = nextGift(view.gifts);
+		return streak || (gift !== undefined && gift.secondsLeft <= 0);
+	});
 }

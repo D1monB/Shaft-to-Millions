@@ -5,7 +5,7 @@ import React from "@rbxts/react";
 import { createPortal, createRoot } from "@rbxts/react-roblox";
 import { Players } from "@rbxts/services";
 import { GoalBanner } from "client/features/goals";
-import { Hud } from "client/features/hud";
+import { Hud, useProfileCardShown } from "client/features/hud";
 import { PickaxeHotbar, QuickActions } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
@@ -33,6 +33,7 @@ function App() {
 	const choice = useLanguageChoice();
 	// In a fight only the combat screen, health, messages and panels stay.
 	const fighting = useInArena();
+	const profileCard = useProfileCardShown();
 	return (
 		<screengui
 			key={choice.language}
@@ -51,7 +52,7 @@ function App() {
 				{!fighting && <GoalBanner />}
 				{!fighting && <GuideCard />}
 				{!fighting && <PickaxeHotbar />}
-				<HealthBar />
+				{(fighting || !profileCard) && <HealthBar />}
 				{!fighting && <QuickActions />}
 				<CombatHud />
 				<ToastHost />

@@ -3,7 +3,7 @@
 import { StarterGui } from "@rbxts/services";
 import { watchHealth } from "./health-bar";
 
-export { HealthBar } from "./health-bar";
+export { HealthBar, useHealth } from "./health-bar";
 
 export function startHealthController(): void {
 	watchHealth();

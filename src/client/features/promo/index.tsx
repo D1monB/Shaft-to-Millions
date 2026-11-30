@@ -35,6 +35,5 @@ export function startPromoController(): void {
 		() => openPanel({ key: "promo", title: t("promo.title"), icon: "🎁", render: () => <PromoPanel /> }),
 		11,
 		"success",
-		true,
 	);
 }

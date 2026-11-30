@@ -32,7 +32,7 @@ function robuxText(product: StoreProduct): string {
 	return `R$ ${product.robuxPrice}`;
 }
 
-type StoreTab = "boosters" | "crystals" | "money";
+export type StoreTab = "boosters" | "crystals" | "money";
 
 const TAB_ICONS: { readonly [K in StoreTab]: string } = {
 	boosters: ART.potionPurple,
@@ -192,9 +192,9 @@ function StoreContent(props: { view: PlayerView; tab: StoreTab }) {
 	);
 }
 
-export function StorePanel() {
+export function StorePanel(props: { tab?: StoreTab }) {
 	const view = useView();
-	const [tab, setTab] = useState<StoreTab>("boosters");
+	const [tab, setTab] = useState<StoreTab>(props.tab ?? "boosters");
 	if (view === undefined) {
 		return <Label text={t("common.loading")} tone="muted" />;
 	}

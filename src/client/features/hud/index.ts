@@ -4,9 +4,12 @@ export {
 	Hud,
 	isMenuUnlocked,
 	refreshHud,
-	setCrystalShortcut,
 	registerHudButton,
+	registerSettingsButton,
 	registerHudStat,
 	setMenuGate,
+	useProfileCardShown,
 } from "./hud";
+export { setHudAction, setHudBadge } from "./actions";
+export type { HudAction } from "./actions";
 export type { HudStat } from "./hud";

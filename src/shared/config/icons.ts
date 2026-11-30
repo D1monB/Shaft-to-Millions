@@ -80,6 +80,7 @@ export const ART = {
 	teleport: "rbxassetid://136316479415717",
 	shop: "rbxassetid://17368217589",
 	inventory: "rbxassetid://15402958715",
+	settings: "rbxassetid://17368089841",
 } as const;
 
 /** The image for this emoji, or undefined to keep the emoji. */

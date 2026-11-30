@@ -48,7 +48,7 @@ const TOAST_TITLES: { [K in NotifyKind]: StringKey } = {
 
 /** Width of a message, and how far from the top the stack starts (under the goal and the small tiles). */
 const TOAST_WIDTH = 290;
-const TOAST_TOP = 138;
+const TOAST_TOP = 192;
 /** A phone shows only the newest messages: a tall stack would hide the buttons on the right. */
 const PHONE_TOASTS = 2;
 const TOAST_ART = 38;

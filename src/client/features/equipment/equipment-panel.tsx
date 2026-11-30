@@ -23,7 +23,7 @@ import { getPickaxe, hitsRequired } from "shared/features/mining";
 import { shoesFor, walkSpeedFor } from "shared/features/movement";
 import { PlayerView } from "shared/features/profile";
 import { formatMoney, formatPercent } from "shared/lib/format";
-import { registerHudButton, registerHudStat } from "client/features/hud";
+import { registerHudStat, setHudAction } from "client/features/hud";
 import { useView } from "client/features/profile";
 import { setClientSellMultiplier } from "client/features/selling";
 import { KIND_ICONS, RARITY_LIGHT, RARITY_RAMPS, effectText } from "client/lib/item-display";
@@ -249,19 +249,14 @@ function EquipmentPanel() {
 export function startEquipmentController(): void {
 	setClientSellMultiplier((view) => bonusesOf(view).sellMultiplier);
 
-	registerHudButton(
-		"🎒",
-		() => t("menu.items"),
-		() =>
-			openPanel({
-				key: "equipment",
-				title: t("equip.title"),
-				icon: "🎒",
-				render: () => <EquipmentPanel />,
-				footer: () => <EquipmentFooter />,
-			}),
-		10,
-		"orange",
+	setHudAction("collection", () =>
+		openPanel({
+			key: "equipment",
+			title: t("equip.title"),
+			icon: "🎒",
+			render: () => <EquipmentPanel />,
+			footer: () => <EquipmentFooter />,
+		}),
 	);
 	registerHudStat(60, (view) => {
 		const bonuses = bonusesOf(view);
