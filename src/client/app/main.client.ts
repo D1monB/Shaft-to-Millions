@@ -1,6 +1,7 @@
 // Client bootstrap. Starts feature controllers (input, UI, effects only), then mounts the React UI.
 // Controllers register HUD stats, menu buttons and goal sources, so they all start before the UI mounts;
 // profile starts last so the first server update reaches every listener.
+import { startCombatController } from "client/features/combat";
 import { startChestsController } from "client/features/chests";
 import { startDevtoolsController } from "client/features/devtools";
 import { startDrillController } from "client/features/drill";
@@ -30,6 +31,7 @@ import { mountUi } from "./ui-root";
 // Language first: every later controller and the UI read their words from it.
 startI18nController();
 startMiningController();
+startCombatController();
 startShopController();
 startSellController();
 startGoalsController();

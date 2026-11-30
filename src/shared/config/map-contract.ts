@@ -16,6 +16,8 @@ export const TAGS = {
 	DrillSite: "DrillSite",
 	/** A chest stand. Attribute ChestId. */
 	Chest: "Chest",
+	/** The floor of the map author's own arena (decision 074); without it a placeholder is built. */
+	ArenaFloor: "ArenaFloor",
 } as const;
 
 export const ATTRIBUTES = {

@@ -1,0 +1,124 @@
+// Arena enemies and their mutations (decision 074). A new enemy is one entry here; the designer's model goes to
+// ServerStorage/EnemyTemplates/<id> (see docs/briefs/for-designer.md), until then a coloured placeholder is built.
+
+export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant";
+
+/** melee: hits around itself. spit: marks the ground under the player. boss: both, in turns. */
+export type EnemyBehaviour = "melee" | "spit" | "boss";
+
+export interface EnemyDef {
+	readonly health: number;
+	/** Studs per second. Always slower than a walking player (16). */
+	readonly speed: number;
+	readonly damage: number;
+	readonly behaviour: EnemyBehaviour;
+	/** Starts an attack when the player is this close. */
+	readonly attackRange: number;
+	/** The red circle the player sees before the hit, in studs. */
+	readonly attackRadius: number;
+	/** Seconds between the red circle and the hit: the time to dodge or walk out. */
+	readonly windupSeconds: number;
+	readonly cooldownSeconds: number;
+	/** Monster essence for each player who helped to defeat it. */
+	readonly essence: number;
+	/** Placeholder body: size in studs. */
+	readonly size: number;
+	readonly color: readonly [number, number, number];
+	readonly boss: boolean;
+}
+
+export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
+	crawler: {
+		health: 32,
+		speed: 11,
+		damage: 7,
+		behaviour: "melee",
+		attackRange: 6,
+		attackRadius: 6,
+		windupSeconds: 0.8,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		size: 3,
+		color: [140, 110, 200],
+		boss: false,
+	},
+	brute: {
+		health: 120,
+		speed: 7,
+		damage: 16,
+		behaviour: "melee",
+		attackRange: 8,
+		attackRadius: 9,
+		windupSeconds: 1.1,
+		cooldownSeconds: 3,
+		essence: 3,
+		size: 5,
+		color: [120, 130, 150],
+		boss: false,
+	},
+	spitter: {
+		health: 55,
+		speed: 8,
+		damage: 11,
+		behaviour: "spit",
+		attackRange: 36,
+		attackRadius: 6,
+		windupSeconds: 1.2,
+		cooldownSeconds: 3.4,
+		essence: 2,
+		size: 3.5,
+		color: [90, 190, 120],
+		boss: false,
+	},
+	golem: {
+		health: 700,
+		speed: 6,
+		damage: 22,
+		behaviour: "boss",
+		attackRange: 30,
+		attackRadius: 13,
+		windupSeconds: 1.3,
+		cooldownSeconds: 2.6,
+		essence: 15,
+		size: 10,
+		color: [90, 100, 130],
+		boss: true,
+	},
+	crystal_tyrant: {
+		health: 1_300,
+		speed: 8,
+		damage: 26,
+		behaviour: "boss",
+		attackRange: 34,
+		attackRadius: 12,
+		windupSeconds: 1.2,
+		cooldownSeconds: 2.3,
+		essence: 28,
+		size: 11,
+		color: [80, 220, 240],
+		boss: true,
+	},
+};
+
+export type MutationId = "golden" | "giant" | "swift";
+
+export interface MutationDef {
+	readonly health: number;
+	readonly speed: number;
+	readonly scale: number;
+	/** Multiplies the essence. */
+	readonly essence: number;
+	/** Adds this share of the wave's money to the wave pot. */
+	readonly moneyBonus: number;
+	readonly color: readonly [number, number, number];
+	readonly icon: string;
+}
+
+/** A rare stronger enemy worth more. It is a free gameplay surprise: nothing sold changes its chance. */
+export const MUTATIONS: { readonly [K in MutationId]: MutationDef } = {
+	golden: { health: 1.6, speed: 1, scale: 1.1, essence: 3, moneyBonus: 0.5, color: [255, 200, 58], icon: "💰" },
+	giant: { health: 2.6, speed: 0.85, scale: 1.6, essence: 2, moneyBonus: 0.2, color: [220, 80, 80], icon: "💪" },
+	swift: { health: 0.9, speed: 1.35, scale: 0.85, essence: 2, moneyBonus: 0.15, color: [90, 255, 190], icon: "💨" },
+};
+
+export const MUTATION_IDS: ReadonlyArray<MutationId> = ["golden", "giant", "swift"];

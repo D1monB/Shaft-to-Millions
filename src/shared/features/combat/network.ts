@@ -1,0 +1,75 @@
+// Remote names and the shapes of what the server tells the client about a fight.
+import type { BlessingId, StyleRank } from "shared/config/arena";
+import type { EnemyId } from "shared/config/enemies";
+import type { SkillVfx } from "shared/config/weapons";
+
+/** The weapon model and its joint inside a character; the client turns the joint to animate a swing. */
+export const HELD_WEAPON_NAME = "ArenaWeapon";
+export const WEAPON_GRIP_NAME = "ArenaWeaponGrip";
+
+/** Client -> server: intents only. */
+export const ATTACK_REMOTE = "CombatAttack";
+export const SKILL_REMOTE = "CombatSkill";
+export const DODGE_REMOTE = "CombatDodge";
+export const FORGE_WEAPON_REMOTE = "CombatForge";
+export const EQUIP_WEAPON_REMOTE = "CombatEquip";
+export const ARENA_ENTER_REMOTE = "ArenaEnter";
+export const ARENA_LEAVE_REMOTE = "ArenaLeave";
+export const ARENA_BLESSING_REMOTE = "ArenaBlessing";
+
+/** Server -> client. */
+export const ARENA_STATE_REMOTE = "ArenaState";
+/** Where a hit will land and in how long: position (Vector3), radius, seconds. */
+export const ARENA_TELEGRAPH_REMOTE = "ArenaTelegraph";
+/** Visual only (unreliable): CombatFx. */
+export const COMBAT_FX_REMOTE = "CombatFx";
+
+export type ArenaPhase = "break" | "fight";
+
+export interface ArenaView {
+	readonly inside: boolean;
+	readonly phase: ArenaPhase;
+	readonly wave: number;
+	readonly enemiesLeft: number;
+	/** Seconds until the next wave, during a break. */
+	readonly startsIn: number;
+	readonly boss?: { readonly id: EnemyId; readonly health: number; readonly maxHealth: number };
+	/** Blessings waiting to be picked. Empty = nothing to pick. */
+	readonly offer: ReadonlyArray<BlessingId>;
+	readonly blessings: { readonly [key: string]: number | undefined };
+	readonly combo: number;
+	readonly rank: StyleRank;
+}
+
+export const OUTSIDE_VIEW: ArenaView = {
+	inside: false,
+	phase: "break",
+	wave: 0,
+	enemiesLeft: 0,
+	startsIn: 0,
+	offer: [],
+	blessings: {},
+	combo: 0,
+	rank: "D",
+};
+
+export interface FxHit {
+	readonly position: Vector3;
+	readonly damage: number;
+	readonly crit: boolean;
+}
+
+/** One attack to draw. */
+export interface CombatFx {
+	readonly userId: number;
+	/** "swing": a normal attack; otherwise the skill's look. */
+	readonly look: SkillVfx | "swing";
+	/** 1-based hit of the combo; the last one is drawn bigger. */
+	readonly step: number;
+	readonly reach: number;
+	readonly arc: number;
+	readonly weapon: string;
+	/** Where the attacker aims (flat direction), if anything was in reach. */
+	readonly aim?: Vector3;
+	readonly hits: ReadonlyArray<FxHit>;
+}

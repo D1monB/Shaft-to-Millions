@@ -1,0 +1,61 @@
+// combat feature (shared): weapons, hits, cooldowns, arena waves, blessings, mastery and forging (decision 074).
+// Pure logic, unit tested. The server feature applies it; the client only shows effects.
+// Public API of this feature. Other code imports only from this file.
+export { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "./network";
+export { selectTargets } from "./targeting";
+export type { Point, TargetCandidate } from "./targeting";
+export {
+	addStyleHit,
+	breakStyle,
+	isInvulnerable,
+	newActionState,
+	newStyleState,
+	styleRank,
+	tryAttack,
+	tryDodge,
+	trySkill,
+} from "./actions";
+export type { ActionState, StyleState } from "./actions";
+export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
+export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
+export { buildWave, checkpointWave, isBossWave, offersBlessing, waveReward } from "./waves";
+export type { EnemySpawn } from "./waves";
+export {
+	checkForge,
+	equipWeapon,
+	equippedWeapon,
+	findWeapon,
+	forgeWeapon,
+	newCombatData,
+	nextWeapon,
+	repairCombat,
+} from "./armory";
+export type { CombatData, ForgeCheck, ForgeWallet } from "./armory";
+export {
+	ARENA_BLESSING_REMOTE,
+	ARENA_ENTER_REMOTE,
+	ARENA_LEAVE_REMOTE,
+	ARENA_STATE_REMOTE,
+	ARENA_TELEGRAPH_REMOTE,
+	ATTACK_REMOTE,
+	COMBAT_FX_REMOTE,
+	DODGE_REMOTE,
+	EQUIP_WEAPON_REMOTE,
+	FORGE_WEAPON_REMOTE,
+	OUTSIDE_VIEW,
+	SKILL_REMOTE,
+} from "./network";
+export type { ArenaPhase, ArenaView, CombatFx, FxHit } from "./network";
+export {
+	BURN_SECONDS,
+	BURN_SHARE,
+	DODGE_COOLDOWN_SECONDS,
+	DODGE_STUDS,
+	FROST_SECONDS,
+	FROST_SLOW,
+	HEAL_CAP_PER_SECOND,
+	MASTERY_DAMAGE_PER_LEVEL,
+	MIN_HITS_FOR_REWARD,
+	STORM_POWER,
+	STORM_RADIUS,
+} from "./tuning";

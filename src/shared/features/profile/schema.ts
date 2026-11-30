@@ -11,6 +11,7 @@ import { AuraRollState, newAuraRollState } from "shared/features/aura-roll";
 import { RaidState, newRaidState } from "shared/features/events";
 import { CalendarState, newCalendarState } from "shared/features/progress";
 import { GearState, createStarterGear } from "shared/features/upgrades";
+import { CombatData, newCombatData } from "shared/features/combat";
 
 /**
  * Bump this ONLY for changes that old saves cannot survive on their own
@@ -85,6 +86,8 @@ export interface ProfileData {
 	base: BaseState;
 	/** Unix end time of each booster (decision 057); 0 = off. */
 	boosts: BoostState;
+	/** Weapons, mastery, monster essence and the arena record (decision 074). */
+	combat: CombatData;
 	/** Equipped item uids (from `inventory`). */
 	equipped: Equipped;
 }
@@ -121,6 +124,7 @@ export function createDefaultProfileData(): ProfileData {
 		title: "",
 		guideClosed: false,
 		redeemedCodes: [],
+		combat: newCombatData(),
 	};
 }
 
@@ -170,6 +174,13 @@ const profileDataShape = t.interface({
 	title: t.string,
 	guideClosed: t.boolean,
 	redeemedCodes: t.array(t.string),
+	combat: t.interface({
+		weapons: t.array(t.string),
+		equipped: t.string,
+		mastery: t.table,
+		essence: t.integer,
+		bestWave: t.integer,
+	}),
 	raid: t.interface({ week: t.integer, best: t.number, startedAt: t.number }),
 	auraRoll: t.interface({ spins: t.integer, spinAt: t.number, pity: t.integer }),
 	base: t.interface({
