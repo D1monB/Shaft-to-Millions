@@ -161,8 +161,17 @@ function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
 	);
 }
 
-function TabButton(props: { tab: ShopTab; chosen: boolean; layout: ShopLayout; order: number; onClick: () => void }) {
-	const { height, icon, text } = props.layout.tabs;
+function TabButton(props: {
+	tab: ShopTab;
+	chosen: boolean;
+	layout: ShopLayout;
+	height: number;
+	order: number;
+	onClick: () => void;
+}) {
+	const { text } = props.layout.tabs;
+	const height = props.height;
+	const icon = math.min(props.layout.tabs.icon, height - 12);
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -220,6 +229,9 @@ export function ShopWindow(props: ShopWindowProps) {
 	}, [popMotion]);
 	useWorldBlur();
 	const { window, crown, title, tabs, well } = layout;
+	// Many categories get lower tabs, so the whole column stays inside the window.
+	const column = window.Y - tabs.y - 14;
+	const tabHeight = math.min(tabs.height, math.floor(column / math.max(1, props.tabs.size())) - tabs.gap);
 	const corner = new UDim(0, 28);
 	return (
 		<LayoutContext.Provider value={layout}>
@@ -309,6 +321,7 @@ export function ShopWindow(props: ShopWindowProps) {
 								tab={tab}
 								chosen={tab.key === props.selected}
 								layout={layout}
+								height={tabHeight}
 								order={index}
 								onClick={() => props.onSelect(tab.key)}
 							/>

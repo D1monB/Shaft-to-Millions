@@ -1,10 +1,9 @@
-// Shop panel: a catalogue. One tab per slot (pickaxes, bags, shoes), one card per item. Everything is for sale
-// at once: an item costs money only, is kept forever and can be equipped any time.
-// Buying and equipping send only the item id; the server checks distance, money and ownership.
+// The shop's gear categories: pickaxes, bags and shoes, one card per item. An item costs money only, is kept forever
+// and can be equipped any time. Buying and equipping send only the item id; the server checks money and ownership.
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
-import React, { useState } from "@rbxts/react";
+import React from "@rbxts/react";
 import { BAGS } from "shared/config/bags";
 import { GearBase } from "shared/config/gear";
 import { ART } from "shared/config/icons";
@@ -17,31 +16,20 @@ import {
 	GEAR_BY_SLOT,
 	GearSlot,
 	gearCardState,
-	isGearSlot,
-	ShopSlot,
 	shopSlotOf,
 } from "shared/features/upgrades";
 import { PlayerView } from "shared/features/profile";
 import { formatMoney, formatPercent } from "shared/lib/format";
-import { useView } from "client/features/profile";
+import { openShop, registerShopCategory } from "client/features/store";
 import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
-import { closePanel, openPanel } from "client/lib/panels";
 import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
 import { toast } from "client/lib/toasts";
 import { hideDefaultBackpack } from "./pickaxe-hotbar";
 import { startPickaxeSwing } from "./pickaxe-swing";
-import {
-	COLORS,
-	ShopButtonSpec,
-	ShopCard,
-	ShopCardProps,
-	ShopCardTone,
-	ShopStrip,
-	ShopWindow,
-} from "client/lib/ui-kit";
+import { COLORS, ShopButtonSpec, ShopCard, ShopCardProps, ShopCardTone } from "client/lib/ui-kit";
 
-const TABS: ReadonlyArray<{ readonly key: GearSlot; readonly label: StringKey; readonly icon: string }> = [
+const CATEGORIES: ReadonlyArray<{ readonly key: GearSlot; readonly label: StringKey; readonly icon: string }> = [
 	{ key: "pickaxe", label: "shop.tab.pickaxe", icon: "⛏️" },
 	{ key: "bag", label: "shop.tab.bag", icon: ART.inventory },
 	{ key: "shoes", label: "shop.tab.shoes", icon: ART.speed },
@@ -143,48 +131,28 @@ function GearCard(props: { slot: GearSlot; icon: string; index: number; view: Pl
 	);
 }
 
-/** `shop` = what the stand sells (decision 058): a stand with one slot shows only that tab. */
-function ShopPanel(props: { shop: ShopSlot; title: string }) {
-	const view = useView();
-	const [chosen, setTab] = useState<GearSlot>("pickaxe");
-	const tab: GearSlot = props.shop === "all" ? chosen : props.shop;
-	const tabs = TABS.filter((entry) => props.shop === "all" || entry.key === props.shop);
-	const icon = TABS.find((entry) => entry.key === tab)?.icon ?? "";
-	return (
-		<ShopWindow
-			title={props.title}
-			tabs={tabs.map((entry) => ({ key: entry.key, label: t(entry.label), icon: entry.icon }))}
-			selected={tab}
-			onSelect={(key) => {
-				if (isGearSlot(key)) {
-					setTab(key);
-				}
-			}}
-			onClose={closePanel}
-		>
-			{/* One strip per tab, so a new tab starts scrolled to the left. */}
-			<ShopStrip key={tab}>
-				{view !== undefined &&
-					GEAR_BY_SLOT[tab].map((def, index) => (
-						<GearCard key={def.id} slot={tab} icon={icon} index={index} view={view} />
-					))}
-			</ShopStrip>
-		</ShopWindow>
-	);
+function gearCards(slot: GearSlot, view: PlayerView): React.Element[] {
+	const icon = CATEGORIES.find((entry) => entry.key === slot)?.icon ?? "";
+	return GEAR_BY_SLOT[slot].map((def, index) => (
+		<GearCard key={def.id} slot={slot} icon={icon} index={index} view={view} />
+	));
 }
 
 export function startShopController(): void {
 	hideDefaultBackpack();
 	startPickaxeSwing();
-	// Gear is sold at physical stands (decision 058); the dock's old shop button became the Robux store (store feature).
+	CATEGORIES.forEach((entry, index) =>
+		registerShopCategory({
+			key: entry.key,
+			order: 10 + index * 10,
+			icon: entry.icon,
+			label: () => t(entry.label),
+			cards: (view) => gearCards(entry.key, view),
+		}),
+	);
+	// The stands in the world open the same shop on their own category (decision 084).
 	onPromptForTag(TAGS.Shop, (stand) => {
-		const shop = shopSlotOf(stand.GetAttribute(ATTRIBUTES.ShopSlot));
-		const title = shop === "all" ? t("shop.title") : t(`shop.stand.${shop}` as StringKey);
-		openPanel({
-			key: `shop_${shop}`,
-			title,
-			ownWindow: true,
-			render: () => <ShopPanel shop={shop} title={title} />,
-		});
+		const slot = shopSlotOf(stand.GetAttribute(ATTRIBUTES.ShopSlot));
+		openShop(slot === "all" ? "pickaxe" : slot);
 	});
 }

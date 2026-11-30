@@ -1,7 +1,7 @@
-// The store panel (decision 057): boosters for crystals (the free path) or Robux, crystal and money packs for Robux.
+// The cards of the shop's booster, crystal and money categories (decision 057): boosters for crystals (the free path) or Robux, crystal and money packs for Robux.
 // Every button only asks: crystals go through BuyBoost (the server checks and charges), Robux through Roblox's own
 // purchase prompt (the server grants in ProcessReceipt). Robux items stay hidden until their product id is set.
-import React, { useState } from "@rbxts/react";
+import React from "@rbxts/react";
 import { MarketplaceService, Players } from "@rbxts/services";
 import { BOOSTERS, BOOSTER_IDS, BoosterId, CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
 import { StringKey } from "shared/config/i18n";
@@ -12,13 +12,11 @@ import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { PlayerView } from "shared/features/profile";
 import { moneyPackAmount, visibleProducts, packLayer } from "shared/features/store";
 import { formatDuration, formatMoney } from "shared/lib/format";
-import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { toast } from "client/lib/toasts";
 import { ART } from "shared/config/icons";
-import { closePanel } from "client/lib/panels";
-import { Label, ShopButtonSpec, ShopCard, ShopCardTone, ShopStrip, ShopWindow } from "client/lib/ui-kit";
+import { ShopButtonSpec, ShopCard, ShopCardTone } from "client/lib/ui-kit";
 
 /** The price turns red when the player cannot pay it. */
 const UNAFFORDABLE = Color3.fromRGB(255, 122, 122);
@@ -36,21 +34,12 @@ function robuxText(product: StoreProduct): string {
 
 export type StoreTab = "boosters" | "crystals" | "money";
 
-const TABS: ReadonlyArray<{ readonly key: StoreTab; readonly icon: string }> = [
-	{ key: "boosters", icon: ART.potionPurple },
-	{ key: "crystals", icon: ART.gem },
-	{ key: "money", icon: ART.cash },
-];
 const BOOSTER_LOOK: { readonly [K in BoosterId]: { icon: string; tone: ShopCardTone } } = {
 	money: { icon: ART.potionYellow, tone: "gold" },
 	ore: { icon: ART.potionBlue, tone: "blue" },
 	line: { icon: ART.potionGreen, tone: "green" },
 };
 const PACK_TONES: ReadonlyArray<ShopCardTone> = ["green", "blue", "purple", "gold"];
-
-function isStoreTab(value: string): value is StoreTab {
-	return value === "boosters" || value === "crystals" || value === "money";
-}
 
 /** A booster is sold for crystals, and also for Robux when its product id is set. */
 function BoosterCard(props: { id: BoosterId; view: PlayerView; robux?: StoreProduct; rows: number; order: number }) {
@@ -140,7 +129,7 @@ function PackCard(props: {
 	);
 }
 
-function storeCards(view: PlayerView, tab: StoreTab): React.Element[] {
+export function storeCards(view: PlayerView, tab: StoreTab): React.Element[] {
 	const randomAllowed = Players.LocalPlayer.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true;
 	const products = visibleProducts(randomAllowed);
 	if (tab === "boosters") {
@@ -187,42 +176,8 @@ function storeCards(view: PlayerView, tab: StoreTab): React.Element[] {
 		));
 }
 
-/** The store window: the shop button of the main screen and the "+" buttons next to the currencies. */
-export function StorePanel(props: { tab?: StoreTab }) {
-	const view = useView();
-	const [tab, setTab] = useState<StoreTab>(props.tab ?? "boosters");
-	const cards = view !== undefined ? storeCards(view, tab) : [];
-	return (
-		<ShopWindow
-			title={t("store.title")}
-			tabs={TABS.map((entry) => ({
-				key: entry.key,
-				label: t(`store.${entry.key}` as StringKey),
-				icon: entry.icon,
-			}))}
-			selected={tab}
-			onSelect={(key) => {
-				if (isStoreTab(key)) {
-					setTab(key);
-				}
-			}}
-			onClose={closePanel}
-		>
-			<ShopStrip>{cards}</ShopStrip>
-			{cards.size() === 0 && (
-				<frame
-					BackgroundTransparency={1}
-					Position={new UDim2(0, 16, 0.4, 0)}
-					Size={new UDim2(1, -32, 0, 60)}
-					ZIndex={4}
-				>
-					<Label
-						text={view === undefined ? t("common.loading") : t("store.robuxSoon")}
-						tone="muted"
-						align="center"
-					/>
-				</frame>
-			)}
-		</ShopWindow>
-	);
+/** Robux packs exist only when their product id is set, and never for players who may not buy random items. */
+export function hasPacks(kind: "crystals" | "money"): boolean {
+	const randomAllowed = Players.LocalPlayer.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true;
+	return visibleProducts(randomAllowed).some((product) => product.grant.kind === kind);
 }

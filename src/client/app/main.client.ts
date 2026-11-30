@@ -20,7 +20,6 @@ import { startAuraRollController } from "client/features/aura-roll";
 import { startEventsController } from "client/features/events";
 import { startHealthController } from "client/features/health";
 import { startAdminController } from "client/features/admin";
-import { startExpeditionsController } from "client/features/expeditions";
 import { startPromoController } from "client/features/promo";
 import { startProgressController } from "client/features/progress";
 import { startSellController } from "client/features/selling";
@@ -53,7 +52,6 @@ startEventsController();
 startHealthController();
 startAdminController();
 startPromoController();
-startExpeditionsController();
 startProgressController();
 
 mountUi();

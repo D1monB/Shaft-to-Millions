@@ -788,3 +788,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** the 12 titles (ore, money, layers, machines, rebirths) are replaced by 6 ranks; each needs mined ore AND a cleared arena wave: novice 100/1, seeker 1k/3, tunneller 5k/5, veteran of the deep 25k/15, legendary tunneller 100k/25, lord of the deep 300k/40. The highest rank shows by itself in the profile and over the head; the player can only hide the head title. `SetTitle` now takes a boolean; the saved `title` is `"hidden"` or anything else (old ids included) meaning "show". No migration needed. The server republishes ranks every 5 seconds.
 - **Why:** the developer: players both mine and fight, there is no separate speciality.
 - **Open:** thresholds are provisional until combat is play-tested; run balance-analyst then.
+
+## 084. One shop for everything; gear no longer needs a stand (2026-11-30)
+
+- **Decision:** the shop has a tab for each thing the game really sells: pickaxes, bags, shoes, weapons (forging), boosters, plus crystal and money packs only when a Robux product id is set. Gear can be bought anywhere: the server's stand distance check of decision 058 is removed (money, ownership, id checks and the rate limit stay). The stands open the same shop on their tab. The expeditions preview (decision 080) is removed because its buttons did nothing. A "+" next to a currency shows only when there is a pack to buy.
+- **Why:** the developer: all existing things in the shop by category, only buttons that really exist and work.
