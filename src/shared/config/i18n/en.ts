@@ -727,6 +727,12 @@ export const EN = {
 	"arena.tooHigh": "This wave is far above your record: no reward yet. Climb from your own waves.",
 	"arena.notNow": "Can't enter right now. Try again in a moment.",
 	"arena.armory": "🗡️ Weapons and forge",
+	"gifts.title": "🎁 Playtime gift {number}/{count}",
+	"gifts.wait": "In {minutes} min",
+	"gifts.ready": "🎁 A playtime gift is ready! Open Quests.",
+	"gifts.taken": "Gift: +{money}, +{essence} 🔷, +{crystals} 💎",
+	"gifts.done": "All of today's gifts are yours. Come back tomorrow!",
+	"arena.idle": "You were away from the fight, so you were sent back.",
 } as const;
 
 export type StringKey = keyof typeof EN;

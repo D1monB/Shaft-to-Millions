@@ -17,6 +17,10 @@ export interface Fighter {
 	readonly paidFromWave: number;
 	hitsThisWave: number;
 	damageThisWave: number;
+	/** Waves in a row without taking part. */
+	idleWaves: number;
+	/** Health when the player came in, given back as the most they leave with. */
+	readonly healthBefore: number;
 	/** Lifesteal healing in the current second, for the cap. */
 	healSecond: number;
 	healed: number;

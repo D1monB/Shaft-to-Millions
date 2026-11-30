@@ -71,6 +71,10 @@ const entering = new Set<Player>();
 const lastEnterAt = new Map<Player, number>();
 /** Cooldowns outlive a fight: leaving and coming back does not refresh skills or the dodge. */
 const actionsOf = new Map<Player, ActionState>();
+/** The run and wave a player walked out of: no way back into that same wave. */
+const leftAt = new Map<Player, { run: number; wave: number }>();
+/** This many waves in a row without taking part and the player is sent home, so nobody holds the arena idle. */
+const MAX_IDLE_WAVES = 3;
 const run: Run = {
 	id: 0,
 	wave: 1,
@@ -224,8 +228,10 @@ function payWave(): void {
 			!tookPart(fighter.hitsThisWave, fighter.damageThisWave, run.waveHealth)
 		) {
 			notify(player, text("arena.noReward"), "info");
+			fighter.idleWaves += fighter.paidFromWave > run.wave ? 0 : 1;
 			continue;
 		}
+		fighter.idleWaves = 0;
 		if (!canProgress(run.wave, data.combat.bestWave)) {
 			notify(player, text("arena.tooHigh"), "info");
 			continue;
@@ -261,6 +267,19 @@ function waveCleared(): void {
 		}
 	}
 	run.wave = math.min(run.wave + 1, ARENA.maxWave);
+	const idle: Player[] = [];
+	for (const [player, fighter] of fighters) {
+		if (fighter.idleWaves >= MAX_IDLE_WAVES) {
+			idle.push(player);
+		}
+	}
+	for (const player of idle) {
+		notify(player, text("arena.idle"), "info");
+		removeFighter(player, true);
+	}
+	if (fighters.size() === 0) {
+		return;
+	}
 	startBreak(blessed ? ARENA.blessingBreakSeconds : ARENA.breakSeconds);
 }
 
@@ -485,7 +504,7 @@ function nearestFighter(from: Vector3): { player: Player; position: Vector3; awa
 	let best: { player: Player; position: Vector3; away: number } | undefined;
 	for (const [player] of fighters) {
 		const body = bodyOf(player);
-		if (body === undefined || !insideArena(body.root.Position, 0)) {
+		if (body === undefined || !insideArena(body.root.Position)) {
 			continue;
 		}
 		const away = body.root.Position.sub(from).Magnitude;
@@ -624,6 +643,7 @@ function removeFighter(player: Player, sendBack: boolean): void {
 	}
 	fighters.delete(player);
 	lastEnterAt.set(player, os.clock());
+	leftAt.set(player, { run: run.id, wave: run.wave });
 	for (const enemy of run.enemies) {
 		enemy.helpers.delete(player);
 	}
@@ -635,6 +655,8 @@ function removeFighter(player: Player, sendBack: boolean): void {
 	const body = bodyOf(player);
 	if (sendBack && body !== undefined) {
 		teleportCharacter(player, fighter.returnTo);
+		// The arena starts everyone at full health; going back never leaves a player healthier than they came.
+		body.humanoid.Health = math.min(body.humanoid.Health, fighter.healthBefore);
 	}
 	if (player.Parent !== undefined) {
 		fireClient(ARENA_STATE_REMOTE, player, OUTSIDE_VIEW);
@@ -658,6 +680,11 @@ export function enterArena(player: Player): void {
 	}
 	if (fighters.size() + entering.size() >= ARENA.maxPlayers) {
 		notify(player, text("arena.full"), "info");
+		return;
+	}
+	const left = leftAt.get(player);
+	if (run.phase === "fight" && left !== undefined && left.run === run.id && left.wave === run.wave) {
+		notify(player, text("arena.notNow"), "info");
 		return;
 	}
 	lastEnterAt.set(player, os.clock());
@@ -697,6 +724,8 @@ export function enterArena(player: Player): void {
 		paidFromWave: !first && run.phase === "fight" ? run.wave + 1 : run.wave,
 		hitsThisWave: 0,
 		damageThisWave: 0,
+		idleWaves: 0,
+		healthBefore: body.humanoid.Health,
 		healSecond: 0,
 		healed: 0,
 		connections: [],
@@ -783,6 +812,7 @@ export function startArenaService(): void {
 		entering.delete(player);
 		lastEnterAt.delete(player);
 		actionsOf.delete(player);
+		leftAt.delete(player);
 	});
 	task.spawn(() => {
 		let nextState = 0;

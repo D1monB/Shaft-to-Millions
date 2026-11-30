@@ -4,6 +4,8 @@ import { ServerStorage, Workspace } from "@rbxts/services";
 import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/enemies";
 
 export const ENEMY_TEMPLATES_FOLDER = "EnemyTemplates";
+/** Enough to stay put against gravity and pushes while standing still. */
+const HOLD_SPEED = 8;
 
 export interface EnemyActor {
 	readonly position: () => Vector3;
@@ -145,7 +147,7 @@ export function spawnEnemyActor(id: EnemyId, mutation: MutationId | undefined, p
 	align.Attachment0 = attachment;
 	align.MaxForce = 1e9;
 	align.Responsiveness = 40;
-	align.MaxVelocity = 0;
+	align.MaxVelocity = HOLD_SPEED;
 	align.Position = position;
 	align.Parent = root;
 	const turn = new Instance("AlignOrientation");
@@ -162,6 +164,9 @@ export function spawnEnemyActor(id: EnemyId, mutation: MutationId | undefined, p
 	root.SetNetworkOwner(undefined);
 
 	let alive = true;
+	// The height never follows the body: otherwise gravity would let it sink a little more on every step.
+	const height = position.Y;
+	let held: Vector3 | undefined;
 	return {
 		position: () => root.Position,
 		radius: size / 2,
@@ -169,8 +174,16 @@ export function spawnEnemyActor(id: EnemyId, mutation: MutationId | undefined, p
 			if (!alive) {
 				return;
 			}
-			align.MaxVelocity = speed;
-			align.Position = speed > 0 ? target : root.Position;
+			if (speed > 0) {
+				held = undefined;
+				align.MaxVelocity = speed;
+				align.Position = new Vector3(target.X, height, target.Z);
+			} else {
+				// Standing still holds ONE spot, taken when it stopped.
+				held = held ?? new Vector3(root.Position.X, height, root.Position.Z);
+				align.MaxVelocity = HOLD_SPEED;
+				align.Position = held;
+			}
 			const flat = new Vector3(face.X, root.Position.Y, face.Z);
 			if (flat.sub(root.Position).Magnitude > 0.5) {
 				turn.CFrame = CFrame.lookAt(root.Position, flat).Rotation;

@@ -727,4 +727,10 @@ export const PL: Strings = {
 	"arena.tooHigh": "Ta fala jest dużo powyżej twojego rekordu: na razie bez nagrody. Wspinaj się od swoich fal.",
 	"arena.notNow": "Teraz nie można wejść. Spróbuj za chwilę.",
 	"arena.armory": "🗡️ Broń i kuźnia",
+	"gifts.title": "🎁 Prezent za grę {number}/{count}",
+	"gifts.wait": "Za {minutes} min",
+	"gifts.ready": "🎁 Prezent za grę czeka! Otwórz zadania.",
+	"gifts.taken": "Prezent: +{money}, +{essence} 🔷, +{crystals} 💎",
+	"gifts.done": "Wszystkie dzisiejsze prezenty są twoje. Wróć jutro!",
+	"arena.idle": "Nie brałeś udziału w walce, więc wróciłeś.",
 };
