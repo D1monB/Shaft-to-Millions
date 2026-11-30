@@ -32,7 +32,7 @@ export const COLORS = {
 	text: rgb(244, 246, 252),
 	textMuted: rgb(184, 180, 217),
 	textDark: rgb(20, 22, 30),
-	danger: rgb(232, 53, 59),
+	danger: rgb(255, 96, 96),
 	white: rgb(255, 255, 255),
 	black: rgb(0, 0, 0),
 };

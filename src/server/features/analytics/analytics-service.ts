@@ -17,6 +17,10 @@ function statsOf(player: Player): FunnelStats | undefined {
 	return { ...tutorialStatsOf(data, hasPlot), deepestLayer: data.deepestLayer };
 }
 
+function stepNumber(name: string): number {
+	return FUNNEL_STEPS.findIndex((step) => step.name === name) + 1;
+}
+
 function send(player: Player, steps: ReadonlyArray<number>): void {
 	for (const step of steps) {
 		// Analytics must never break the game.
@@ -36,6 +40,10 @@ function startPlayer(player: Player): void {
 	}
 	const seen = new Set<number>();
 	const already = takeNewSteps(stats, seen);
+	// A plot is claimed again every session; a player who already has machines claimed one before.
+	if (stats.machines > 0) {
+		seen.add(stepNumber("ClaimedPlot"));
+	}
 	seenSteps.set(player, seen);
 	if (isBrandNew(stats)) {
 		send(player, already);

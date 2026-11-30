@@ -445,7 +445,7 @@ export const EN = {
 	"line.noPlot": "Claim a factory plot first.",
 	"hud.autoOff": "⛏ Auto: OFF",
 	"hud.autoOn": "⛏ Auto: ON",
-	"hud.sendUp": "⬆ Send up",
+	"hud.sendUp": "🏭 Send up",
 	"line.dropped": "Ore sent to the belt: {count}.",
 	"line.upgraded": "Upgraded to level {level}!",
 	"line.havePlot": "You already have a plot.",

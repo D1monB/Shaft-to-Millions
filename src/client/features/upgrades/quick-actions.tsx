@@ -1,5 +1,5 @@
-// Two big buttons beside the health bar (decision 073): send the bag up to the factory, and auto mining. They stay
-// near the bottom centre, away from the phone's jump button in the bottom-right corner.
+// Two big buttons right of the health bar (decision 073): send the bag up to the factory, and auto mining. Right of
+// centre, because the left side belongs to the phone's thumbstick; not as far right as the jump button.
 import React, { useEffect, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { bagCapacity, bagTotal } from "shared/features/bag";
@@ -17,7 +17,8 @@ import { autoMining, toggleAutoMining } from "./pickaxe-swing";
 const BOTTOM = 128;
 const HEALTH_HALF_WIDTH = 130;
 const GAP = 22;
-const WIDTH = 132;
+const WIDTH = 140;
+const ROW_GAP = 12;
 const HEIGHT = math.max(MIN_TOUCH, 46);
 
 /** True once the player has claimed a factory plot (the server publishes its place for the guide). */
@@ -36,11 +37,12 @@ function useHasPlot(): boolean {
 	return has;
 }
 
-function Slot(props: React.PropsWithChildren<{ side: -1 | 1 }>) {
+/** Row 0 sits level with the health bar, row 1 above it. */
+function Slot(props: React.PropsWithChildren<{ row: 0 | 1 }>) {
 	return (
 		<frame
-			AnchorPoint={new Vector2(props.side === 1 ? 0 : 1, 1)}
-			Position={new UDim2(0.5, props.side * (HEALTH_HALF_WIDTH + GAP), 1, -BOTTOM + 10)}
+			AnchorPoint={new Vector2(0, 1)}
+			Position={new UDim2(0.5, HEALTH_HALF_WIDTH + GAP, 1, -BOTTOM + 10 - props.row * (HEIGHT + ROW_GAP))}
 			Size={new UDim2(0, WIDTH, 0, HEIGHT + 6)}
 			BackgroundTransparency={1}
 		>
@@ -61,7 +63,7 @@ export function QuickActions() {
 	return (
 		<>
 			{hasPlot && used > 0 && (
-				<Slot side={-1}>
+				<Slot row={1}>
 					<Button
 						text={t("hud.sendUp")}
 						variant={full ? "primary" : "crystal"}
@@ -71,7 +73,7 @@ export function QuickActions() {
 					/>
 				</Slot>
 			)}
-			<Slot side={1}>
+			<Slot row={0}>
 				<Button
 					text={auto ? t("hud.autoOn") : t("hud.autoOff")}
 					variant={auto ? "success" : "slate"}

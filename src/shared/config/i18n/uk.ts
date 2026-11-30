@@ -444,7 +444,7 @@ export const UK: Strings = {
 	"line.noPlot": "Спершу займи ділянку фабрики.",
 	"hud.autoOff": "⛏ Авто: ВИМК",
 	"hud.autoOn": "⛏ Авто: УВІМК",
-	"hud.sendUp": "⬆ Нагору",
+	"hud.sendUp": "🏭 Нагору",
 	"line.dropped": "На стрічку поїхало руди: {count}.",
 	"line.upgraded": "Покращено до рівня {level}!",
 	"line.havePlot": "У тебе вже є ділянка.",

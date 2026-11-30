@@ -445,7 +445,7 @@ export const PL: Strings = {
 	"line.noPlot": "Najpierw zajmij działkę fabryki.",
 	"hud.autoOff": "⛏ Auto: WYŁ",
 	"hud.autoOn": "⛏ Auto: WŁ",
-	"hud.sendUp": "⬆ Na górę",
+	"hud.sendUp": "🏭 Na górę",
 	"line.dropped": "Ruda wysłana na taśmę: {count}.",
 	"line.upgraded": "Ulepszono do poziomu {level}!",
 	"line.havePlot": "Masz już działkę.",
