@@ -78,6 +78,15 @@ class AdminTests {
 			Assert.equal(parseAdminRequest(["takeMoney", GUEST, amount]), undefined);
 		}
 	}
+
+	@Test
+	public onlyTheOwnerTakesBalancesAway() {
+		for (const action of ["takeMoney", "takeCrystals"] as const) {
+			const request = { action, targetId: 7, amount: 1 };
+			Assert.false(isAllowed("dev", 5, request));
+			Assert.true(isAllowed("owner", OWNER_USER_ID, request));
+		}
+	}
 }
 
 export = AdminTests;

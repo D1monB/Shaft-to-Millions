@@ -697,5 +697,6 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   - Developers are also listed in an owner-controlled DataStore, refreshed every 60 s, so a role can be removed while the developer is away. Earlier developer grants must be given again.
   - The depth board ignores layers an admin opened (`giftedFromLayer`); money packs are sized by the deepest layer ever reached (`peakLayer`). Both default to 0, so no schema bump.
   - Rebirth prices stop at the money cap; a locked camp is no longer a respawn point; a booster is sold only when a whole portion fits; capped boost time is refunded at 10 crystals per portion or 33 money per minute.
+  - Only the owner may take money or crystals away (developers no longer can).
 - **Why:** findings of security-reviewer and exploit-hunter.
 - **Note:** not verified in Studio or against the live DataStore.

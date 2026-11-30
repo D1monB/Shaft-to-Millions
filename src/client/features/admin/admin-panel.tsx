@@ -85,19 +85,23 @@ function TargetActions(props: { target: Player; owner: boolean }) {
 				onClick={() => send("money", math.floor(customAmount ?? 0))}
 				order={5}
 			/>
-			<Button
-				text={t("admin.takeCustom")}
-				variant="danger"
-				disabled={customAmount === undefined || customAmount < 1}
-				onClick={() => send("takeMoney", math.floor(customAmount ?? 0))}
-				order={5}
-			/>
-			<Button
-				text={t("admin.takeCrystals", { count: 500 })}
-				variant="slate"
-				onClick={() => send("takeCrystals", 500)}
-				order={5}
-			/>
+			{props.owner && (
+				<Button
+					text={t("admin.takeCustom")}
+					variant="danger"
+					disabled={customAmount === undefined || customAmount < 1}
+					onClick={() => send("takeMoney", math.floor(customAmount ?? 0))}
+					order={5}
+				/>
+			)}
+			{props.owner && (
+				<Button
+					text={t("admin.takeCrystals", { count: 500 })}
+					variant="slate"
+					onClick={() => send("takeCrystals", 500)}
+					order={5}
+				/>
+			)}
 			<ButtonRow count={2} order={5}>
 				<Button text={t("admin.heal")} width={rowItemWidth(2)} onClick={() => send("heal")} order={1} />
 				<Button text={t("admin.unlock")} width={rowItemWidth(2)} onClick={() => send("unlock")} order={2} />
