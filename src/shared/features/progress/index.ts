@@ -13,6 +13,8 @@ export { friendBonus } from "./social";
 export { canOffer, creatureOfLayer, tames } from "./taming";
 export type { TameCheck } from "./taming";
 export { statsOfProfile, tutorialStatsOf } from "./stats";
+export { addXp, levelOfXp, xpForEnemy, xpForOre } from "./xp";
+export type { PlayerLevel } from "./xp";
 export { guideStep } from "./guide-step";
 export type { GuideKind, GuideStep } from "./guide-step";
 

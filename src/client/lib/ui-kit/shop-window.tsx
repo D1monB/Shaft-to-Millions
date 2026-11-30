@@ -5,8 +5,9 @@ import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { createContext, useContext, useEffect, useState } from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
 import { Glyph } from "./glyph";
-import { useWorldBlur } from "./mockup-window";
-import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
+import { WINDOW_SPACE, useWorldBlur } from "./mockup-window";
+import { GlassSheen } from "./slab";
+import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -93,7 +94,7 @@ function pickLayout(): { layout: ShopLayout; scale: number } {
 	const screen = Workspace.CurrentCamera?.ViewportSize ?? new Vector2(1376, 768);
 	// The same scale rule as the UI root (ui-root.tsx): designed 760 high, between 0.7x and 1.5x.
 	const uiScale = math.clamp(screen.Y / 760, 0.7, 1.5);
-	const room = new Vector2(screen.X / uiScale - 24, (screen.Y - TOP_BAR) / uiScale - 8);
+	const room = new Vector2(screen.X / uiScale - 24, (screen.Y - TOP_BAR) / uiScale - WINDOW_SPACE * 2);
 	const fit = (layout: ShopLayout) => math.min(room.X / layout.window.X, room.Y / layout.window.Y);
 	const full = fit(FULL);
 	return full >= SMALLEST_FULL
@@ -176,6 +177,7 @@ function TabButton(props: {
 		<textbutton
 			AutoButtonColor={false}
 			BackgroundColor3={COLORS.white}
+			BackgroundTransparency={props.chosen ? 0.06 : 0.3}
 			Size={new UDim2(1, 0, 0, height)}
 			LayoutOrder={props.order}
 			Text=""
@@ -190,11 +192,21 @@ function TabButton(props: {
 						: new ColorSequence(rgb(40, 36, 100), rgb(33, 29, 84))
 				}
 			/>
-			<uistroke
-				Color={props.chosen ? rgb(255, 198, 92) : rgb(50, 45, 116)}
-				Thickness={props.chosen ? 2.5 : 1.5}
-				ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-			/>
+			<GlassSheen radius={RADIUS.xlarge} zIndex={1} wash={props.chosen ? 0.8 : 0.9} />
+			{props.chosen && (
+				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+					<uicorner CornerRadius={RADIUS.xlarge} />
+					<uistroke Color={rgb(255, 178, 60)} Thickness={6} Transparency={0.78} />
+				</frame>
+			)}
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uistroke
+					Color={props.chosen ? rgb(255, 208, 112) : rgb(124, 110, 228)}
+					Thickness={props.chosen ? 2.5 : 1.5}
+					Transparency={props.chosen ? 0 : 0.35}
+				/>
+			</frame>
 			<Glyph
 				icon={props.tab.icon}
 				position={new UDim2(0, 12, 0.5, -icon / 2)}
@@ -270,12 +282,13 @@ export function ShopWindow(props: ShopWindowProps) {
 						Text=""
 						AutoButtonColor={false}
 						BackgroundColor3={COLORS.white}
-						BackgroundTransparency={0.05}
+						BackgroundTransparency={WINDOW_TRANSPARENCY}
 						Size={UDim2.fromScale(1, 1)}
 					>
 						<uicorner CornerRadius={corner} />
 						<uigradient Rotation={90} Color={fade(rgb(32, 26, 84), rgb(28, 23, 74), rgb(24, 19, 64))} />
 					</textbutton>
+					<GlassSheen radius={corner} wash={0.92} />
 					{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
 					<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
 						<uicorner CornerRadius={corner} />
@@ -329,13 +342,14 @@ export function ShopWindow(props: ShopWindowProps) {
 					</frame>
 					<frame
 						BackgroundColor3={rgb(40, 34, 104)}
-						BackgroundTransparency={0.55}
+						BackgroundTransparency={0.62}
 						Position={new UDim2(0, well.x, 0, well.y)}
 						Size={new UDim2(0, well.width, 0, well.height)}
 						ZIndex={2}
 					>
 						<uicorner CornerRadius={new UDim(0, 22)} />
-						<uistroke Color={rgb(52, 45, 122)} Thickness={1.5} />
+						<uistroke Color={rgb(124, 108, 232)} Thickness={1.5} Transparency={0.5} />
+						<GlassSheen radius={new UDim(0, 22)} wash={0.94} />
 						{props.children}
 					</frame>
 				</frame>
@@ -593,6 +607,7 @@ function ShopButton(props: { button: ShopButtonSpec; height: number; textSize: n
 					<uicorner CornerRadius={RADIUS.xlarge} />
 					<uistroke Color={look.rim} Thickness={2} Transparency={0.25} />
 				</frame>
+				<GlassSheen radius={RADIUS.xlarge} zIndex={6} wash={0.74} />
 				<textlabel
 					BackgroundTransparency={1}
 					Position={new UDim2(0, 8, 0, 0)}
@@ -653,10 +668,16 @@ export function ShopCard(props: ShopCardProps) {
 	const artBottom = priceTop + card.effectHeight + 2;
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(0, card.width, 0, card.height)} LayoutOrder={props.order}>
-			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)}>
+			<frame
+				BackgroundColor3={COLORS.white}
+				BackgroundTransparency={0.14}
+				BorderSizePixel={0}
+				Size={UDim2.fromScale(1, 1)}
+			>
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uigradient Rotation={90} Color={look.body} />
 			</frame>
+			<GlassSheen radius={RADIUS.xlarge} zIndex={2} wash={0.88} />
 			<CardLight glow={look.glow} />
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
 				<uicorner CornerRadius={RADIUS.xlarge} />

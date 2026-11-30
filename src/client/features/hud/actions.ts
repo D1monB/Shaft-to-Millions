@@ -6,14 +6,19 @@ export type HudAction =
 	"shop" | "quests" | "inventory" | "money" | "crystals" | "friends" | "gift" | "profile" | "factory";
 
 const actions = new Map<HudAction, () => void>();
+const conditions = new Map<HudAction, () => boolean>();
 const badges = new Map<HudAction, (view: PlayerView) => boolean>();
 
-export function setHudAction(name: HudAction, run: () => void): void {
+/** With `visible`, the button shows only while it returns true; call refreshHud when that changes. */
+export function setHudAction(name: HudAction, run: () => void, visible?: () => boolean): void {
 	actions.set(name, run);
+	if (visible !== undefined) {
+		conditions.set(name, visible);
+	}
 }
 
 export function hudAction(name: HudAction): (() => void) | undefined {
-	return actions.get(name);
+	return (conditions.get(name)?.() ?? true) ? actions.get(name) : undefined;
 }
 
 export function runHudAction(name: HudAction): void {

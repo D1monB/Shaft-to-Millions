@@ -14,6 +14,7 @@ import { formatMoney } from "shared/lib/format";
 import { getView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
+import { hudTop, useCompactScreen } from "client/lib/screen";
 import { COLORS, FONTS, RADIUS, STROKE, TEXT_SIZES } from "client/lib/ui-kit";
 
 const UPDATE_SECONDS = 0.4;
@@ -177,6 +178,7 @@ export function startGuideArrow(): void {
 /** The card at the top: what to do now, and a ✕ that switches the guide off. */
 export function GuideCard() {
 	const [words, setWords] = useState("");
+	const compact = useCompactScreen();
 	useEffect(() => {
 		let running = true;
 		task.spawn(() => {
@@ -197,7 +199,8 @@ export function GuideCard() {
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0)}
-			Position={new UDim2(0.5, -60, 0, 8)}
+			// On a narrow phone the card would run into the money pills, so there it sits under them.
+			Position={new UDim2(0.5, -60, 0, compact ? hudTop(true) + 60 : hudTop(false))}
 			Size={new UDim2(0, 330, 0, 48)}
 			BackgroundColor3={COLORS.woodDark}
 		>

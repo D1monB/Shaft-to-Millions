@@ -57,8 +57,10 @@ export const ACCENTS = {
 
 export type Accent = keyof typeof ACCENTS;
 
-/** How see-through panels are: the game shows faintly behind them, text stays readable. */
-export const GLASS_TRANSPARENCY = 0.1;
+/** How see-through panels are: the game shows softly behind them, text stays readable. */
+export const GLASS_TRANSPARENCY = 0.18;
+/** Big windows sit over a blurred world and carry a lot of text, so they let a little less through. */
+export const WINDOW_TRANSPARENCY = 0.15;
 
 /** The player's own colour (plot border, accents). Until plots exist everyone is gold. */
 export const DEFAULT_PLAYER_COLOR = COLORS.gold;

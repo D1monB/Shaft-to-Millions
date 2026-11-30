@@ -3,12 +3,15 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
-import { COLORS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
+import { GlassSheen } from "./slab";
+import { COLORS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
 }
 
+/** Kept free above and below a window, in UI units, so it never sits against the top of the screen. */
+export const WINDOW_SPACE = 14;
 /** Roblox's top bar, which the UI keeps clear of, in screen pixels. */
 export const TOP_BAR = 58;
 
@@ -17,7 +20,7 @@ export function windowRoom(): Vector2 {
 	const screen = Workspace.CurrentCamera?.ViewportSize ?? new Vector2(1376, 768);
 	// The same scale rule as the UI root (ui-root.tsx): designed 760 high, between 0.7x and 1.5x.
 	const uiScale = math.clamp(screen.Y / 760, 0.7, 1.5);
-	return new Vector2(screen.X / uiScale - 24, (screen.Y - TOP_BAR) / uiScale - 8);
+	return new Vector2(screen.X / uiScale - 24, (screen.Y - TOP_BAR) / uiScale - WINDOW_SPACE * 2);
 }
 
 /** A value computed from the screen; follows rotation and window resizing. */
@@ -150,12 +153,13 @@ export function MockupWindow(props: MockupWindowProps) {
 					Text=""
 					AutoButtonColor={false}
 					BackgroundColor3={COLORS.white}
-					BackgroundTransparency={0.05}
+					BackgroundTransparency={WINDOW_TRANSPARENCY}
 					Size={UDim2.fromScale(1, 1)}
 				>
 					<uicorner CornerRadius={corner} />
 					<uigradient Rotation={90} Color={new ColorSequence(rgb(32, 26, 84), rgb(23, 19, 62))} />
 				</textbutton>
+				<GlassSheen radius={corner} wash={0.92} />
 				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
 				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
 					<uicorner CornerRadius={corner} />

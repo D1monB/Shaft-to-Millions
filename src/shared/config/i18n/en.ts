@@ -203,6 +203,7 @@ export const EN = {
 	"store.minutes": "{minutes} min",
 	"menu.settings": "Settings",
 	"hud.level": "Lv. {level}",
+	"progress.levelUp": "Level {level} reached!",
 	"hud.factory": "Factory",
 	"toast.info": "Notification",
 	"toast.success": "Reward!",

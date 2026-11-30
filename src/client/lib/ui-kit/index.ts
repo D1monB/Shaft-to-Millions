@@ -11,7 +11,7 @@ export { Label } from "./label";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
-export { SlabFace } from "./slab";
+export { GlassSheen, SlabFace } from "./slab";
 export { CloseSquare, MockupWindow, useFromScreen, windowRoom } from "./mockup-window";
 export { ShopCard, ShopStrip, ShopWindow } from "./shop-window";
 export type { ShopButtonSpec, ShopCardProps, ShopCardTone, ShopTab } from "./shop-window";

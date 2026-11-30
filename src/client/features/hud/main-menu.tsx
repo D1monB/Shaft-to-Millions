@@ -9,6 +9,7 @@ import { LINE_MACHINES } from "shared/config/line";
 import { bagCapacity, bagTotal } from "shared/features/bag";
 import { baseEffects } from "shared/features/base";
 import { PlayerView } from "shared/features/profile";
+import { levelOfXp } from "shared/features/progress";
 import { formatCompact, formatMoney } from "shared/lib/format";
 import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
@@ -16,7 +17,6 @@ import {
 	ArtTile,
 	COLORS,
 	FONTS,
-	Gloss,
 	Glyph,
 	MIN_TOUCH,
 	RADIUS,
@@ -99,6 +99,7 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 /** Pink to light, as in the HUD reference; plain red when low, so danger is unmistakable. */
 const HEALTH_RAMP: Ramp = { top: rgb(255, 132, 214), mid: rgb(226, 70, 190), bottom: rgb(150, 52, 190) };
 const LOW_HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
+const XP_RAMP: Ramp = { top: rgb(255, 224, 82), mid: rgb(246, 186, 34), bottom: rgb(200, 128, 14) };
 const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(56, 160, 240), bottom: rgb(28, 108, 200) };
 const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
 
@@ -107,14 +108,16 @@ const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bo
 const PROFILE_WIDTH = 292;
 export const PROFILE_HEIGHT = 128;
 const PROFILE_HEADER = 34;
+const COMPACT_PROFILE_WIDTH = 230;
+export const COMPACT_PROFILE_HEIGHT = 80;
 
-/** A picture and a bar next to the avatar. */
-function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; text: string }) {
+/** A picture and a bar next to the avatar; `x` is where the picture starts. */
+function StatBar(props: { icon: string; x: number; y: number; share: number; ramp: Ramp; text: string }) {
 	return (
 		<>
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 94, 0, props.y - 3)}
+				position={new UDim2(0, props.x, 0, props.y - 3)}
 				size={new UDim2(0, 22, 0, 22)}
 				textSize={17}
 				zIndex={3}
@@ -122,8 +125,8 @@ function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; te
 			<Bar
 				share={props.share}
 				ramp={props.ramp}
-				position={new UDim2(0, 122, 0, props.y)}
-				size={new UDim2(1, -134, 0, 17)}
+				position={new UDim2(0, props.x + 28, 0, props.y)}
+				size={new UDim2(1, -(props.x + 40), 0, 17)}
 				text={props.text}
 			/>
 		</>
@@ -134,48 +137,69 @@ function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; te
 const LOW_HEALTH = 0.3;
 
 /**
- * The one avatar of the main screen: name, level, health and the bag. The "level" is the rebirth count plus one. Money
- * is only in the pill at the top right. In a fight the card is hidden and the big health bar shows instead. A tap opens
- * the profile.
+ * The one avatar of the main screen: name, level, health and the experience toward the next level (decision 088). The
+ * bag has its own pill. Money is only in the pill at the top right. In a fight the card is hidden and the big health
+ * bar shows instead. A tap opens the profile.
  */
-export function ProfileCard(props: { view: PlayerView; onClick?: () => void }) {
+export function ProfileCard(props: {
+	view: PlayerView;
+	compact: boolean;
+	top: React.Binding<number>;
+	onClick?: () => void;
+}) {
 	const view = props.view;
+	const compact = props.compact;
 	const health = useHealth();
 	const healthShare = math.clamp(health.now / health.max, 0, 1);
-	const used = bagTotal(view.bag);
-	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
-	const full = used >= capacity;
+	const level = levelOfXp(view.xp);
+	// A compact card has no header: just the avatar, the name with the level, and the two bars.
+	const avatar = compact ? 62 : 76;
+	const barX = compact ? 78 : 94;
 	return (
 		<textbutton
 			AutoButtonColor={false}
 			BackgroundTransparency={1}
-			Position={new UDim2(0, 18, 0, 8)}
-			Size={new UDim2(0, PROFILE_WIDTH, 0, PROFILE_HEIGHT)}
+			Position={props.top.map((top) => new UDim2(0, compact ? 10 : 18, 0, top))}
+			Size={
+				compact
+					? new UDim2(0, COMPACT_PROFILE_WIDTH, 0, COMPACT_PROFILE_HEIGHT)
+					: new UDim2(0, PROFILE_WIDTH, 0, PROFILE_HEIGHT)
+			}
 			Text=""
 			Event={{ Activated: () => props.onClick?.() }}
 		>
-			<SlabFace radius={RADIUS.large} transparency={0.08} />
-			<Glyph icon="👑" position={new UDim2(0, 8, 0, 6)} size={new UDim2(0, 24, 0, 24)} textSize={18} zIndex={2} />
+			<SlabFace radius={RADIUS.large} />
+			{!compact && (
+				<Glyph
+					icon="👑"
+					position={new UDim2(0, 8, 0, 6)}
+					size={new UDim2(0, 24, 0, 24)}
+					textSize={18}
+					zIndex={2}
+				/>
+			)}
+			{!compact && (
+				<Words
+					text={t("profile.title")}
+					size={17}
+					position={new UDim2(0, 38, 0, 4)}
+					frame={new UDim2(1, -118, 0, 28)}
+					zIndex={2}
+				/>
+			)}
 			<Words
-				text={t("profile.title")}
-				size={17}
-				position={new UDim2(0, 38, 0, 4)}
-				frame={new UDim2(1, -118, 0, 28)}
-				zIndex={2}
-			/>
-			<Words
-				text={t("hud.level", { level: view.rebirths + 1 })}
-				size={17}
+				text={t("hud.level", { level: level.level })}
+				size={compact ? 15 : 17}
 				position={new UDim2(1, -82, 0, 4)}
-				frame={new UDim2(0, 72, 0, 28)}
+				frame={new UDim2(0, 72, 0, compact ? 22 : 28)}
 				color={Color3.fromRGB(255, 204, 64)}
 				align={Enum.TextXAlignment.Right}
 				zIndex={2}
 			/>
 			<imagelabel
 				BackgroundColor3={rgb(92, 44, 170)}
-				Position={new UDim2(0, 10, 0, PROFILE_HEADER + 6)}
-				Size={new UDim2(0, 76, 0, 76)}
+				Position={new UDim2(0, compact ? 9 : 10, 0, compact ? 9 : PROFILE_HEADER + 6)}
+				Size={new UDim2(0, avatar, 0, avatar)}
 				Image={AVATAR_IMAGE()}
 				ZIndex={2}
 			>
@@ -184,59 +208,68 @@ export function ProfileCard(props: { view: PlayerView; onClick?: () => void }) {
 			</imagelabel>
 			<Words
 				text={Players.LocalPlayer.DisplayName}
-				size={17}
-				position={new UDim2(0, 96, 0, PROFILE_HEADER + 4)}
-				frame={new UDim2(1, -106, 0, 24)}
+				size={compact ? 15 : 17}
+				position={new UDim2(0, compact ? barX + 2 : 96, 0, compact ? 4 : PROFILE_HEADER + 4)}
+				frame={new UDim2(1, compact ? -(barX + 72) : -106, 0, compact ? 22 : 24)}
 			/>
 			<StatBar
 				icon="❤️"
-				y={PROFILE_HEADER + 36}
+				x={barX}
+				y={compact ? 31 : PROFILE_HEADER + 36}
 				share={healthShare}
 				ramp={healthShare > LOW_HEALTH ? HEALTH_RAMP : LOW_HEALTH_RAMP}
 				text={`${health.now} / ${math.ceil(health.max)}`}
 			/>
 			<StatBar
-				icon="🎒"
-				y={PROFILE_HEADER + 62}
-				share={capacity > 0 ? used / capacity : 0}
-				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
-				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
+				icon="⭐"
+				x={barX}
+				y={compact ? 55 : PROFILE_HEADER + 62}
+				share={level.need !== undefined ? level.into / level.need : 1}
+				ramp={XP_RAMP}
+				text={level.need !== undefined ? `${level.into} / ${level.need}` : t("line.maxed")}
 			/>
 		</textbutton>
 	);
 }
 
-// ---------------------------------------------------------------- left: the big buttons
+// ---------------------------------------------------------------- the bag, in its own glass pill
 
-export type PillTone = "settings" | "shop" | "quests" | "inventory";
-
-interface PillLook {
-	readonly ramp: Ramp;
-	/** The light line just inside the dark outline: the glowing border of the mockup. */
-	readonly rim: Color3;
+/** How full the bag is. Words and a bar only: nothing to tap. The HUD says where it stands. */
+export function BagCard(props: { view: PlayerView; position: UDim2; width: number; height: number }) {
+	const view = props.view;
+	const used = bagTotal(view.bag);
+	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const full = used >= capacity;
+	const icon = props.height - 12;
+	return (
+		<frame
+			AnchorPoint={new Vector2(props.position.X.Scale, 1)}
+			BackgroundTransparency={1}
+			Position={props.position}
+			Size={new UDim2(0, props.width, 0, props.height)}
+		>
+			<SlabFace radius={RADIUS.large} />
+			<Glyph
+				icon="🎒"
+				position={new UDim2(0, 8, 0, 6)}
+				size={new UDim2(0, icon, 0, icon)}
+				textSize={icon - 6}
+				zIndex={3}
+			/>
+			<Bar
+				share={capacity > 0 ? used / capacity : 0}
+				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
+				position={new UDim2(0, icon + 16, 0.5, -9)}
+				size={new UDim2(1, -(icon + 26), 0, 18)}
+				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
+			/>
+		</frame>
+	);
 }
 
-const PILL_LOOKS: { readonly [K in PillTone]: PillLook } = {
-	settings: {
-		ramp: { top: rgb(52, 92, 180), mid: rgb(36, 64, 138), bottom: rgb(26, 44, 100) },
-		rim: rgb(100, 150, 240),
-	},
-	shop: {
-		ramp: { top: rgb(140, 62, 232), mid: rgb(108, 38, 196), bottom: rgb(78, 24, 148) },
-		rim: rgb(190, 124, 255),
-	},
-	quests: {
-		ramp: { top: rgb(216, 118, 40), mid: rgb(176, 86, 28), bottom: rgb(128, 58, 18) },
-		rim: rgb(255, 168, 80),
-	},
-	inventory: {
-		ramp: { top: rgb(206, 112, 30), mid: rgb(168, 84, 20), bottom: rgb(122, 56, 12) },
-		rim: rgb(250, 162, 66),
-	},
-};
+// ---------------------------------------------------------------- left: the menu buttons
 
-export interface PillProps {
-	readonly tone: PillTone;
+export interface NavButtonProps {
 	readonly icon: string;
 	readonly label: string;
 	readonly width: number;
@@ -246,68 +279,43 @@ export interface PillProps {
 	readonly order: number;
 }
 
-export function BigPill(props: PillProps) {
-	const look = PILL_LOOKS[props.tone];
+/** A slim slab like the profile card and the currency pills: the picture on the left, a short word beside it. */
+export function NavButton(props: NavButtonProps) {
 	const [scale, scaleMotion] = useMotion(1);
-	const icon = props.height - 18;
-	const top = math.floor((props.height - icon) / 2);
-	const compact = props.height < 50;
-	const iconLeft = compact ? 7 : 16;
-	const textLeft = iconLeft + icon + (compact ? 6 : 14);
+	const icon = props.height - 14;
+	const textLeft = 10 + icon + 9;
 	return (
-		<frame BackgroundTransparency={1} Size={new UDim2(0, props.width, 0, props.height)} LayoutOrder={props.order}>
+		<textbutton
+			AutoButtonColor={false}
+			BackgroundTransparency={1}
+			Size={new UDim2(0, props.width, 0, props.height)}
+			LayoutOrder={props.order}
+			Text=""
+			Event={{
+				Activated: props.onClick,
+				MouseEnter: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
+				MouseLeave: () => scaleMotion.spring(1, { tension: 400, friction: 18 }),
+				MouseButton1Down: () => scaleMotion.spring(0.96, { tension: 500, friction: 26 }),
+				MouseButton1Up: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
+			}}
+		>
 			<uiscale Scale={scale} />
-			<frame
-				BackgroundColor3={COLORS.outline}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, 4)}
-				Size={UDim2.fromScale(1, 1)}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-			</frame>
-			<textbutton
-				AutoButtonColor={false}
-				BackgroundColor3={COLORS.white}
-				BorderSizePixel={0}
-				Size={UDim2.fromScale(1, 1)}
-				Text=""
-				Event={{
-					Activated: props.onClick,
-					MouseEnter: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
-					MouseLeave: () => scaleMotion.spring(1, { tension: 400, friction: 18 }),
-					MouseButton1Down: () => scaleMotion.spring(0.96, { tension: 500, friction: 26 }),
-					MouseButton1Up: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
-				}}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={rampSequence(look.ramp)} />
-				<uistroke Color={COLORS.outline} Thickness={3} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				<Gloss zIndex={2} />
-				<frame
-					BackgroundTransparency={1}
-					Position={new UDim2(0, 3, 0, 3)}
-					Size={new UDim2(1, -6, 1, -6)}
-					ZIndex={2}
-				>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					<uistroke Color={look.rim} Thickness={2} Transparency={0.15} />
-				</frame>
-				<Glyph
-					icon={props.icon}
-					position={new UDim2(0, iconLeft, 0, top)}
-					size={new UDim2(0, icon, 0, icon)}
-					textSize={icon - 6}
-					textColor={COLORS.white}
-					zIndex={3}
-				/>
-				<Words
-					text={props.label}
-					size={props.textSize}
-					position={new UDim2(0, textLeft, 0, 0)}
-					frame={new UDim2(1, -(textLeft + (compact ? 4 : 8)), 1, 0)}
-				/>
-			</textbutton>
-		</frame>
+			<SlabFace radius={RADIUS.large} />
+			<Glyph
+				icon={props.icon}
+				position={new UDim2(0, 10, 0, 7)}
+				size={new UDim2(0, icon, 0, icon)}
+				textSize={icon - 6}
+				textColor={COLORS.white}
+				zIndex={3}
+			/>
+			<Words
+				text={props.label}
+				size={props.textSize}
+				position={new UDim2(0, textLeft, 0, 0)}
+				frame={new UDim2(1, -(textLeft + 6), 1, 0)}
+			/>
+		</textbutton>
 	);
 }
 
@@ -326,7 +334,7 @@ export function CurrencyPill(props: {
 	const text = props.money === true ? formatMoney(props.value) : formatCompact(props.value);
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(0, props.width, 0, 40)} LayoutOrder={props.order}>
-			<SlabFace radius={RADIUS.round} glow={false} transparency={0.05} />
+			<SlabFace radius={RADIUS.round} />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 0, 0, -1)}
@@ -382,7 +390,7 @@ export function SquareButton(props: {
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<SlabFace radius={RADIUS.large} glow={false} transparency={0.05} />
+			<SlabFace radius={RADIUS.large} />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 5, 0, 5)}
@@ -452,7 +460,7 @@ function MiniWindow(
 			Text=""
 			Event={{ Activated: () => props.onClick?.() }}
 		>
-			<SlabFace radius={RADIUS.large} transparency={0.08} />
+			<SlabFace radius={RADIUS.large} />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 8, 0, 6)}
@@ -523,8 +531,8 @@ export function CardOpener(props: { icon: string; corner: "left" | "right"; onCl
 	);
 }
 
-const FACTORY_WIDTH = 256;
-const FACTORY_HEIGHT = 98;
+export const FACTORY_WIDTH = 256;
+export const FACTORY_HEIGHT = 98;
 const FACTORY_TILE = 48;
 const FACTORY_SHOWN = 4;
 

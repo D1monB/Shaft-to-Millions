@@ -1,6 +1,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
 import { Gloss, Shine } from "./effects";
+import { GlassSheen } from "./slab";
 import {
 	BUTTON_RAMPS,
 	ButtonVariant,
@@ -71,6 +72,7 @@ export function Button(props: ButtonProps) {
 			<textbutton
 				AutoButtonColor={false}
 				BackgroundColor3={COLORS.white}
+				BackgroundTransparency={0.07}
 				BorderSizePixel={0}
 				Position={press.map((p) => new UDim2(0, 0, 0, p * (DEPTH.button - 1)))}
 				Size={new UDim2(1, 0, 0, height)}
@@ -101,6 +103,7 @@ export function Button(props: ButtonProps) {
 				{/* A white face times the gradient shows the ramp exactly; hover lifts it toward white. */}
 				<uigradient Rotation={90} Color={rampSequence(ramp, hovered && !disabled ? 0.12 : 0)} />
 				<Gloss zIndex={2} />
+				<GlassSheen radius={RADIUS.medium} zIndex={2} wash={0.92} />
 				{props.shine === true && !disabled && <Shine zIndex={2} />}
 				<textlabel
 					BackgroundTransparency={1}

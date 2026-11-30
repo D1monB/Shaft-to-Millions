@@ -202,6 +202,7 @@ export const RU: Strings = {
 	"store.minutes": "{minutes} мин",
 	"menu.settings": "Настройки",
 	"hud.level": "Ур. {level}",
+	"progress.levelUp": "Новый уровень: {level}!",
 	"hud.factory": "Фабрика",
 	"toast.info": "Уведомление",
 	"toast.success": "Награда!",

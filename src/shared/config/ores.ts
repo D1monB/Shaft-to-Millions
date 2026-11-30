@@ -21,6 +21,8 @@ export interface OreDef {
 	readonly requiredTier: number;
 	/** Seconds until a broken node can be mined again by the same player. */
 	readonly respawnSeconds: number;
+	/** Player experience for one piece put in the bag (decision 088). */
+	readonly xp: number;
 	/** Chance (0..1) that breaking a block also gives one crystal (decision 043). Deeper ore drops more often. */
 	readonly crystalChance: number;
 	/** Layer where this ore is found (see layers.ts). */
@@ -36,6 +38,7 @@ export interface OreDef {
 export const ORES: { readonly [K in OreId]: OreDef } = {
 	copper: {
 		price: 2,
+		xp: 1,
 		hardness: 1,
 		pieces: 6,
 		requiredTier: 1,
@@ -46,6 +49,7 @@ export const ORES: { readonly [K in OreId]: OreDef } = {
 	},
 	iron: {
 		price: 8,
+		xp: 2,
 		hardness: 2,
 		pieces: 7,
 		requiredTier: 2,
@@ -56,6 +60,7 @@ export const ORES: { readonly [K in OreId]: OreDef } = {
 	},
 	silver: {
 		price: 30,
+		xp: 3,
 		hardness: 4,
 		pieces: 8,
 		requiredTier: 3,
@@ -67,6 +72,7 @@ export const ORES: { readonly [K in OreId]: OreDef } = {
 	// Gold and titanium keep their ids; their layer and price moved (decisions 031), so old drills follow sanitize.
 	gold: {
 		price: 100,
+		xp: 4,
 		hardness: 7,
 		pieces: 9,
 		requiredTier: 4,
@@ -77,6 +83,7 @@ export const ORES: { readonly [K in OreId]: OreDef } = {
 	},
 	titanium: {
 		price: 300,
+		xp: 5,
 		hardness: 11,
 		pieces: 10,
 		requiredTier: 5,
@@ -88,6 +95,7 @@ export const ORES: { readonly [K in OreId]: OreDef } = {
 	// The jackpot: only in the portal zone at the bottom of layer 5, hard and slow to come back, never drilled.
 	iridium: {
 		price: 1_000,
+		xp: 8,
 		hardness: 16,
 		pieces: 12,
 		requiredTier: 5,
