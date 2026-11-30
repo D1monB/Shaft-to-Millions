@@ -149,6 +149,24 @@ function TargetActions(props: { target: Player; owner: boolean }) {
 	);
 }
 
+/** The owner removes a developer who is not in this server, by their UserId. */
+function OfflineRevoke() {
+	const [raw, setRaw] = useState("");
+	const userId = tonumber(raw);
+	return (
+		<Card order={5} gap={6}>
+			<TextField placeholder={t("admin.revokeId")} value={raw} onChange={setRaw} order={1} />
+			<Button
+				text={t("admin.revoke")}
+				variant="slate"
+				disabled={userId === undefined || userId < 1}
+				onClick={() => sendToServer(ADMIN_ACTION_REMOTE, "revoke", math.floor(userId ?? 0))}
+				order={2}
+			/>
+		</Card>
+	);
+}
+
 /** The owner's promo code maker. Codes are saved only in the game's DataStore. */
 function CodeMaker() {
 	const [code, setCode] = useState("");
@@ -212,6 +230,7 @@ export function AdminPanel() {
 			</Card>
 			{target !== undefined && <TargetActions target={target} owner={owner} />}
 			{owner && <CodeMaker />}
+			{owner && <OfflineRevoke />}
 		</>
 	);
 }

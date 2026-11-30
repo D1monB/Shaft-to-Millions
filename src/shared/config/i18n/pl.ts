@@ -309,6 +309,7 @@ export const PL: Strings = {
 	"admin.kick": "Wyrzuć",
 	"admin.grant": "Zrób deweloperem",
 	"admin.revoke": "Zabierz rolę",
+	"admin.revokeId": "UserId programisty, któremu odebrać rolę",
 	"admin.codes": "Kody promocyjne",
 	"admin.codeName": "Kod (4-24 litery/cyfry)",
 	"admin.codeMoney": "Pieniądze",

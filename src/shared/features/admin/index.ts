@@ -10,6 +10,7 @@ export {
 	roleOf,
 } from "./admin";
 export type { AdminAction, AdminRequest, AdminRole } from "./admin";
+export { changeDevList, readDevList } from "./dev-list";
 
 /** Client -> server: (action, targetUserId, amount?). Checked against the sender's role on the server. */
 export const ADMIN_ACTION_REMOTE = "AdminAction";

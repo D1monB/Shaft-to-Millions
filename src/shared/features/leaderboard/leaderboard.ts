@@ -128,3 +128,8 @@ export function cleanRows(raw: unknown): BoardRow[] {
 	}
 	return top;
 }
+
+/** The layer the depth board may count: the honest one, from before an admin opened every layer. */
+export function boardLayer(deepestLayer: number, giftedFromLayer: number): number {
+	return giftedFromLayer > 0 ? math.min(giftedFromLayer, deepestLayer) : deepestLayer;
+}

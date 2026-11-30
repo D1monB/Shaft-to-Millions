@@ -1,6 +1,6 @@
 // Quests on the server (decision 055). Other features report what happened (trackQuest); the player claims rewards
 // through one remote. Progress is never sent by the client: it only names which reward to claim.
-import { QuestEventKind, QuestReward } from "shared/config/quests";
+import { QuestEventKind, QuestReward, QuestKind } from "shared/config/quests";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
 import {
@@ -17,8 +17,10 @@ import {
 	rollOver,
 	skipChain,
 	streakReward,
+	questCrystals,
 } from "shared/features/quests";
 import { formatMoney } from "shared/lib/format";
+import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { getLoadedPlayers, getProfileData, markDirty, onProfileLoaded } from "server/features/profile";
@@ -62,9 +64,11 @@ export function trackQuest(player: Player, kind: QuestEventKind, amount: number,
 	}
 }
 
-function pay(player: Player, data: ProfileData, reward: QuestReward): void {
+function pay(player: Player, data: ProfileData, reward: QuestReward, kind?: QuestKind): void {
 	const money = reward.money ?? 0;
-	const crystals = reward.crystals ?? 0;
+	// The attribute is server-set from PolicyService; missing (not checked yet) counts as restricted.
+	const randomAllowed = player.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true;
+	const crystals = questCrystals(reward.crystals ?? 0, kind, randomAllowed);
 	// Money and crystals are added in the same frame as the quest is marked claimed: no yield, no double claim.
 	data.money = math.min(data.money + money, MAX_COUNTER);
 	data.crystals = math.min(data.crystals + crystals, MAX_COUNTER);
@@ -100,7 +104,7 @@ function handleClaim(player: Player, args: Array<unknown>): void {
 		result = claimStreak(data.quests, today());
 	}
 	if (result.ok) {
-		pay(player, data, result.reward);
+		pay(player, data, result.reward, result.kind);
 	} else if (result.reason === "unknown") {
 		logAbuse(player, "ClaimQuest of a quest that does not exist");
 	}

@@ -12,6 +12,7 @@ import {
 	depthScore,
 	recordDepth,
 	wealthScore,
+	boardLayer,
 } from "shared/features/leaderboard";
 import { onHonestSample } from "server/features/movement";
 import { getLoadedPlayers, getProfileData, onProfileLoaded, onProfileReleasing } from "server/features/profile";
@@ -102,7 +103,8 @@ function onSample(player: Player, position: Vector3): void {
 	if (character === undefined || humanoid === undefined || root === undefined || !root.IsA("BasePart")) {
 		return;
 	}
-	if (data === undefined || surface === undefined) {
+	// While an admin's "open all layers" is in effect, no new depth record is taken.
+	if (data === undefined || surface === undefined || data.giftedFromLayer > 0) {
 		return;
 	}
 	const limit = depthLimit(data.deepestLayer, heights.campMeters.get(data.deepestLayer + 1));
@@ -124,7 +126,10 @@ function scoresOf(player: Player): Scores | undefined {
 	if (data === undefined) {
 		return undefined;
 	}
-	return { depth: depthScore(data.deepestLayer, data.deepestMeters), wealth: wealthScore(data.stats.totalEarned) };
+	return {
+		depth: depthScore(boardLayer(data.deepestLayer, data.giftedFromLayer), data.deepestMeters),
+		wealth: wealthScore(data.stats.totalEarned),
+	};
 }
 
 function writePlayer(activeStore: LeaderboardStore, player: Player): number {

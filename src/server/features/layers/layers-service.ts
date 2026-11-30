@@ -6,7 +6,7 @@
 import { CollectionService, Players, Workspace } from "@rbxts/services";
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { ATTRIBUTES, ORE_SPAWNS, PLOTS, TAGS } from "shared/config/map-contract";
-import { LAYER_ZONE_RADIUS, reachLayer, unlockCooldownLeft } from "shared/features/layers";
+import { LAYER_ZONE_RADIUS, reachLayer, unlockCooldownLeft, canRespawnAt } from "shared/features/layers";
 import { tierOf } from "shared/features/mining";
 import { ProfileData } from "shared/features/profile";
 import { RateLimiter } from "shared/lib/rate-limiter";
@@ -61,16 +61,25 @@ function onCampTouched(camp: Instance, hit: BasePart): void {
 	}
 }
 
+/** The player's camp, if it still exists and its layer is still open. */
+function usableCamp(player: Player): Instance | undefined {
+	const camp = respawnCamp.get(player);
+	const data = getProfileData(player);
+	if (camp === undefined || data === undefined || !camp.IsDescendantOf(game.Workspace)) {
+		return undefined;
+	}
+	return canRespawnAt(camp.GetAttribute(ATTRIBUTES.LayerId), data.deepestLayer) ? camp : undefined;
+}
+
 /** True when the player has an opened camp to respawn at (then the camp, not the plot, is their spawn). */
 export function hasRespawnCamp(player: Player): boolean {
-	const camp = respawnCamp.get(player);
-	return camp !== undefined && camp.IsDescendantOf(game.Workspace);
+	return usableCamp(player) !== undefined;
 }
 
 /** After a respawn, moves the new character to the player's camp (if they have one). */
 function onCharacterAdded(player: Player, character: Model): void {
-	const camp = respawnCamp.get(player);
-	if (camp === undefined || !camp.IsDescendantOf(game.Workspace)) {
+	const camp = usableCamp(player);
+	if (camp === undefined) {
 		return;
 	}
 	const position = getInstancePosition(camp);

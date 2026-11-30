@@ -6,6 +6,7 @@ import {
 	REBIRTH_PRICE,
 	REBIRTH_PRICE_GROWTH,
 } from "shared/config/retention";
+import { MAX_COUNTER } from "shared/lib/repair";
 import { isFiniteNumber } from "shared/lib/validate";
 
 function safeCount(rebirths: number): number {
@@ -15,7 +16,11 @@ function safeCount(rebirths: number): number {
 /** Money needed for the next rebirth, or undefined at the maximum. */
 export function rebirthPrice(rebirths: number): number | undefined {
 	const count = safeCount(rebirths);
-	return count >= MAX_REBIRTHS ? undefined : math.floor(REBIRTH_PRICE * math.pow(REBIRTH_PRICE_GROWTH, count));
+	if (count >= MAX_REBIRTHS) {
+		return undefined;
+	}
+	// Money is capped at MAX_COUNTER, so a higher price could never be paid.
+	return math.min(math.floor(REBIRTH_PRICE * math.pow(REBIRTH_PRICE_GROWTH, count)), MAX_COUNTER);
 }
 
 /** What every sale and the line are multiplied by after `rebirths`. */

@@ -54,5 +54,13 @@ export const STORE_PRODUCTS: ReadonlyArray<StoreProduct> = [
 	{ id: "money_l", productId: undefined, robuxPrice: 699, grant: { kind: "money", amount: 70_000 } },
 ];
 
+/**
+ * Booster time that did not fit under the 24 h cap is refunded. Both rates keep a refund worth no more per Robux
+ * than the crystal or money pack of the same price (checked in store.test.ts).
+ */
+export const REFUND_CRYSTALS_PER_PORTION = 10;
+/** Money per refunded minute (before the per-layer growth), for players who may not get crystals. */
+export const REFUND_MONEY_PER_MINUTE = 33;
+
 /** Money packs: x this per layer below the first (income grows about 4x per layer, decision 056). */
 export const MONEY_PACK_LAYER_GROWTH = 4;

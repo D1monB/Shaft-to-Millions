@@ -4,7 +4,7 @@
 import { BOOSTERS, BoosterId, CRYSTAL_PORTION_SECONDS, isBoosterId } from "shared/config/boosters";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
-import { BUY_BOOST_REMOTE, addBoost, boostMultiplier } from "shared/features/boosters";
+import { BUY_BOOST_REMOTE, addBoost, boostMultiplier, boostRoom } from "shared/features/boosters";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { getProfileData, markDirty } from "server/features/profile";
 import { notify } from "server/lib/notify";
@@ -47,9 +47,9 @@ function handleBuy(player: Player, args: Array<unknown>): void {
 		notify(player, text("boost.notEnoughCrystals"), "error");
 		return;
 	}
-	// Charge only for time that was really added; a full booster costs nothing. No yield between the two writes.
+	// Sold only when the whole portion fits under the cap. No yield between the two writes.
 	const portion = CRYSTAL_PORTION_SECONDS + math.max(0, portionBonusOf(player));
-	if (grantBoost(player, data, id, portion) <= 0) {
+	if (boostRoom(data.boosts, id, os.time()) < portion || grantBoost(player, data, id, portion) <= 0) {
 		notify(player, text("boost.full"), "info");
 		return;
 	}

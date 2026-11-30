@@ -309,6 +309,7 @@ export const EN = {
 	"admin.kick": "Kick",
 	"admin.grant": "Make developer",
 	"admin.revoke": "Remove developer",
+	"admin.revokeId": "UserId of a developer to remove",
 	"admin.codes": "Promo codes",
 	"admin.codeName": "Code (4-24 letters/digits)",
 	"admin.codeMoney": "Money",

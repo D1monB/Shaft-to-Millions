@@ -18,6 +18,11 @@ export function visibleProducts(randomAllowed: boolean): StoreProduct[] {
 	);
 }
 
+/** The layer a money pack is sized by: the deepest ever reached, so a rebirth cannot shrink a pending pack. */
+export function packLayer(data: { readonly deepestLayer: number; readonly peakLayer: number }): number {
+	return math.max(data.deepestLayer, data.peakLayer);
+}
+
 /** Money a pack gives a player whose deepest layer is `layer`; a broken layer counts as layer 1. */
 export function moneyPackAmount(base: number, layer: number): number {
 	const steps = isFiniteNumber(layer) ? math.clamp(math.floor(layer), 1, 20) - 1 : 0;

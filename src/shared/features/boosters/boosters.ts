@@ -42,6 +42,11 @@ export function addBoost(state: BoostState, id: BoosterId, seconds: number, now:
 	return added;
 }
 
+/** Seconds that can still be added before the cap. */
+export function boostRoom(state: BoostState, id: BoosterId, now: number): number {
+	return BOOST_MAX_SECONDS - boostSecondsLeft(state, id, now);
+}
+
 /** Ids of the boosters running now, in display order. */
 export function activeBoosters(state: BoostState, now: number): BoosterId[] {
 	return BOOSTER_IDS.filter((id) => boostSecondsLeft(state, id, now) > 0);

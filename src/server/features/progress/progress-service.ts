@@ -23,6 +23,7 @@ import {
 	statsOfProfile,
 } from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
+import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
@@ -80,6 +81,9 @@ function resetForRebirth(data: ProfileData): void {
 	data.gear = fresh.gear;
 	data.line = fresh.line;
 	data.drills = fresh.drills;
+	// Money packs stay the size of the deepest layer ever reached; an admin gift ends with the layers it opened.
+	data.peakLayer = math.max(data.peakLayer, data.deepestLayer);
+	data.giftedFromLayer = 0;
 	data.deepestLayer = fresh.deepestLayer;
 }
 
@@ -90,17 +94,15 @@ function rebirth(player: Player, data: ProfileData): void {
 	}
 	resetForRebirth(data);
 	data.rebirths += 1;
-	data.crystals = math.min(data.crystals + REBIRTH_REWARD_CRYSTALS, MAX_COUNTER);
+	// Money (sold for Robux) pays for a rebirth, so restricted players get no crystals from it.
+	const crystals = player.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true ? REBIRTH_REWARD_CRYSTALS : 0;
+	data.crystals = math.min(data.crystals + crystals, MAX_COUNTER);
 	markDirty(player);
 	rebuildPlot(player);
 	syncPickaxeTool(player);
 	// A title earned by machines may not be earned any more.
 	publishTitle(player, data);
-	notify(
-		player,
-		text("rebirth.done", { value: rebirthMultiplier(data.rebirths), crystals: REBIRTH_REWARD_CRYSTALS }),
-		"success",
-	);
+	notify(player, text("rebirth.done", { value: rebirthMultiplier(data.rebirths), crystals }), "success");
 	for (const other of Players.GetPlayers()) {
 		if (other !== player) {
 			notify(other, text("rebirth.announce", { name: player.DisplayName }), "info");

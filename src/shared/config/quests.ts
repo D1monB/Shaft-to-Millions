@@ -115,6 +115,12 @@ export const CHAIN_QUESTS: ReadonlyArray<QuestDef> = [
 	{ id: "c_earn_50m", kind: "earnMoney", target: 50_000_000, reward: { money: 5_000_000, crystals: 50 } },
 ];
 
+/**
+ * Quests that money alone can finish. Money is sold for Robux, so for players with paid random items restricted
+ * (or not checked yet) these pay no crystals: otherwise Robux would turn into random chest rolls.
+ */
+export const MONEY_BUYABLE_KINDS: ReadonlyArray<QuestKind> = ["gear", "machines", "belt", "drills", "upgradeMachine"];
+
 export function isStateKind(kind: QuestKind): kind is QuestStateKind {
 	return kind === "machines" || kind === "layer" || kind === "gear" || kind === "belt" || kind === "drills";
 }

@@ -1,10 +1,9 @@
 // Promo codes on the server (decision 068). Codes are stored in a DataStore only. A use is counted with UpdateAsync
 // (safe across servers), the player's own list stops a second payout, and one redeem per player runs at a time.
-import { DataStoreService, Players } from "@rbxts/services";
+import { DataStoreService } from "@rbxts/services";
 import {
 	CREATE_CODE_REMOTE,
 	DELETE_CODE_REMOTE,
-	MAX_REDEEMED_CODES,
 	PromoRecord,
 	REDEEM_CODE_REMOTE,
 	hasUsesLeft,
@@ -15,14 +14,16 @@ import {
 import { text } from "shared/features/i18n";
 import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
-import { MAX_COUNTER } from "shared/lib/repair";
 import { adminRoleOf } from "server/features/admin";
-import { getProfileData, markDirty } from "server/features/profile";
+import { getProfileData, markDirty, saveProfileNow } from "server/features/profile";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
+import { RedeemResult, redeemCode } from "./redeem";
 
 const STORE_NAME = "PromoCodes_v1";
-const busy = new Set<Player>();
+const SAVE_TIMEOUT_SECONDS = 15;
+// Keyed by UserId and cleared only when the redeem ends, so a rejoin cannot start a second one meanwhile.
+const busy = new Set<number>();
 
 function store(): DataStore {
 	return DataStoreService.GetDataStore(STORE_NAME);
@@ -48,35 +49,24 @@ function takeUse(code: string): PromoRecord | undefined {
 }
 
 function redeem(player: Player, code: string): void {
-	const before = getProfileData(player);
-	if (before === undefined) {
-		return;
-	}
-	if (before.redeemedCodes.includes(code) || before.redeemedCodes.size() >= MAX_REDEEMED_CODES) {
-		notify(player, text("promo.alreadyUsed"), "error");
-		return;
-	}
-	const [ok, result] = pcall(takeUse, code);
+	const [ok, outcome] = pcall(redeemCode, code, { getData: () => getProfileData(player), takeUse });
 	if (!ok) {
-		warn(`[promo] redeem failed: ${result}`);
+		warn(`[promo] redeem failed: ${outcome}`);
 		notify(player, text("promo.tryLater"), "error");
 		return;
 	}
-	const reward = result as PromoRecord | undefined;
-	if (reward === undefined) {
+	const result = outcome as RedeemResult;
+	if (result.status === "already-used") {
+		notify(player, text("promo.alreadyUsed"), "error");
+	} else if (result.status === "invalid") {
 		notify(player, text("promo.invalid"), "error");
-		return;
+	} else if (result.status === "paid") {
+		markDirty(player);
+		const { money, crystals } = result.reward;
+		notify(player, text("promo.redeemed", { money: formatMoney(money), crystals }), "success");
+		// The use is already counted in the store, so save the reward now rather than wait for the auto-save.
+		task.spawn(saveProfileNow, player, SAVE_TIMEOUT_SECONDS);
 	}
-	const data = getProfileData(player);
-	if (data === undefined) {
-		return; // left while the store answered: that one use is lost, never paid twice
-	}
-	// Paid and remembered in the same frame.
-	data.redeemedCodes.push(code);
-	data.money = math.min(data.money + reward.money, MAX_COUNTER);
-	data.crystals = math.min(data.crystals + reward.crystals, MAX_COUNTER);
-	markDirty(player);
-	notify(player, text("promo.redeemed", { money: formatMoney(reward.money), crystals: reward.crystals }), "success");
 }
 
 function handleRedeem(player: Player, args: Array<unknown>): void {
@@ -89,12 +79,13 @@ function handleRedeem(player: Player, args: Array<unknown>): void {
 		notify(player, text("promo.invalid"), "error");
 		return;
 	}
-	if (busy.has(player)) {
+	const userId = player.UserId;
+	if (busy.has(userId)) {
 		return;
 	}
-	busy.add(player);
+	busy.add(userId);
 	const [ok, err] = pcall(redeem, player, code);
-	busy.delete(player);
+	busy.delete(userId);
 	if (!ok) {
 		warn(`[promo] redeem crashed: ${err}`);
 	}
@@ -146,5 +137,4 @@ export function startPromoService(): void {
 	onClientRequest(REDEEM_CODE_REMOTE, new RateLimiter(3, 0.25), handleRedeem);
 	onClientRequest(CREATE_CODE_REMOTE, new RateLimiter(4, 1), handleCreate);
 	onClientRequest(DELETE_CODE_REMOTE, new RateLimiter(4, 1), handleDelete);
-	Players.PlayerRemoving.Connect((player) => busy.delete(player));
 }

@@ -100,8 +100,8 @@ export function getProfileData(player: Player): ProfileData | undefined {
  * Saves the player's profile now and yields until it is confirmed (or the timeout passes).
  * Call it after granting a Robux purchase and before returning PurchaseGranted.
  */
-export function saveProfileNow(player: Player, timeoutSeconds: number): boolean {
-	return sessions?.saveNow(player.UserId, timeoutSeconds) ?? false;
+export function saveProfileNow(player: Player, timeoutSeconds: number, purchaseId?: string): boolean {
+	return sessions?.saveNow(player.UserId, timeoutSeconds, purchaseId) ?? false;
 }
 
 /** All players whose data is loaded right now. Used by periodic ticks (machines, drills). */

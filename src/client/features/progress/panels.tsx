@@ -1,3 +1,4 @@
+import { Players } from "@rbxts/services";
 // The calendar, rebirth and titles panels (decision 070). Buttons only ask; the server checks and pays.
 import React, { useState } from "@rbxts/react";
 import { CALENDAR_DAYS } from "shared/config/retention";
@@ -17,6 +18,7 @@ import {
 } from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
 import { formatCompact, formatMoney } from "shared/lib/format";
+import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
@@ -95,7 +97,16 @@ export function RebirthPanel() {
 					display={true}
 					order={1}
 				/>
-				<Label text={t("rebirth.info", { crystals: REBIRTH_REWARD_CRYSTALS })} tone="muted" order={2} />
+				<Label
+					text={t("rebirth.info", {
+						crystals:
+							Players.LocalPlayer.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true
+								? REBIRTH_REWARD_CRYSTALS
+								: 0,
+					})}
+					tone="muted"
+					order={2}
+				/>
 				{price !== undefined ? (
 					<>
 						<Label

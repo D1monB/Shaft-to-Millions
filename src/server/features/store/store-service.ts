@@ -2,18 +2,23 @@
 // game. Features register what a product grants (chests register their chest products); the store applies the
 // exactly-once rules of receipt.ts to all of them.
 import { MarketplaceService, Players } from "@rbxts/services";
-import { BOOSTERS, BOOSTER_IDS, CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
-import { STORE_PRODUCTS, StoreProduct } from "shared/config/store";
+import { CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
+import {
+	REFUND_CRYSTALS_PER_PORTION,
+	REFUND_MONEY_PER_MINUTE,
+	STORE_PRODUCTS,
+	StoreProduct,
+} from "shared/config/store";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
-import { moneyPackAmount, needsRandomPolicy } from "shared/features/store";
+import { moneyPackAmount, needsRandomPolicy, packLayer } from "shared/features/store";
 import { formatMoney } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { grantBoost } from "server/features/boosters";
 import { getProfileData, markDirty, saveProfileNow } from "server/features/profile";
 import { notify } from "server/lib/notify";
-import { decideReceipt } from "./receipt";
+import { decideReceipt, waitUntilReady } from "./receipt";
 
 export interface ProductHandler {
 	/** True when the product is (or buys) a paid random item: refused for players whose policy restricts those. */
@@ -23,11 +28,9 @@ export interface ProductHandler {
 }
 
 const handlers = new Map<number, ProductHandler>();
-/** Money per minute of capped boost time (before the per-layer growth) refunded to restricted players. */
-const REFUND_MONEY_PER_SECOND = 100;
-/** Crystal value of one portion of the cheapest booster: what capped boost time is refunded at. */
-const CHEAPEST_BOOST_CRYSTALS = math.min(...BOOSTER_IDS.map((id) => BOOSTERS[id].crystalPrice));
 const SAVE_TIMEOUT_SECONDS = 15;
+/** How long a receipt waits for the buyer's profile and policy check (Roblox re-sends receipts during join). */
+const READY_TIMEOUT_SECONDS = 30;
 
 /** Registers what a Developer Product grants. A second registration of the same id is a bug and is ignored. */
 export function registerProduct(productId: number, handler: ProductHandler): void {
@@ -49,11 +52,17 @@ function processReceipt(receipt: ReceiptInfo): Enum.ProductPurchaseDecision {
 	if (player === undefined || handler === undefined) {
 		return Enum.ProductPurchaseDecision.NotProcessedYet;
 	}
+	// Rejecting a receipt while the player is still loading would postpone it to another join.
+	waitUntilReady(
+		() => getProfileData(player) !== undefined && player.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) !== undefined,
+		{ isPresent: () => player.Parent !== undefined, now: () => os.clock(), sleep: () => task.wait(0.2) },
+		READY_TIMEOUT_SECONDS,
+	);
 	const decision = decideReceipt(receipt.PurchaseId, {
 		getData: () => getProfileData(player),
 		robuxAllowed: () => !handler.random || randomAllowed(player),
 		grant: (data) => handler.grant(player, data),
-		save: () => saveProfileNow(player, SAVE_TIMEOUT_SECONDS),
+		save: () => saveProfileNow(player, SAVE_TIMEOUT_SECONDS, receipt.PurchaseId),
 		notify: (message) => notify(player, message, "error"),
 	});
 	return decision === "granted"
@@ -73,12 +82,15 @@ function grantProduct(product: StoreProduct, player: Player, data: ProfileData):
 			// Boosters at their 24 h cap: the time that did not fit is paid back in crystals, never lost.
 			const missing = grant.seconds * grant.boosters.size() - added;
 			if (randomAllowed(player)) {
-				const refund = math.max(1, math.ceil((missing / CRYSTAL_PORTION_SECONDS) * CHEAPEST_BOOST_CRYSTALS));
+				const refund = math.max(
+					1,
+					math.ceil((missing / CRYSTAL_PORTION_SECONDS) * REFUND_CRYSTALS_PER_PORTION),
+				);
 				data.crystals = math.min(data.crystals + refund, MAX_COUNTER);
 				notify(player, text("store.boostRefund", { count: refund }), "info");
 			} else {
 				// Robux must never turn into crystals for players with paid random items restricted: money instead.
-				const money = moneyPackAmount((REFUND_MONEY_PER_SECOND * missing) / 60, data.deepestLayer);
+				const money = moneyPackAmount((REFUND_MONEY_PER_MINUTE * missing) / 60, packLayer(data));
 				data.money = math.min(data.money + money, MAX_COUNTER);
 				notify(player, text("store.moneyGranted", { money: formatMoney(money) }), "info");
 			}
@@ -88,7 +100,7 @@ function grantProduct(product: StoreProduct, player: Player, data: ProfileData):
 		data.crystals = math.min(data.crystals + grant.amount, MAX_COUNTER);
 		notify(player, text("store.crystalsGranted", { count: grant.amount }), "success");
 	} else {
-		const amount = moneyPackAmount(grant.amount, data.deepestLayer);
+		const amount = moneyPackAmount(grant.amount, packLayer(data));
 		data.money = math.min(data.money + amount, MAX_COUNTER);
 		notify(player, text("store.moneyGranted", { money: formatMoney(amount) }), "success");
 	}

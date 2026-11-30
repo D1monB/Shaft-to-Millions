@@ -308,6 +308,7 @@ export const UK: Strings = {
 	"admin.kick": "Видалити з сервера",
 	"admin.grant": "Зробити розробником",
 	"admin.revoke": "Забрати розробника",
+	"admin.revokeId": "UserId розробника, у якого забрати роль",
 	"admin.codes": "Промокоди",
 	"admin.codeName": "Код (4-24 літери/цифри)",
 	"admin.codeMoney": "Гроші",

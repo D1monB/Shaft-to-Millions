@@ -47,6 +47,8 @@ export function sanitize(data: PlainTable): string[] {
 
 	repairInteger(data, "deepestLayer", 1, LAYER_COUNT, 1, "deepestLayer", repairs);
 	repairInteger(data, "deepestMeters", 0, MAX_DEPTH_METERS, 0, "deepestMeters", repairs);
+	repairInteger(data, "peakLayer", 0, LAYER_COUNT, 0, "peakLayer", repairs);
+	repairInteger(data, "giftedFromLayer", 0, LAYER_COUNT, 0, "giftedFromLayer", repairs);
 	repairGear(data, repairs);
 	repairDrills(data, repairs);
 	repairInventory(data, repairs);

@@ -9,7 +9,7 @@ export type AdminRole = "owner" | "dev";
 
 export const MAX_GIVE_MONEY = 1_000_000_000_000;
 export const MAX_GIVE_CRYSTALS = 1_000_000;
-const MAX_USER_ID = 1_000_000_000_000_000;
+export const MAX_USER_ID = 1_000_000_000_000_000;
 
 export const ADMIN_ACTIONS = [
 	"money",
