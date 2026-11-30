@@ -819,3 +819,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - **Decision:** the profile is a player card on top (avatar, name, rank badge, level, experience bar), the six stats in a card bottom left, and two counter cards with the titles button bottom right, all glass cards with more room between them. Nothing was added or removed.
 - **Why:** the developer found the window cramped. A picture sent with the request showed blocks the game does not have; they were not added.
+
+## 090. World map (2026-12-01)
+
+- **Decision:** fast travel is a window of its own after the World Map mockup. Every island is a real destination: page one has the camps of layers 1 to 5 (closed ones grey with a lock), page two the base, the shops and the surface; the side arrows turn the pages. Islands are drawn in code until there is art. The seven worlds of the content pack are not shown, they cannot be visited. The pause note left the window: the server already says it when a trip comes too soon. Travel rules and the remote are unchanged.
+- **Why:** the developer chose two pages and code-drawn islands; only real actions may be on screen.
