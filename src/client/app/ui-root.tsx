@@ -11,6 +11,7 @@ import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
 import { CombatHud, useInArena } from "client/features/combat";
 import { useLanguageChoice } from "client/lib/i18n";
+import { useOpenPanel } from "client/lib/panels";
 import { PanelHost, ToastHost } from "client/lib/ui-kit";
 
 /**
@@ -33,6 +34,9 @@ function App() {
 	const choice = useLanguageChoice();
 	// In a fight only the combat screen, health, messages and panels stay.
 	const fighting = useInArena();
+	// A window of its own (the shop) takes the whole screen, as in its mockup; messages still show over it.
+	const fullScreen = useOpenPanel()?.ownWindow === true;
+	const playing = !fighting && !fullScreen;
 	const profileCard = useProfileCardShown();
 	return (
 		<screengui
@@ -48,12 +52,12 @@ function App() {
 			{/* UIScale also shrinks sizes, so the root frame is enlarged by 1/scale to still fill the screen. */}
 			<frame BackgroundTransparency={1} Size={scale.map((value) => new UDim2(1 / value, 0, 1 / value, 0))}>
 				<uiscale Scale={scale} />
-				{!fighting && <Hud />}
-				{!fighting && <GoalBanner />}
-				{!fighting && <GuideCard />}
-				{!fighting && <PickaxeHotbar />}
-				{(fighting || !profileCard) && <HealthBar />}
-				{!fighting && <QuickActions />}
+				{playing && <Hud />}
+				{playing && <GoalBanner />}
+				{playing && <GuideCard />}
+				{playing && <PickaxeHotbar />}
+				{!fullScreen && (fighting || !profileCard) && <HealthBar />}
+				{playing && <QuickActions />}
 				<CombatHud />
 				<ToastHost />
 				<PanelHost />
