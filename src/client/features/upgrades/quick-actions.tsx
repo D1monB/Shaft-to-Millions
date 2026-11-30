@@ -19,10 +19,11 @@ function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
 }
 
-const NAVY = new ColorSequence(rgb(58, 50, 134), rgb(34, 28, 86));
-const GREEN = new ColorSequence(rgb(72, 214, 76), rgb(28, 140, 48));
-const BLUE = new ColorSequence(rgb(74, 170, 255), rgb(36, 98, 214));
+const NAVY = new ColorSequence(rgb(44, 38, 104), rgb(28, 24, 74));
 const VIOLET_LINE = rgb(118, 100, 224);
+const ON_COLOR = rgb(110, 240, 110);
+const OFF_COLOR = rgb(255, 118, 92);
+const UP_COLOR = rgb(140, 210, 255);
 
 /** True once the player has claimed a factory plot (the server publishes its place for the guide). */
 function plotClaimed(): boolean {
@@ -40,31 +41,8 @@ function useHasPlot(): boolean {
 	return has;
 }
 
-/** One tile of the tray: a picture or word on top and a second line under it. */
-function Tile(props: {
-	top: string;
-	bottom: string;
-	colors: ColorSequence;
-	line: Color3;
-	height: number;
-	order: number;
-	onClick: () => void;
-}) {
-	const words = (text: string, y: number, share: number, size: number) => (
-		<textlabel
-			BackgroundTransparency={1}
-			Position={UDim2.fromScale(0, y)}
-			Size={UDim2.fromScale(1, share)}
-			Font={FONTS.display}
-			Text={text}
-			TextColor3={COLORS.white}
-			TextScaled={true}
-			ZIndex={2}
-		>
-			<uitextsizeconstraint MaxTextSize={size} MinTextSize={9} />
-			<uistroke Color={COLORS.outline} Thickness={1.6} />
-		</textlabel>
-	);
+/** The look every tile shares: a navy pill with a thin line and a soft glow in the line's colour. */
+function Tile(props: React.PropsWithChildren<{ line: Color3; height: number; order: number; onClick: () => void }>) {
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -75,11 +53,63 @@ function Tile(props: {
 			Event={{ Activated: props.onClick }}
 		>
 			<uicorner CornerRadius={RADIUS.large} />
-			<uigradient Rotation={90} Color={props.colors} />
-			<uistroke Color={props.line} Thickness={STROKE.thick + 0.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-			{words(props.top, 0.1, 0.38, 18)}
-			{words(props.bottom, 0.5, 0.4, 22)}
+			<uigradient Rotation={90} Color={NAVY} />
+			{/* The outline sits on its own frame: the button's gradient would also tint a stroke drawn on it. */}
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+				<uicorner CornerRadius={RADIUS.large} />
+				<uistroke Color={props.line} Thickness={STROKE.thick} />
+			</frame>
+			<frame BackgroundTransparency={1} Position={new UDim2(0, 3, 0, 3)} Size={new UDim2(1, -6, 1, -6)}>
+				<uicorner CornerRadius={RADIUS.large} />
+				<uistroke Color={props.line} Thickness={2} Transparency={0.78} />
+			</frame>
+			{props.children}
 		</textbutton>
+	);
+}
+
+/** One line of a tile; `y` and `height` are shares of the tile. */
+function Words(props: { text: string; y: number; height: number; size: number; color?: Color3 }) {
+	return (
+		<textlabel
+			BackgroundTransparency={1}
+			Position={new UDim2(0, 4, props.y, 0)}
+			Size={new UDim2(1, -8, props.height, 0)}
+			Font={FONTS.display}
+			Text={props.text}
+			TextColor3={props.color ?? COLORS.white}
+			TextScaled={true}
+			ZIndex={2}
+		>
+			<uitextsizeconstraint MaxTextSize={props.size} MinTextSize={8} />
+			<uistroke Color={COLORS.outline} Thickness={1.4} />
+		</textlabel>
+	);
+}
+
+/** A small switch: the knob sits right on a green track when on, left on a dark one when off. */
+function Switch(props: { on: boolean }) {
+	return (
+		<frame
+			AnchorPoint={new Vector2(0.5, 0.5)}
+			Position={UDim2.fromScale(0.5, 0.5)}
+			Size={new UDim2(0, 36, 0, 16)}
+			BackgroundColor3={props.on ? rgb(40, 150, 62) : rgb(16, 12, 44)}
+			ZIndex={2}
+		>
+			<uicorner CornerRadius={RADIUS.round} />
+			<uistroke Color={props.on ? ON_COLOR : VIOLET_LINE} Thickness={1.5} />
+			<frame
+				AnchorPoint={new Vector2(props.on ? 1 : 0, 0.5)}
+				Position={new UDim2(props.on ? 1 : 0, props.on ? -2 : 2, 0.5, 0)}
+				Size={new UDim2(0, 12, 0, 12)}
+				BackgroundColor3={props.on ? COLORS.white : rgb(150, 144, 196)}
+				BorderSizePixel={0}
+				ZIndex={3}
+			>
+				<uicorner CornerRadius={RADIUS.round} />
+			</frame>
+		</frame>
 	);
 }
 
@@ -95,25 +125,27 @@ export function QuickActions(props: { height: number }) {
 	const full = used >= bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
 	return (
 		<>
-			<Tile
-				top={t("hud.auto")}
-				bottom={auto ? t("hud.on") : t("hud.off")}
-				colors={auto ? GREEN : NAVY}
-				line={auto ? rgb(158, 255, 140) : VIOLET_LINE}
-				height={props.height}
-				order={1}
-				onClick={toggleAutoMining}
-			/>
+			<Tile line={auto ? ON_COLOR : VIOLET_LINE} height={props.height} order={1} onClick={toggleAutoMining}>
+				<Words text={t("hud.auto")} y={0.08} height={0.24} size={14} />
+				<Switch on={auto} />
+				<Words
+					text={auto ? t("hud.on") : t("hud.off")}
+					y={0.66}
+					height={0.26}
+					size={16}
+					color={auto ? ON_COLOR : OFF_COLOR}
+				/>
+			</Tile>
 			{hasPlot && used > 0 && (
 				<Tile
-					top="🏭"
-					bottom={t("hud.up")}
-					colors={full ? GREEN : BLUE}
-					line={full ? rgb(158, 255, 140) : rgb(140, 200, 255)}
+					line={full ? ON_COLOR : VIOLET_LINE}
 					height={props.height}
 					order={2}
 					onClick={() => sendToServer(SEND_UP_REMOTE)}
-				/>
+				>
+					<Words text="🏭" y={0.12} height={0.44} size={26} />
+					<Words text={t("hud.up")} y={0.64} height={0.28} size={15} color={full ? ON_COLOR : UP_COLOR} />
+				</Tile>
 			)}
 		</>
 	);

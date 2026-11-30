@@ -9,8 +9,8 @@ import { LINE_MACHINES } from "shared/config/line";
 import { bagCapacity, bagTotal } from "shared/features/bag";
 import { baseEffects } from "shared/features/base";
 import { PlayerView } from "shared/features/profile";
-import { rebirthPrice } from "shared/features/progress";
 import { formatCompact, formatMoney } from "shared/lib/format";
+import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
 import {
 	ArtTile,
@@ -96,7 +96,9 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 	);
 }
 
-const XP_RAMP: Ramp = { top: rgb(255, 232, 110), mid: rgb(250, 190, 30), bottom: rgb(226, 140, 10) };
+/** Pink to light, as in the HUD reference; plain red when low, so danger is unmistakable. */
+const HEALTH_RAMP: Ramp = { top: rgb(255, 132, 214), mid: rgb(226, 70, 190), bottom: rgb(150, 52, 190) };
+const LOW_HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
 const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(56, 160, 240), bottom: rgb(28, 108, 200) };
 const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
 
@@ -128,16 +130,18 @@ function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; te
 	);
 }
 
+/** Below this share of health the bar turns red. */
+const LOW_HEALTH = 0.3;
+
 /**
- * The one avatar of the main screen: name, level with the money toward the next rebirth, and the bag. The "level" is
- * the rebirth count plus one. Health is not here: its bar is always above the hotbar. A tap opens the profile.
+ * The one avatar of the main screen: name, level, health and the bag. The "level" is the rebirth count plus one. Money
+ * is only in the pill at the top right. In a fight the card is hidden and the big health bar shows instead. A tap opens
+ * the profile.
  */
 export function ProfileCard(props: { view: PlayerView; onClick?: () => void }) {
 	const view = props.view;
-	const price = rebirthPrice(view.rebirths);
-	const share = price !== undefined && price > 0 ? view.money / price : 1;
-	const progress =
-		price !== undefined ? `${formatMoney(math.min(view.money, price))} / ${formatMoney(price)}` : t("line.maxed");
+	const health = useHealth();
+	const healthShare = math.clamp(health.now / health.max, 0, 1);
 	const used = bagTotal(view.bag);
 	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
 	const full = used >= capacity;
@@ -184,7 +188,13 @@ export function ProfileCard(props: { view: PlayerView; onClick?: () => void }) {
 				position={new UDim2(0, 96, 0, PROFILE_HEADER + 4)}
 				frame={new UDim2(1, -106, 0, 24)}
 			/>
-			<StatBar icon="$" y={PROFILE_HEADER + 36} share={share} ramp={XP_RAMP} text={progress} />
+			<StatBar
+				icon="❤️"
+				y={PROFILE_HEADER + 36}
+				share={healthShare}
+				ramp={healthShare > LOW_HEALTH ? HEALTH_RAMP : LOW_HEALTH_RAMP}
+				text={`${health.now} / ${math.ceil(health.max)}`}
+			/>
 			<StatBar
 				icon="🎒"
 				y={PROFILE_HEADER + 62}
@@ -240,6 +250,7 @@ export function BigPill(props: PillProps) {
 	const look = PILL_LOOKS[props.tone];
 	const [scale, scaleMotion] = useMotion(1);
 	const icon = props.height - 18;
+	const top = math.floor((props.height - icon) / 2);
 	const compact = props.height < 50;
 	const iconLeft = compact ? 7 : 16;
 	const textLeft = iconLeft + icon + (compact ? 6 : 14);
@@ -283,7 +294,7 @@ export function BigPill(props: PillProps) {
 				</frame>
 				<Glyph
 					icon={props.icon}
-					position={new UDim2(0, iconLeft, 0, 9)}
+					position={new UDim2(0, iconLeft, 0, top)}
 					size={new UDim2(0, icon, 0, icon)}
 					textSize={icon - 6}
 					textColor={COLORS.white}

@@ -55,7 +55,8 @@ function App() {
 				{playing && <GoalBanner />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
-				{!fullScreen && <HealthBar />}
+				{/* Outside a fight health lives in the profile card. */}
+				{fighting && !fullScreen && <HealthBar />}
 				<CombatHud />
 				<ToastHost />
 				<PanelHost />
