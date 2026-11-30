@@ -15,16 +15,7 @@ export { SlabFace } from "./slab";
 export { CloseSquare, MockupWindow, useFromScreen, windowRoom } from "./mockup-window";
 export { ShopCard, ShopStrip, ShopWindow } from "./shop-window";
 export type { ShopButtonSpec, ShopCardProps, ShopCardTone, ShopTab } from "./shop-window";
-export {
-	ArtTile,
-	ItemSlot,
-	ROW_CARD_HEIGHT,
-	RowCard,
-	SIDE_TABS_WIDTH,
-	SideLayout,
-	SideTabs,
-	SlotGrid,
-} from "./showcase";
+export { ArtTile, ROW_CARD_HEIGHT, RowCard, SIDE_TABS_WIDTH, SideLayout, SideTabs } from "./showcase";
 export type { SideTabItem } from "./showcase";
 export type { SlabFaceProps } from "./slab";
 export { Tabs } from "./tabs";
