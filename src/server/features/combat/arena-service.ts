@@ -288,7 +288,8 @@ function waveCleared(): void {
 /** Healing from lifesteal and the leech blessing, capped per second so it never makes a player unkillable. */
 function stealHealth(player: Player, fighter: Fighter, amount: number): void {
 	const body = bodyOf(player);
-	if (body === undefined || amount <= 0) {
+	// Their own last hit may have ended the wave and sent them home.
+	if (body === undefined || amount <= 0 || fighters.get(player) !== fighter) {
 		return;
 	}
 	const second = math.floor(os.clock());
@@ -653,10 +654,13 @@ function removeFighter(player: Player, sendBack: boolean): void {
 		removeWeapon(character);
 	}
 	const body = bodyOf(player);
-	if (sendBack && body !== undefined) {
-		teleportCharacter(player, fighter.returnTo);
-		// The arena starts everyone at full health; going back never leaves a player healthier than they came.
+	if (body !== undefined) {
+		// The arena starts everyone at full health; however they leave (fast travel too), they are never healthier
+		// than when they came.
 		body.humanoid.Health = math.min(body.humanoid.Health, fighter.healthBefore);
+		if (sendBack) {
+			teleportCharacter(player, fighter.returnTo);
+		}
 	}
 	if (player.Parent !== undefined) {
 		fireClient(ARENA_STATE_REMOTE, player, OUTSIDE_VIEW);
@@ -759,6 +763,18 @@ export function pickBlessing(player: Player, id: string): void {
 	stateDirty = true;
 }
 
+/** Outside the arena this long counts as gone (a lag spike does not). */
+const OUTSIDE_SECONDS = 3;
+
+function hasLeft(fighter: Fighter, position: Vector3, now: number): boolean {
+	if (insideArena(position)) {
+		fighter.outsideSince = undefined;
+		return false;
+	}
+	fighter.outsideSince ??= now;
+	return now - fighter.outsideSince >= OUTSIDE_SECONDS;
+}
+
 function tick(): void {
 	if (fighters.size() === 0) {
 		return;
@@ -767,7 +783,11 @@ function tick(): void {
 	for (const [player, fighter] of fighters) {
 		const body = bodyOf(player);
 		// Fast travel or anything else that took the player away ends their part in the run.
-		if (body !== undefined && now - fighter.enteredAt > ARRIVAL_GRACE && !insideArena(body.root.Position, 40)) {
+		if (
+			body !== undefined &&
+			now - fighter.enteredAt > ARRIVAL_GRACE &&
+			hasLeft(fighter, body.root.Position, now)
+		) {
 			removeFighter(player, false);
 		} else if (body !== undefined) {
 			// The pickaxe stays in the backpack while fighting.

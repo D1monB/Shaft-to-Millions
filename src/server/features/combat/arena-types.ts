@@ -19,6 +19,8 @@ export interface Fighter {
 	damageThisWave: number;
 	/** Waves in a row without taking part. */
 	idleWaves: number;
+	/** Since when the player has been outside the arena. */
+	outsideSince?: number;
 	/** Health when the player came in, given back as the most they leave with. */
 	readonly healthBefore: number;
 	/** Lifesteal healing in the current second, for the cap. */
