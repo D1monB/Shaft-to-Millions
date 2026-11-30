@@ -220,7 +220,7 @@ export function GuideCard() {
 				Size={new UDim2(0, 32, 0, 32)}
 				BackgroundColor3={COLORS.canyonDark}
 				Font={FONTS.display}
-				Text="✕"
+				Text="X"
 				TextSize={TEXT_SIZES.body}
 				TextColor3={COLORS.white}
 				Event={{

@@ -11,6 +11,7 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { COLORS, FONTS, RADIUS, STROKE, TEXT_SIZES } from "client/lib/ui-kit";
 import { CHOSEN_LIFT, HotbarSlot } from "./hotbar-slot";
+import { QuickActions } from "./quick-actions";
 
 const SLOT = 60;
 /** On a touch screen (phones): smaller, so ten slots leave room for the thumbs. */
@@ -144,32 +145,46 @@ export function PickaxeHotbar() {
 					</textlabel>
 				</frame>
 			)}
+			{/* The tray and the tiles docked to it, centred together under the tool's name. */}
 			<frame
-				BackgroundColor3={Color3.fromRGB(20, 18, 28)}
-				BackgroundTransparency={0.25}
+				BackgroundTransparency={1}
 				Position={UDim2.fromOffset(0, 30)}
 				Size={UDim2.fromOffset(0, trayHeight)}
 				AutomaticSize={Enum.AutomaticSize.X}
 			>
-				<uicorner CornerRadius={RADIUS.large} />
-				<uistroke Color={COLORS.outline} Thickness={STROKE.thick} />
-				<uipadding PaddingLeft={new UDim(0, 8)} PaddingRight={new UDim(0, 8)} PaddingTop={new UDim(0, 4)} />
 				<uilistlayout
 					FillDirection={Enum.FillDirection.Horizontal}
-					Padding={new UDim(0, GAP - 2)}
+					Padding={new UDim(0, GAP)}
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
-				{owned.map((def, index) => (
-					<HotbarSlot
-						key={def.id}
-						def={def}
-						index={index}
-						size={size}
-						keyLabel={index < KEYS.size() ? `${(index + 1) % 10}` : undefined}
-						chosen={def.id === equipped}
-						onClick={() => choose(def, equipped)}
+				<frame
+					BackgroundColor3={Color3.fromRGB(26, 22, 66)}
+					BackgroundTransparency={0.12}
+					Size={UDim2.fromOffset(0, trayHeight)}
+					AutomaticSize={Enum.AutomaticSize.X}
+					LayoutOrder={0}
+				>
+					<uicorner CornerRadius={RADIUS.large} />
+					<uistroke Color={Color3.fromRGB(118, 100, 224)} Thickness={STROKE.thick} />
+					<uipadding PaddingLeft={new UDim(0, 8)} PaddingRight={new UDim(0, 8)} PaddingTop={new UDim(0, 4)} />
+					<uilistlayout
+						FillDirection={Enum.FillDirection.Horizontal}
+						Padding={new UDim(0, GAP - 2)}
+						SortOrder={Enum.SortOrder.LayoutOrder}
 					/>
-				))}
+					{owned.map((def, index) => (
+						<HotbarSlot
+							key={def.id}
+							def={def}
+							index={index}
+							size={size}
+							keyLabel={index < KEYS.size() ? `${(index + 1) % 10}` : undefined}
+							chosen={def.id === equipped}
+							onClick={() => choose(def, equipped)}
+						/>
+					))}
+				</frame>
+				<QuickActions height={trayHeight} />
 			</frame>
 		</frame>
 	);

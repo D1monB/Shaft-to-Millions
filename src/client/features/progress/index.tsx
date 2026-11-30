@@ -83,9 +83,6 @@ export function startProgressController(): void {
 	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
 	setHudAction("profile", openProfile);
 	registerHudButton("👤", () => t("menu.profile"), openProfile, 1, "primary");
-	setHudAction("level", () =>
-		openPanel({ key: "rebirth", title: t("menu.rebirth"), icon: "🌟", render: () => <RebirthPanel /> }),
-	);
 	setHudAction("friends", invite);
 	panelButton("🏅", "titles", "menu.titles", 12, () => <TitlesPanel />);
 	panelButton("🌟", "rebirth", "menu.rebirth", 13, () => <RebirthPanel />);

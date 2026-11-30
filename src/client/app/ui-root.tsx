@@ -5,8 +5,8 @@ import React from "@rbxts/react";
 import { createPortal, createRoot } from "@rbxts/react-roblox";
 import { Players } from "@rbxts/services";
 import { GoalBanner } from "client/features/goals";
-import { Hud, useProfileCardShown } from "client/features/hud";
-import { PickaxeHotbar, QuickActions } from "client/features/upgrades";
+import { Hud } from "client/features/hud";
+import { PickaxeHotbar } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
 import { CombatHud, useInArena } from "client/features/combat";
@@ -37,7 +37,6 @@ function App() {
 	// A window of its own (the shop) takes the whole screen, as in its mockup; messages still show over it.
 	const fullScreen = useOpenPanel()?.ownWindow === true;
 	const playing = !fighting && !fullScreen;
-	const profileCard = useProfileCardShown();
 	return (
 		<screengui
 			key={choice.language}
@@ -56,8 +55,7 @@ function App() {
 				{playing && <GoalBanner />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
-				{!fullScreen && (fighting || !profileCard) && <HealthBar />}
-				{playing && <QuickActions />}
+				{!fullScreen && <HealthBar />}
 				<CombatHud />
 				<ToastHost />
 				<PanelHost />

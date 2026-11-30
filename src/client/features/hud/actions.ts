@@ -3,7 +3,7 @@
 import { PlayerView } from "shared/features/profile";
 
 export type HudAction =
-	"shop" | "quests" | "inventory" | "money" | "crystals" | "friends" | "gift" | "profile" | "level" | "factory";
+	"shop" | "quests" | "inventory" | "money" | "crystals" | "friends" | "gift" | "profile" | "factory";
 
 const actions = new Map<HudAction, () => void>();
 const badges = new Map<HudAction, (view: PlayerView) => boolean>();

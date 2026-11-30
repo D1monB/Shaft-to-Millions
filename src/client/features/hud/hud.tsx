@@ -1,7 +1,7 @@
 // The always-visible main screen, laid out after the developer's mockup:
-//   top left: avatar, level and progress to the next rebirth, then four big buttons;
+//   top left: the one avatar (opens the profile) with level, rebirth progress and the bag, then four buttons;
 //   top right: money and crystals, then friends, gift and the menu; under them the goal, stat tiles and messages;
-//   bottom corners: the profile card and the factory card (computer only; a phone needs that room for thumbs).
+//   bottom right: the factory card (computer only; a phone needs that room for thumbs).
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
 import { t } from "client/lib/i18n";
 import React, { useEffect, useState } from "@rbxts/react";
@@ -21,7 +21,6 @@ import {
 	LEVEL_BADGE_HEIGHT,
 	LevelBadge,
 	PillTone,
-	ProfileCard,
 	SquareButton,
 	TOP_BAR_HEIGHT,
 } from "./main-menu";
@@ -156,7 +155,7 @@ function EntryList(props: { settings: boolean }) {
 }
 
 function openMenu(): void {
-	openPanel({ key: "more", title: t("menu.more"), icon: "☰", render: () => <EntryList settings={false} /> });
+	openPanel({ key: "more", title: t("menu.more"), icon: "⋯", render: () => <EntryList settings={false} /> });
 }
 
 function openSettings(): void {
@@ -186,8 +185,8 @@ const PHONE_MENU_TOP = TOP_Y + LEVEL_BADGE_HEIGHT + 6;
 
 /** One column on a computer. A phone gets two columns, so the menu ends above the thumbstick. */
 function MainMenu(props: { touch: boolean }) {
-	const width = props.touch ? PHONE_PILL_WIDTH : 262;
-	const height = props.touch ? MIN_TOUCH : 62;
+	const width = props.touch ? PHONE_PILL_WIDTH : MENU_WIDTH;
+	const height = props.touch ? MIN_TOUCH : MENU_HEIGHT;
 	return (
 		<frame
 			Position={new UDim2(0, 20, 0, props.touch ? PHONE_MENU_TOP : MENU_TOP)}
@@ -203,7 +202,7 @@ function MainMenu(props: { touch: boolean }) {
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
 			) : (
-				<uilistlayout Padding={new UDim(0, 9)} SortOrder={Enum.SortOrder.LayoutOrder} />
+				<uilistlayout Padding={new UDim(0, 8)} SortOrder={Enum.SortOrder.LayoutOrder} />
 			)}
 			{MAIN_BUTTONS.map((button, index) => (
 				<BigPill
@@ -213,7 +212,7 @@ function MainMenu(props: { touch: boolean }) {
 					label={button.label()}
 					width={width}
 					height={height}
-					textSize={props.touch ? 17 : 29}
+					textSize={props.touch ? 17 : 21}
 					onClick={button.run}
 					order={index}
 				/>
@@ -222,6 +221,9 @@ function MainMenu(props: { touch: boolean }) {
 	);
 }
 
+const MENU_WIDTH = 186;
+/** Still a comfortable target, but the column no longer fills the left side. */
+const MENU_HEIGHT = 46;
 const PHONE_PILL_WIDTH = 150;
 const PHONE_PILL_GAP = 6;
 
@@ -263,39 +265,22 @@ function TopBar(props: { view: PlayerView; touch: boolean }) {
 			<CurrencyPill icon="💎" value={props.view.crystals} width={138} order={2} onPlus={hudAction("crystals")} />
 			{square("friends", "👥", 3)}
 			{square("gift", "🎁", 4)}
-			<SquareButton icon="☰" order={5} onClick={openMenu} />
+			<SquareButton icon="" bars={true} order={5} onClick={openMenu} />
 		</frame>
 	);
 }
 
 // ---------------------------------------------------------------- bottom corners
 
-/** Whether the profile card is on screen: it shows health, so the big health bar can step aside. */
-const profileOpen = new Store(true);
 const factoryOpen = new Store(true);
 
-export function useProfileCardShown(): boolean {
-	const open = useStore(profileOpen);
-	const touch = useTouchFirst();
-	return open && !touch;
-}
-
+/** The factory card, bottom right; closed, it leaves a small house button that brings it back. */
 function BottomCards(props: { view: PlayerView }) {
-	const profile = useStore(profileOpen);
 	const factory = useStore(factoryOpen);
-	return (
-		<>
-			{profile ? (
-				<ProfileCard view={props.view} onClose={() => profileOpen.set(false)} onClick={hudAction("profile")} />
-			) : (
-				<CardOpener icon="👤" corner="left" onClick={() => profileOpen.set(true)} />
-			)}
-			{factory ? (
-				<FactoryCard view={props.view} onClose={() => factoryOpen.set(false)} onClick={hudAction("factory")} />
-			) : (
-				<CardOpener icon={ART.house} corner="right" onClick={() => factoryOpen.set(true)} />
-			)}
-		</>
+	return factory ? (
+		<FactoryCard view={props.view} onClose={() => factoryOpen.set(false)} onClick={hudAction("factory")} />
+	) : (
+		<CardOpener icon={ART.house} corner="right" onClick={() => factoryOpen.set(true)} />
 	);
 }
 
@@ -347,7 +332,7 @@ export function Hud() {
 	}
 	return (
 		<>
-			<LevelBadge view={view} onClick={hudAction("level")} />
+			<LevelBadge view={view} onClick={hudAction("profile")} />
 			<MainMenu touch={touch} />
 			<TopBar view={view} touch={touch} />
 			<StatRow view={view} />

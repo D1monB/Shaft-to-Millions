@@ -11,7 +11,6 @@ import { baseEffects } from "shared/features/base";
 import { PlayerView } from "shared/features/profile";
 import { rebirthPrice } from "shared/features/progress";
 import { formatCompact, formatMoney } from "shared/lib/format";
-import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
 import {
 	ArtTile,
@@ -98,16 +97,18 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 }
 
 const XP_RAMP: Ramp = { top: rgb(255, 232, 110), mid: rgb(250, 190, 30), bottom: rgb(226, 140, 10) };
-const HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
 const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(56, 160, 240), bottom: rgb(28, 108, 200) };
 const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
 
 // ---------------------------------------------------------------- top left: avatar, level, progress to rebirth
 
-export const LEVEL_BADGE_HEIGHT = 96;
+export const LEVEL_BADGE_HEIGHT = 106;
 
 /** The "level" is the rebirth count plus one; the bar is the money collected toward the next rebirth. */
 export function LevelBadge(props: { view: PlayerView; onClick?: () => void }) {
+	const used = bagTotal(props.view.bag);
+	const capacity = bagCapacity(props.view.gear.equipped.bag, baseEffects(props.view.base).bagBonus);
+	const full = used >= capacity;
 	const price = rebirthPrice(props.view.rebirths);
 	const share = price !== undefined && price > 0 ? props.view.money / price : 1;
 	const progress =
@@ -153,6 +154,21 @@ export function LevelBadge(props: { view: PlayerView; onClick?: () => void }) {
 				position={new UDim2(0, 80, 0, 58)}
 				size={new UDim2(0, 240, 0, 22)}
 				text={progress}
+			/>
+			{/* How full the bag is: it used to sit on a second profile card at the bottom. */}
+			<Glyph
+				icon="🎒"
+				position={new UDim2(0, 94, 0, 84)}
+				size={new UDim2(0, 22, 0, 22)}
+				textSize={17}
+				zIndex={3}
+			/>
+			<Bar
+				share={capacity > 0 ? used / capacity : 0}
+				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
+				position={new UDim2(0, 120, 0, 87)}
+				size={new UDim2(0, 176, 0, 17)}
+				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
 			/>
 			<frame
 				BackgroundColor3={COLORS.white}
@@ -336,7 +352,14 @@ export function CurrencyPill(props: {
 	);
 }
 
-export function SquareButton(props: { icon: string; order: number; badge?: boolean; onClick: () => void }) {
+export function SquareButton(props: {
+	icon: string;
+	order: number;
+	badge?: boolean;
+	/** Draws the three bars of a menu instead of an icon: the font showed an empty box for the menu sign. */
+	bars?: boolean;
+	onClick: () => void;
+}) {
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -355,6 +378,20 @@ export function SquareButton(props: { icon: string; order: number; badge?: boole
 				textColor={COLORS.white}
 				zIndex={2}
 			/>
+			{props.bars === true &&
+				[14, 22, 30].map((y) => (
+					<frame
+						key={`line_${y}`}
+						AnchorPoint={new Vector2(0.5, 0)}
+						Position={new UDim2(0.5, 0, 0, y)}
+						Size={new UDim2(0, 26, 0, 4)}
+						BackgroundColor3={COLORS.white}
+						BorderSizePixel={0}
+						ZIndex={3}
+					>
+						<uicorner CornerRadius={RADIUS.round} />
+					</frame>
+				))}
 			{props.badge === true && (
 				<textlabel
 					AnchorPoint={new Vector2(0.5, 0.5)}
@@ -432,13 +469,25 @@ function MiniWindow(
 					Size={new UDim2(0, 22, 0, 22)}
 					BackgroundColor3={rgb(222, 38, 62)}
 					Font={FONTS.display}
-					Text="✕"
+					Text=""
 					TextSize={15}
 					TextColor3={COLORS.white}
 					ZIndex={5}
 				>
 					<uicorner CornerRadius={RADIUS.small} />
 					<uistroke Color={COLORS.outline} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
+					{[45, -45].map((angle) => (
+						<frame
+							key={`bar_${angle}`}
+							AnchorPoint={new Vector2(0.5, 0.5)}
+							Position={UDim2.fromScale(0.5, 0.5)}
+							Size={new UDim2(0.64, 0, 0, 3)}
+							Rotation={angle}
+							BackgroundColor3={COLORS.white}
+							BorderSizePixel={0}
+							ZIndex={6}
+						/>
+					))}
 				</textlabel>
 			</textbutton>
 			{props.children}
@@ -458,80 +507,6 @@ export function CardOpener(props: { icon: string; corner: "left" | "right"; onCl
 		>
 			<SquareButton icon={props.icon} order={0} onClick={props.onClick} />
 		</frame>
-	);
-}
-
-const PROFILE_WIDTH = 290;
-export const PROFILE_HEIGHT = 128;
-
-function StatBar(props: { icon: string; y: number; share: number; ramp: Ramp; text: string }) {
-	return (
-		<>
-			<Glyph
-				icon={props.icon}
-				position={new UDim2(0, 94, 0, props.y - 3)}
-				size={new UDim2(0, 22, 0, 22)}
-				textSize={17}
-				zIndex={3}
-			/>
-			<Bar
-				share={props.share}
-				ramp={props.ramp}
-				position={new UDim2(0, 122, 0, props.y)}
-				size={new UDim2(1, -134, 0, 16)}
-				text={props.text}
-			/>
-		</>
-	);
-}
-
-/** Avatar, name, health and the bag: the mockup's second bar was a shield, the game has no such thing. */
-export function ProfileCard(props: { view: PlayerView; onClose: () => void; onClick?: () => void }) {
-	const health = useHealth();
-	const used = bagTotal(props.view.bag);
-	const capacity = bagCapacity(props.view.gear.equipped.bag, baseEffects(props.view.base).bagBonus);
-	const full = used >= capacity;
-	return (
-		<MiniWindow
-			icon="👑"
-			title={t("profile.title")}
-			corner="left"
-			width={PROFILE_WIDTH}
-			height={PROFILE_HEIGHT}
-			onClose={props.onClose}
-			onClick={props.onClick}
-		>
-			<imagelabel
-				BackgroundColor3={rgb(92, 44, 170)}
-				Position={new UDim2(0, 10, 0, CARD_HEADER + 6)}
-				Size={new UDim2(0, 76, 0, 76)}
-				Image={AVATAR_IMAGE()}
-				ZIndex={2}
-			>
-				<uicorner CornerRadius={RADIUS.medium} />
-				<uistroke Color={rgb(186, 120, 255)} Thickness={2} />
-			</imagelabel>
-			<Words
-				text={Players.LocalPlayer.DisplayName}
-				size={17}
-				position={new UDim2(0, 96, 0, CARD_HEADER + 4)}
-				frame={new UDim2(1, -106, 0, 24)}
-			/>
-			<StatBar
-				icon="❤️"
-				y={CARD_HEADER + 36}
-				share={health.now / health.max}
-				ramp={HEALTH_RAMP}
-				text={`${health.now} / ${math.ceil(health.max)}`}
-			/>
-			<StatBar
-				icon="🎒"
-				y={CARD_HEADER + 62}
-				share={capacity > 0 ? used / capacity : 0}
-				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
-				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
-			/>
-		</MiniWindow>
 	);
 }
 
