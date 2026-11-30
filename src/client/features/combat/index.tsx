@@ -5,7 +5,7 @@ import { Workspace } from "@rbxts/services";
 import { ARENA_ENTER_REMOTE, checkForge, modifierAt, nextWeapon } from "shared/features/combat";
 import { nameKeys } from "shared/features/i18n";
 import { registerGoalSource } from "client/features/goals";
-import { setHudAction } from "client/features/hud";
+import { registerHudButton } from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
@@ -66,13 +66,18 @@ export function startCombatController(): void {
 						: undefined;
 		return [{ label: nameKeys.weapon(weapon.id), price: recipe.money, priority: 40, missing }];
 	});
-	setHudAction("play", () =>
-		openPanel({
-			key: "arena",
-			title: t("arena.title"),
-			icon: "⚔️",
-			render: () => <ArenaPanel />,
-		}),
+	registerHudButton(
+		"⚔️",
+		() => t("menu.arena"),
+		() =>
+			openPanel({
+				key: "arena",
+				title: t("arena.title"),
+				icon: "⚔️",
+				render: () => <ArenaPanel />,
+			}),
+		2,
+		"primary",
 	);
 }
 

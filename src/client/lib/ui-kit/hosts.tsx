@@ -17,6 +17,13 @@ export function PanelHost() {
 	if (spec === undefined) {
 		return undefined;
 	}
+	if (spec.ownWindow === true) {
+		return (
+			<frame key={spec.key} BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
+				{spec.render()}
+			</frame>
+		);
+	}
 	// The key remounts the panel (and replays its pop-in) when a different panel opens.
 	return (
 		<Panel

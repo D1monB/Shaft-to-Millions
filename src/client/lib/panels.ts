@@ -14,6 +14,8 @@ export interface PanelSpec {
 	readonly render: () => React.Element;
 	/** Pinned under the content, never scrolled away: the main action (buy, open). */
 	readonly footer?: () => React.Element;
+	/** The content draws its whole window (the shops); the common panel frame is not used. */
+	readonly ownWindow?: boolean;
 }
 
 const panelStore = new Store<PanelSpec | undefined>(undefined);

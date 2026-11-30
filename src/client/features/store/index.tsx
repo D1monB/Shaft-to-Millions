@@ -10,7 +10,12 @@ import { openPanel } from "client/lib/panels";
 import { StorePanel, StoreTab } from "./store-panel";
 
 function openStore(tab: StoreTab): void {
-	openPanel({ key: `store_${tab}`, title: t("store.title"), icon: "💎", render: () => <StorePanel tab={tab} /> });
+	openPanel({
+		key: `store_${tab}`,
+		title: t("store.title"),
+		ownWindow: true,
+		render: () => <StorePanel tab={tab} />,
+	});
 }
 
 export function startStoreController(): void {

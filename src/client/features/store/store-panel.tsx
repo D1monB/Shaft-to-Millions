@@ -16,10 +16,11 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { ART } from "shared/config/icons";
-import { Rarity } from "shared/config/items";
-import { ITEM_CARD_HEIGHT, ITEM_CARD_WIDTH, RarityCard } from "client/lib/item-card";
-import { RARITY_LIGHT, RARITY_RAMPS } from "client/lib/item-display";
-import { Button, CardStrip, Label, SideLayout, SideTabs, Stack, StripSlot, TEXT_SIZES } from "client/lib/ui-kit";
+import { closePanel } from "client/lib/panels";
+import { Label, ShopButtonSpec, ShopCard, ShopCardTone, ShopStrip, ShopWindow } from "client/lib/ui-kit";
+
+/** The price turns red when the player cannot pay it. */
+const UNAFFORDABLE = Color3.fromRGB(255, 122, 122);
 
 function buyRobux(product: StoreProduct): void {
 	const productId = product.productId;
@@ -34,67 +35,55 @@ function robuxText(product: StoreProduct): string {
 
 export type StoreTab = "boosters" | "crystals" | "money";
 
-const TAB_ICONS: { readonly [K in StoreTab]: string } = {
-	boosters: ART.potionPurple,
-	crystals: ART.gem,
-	money: ART.cash,
+const TABS: ReadonlyArray<{ readonly key: StoreTab; readonly icon: string }> = [
+	{ key: "boosters", icon: ART.potionPurple },
+	{ key: "crystals", icon: ART.gem },
+	{ key: "money", icon: ART.cash },
+];
+const BOOSTER_LOOK: { readonly [K in BoosterId]: { icon: string; tone: ShopCardTone } } = {
+	money: { icon: ART.potionYellow, tone: "gold" },
+	ore: { icon: ART.potionBlue, tone: "blue" },
+	line: { icon: ART.potionGreen, tone: "green" },
 };
-const BOOSTER_ART: { readonly [K in BoosterId]: { icon: string; rarity: Rarity } } = {
-	money: { icon: ART.potionYellow, rarity: "legendary" },
-	ore: { icon: ART.potionBlue, rarity: "rare" },
-	line: { icon: ART.potionGreen, rarity: "uncommon" },
-};
-const PACK_RARITY: ReadonlyArray<Rarity> = ["uncommon", "rare", "epic", "legendary"];
-const ONE_ROW = 56;
-const TWO_ROWS = 104;
+const PACK_TONES: ReadonlyArray<ShopCardTone> = ["green", "blue", "purple", "gold"];
 
 function isStoreTab(value: string): value is StoreTab {
 	return value === "boosters" || value === "crystals" || value === "money";
 }
 
-function BoosterCard(props: { id: BoosterId; view: PlayerView; products: StoreProduct[]; order: number }) {
+/** A booster is sold for crystals, and also for Robux when its product id is set. */
+function BoosterCard(props: { id: BoosterId; view: PlayerView; robux?: StoreProduct; rows: number; order: number }) {
 	const def = BOOSTERS[props.id];
-	const art = BOOSTER_ART[props.id];
+	const look = BOOSTER_LOOK[props.id];
+	const robux = props.robux;
 	const left = boostSecondsLeft(props.view.boosts, props.id, os.time());
-	const robux = props.products.find(
-		(product) =>
-			product.grant.kind === "boost" &&
-			product.grant.boosters.size() === 1 &&
-			product.grant.boosters[0] === props.id,
-	);
 	const minutes = math.floor((CRYSTAL_PORTION_SECONDS + baseEffects(props.view.base).boostSeconds) / 60);
+	const affordable = props.view.crystals >= def.crystalPrice;
+	const buttons: ShopButtonSpec[] = [
+		{
+			text: t("common.buy"),
+			variant: "gold",
+			disabled: !affordable,
+			onClick: () => sendToServer(BUY_BOOST_REMOTE, props.id),
+		},
+	];
+	if (robux !== undefined) {
+		buttons.push({ text: robuxText(robux), variant: "success", onClick: () => buyRobux(robux) });
+	}
 	return (
-		<RarityCard
-			ramp={RARITY_RAMPS[art.rarity]}
-			light={RARITY_LIGHT[art.rarity]}
-			icon={art.icon}
+		<ShopCard
+			tone={look.tone}
+			icon={look.icon}
 			name={t(`booster.${props.id}` as StringKey)}
-			pill={left > 0 ? formatDuration(left) : t("store.off")}
-			effect={t(`booster.${props.id}.hint` as StringKey)}
-			highlighted={left > 0}
-			rays={left > 0}
-			footerHeight={robux !== undefined ? TWO_ROWS : ONE_ROW}
-			footer={
-				<Stack gap={4}>
-					<Button
-						text={t("store.forCrystals", { minutes, price: def.crystalPrice })}
-						variant="crystal"
-						disabled={props.view.crystals < def.crystalPrice}
-						textSize={TEXT_SIZES.small}
-						onClick={() => sendToServer(BUY_BOOST_REMOTE, props.id)}
-						order={1}
-					/>
-					{robux !== undefined && (
-						<Button
-							text={robuxText(robux)}
-							variant="success"
-							textSize={TEXT_SIZES.small}
-							onClick={() => buyRobux(robux)}
-							order={2}
-						/>
-					)}
-				</Stack>
+			effect={
+				left > 0
+					? t("store.timeLeft", { time: formatDuration(left) })
+					: `${t(`booster.${props.id}.hint` as StringKey)} · ${t("store.minutes", { minutes })}`
 			}
+			price={{ icon: "💎", text: `${def.crystalPrice}`, color: affordable ? undefined : UNAFFORDABLE }}
+			buttons={buttons}
+			rows={props.rows}
+			active={left > 0}
 			order={props.order}
 		/>
 	);
@@ -122,99 +111,111 @@ function packIcon(product: StoreProduct, index: number): string {
 	return ART.potionPurple;
 }
 
-function PackCard(props: { product: StoreProduct; view: PlayerView; index: number; count: number }) {
-	const rarity =
-		PACK_RARITY[math.clamp(math.floor((props.index * PACK_RARITY.size()) / math.max(props.count, 1)), 0, 3)];
+/** A pack for Robux. Pressing the button only opens Roblox's own purchase prompt. */
+function PackCard(props: {
+	product: StoreProduct;
+	view: PlayerView;
+	tone: ShopCardTone;
+	icon: string;
+	rows: number;
+	order: number;
+}) {
 	return (
-		<RarityCard
-			ramp={RARITY_RAMPS[rarity]}
-			light={RARITY_LIGHT[rarity]}
-			icon={packIcon(props.product, props.index)}
+		<ShopCard
+			tone={props.tone}
+			icon={props.icon}
 			name={packName(props.product, props.view)}
-			pill={robuxText(props.product)}
-			effect={props.product.grant.kind === "boost" ? t("store.boosters") : ""}
-			rays={props.index === props.count - 1}
-			footerHeight={ONE_ROW}
-			footer={
-				<Button
-					text={robuxText(props.product)}
-					variant="success"
-					textSize={TEXT_SIZES.small + 2}
-					onClick={() => buyRobux(props.product)}
-				/>
-			}
-			order={props.index}
+			price={{ text: robuxText(props.product) }}
+			buttons={[{ text: t("common.buy"), variant: "gold", onClick: () => buyRobux(props.product) }]}
+			rows={props.rows}
+			order={props.order}
 		/>
 	);
 }
 
-/** Cards side by side in a left-right strip, all of one height. */
-function Strip(props: { cards: React.Element[]; height: number }) {
-	return (
-		<CardStrip cardWidth={ITEM_CARD_WIDTH} cardHeight={props.height} order={2}>
-			{props.cards.map((card, index) => (
-				<StripSlot key={`card_${index}`} width={ITEM_CARD_WIDTH} height={props.height} order={index}>
-					{card}
-				</StripSlot>
-			))}
-		</CardStrip>
-	);
-}
-
-function StoreContent(props: { view: PlayerView; tab: StoreTab }) {
+function storeCards(view: PlayerView, tab: StoreTab): React.Element[] {
 	const randomAllowed = Players.LocalPlayer.GetAttribute(ROBUX_CHESTS_ALLOWED_ATTRIBUTE) === true;
 	const products = visibleProducts(randomAllowed);
-	if (props.tab === "boosters") {
-		const hasRobux = products.some((product) => product.grant.kind === "boost");
-		const bundles = products.filter(
-			(product) => product.grant.kind === "boost" && product.grant.boosters.size() > 1,
-		);
+	if (tab === "boosters") {
+		const single = (id: BoosterId) =>
+			products.find(
+				(product) =>
+					product.grant.kind === "boost" &&
+					product.grant.boosters.size() === 1 &&
+					product.grant.boosters[0] === id,
+			);
+		const rows = BOOSTER_IDS.some((id) => single(id) !== undefined) ? 2 : 1;
 		const cards: React.Element[] = BOOSTER_IDS.map((id, index) => (
-			<BoosterCard id={id} view={props.view} products={products} order={index} />
+			<BoosterCard key={id} id={id} view={view} robux={single(id)} rows={rows} order={index} />
 		));
-		bundles.forEach((product, index) =>
-			cards.push(<PackCard product={product} view={props.view} index={index} count={bundles.size()} />),
-		);
-		return <Strip cards={cards} height={ITEM_CARD_HEIGHT + (hasRobux ? TWO_ROWS : ONE_ROW)} />;
+		products
+			.filter((product) => product.grant.kind === "boost" && product.grant.boosters.size() > 1)
+			.forEach((product, index) =>
+				cards.push(
+					<PackCard
+						key={product.id}
+						product={product}
+						view={view}
+						tone="purple"
+						icon={ART.potionPurple}
+						rows={rows}
+						order={BOOSTER_IDS.size() + index}
+					/>,
+				),
+			);
+		return cards;
 	}
-	const kind = props.tab === "crystals" ? "crystals" : "money";
-	const packs = products.filter((product) => product.grant.kind === kind);
-	if (packs.size() === 0) {
-		return <Label text={t("store.robuxSoon")} tone="muted" align="center" order={2} />;
-	}
-	return (
-		<Strip
-			cards={packs.map((product, index) => (
-				<PackCard product={product} view={props.view} index={index} count={packs.size()} />
-			))}
-			height={ITEM_CARD_HEIGHT + ONE_ROW}
-		/>
-	);
+	return products
+		.filter((product) => product.grant.kind === tab)
+		.map((product, index) => (
+			<PackCard
+				key={product.id}
+				product={product}
+				view={view}
+				tone={PACK_TONES[math.min(index, PACK_TONES.size() - 1)]}
+				icon={packIcon(product, index)}
+				rows={1}
+				order={index}
+			/>
+		));
 }
 
+/** The store window: the shop button of the main screen and the "+" buttons next to the currencies. */
 export function StorePanel(props: { tab?: StoreTab }) {
 	const view = useView();
 	const [tab, setTab] = useState<StoreTab>(props.tab ?? "boosters");
-	if (view === undefined) {
-		return <Label text={t("common.loading")} tone="muted" />;
-	}
-	const tabs: StoreTab[] = ["boosters", "crystals", "money"];
+	const cards = view !== undefined ? storeCards(view, tab) : [];
 	return (
-		<SideLayout
-			height={ITEM_CARD_HEIGHT + TWO_ROWS + 30}
-			tabs={
-				<SideTabs
-					items={tabs.map((key) => ({ key, label: t(`store.${key}` as StringKey), icon: TAB_ICONS[key] }))}
-					selected={tab}
-					onSelect={(key) => {
-						if (isStoreTab(key)) {
-							setTab(key);
-						}
-					}}
-				/>
-			}
+		<ShopWindow
+			title={t("store.title")}
+			tabs={TABS.map((entry) => ({
+				key: entry.key,
+				label: t(`store.${entry.key}` as StringKey),
+				icon: entry.icon,
+			}))}
+			selected={tab}
+			onSelect={(key) => {
+				if (isStoreTab(key)) {
+					setTab(key);
+				}
+			}}
+			onClose={closePanel}
 		>
-			<StoreContent view={view} tab={tab} />
-		</SideLayout>
+			<ShopStrip>{cards}</ShopStrip>
+			{cards.size() === 0 && (
+				<frame
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 16, 0.4, 0)}
+					Size={new UDim2(1, -32, 0, 60)}
+					ZIndex={4}
+				>
+					<Label
+						text={view === undefined ? t("common.loading") : t("store.robuxSoon")}
+						tone="muted"
+						align="center"
+					/>
+				</frame>
+			)}
+		</ShopWindow>
 	);
 }

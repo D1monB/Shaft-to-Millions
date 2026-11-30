@@ -185,7 +185,7 @@ export const RU: Strings = {
 	"quests.title": "Квесты",
 	"quests.daily": "Ежедневные квесты (каждый день новые)",
 	"quests.chain": "Сюжет",
-	"menu.play": "Играть",
+	"store.minutes": "{minutes} мин",
 	"menu.settings": "Настройки",
 	"menu.collection": "Коллекция",
 	"hud.level": "Ур. {level}",

@@ -12,6 +12,8 @@ export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./la
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
 export { SlabFace } from "./slab";
+export { ShopCard, ShopStrip, ShopWindow } from "./shop-window";
+export type { ShopButtonSpec, ShopCardProps, ShopCardTone, ShopTab } from "./shop-window";
 export {
 	ArtTile,
 	ItemSlot,

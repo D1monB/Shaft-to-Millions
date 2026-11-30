@@ -1,5 +1,5 @@
 // The pieces of the main screen, after the developer's mockup (docs/concept/hud-main-menu.png): the level badge top
-// left, five big menu buttons, the currency pills and square buttons top right, the profile card bottom left and the
+// left, the big menu buttons, the currency pills and square buttons top right, the profile card bottom left and the
 // factory card bottom right. Sizes are the mockup's own pixels: it is drawn at the height our UI is designed for.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
@@ -178,9 +178,9 @@ export function LevelBadge(props: { view: PlayerView; onClick?: () => void }) {
 	);
 }
 
-// ---------------------------------------------------------------- left: the five big buttons
+// ---------------------------------------------------------------- left: the big buttons
 
-export type PillTone = "play" | "settings" | "shop" | "quests" | "collection";
+export type PillTone = "settings" | "shop" | "quests" | "collection";
 
 interface PillLook {
 	readonly ramp: Ramp;
@@ -189,7 +189,6 @@ interface PillLook {
 }
 
 const PILL_LOOKS: { readonly [K in PillTone]: PillLook } = {
-	play: { ramp: { top: rgb(96, 232, 60), mid: rgb(44, 190, 34), bottom: rgb(20, 132, 24) }, rim: rgb(170, 255, 130) },
 	settings: {
 		ramp: { top: rgb(52, 92, 180), mid: rgb(36, 64, 138), bottom: rgb(26, 44, 100) },
 		rim: rgb(100, 150, 240),

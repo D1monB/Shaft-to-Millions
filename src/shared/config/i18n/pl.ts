@@ -186,7 +186,7 @@ export const PL: Strings = {
 	"quests.title": "Zadania",
 	"quests.daily": "Zadania dzienne (codziennie nowe)",
 	"quests.chain": "Fabuła",
-	"menu.play": "Graj",
+	"store.minutes": "{minutes} min",
 	"menu.settings": "Ustawienia",
 	"menu.collection": "Kolekcja",
 	"hud.level": "Poz. {level}",

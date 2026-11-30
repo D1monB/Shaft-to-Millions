@@ -1,6 +1,5 @@
 // The always-visible main screen, laid out after the developer's mockup:
-//   top left: avatar, level and progress to the next rebirth, then five big buttons;
-//   top centre: the logo (computer only);
+//   top left: avatar, level and progress to the next rebirth, then four big buttons;
 //   top right: money and crystals, then friends, gift and the menu; under them the goal, stat tiles and messages;
 //   bottom corners: the profile card and the factory card (computer only; a phone needs that room for thumbs).
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
@@ -14,7 +13,6 @@ import { closePanel, openPanel } from "client/lib/panels";
 import { Store, useStore } from "client/lib/store";
 import { Button, ButtonVariant, MIN_TOUCH, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
 import { HudAction, hasHudBadge, hudAction, runHudAction } from "./actions";
-import { Logo } from "./logo";
 import {
 	BigPill,
 	CardOpener,
@@ -165,7 +163,7 @@ function openSettings(): void {
 	openPanel({ key: "settings", title: t("menu.settings"), icon: "🛠", render: () => <EntryList settings={true} /> });
 }
 
-// ---------------------------------------------------------------- left: the five big buttons
+// ---------------------------------------------------------------- left: the four big buttons
 
 interface MainButton {
 	readonly tone: PillTone;
@@ -175,7 +173,6 @@ interface MainButton {
 }
 
 const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
-	{ tone: "play", icon: "▶", label: () => t("menu.play"), run: () => runHudAction("play") },
 	{ tone: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
 	{ tone: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
 	{ tone: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
@@ -215,9 +212,8 @@ function MainMenu(props: { touch: boolean }) {
 					icon={button.icon}
 					label={button.label()}
 					width={width}
-					// "Play" is the biggest, as in the mockup.
-					height={index === 0 && !props.touch ? height + 8 : height}
-					textSize={props.touch ? 17 : index === 0 ? 34 : 29}
+					height={height}
+					textSize={props.touch ? 17 : 29}
 					onClick={button.run}
 					order={index}
 				/>
@@ -351,7 +347,6 @@ export function Hud() {
 	}
 	return (
 		<>
-			{!touch && <Logo />}
 			<LevelBadge view={view} onClick={hudAction("level")} />
 			<MainMenu touch={touch} />
 			<TopBar view={view} touch={touch} />

@@ -185,7 +185,7 @@ export const UK: Strings = {
 	"quests.title": "Квести",
 	"quests.daily": "Щоденні квести (щодня нові)",
 	"quests.chain": "Сюжет",
-	"menu.play": "Грати",
+	"store.minutes": "{minutes} хв",
 	"menu.settings": "Налаштування",
 	"menu.collection": "Колекція",
 	"hud.level": "Рів. {level}",

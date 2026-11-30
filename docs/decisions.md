@@ -776,3 +776,9 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Real data only:** "level" is rebirths + 1 and the bar is money toward the next rebirth; the card's second bar is the bag (no shield exists). The mockup's "Chat" card is a factory card: Roblox has its own chat. It travels home, because the server accepts upgrades only next to the belt.
 - **Changed rule:** money now has a + (it opens the store's money tab); decision 018 had none.
 - **Phone:** no logo and no bottom cards, buttons in two columns above the thumbstick.
+
+## 082. Shop window after the shop mockup; no logo or Play button in gameplay (2026-11-30)
+
+- **Decision:** both shops (crystal store and gear stands) use one window after `docs/concept/shop.png`: navy glass, purple-to-blue border, category tabs, tall cards with a price and button. Only real categories and actions; the mockup's Featured, Weapons, Armor, Gadgets and Cosmetics are not shown.
+- **HUD:** the top centre logo and the big Play button of decision 081 are removed. There is no title screen state, so the logo is deleted. The arena moved to the top right menu.
+- **Why:** the developer's feedback on the new HUD.

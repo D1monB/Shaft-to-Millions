@@ -186,7 +186,7 @@ export const EN = {
 	"quests.title": "Quests",
 	"quests.daily": "Daily quests (new ones every day)",
 	"quests.chain": "Story",
-	"menu.play": "Play",
+	"store.minutes": "{minutes} min",
 	"menu.settings": "Settings",
 	"menu.collection": "Collection",
 	"hud.level": "Lv. {level}",
