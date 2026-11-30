@@ -68,7 +68,7 @@ export const WORLD_EVENTS: ReadonlyArray<WorldEventDef> = [
 		"Plants give double harvest",
 		"Рослини дають подвійний урожай",
 		1.5,
-		1.5,
+		2,
 	),
 	worldEvent(
 		"civilization",

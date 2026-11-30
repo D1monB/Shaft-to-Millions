@@ -7,5 +7,6 @@ export {
 	findExpedition,
 	isExpeditionDone,
 	newExpeditionState,
+	syncSolvedSteps,
 } from "./expeditions";
 export type { ExpeditionState } from "./expeditions";

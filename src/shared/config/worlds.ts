@@ -13,7 +13,10 @@ export interface ZoneDef {
 	/** `<worldId>_<1..3>`: the same string the map author puts in the ZoneId attribute. */
 	readonly id: string;
 	readonly name: Named;
-	/** Pickaxe power needed to open the zone. Never a raid result: a weak fighter can always mine on. */
+	/**
+	 * Pickaxe power needed to open the zone (for a world's first zone: to open the world). Never above the strongest
+	 * pickaxe, and never a raid result: a weak fighter can always mine on.
+	 */
 	readonly miningPower: number;
 	/** One-time price. The first zone of a world is free once the world is open. */
 	readonly price: number;
@@ -91,7 +94,7 @@ export const WORLDS: ReadonlyArray<WorldDef> = [
 			[60, 224, 208],
 		],
 		zones: [
-			zone("caverns_1", n("Glimmer Pools", "Мерехтливі озера"), 3, 0, ["blue_crystal", "purple_crystal"]),
+			zone("caverns_1", n("Glimmer Pools", "Мерехтливі озера"), 2, 0, ["blue_crystal", "purple_crystal"]),
 			zone("caverns_2", n("Echo Hall", "Зала відлуння"), 4, 60_000, ["energy_shard", "amethyst"]),
 			zone("caverns_3", n("Prism Heart", "Серце призми"), 5, 250_000, ["crystal_core"]),
 		],
@@ -207,8 +210,8 @@ export const WORLDS: ReadonlyArray<WorldDef> = [
 		],
 		zones: [
 			zone("core_1", n("Outer Ring", "Зовнішнє кільце"), 25, 0, ["core_fragment"]),
-			zone("core_2", n("Reactor Bridges", "Мости реактора"), 28, 90_000_000_000, ["pure_energy"]),
-			zone("core_3", n("Heart Chamber", "Палата серця"), 32, 200_000_000_000, [
+			zone("core_2", n("Reactor Bridges", "Мости реактора"), 25, 90_000_000_000, ["pure_energy"]),
+			zone("core_3", n("Heart Chamber", "Палата серця"), 25, 200_000_000_000, [
 				"ancient_essence",
 				"reality_crystal",
 			]),

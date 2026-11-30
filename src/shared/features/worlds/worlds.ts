@@ -57,6 +57,9 @@ export function checkWorld(snapshot: WorldSnapshot, id: string): GateCheck {
 	if (!(snapshot.totalEarned >= world.earnedGate)) {
 		return "earned";
 	}
+	if (!(snapshot.miningPower >= world.zones[0].miningPower)) {
+		return "power";
+	}
 	return snapshot.money >= world.price ? "ok" : "money";
 }
 
@@ -99,7 +102,11 @@ export function nextWorldGoal(snapshot: WorldSnapshot): WorldGoal | undefined {
 		if (!isWorldOpen(snapshot, world.id)) {
 			const check = checkWorld(snapshot, world.id);
 			const progress =
-				check === "earned" ? share(snapshot.totalEarned, world.earnedGate) : share(snapshot.money, world.price);
+				check === "earned"
+					? share(snapshot.totalEarned, world.earnedGate)
+					: check === "power"
+						? share(snapshot.miningPower, world.zones[0].miningPower)
+						: share(snapshot.money, world.price);
 			return { kind: "world", id: world.id, price: world.price, check, progress };
 		}
 		for (const zone of world.zones) {

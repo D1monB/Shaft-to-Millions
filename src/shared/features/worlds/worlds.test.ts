@@ -1,4 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
+import { PICKAXES } from "shared/config/pickaxes";
 import { WORLDS } from "shared/config/worlds";
 import { WorldSnapshot, checkWorld, checkZone, nextWorldGoal, worldOfMaterial, zonesForOldLayer } from "./worlds";
 
@@ -31,11 +32,23 @@ class WorldTests {
 	}
 
 	@Test
+	public noZoneAsksForAPickaxeTheGameDoesNotHave() {
+		let strongest = 0;
+		PICKAXES.forEach((pickaxe) => (strongest = math.max(strongest, pickaxe.power)));
+		for (const world of WORLDS) {
+			for (const zone of world.zones) {
+				Assert.true(zone.miningPower <= strongest);
+			}
+		}
+	}
+
+	@Test
 	public aWorldNeedsThePreviousOneEarningsAndMoney() {
 		Assert.equal("open", checkWorld(snapshot(), "mines"));
 		Assert.equal("earned", checkWorld(snapshot({ money: 1e12 }), "caverns"));
-		Assert.equal("money", checkWorld(snapshot({ totalEarned: 12_000 }), "caverns"));
-		Assert.equal("ok", checkWorld(snapshot({ totalEarned: 12_000, money: 4_000 }), "caverns"));
+		Assert.equal("power", checkWorld(snapshot({ totalEarned: 12_000, money: 1e12 }), "caverns"));
+		Assert.equal("money", checkWorld(snapshot({ totalEarned: 12_000, miningPower: 2 }), "caverns"));
+		Assert.equal("ok", checkWorld(snapshot({ totalEarned: 12_000, money: 4_000, miningPower: 2 }), "caverns"));
 		Assert.equal("previous", checkWorld(snapshot({ totalEarned: 1e12, money: 1e12 }), "depths"));
 		Assert.equal("unknown", checkWorld(snapshot(), "moon"));
 		Assert.equal("earned", checkWorld(snapshot({ totalEarned: NAN, money: 1e12 }), "caverns"));

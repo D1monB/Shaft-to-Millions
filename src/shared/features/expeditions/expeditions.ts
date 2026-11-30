@@ -43,6 +43,22 @@ export function applyExpeditionEvent(
 	return true;
 }
 
+/**
+ * Skips "solve" steps whose secret the player has already claimed: a secret is solved only once, so without this a
+ * curious player would be stuck forever. Call after loading a save and after every change of the state.
+ */
+export function syncSolvedSteps(def: ExpeditionDef, state: ExpeditionState, claimed: ReadonlyArray<string>): boolean {
+	let changed = false;
+	let step = currentStep(def, state);
+	while (step !== undefined && step.event === "solve" && claimed.includes(step.target)) {
+		state.step += 1;
+		state.count = 0;
+		changed = true;
+		step = currentStep(def, state);
+	}
+	return changed;
+}
+
 /** The chain a player should be on in a world: the first one not finished. */
 export function activeExpedition(world: string, finished: ReadonlyArray<string>): ExpeditionDef | undefined {
 	return EXPEDITIONS.find((expedition) => expedition.world === world && !finished.includes(expedition.id));

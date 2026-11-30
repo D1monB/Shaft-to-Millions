@@ -13,6 +13,10 @@ export interface ArtifactDef {
 	readonly sourceId: string;
 }
 
+/**
+ * luck must only change FREE gameplay chances (rich veins, mutations). It must never touch chests, spins or anything
+ * bought with crystals: paid random items must show their real odds (docs/COMPLIANCE.md).
+ */
 export type MuseumBonusKind = "money" | "luck" | "factory";
 
 export interface MuseumSetDef {
@@ -95,5 +99,5 @@ export const MUSEUM_SETS: ReadonlyArray<MuseumSetDef> = [
 	{ world: "civilization", title: { en: "Lore Keeper", uk: "Хранитель знань" }, bonus: "money", amount: 0.05 },
 	{ world: "magma", title: { en: "Fire Walker", uk: "Ходок по вогню" }, bonus: "factory", amount: 0.07 },
 	{ world: "frozen", title: { en: "Ice Pathfinder", uk: "Слідопит льодів" }, bonus: "luck", amount: 0.07 },
-	{ world: "core", title: { en: "Heart of the World", uk: "Серце світу" }, bonus: "money", amount: 0.1 },
+	{ world: "core", title: { en: "Heart of the World", uk: "Серце світу" }, bonus: "money", amount: 0.07 },
 ];

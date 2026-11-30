@@ -16,7 +16,7 @@ export interface ExpeditionDef {
 	readonly world: string;
 	readonly name: Named;
 	readonly steps: ReadonlyArray<ExpeditionStep>;
-	/** Multiplied by the world's tier when wired; the artifact comes from config/artifacts.ts (source "quest"). */
+	/** Already scaled by the world's tier. The artifact comes from config/artifacts.ts (source "quest"). */
 	readonly essence: number;
 }
 

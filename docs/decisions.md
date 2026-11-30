@@ -751,3 +751,9 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** six free gifts for minutes played per UTC day (money, essence, crystals), claimed in order in the
   quests panel. Minutes are saved, so rejoining gives nothing extra.
 - **Why:** a reason to stay longer; free and deterministic, so it is allowed for every player.
+
+## 078. Content pack: worlds and secrets, not wired (2026-11-30)
+
+- **Decision:** worlds and zones, museum artifacts, secret-room puzzles, expeditions, co-op raid rules and world events as new data and pure logic with tests. No existing file changes; nothing calls them yet. Artifacts have fixed sources, museum bonuses are capped and add no combat damage, raid rewards are fixed.
+- **Why:** more content was asked for without touching the untested build.
+- **Note:** all numbers are first estimates.

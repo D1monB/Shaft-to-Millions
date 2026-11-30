@@ -7,6 +7,7 @@ import {
 	findExpedition,
 	isExpeditionDone,
 	newExpeditionState,
+	syncSolvedSteps,
 } from "./expeditions";
 
 /** The value a test knows is there; fails the test loudly if it is not. */
@@ -43,6 +44,18 @@ class ExpeditionTests {
 		applyExpeditionEvent(chain, state, "reach", "mines_2");
 		Assert.true(isExpeditionDone(chain, state));
 		Assert.false(applyExpeditionEvent(chain, state, "reach", "mines_2"));
+	}
+
+	@Test
+	public aSecretSolvedEarlyNeverBlocksTheChain() {
+		const chain = must(findExpedition("mines_q2"));
+		const state = newExpeditionState();
+		Assert.false(syncSolvedSteps(chain, state, ["mines_cart_vault"]));
+		applyExpeditionEvent(chain, state, "defeat", "lantern_wisp", 8);
+		Assert.false(syncSolvedSteps(chain, state, []));
+		Assert.true(syncSolvedSteps(chain, state, ["mines_cart_vault"]));
+		Assert.equal(2, state.step);
+		Assert.false(syncSolvedSteps(chain, state, ["mines_cart_vault"]));
 	}
 
 	@Test
