@@ -1,6 +1,7 @@
 // The player profile, laid out in the pixels of its mockup (docs/concept/profile.png, a 782x586 window). Read-only:
 // every number comes from the player's own view. The mockup's "Defense" and "Top 1%" do not exist in the game: the
 // sell bonus takes the first one's row, and the purple button opens the titles.
+import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
@@ -131,16 +132,18 @@ function Identity(props: { view: PlayerView }) {
 	const share = price !== undefined && price > 0 ? math.clamp(view.money / price, 0, 1) : 1;
 	const progress =
 		price !== undefined ? `${formatMoney(math.min(view.money, price))} / ${formatMoney(price)}` : t("line.maxed");
+	// "No title" is saved as an empty string, so only a known title gets the medal line.
+	const title = ACHIEVEMENTS.find((def) => def.id === view.title);
 	// U+E000 is the verified badge in Roblox's fonts; shown only to players Roblox has really verified.
 	const name = player.HasVerifiedBadge ? `${player.DisplayName} ${utf8.char(0xe000)}` : player.DisplayName;
 	return (
 		<>
 			<Words text={name} x={250} y={102} width={490} height={44} size={36} />
-			{view.title !== undefined && (
+			{title !== undefined && (
 				<>
 					<Picture icon="🏅" x={248} y={152} size={32} />
 					<Words
-						text={t(`title.${view.title}` as StringKey)}
+						text={t(`title.${title.id}` as StringKey)}
 						x={286}
 						y={154}
 						width={450}
@@ -260,6 +263,112 @@ function Stats(props: { view: PlayerView }) {
 	);
 }
 
+const BUTTON_CORNER = new UDim(0, 14);
+
+/** The purple button of the mockup: a dark lip under it, a gold-to-violet border and light along the top. */
+function TitlesButton(props: { onClick: () => void }) {
+	const [scale, scaleMotion] = useMotion(1);
+	const border = new ColorSequence([
+		new ColorSequenceKeypoint(0, rgb(255, 226, 130)),
+		new ColorSequenceKeypoint(0.35, rgb(206, 140, 255)),
+		new ColorSequenceKeypoint(0.7, rgb(170, 100, 255)),
+		new ColorSequenceKeypoint(1, rgb(255, 196, 84)),
+	]);
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Position={new UDim2(0, 460, 0, 503)}
+			Size={new UDim2(0, 268, 0, 62)}
+			ZIndex={4}
+		>
+			<uiscale Scale={scale} />
+			{/* A soft violet halo around the button. */}
+			<frame
+				AnchorPoint={new Vector2(0.5, 0.5)}
+				Position={UDim2.fromScale(0.5, 0.5)}
+				Size={new UDim2(1, 10, 1, 10)}
+				BackgroundColor3={rgb(176, 96, 255)}
+				BackgroundTransparency={0.76}
+				BorderSizePixel={0}
+				ZIndex={3}
+			>
+				<uicorner CornerRadius={new UDim(0, 18)} />
+			</frame>
+			<frame
+				BackgroundColor3={rgb(46, 14, 104)}
+				BorderSizePixel={0}
+				Position={new UDim2(0, 0, 0, 4)}
+				Size={UDim2.fromScale(1, 1)}
+				ZIndex={3}
+			>
+				<uicorner CornerRadius={BUTTON_CORNER} />
+			</frame>
+			<textbutton
+				AutoButtonColor={false}
+				BackgroundColor3={COLORS.white}
+				BorderSizePixel={0}
+				Size={UDim2.fromScale(1, 1)}
+				Text=""
+				ZIndex={4}
+				Event={{
+					Activated: props.onClick,
+					MouseEnter: () => scaleMotion.spring(1.03, { tension: 400, friction: 18 }),
+					MouseLeave: () => scaleMotion.spring(1, { tension: 400, friction: 18 }),
+					MouseButton1Down: () => scaleMotion.spring(0.97, { tension: 500, friction: 26 }),
+					MouseButton1Up: () => scaleMotion.spring(1.03, { tension: 400, friction: 18 }),
+				}}
+			>
+				<uicorner CornerRadius={BUTTON_CORNER} />
+				<uigradient
+					Rotation={90}
+					Color={
+						new ColorSequence([
+							new ColorSequenceKeypoint(0, rgb(158, 82, 255)),
+							new ColorSequenceKeypoint(0.55, rgb(116, 44, 216)),
+							new ColorSequenceKeypoint(1, rgb(82, 24, 170)),
+						])
+					}
+				/>
+				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
+				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={4}>
+					<uicorner CornerRadius={BUTTON_CORNER} />
+					<uistroke Color={COLORS.white} Thickness={3}>
+						<uigradient Rotation={25} Color={border} />
+					</uistroke>
+				</frame>
+				<frame
+					BackgroundColor3={COLORS.white}
+					BorderSizePixel={0}
+					Position={new UDim2(0, 8, 0, 5)}
+					Size={new UDim2(1, -16, 0.4, 0)}
+					ZIndex={4}
+				>
+					<uicorner CornerRadius={new UDim(0, 10)} />
+					<uigradient
+						Rotation={90}
+						Transparency={
+							new NumberSequence([
+								new NumberSequenceKeypoint(0, 0.74),
+								new NumberSequenceKeypoint(1, 0.98),
+							])
+						}
+					/>
+				</frame>
+				<Picture icon="👑" x={34} y={8} size={46} />
+				<Words
+					text={t("menu.titles")}
+					x={90}
+					y={12}
+					width={160}
+					height={38}
+					size={31}
+					align={Enum.TextXAlignment.Center}
+				/>
+			</textbutton>
+		</frame>
+	);
+}
+
 /** Achievements and collection counters, and the button to the titles. */
 function Counters(props: { view: PlayerView; onTitles: () => void }) {
 	const view = props.view;
@@ -316,29 +425,7 @@ function Counters(props: { view: PlayerView; onTitles: () => void }) {
 				size={25}
 				align={Enum.TextXAlignment.Center}
 			/>
-			<textbutton
-				AutoButtonColor={false}
-				BackgroundColor3={COLORS.white}
-				Position={new UDim2(0, 460, 0, 503)}
-				Size={new UDim2(0, 268, 0, 62)}
-				Text=""
-				ZIndex={4}
-				Event={{ Activated: props.onTitles }}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(132, 60, 236), rgb(86, 28, 176))} />
-				<uistroke Color={rgb(180, 120, 255)} Thickness={2.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				<Picture icon="👑" x={34} y={8} size={46} />
-				<Words
-					text={t("menu.titles")}
-					x={90}
-					y={12}
-					width={160}
-					height={38}
-					size={31}
-					align={Enum.TextXAlignment.Center}
-				/>
-			</textbutton>
+			<TitlesButton onClick={props.onTitles} />
 		</>
 	);
 }
