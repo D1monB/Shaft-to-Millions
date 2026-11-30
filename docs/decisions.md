@@ -688,6 +688,15 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Why:** the developer chose all seven proposals to keep players longer.
 - **Note:** creatures are a first version of stage 4 (taming without combat); numbers are guesses until play-tested.
 
+## 071. Lag fixes, whole-game guide, health bar (2026-11-26)
+
+- **Decision:**
+  - Lag: ore labels are rewritten only when the pickaxe changes; the profile view is sent at most once per 0.2 s; ore reshuffling is spread over several frames.
+  - The newcomer guide became a whole-game guide: one most useful next step and a world arrow (plot, mine, sell or silo, gear, machine, deeper layer, reward, save up). It can be switched off and on ("More → Guide", remote `SetGuide`).
+  - The health bar sits above the pickaxe tray: green to red, a slow "ghost" after a hit, a flash and a pulse when low.
+- **Why:** the developer reported lags and asked for guidance through the whole game and a clearer health UI.
+- **Note:** the lag causes come from reading the code; nothing was profiled, and nothing here is verified in Studio.
+
 ## 072. Fixes after the first security review of admin, promo, progress and store (2026-11-30)
 
 - **Decision:**

@@ -8,6 +8,7 @@ import { GoalBanner } from "client/features/goals";
 import { Hud } from "client/features/hud";
 import { PickaxeHotbar } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
+import { HealthBar } from "client/features/health";
 import { useLanguageChoice } from "client/lib/i18n";
 import { PanelHost, ToastHost } from "client/lib/ui-kit";
 
@@ -47,6 +48,7 @@ function App() {
 				<GoalBanner />
 				<GuideCard />
 				<PickaxeHotbar />
+				<HealthBar />
 				<ToastHost />
 				<PanelHost />
 			</frame>

@@ -5,7 +5,7 @@ import { text } from "shared/features/i18n";
 import { ProfileData, createDefaultProfileData } from "shared/features/profile";
 import {
 	CLAIM_CALENDAR_REMOTE,
-	CLOSE_GUIDE_REMOTE,
+	SET_GUIDE_REMOTE,
 	FRIEND_BONUS_ATTRIBUTE,
 	REBIRTH_REMOTE,
 	REBIRTH_REWARD_CRYSTALS,
@@ -139,6 +139,19 @@ function setTitle(player: Player, args: Array<unknown>): void {
 	publishTitle(player, data);
 }
 
+function setGuide(player: Player, args: Array<unknown>): void {
+	const [on] = args;
+	if (args.size() !== 1 || !typeIs(on, "boolean")) {
+		logAbuse(player, "bad SetGuide arguments");
+		return;
+	}
+	const data = getProfileData(player);
+	if (data !== undefined) {
+		data.guideClosed = !on;
+		markDirty(player);
+	}
+}
+
 // ---- friends ----
 
 function refreshFriendBonus(): void {
@@ -184,14 +197,7 @@ export function startProgressService(): void {
 	onClientRequest(CLAIM_CALENDAR_REMOTE, new RateLimiter(3, 1), noArgs("ClaimCalendar", claimCalendar));
 	onClientRequest(REBIRTH_REMOTE, new RateLimiter(2, 0.2), noArgs("Rebirth", rebirth));
 	onClientRequest(SET_TITLE_REMOTE, new RateLimiter(6, 2), setTitle);
-	onClientRequest(
-		CLOSE_GUIDE_REMOTE,
-		new RateLimiter(2, 0.5),
-		noArgs("CloseGuide", (player, data) => {
-			data.guideClosed = true;
-			markDirty(player);
-		}),
-	);
+	onClientRequest(SET_GUIDE_REMOTE, new RateLimiter(4, 1), setGuide);
 	// Friends pay inside the sell cap; rebirths and a gold week multiply on top of it.
 	setProgressSellProvider((player) => {
 		const data = getProfileData(player);
