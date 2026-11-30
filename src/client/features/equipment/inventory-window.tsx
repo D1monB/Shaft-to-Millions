@@ -294,7 +294,10 @@ function TabButton(props: { label: string; chosen: boolean; x: number; onClick: 
 	);
 }
 
-/** A slot: dark when empty, tinted by rarity when filled, golden when chosen. */
+/**
+ * A slot: dark when empty, softly tinted by rarity when filled, with a thin line. The chosen one gets a gold line with
+ * a faint glow; a worn thing has a short green mark along its bottom edge. Names appear only on hover or selection.
+ */
 function Slot(props: {
 	entry?: Entry;
 	x: number;
@@ -303,116 +306,151 @@ function Slot(props: {
 	big: boolean;
 	chosen: boolean;
 	onClick: () => void;
+	onHover: (inside: boolean) => void;
 }) {
 	const entry = props.entry;
 	const art = props.big ? 92 : 68;
 	const line = props.chosen ? GOLD : (entry?.line ?? SLOT_LINE);
+	const faded = entry?.line !== undefined ? 0.5 : 0.3;
 	return (
-		<textbutton
-			AutoButtonColor={false}
-			Active={entry !== undefined}
-			BackgroundColor3={SLOT_BODY}
-			Position={new UDim2(0, props.x, 0, props.y)}
-			Size={new UDim2(0, props.size.X, 0, props.size.Y)}
-			Text=""
-			ZIndex={3}
-			Event={{ Activated: props.onClick }}
-		>
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			<uistroke
-				Color={line}
-				Thickness={props.chosen ? 4 : entry?.line !== undefined ? 2.5 : 1.8}
-				ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-			/>
-			{entry !== undefined && (
-				<>
-					{entry.ramp !== undefined && (
-						<frame
-							BackgroundColor3={COLORS.white}
-							BorderSizePixel={0}
-							Size={UDim2.fromScale(1, 1)}
-							ZIndex={3}
-						>
-							<uicorner CornerRadius={RADIUS.xlarge} />
-							<uigradient
-								Rotation={90}
-								Color={rampSequence(entry.ramp)}
-								Transparency={
-									new NumberSequence([
-										new NumberSequenceKeypoint(0, 0.82),
-										new NumberSequenceKeypoint(1, 0.45),
-									])
-								}
-							/>
-						</frame>
-					)}
-					<frame
-						AnchorPoint={new Vector2(0.5, 0.5)}
-						Position={new UDim2(0.5, 0, 0.5, props.big ? -8 : -4)}
-						Size={new UDim2(0, art, 0, math.min(art, props.size.Y - 8))}
-						BackgroundTransparency={1}
-						ZIndex={4}
-					>
-						{entry.model !== undefined ? (
-							<ModelIcon template={entry.model} size={UDim2.fromScale(1, 1)} zIndex={4} />
-						) : (
-							<Glyph icon={entry.icon} size={UDim2.fromScale(1, 1)} textSize={art * 0.66} zIndex={4} />
-						)}
-					</frame>
-					{props.big && (
-						<textlabel
-							AnchorPoint={new Vector2(0.5, 1)}
-							BackgroundColor3={rgb(14, 10, 40)}
-							BackgroundTransparency={0.2}
-							Position={new UDim2(0.5, 0, 1, 7)}
-							Size={new UDim2(1, -18, 0, 22)}
-							Font={FONTS.display}
-							Text={entry.name}
-							TextColor3={entry.line ?? COLORS.white}
-							TextScaled={true}
-							ZIndex={6}
-						>
-							<uicorner CornerRadius={RADIUS.round} />
-							<uistroke Color={line} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-							<uipadding
-								PaddingTop={new UDim(0, 3)}
-								PaddingBottom={new UDim(0, 3)}
-								PaddingLeft={new UDim(0, 6)}
-								PaddingRight={new UDim(0, 6)}
-							/>
-							<uitextsizeconstraint MaxTextSize={15} MinTextSize={8} />
-						</textlabel>
-					)}
-					{entry.count > 1 && (
-						<textlabel
-							AnchorPoint={new Vector2(1, 1)}
-							BackgroundTransparency={1}
-							Position={new UDim2(1, -7, 1, props.big ? -20 : -3)}
-							Size={new UDim2(1, -10, 0, 24)}
-							Font={FONTS.display}
-							Text={formatCompact(entry.count)}
-							TextColor3={COLORS.white}
-							TextSize={22}
-							TextXAlignment={Enum.TextXAlignment.Right}
-							ZIndex={6}
-						>
-							<uistroke Color={COLORS.outline} Thickness={2.2} />
-						</textlabel>
-					)}
-					{entry.equipped && (
-						<frame
-							Position={new UDim2(0, 7, 0, 7)}
-							Size={new UDim2(0, 16, 0, 16)}
-							BackgroundColor3={COLORS.success}
-							ZIndex={6}
-						>
-							<uicorner CornerRadius={RADIUS.round} />
-							<uistroke Color={COLORS.white} Thickness={2} />
-						</frame>
-					)}
-				</>
+		<>
+			{props.chosen && (
+				<frame
+					BackgroundColor3={GOLD}
+					BackgroundTransparency={0.82}
+					BorderSizePixel={0}
+					Position={new UDim2(0, props.x - 4, 0, props.y - 4)}
+					Size={new UDim2(0, props.size.X + 8, 0, props.size.Y + 8)}
+					ZIndex={2}
+				>
+					<uicorner CornerRadius={new UDim(0, 18)} />
+				</frame>
 			)}
-		</textbutton>
+			<textbutton
+				AutoButtonColor={false}
+				Active={entry !== undefined}
+				BackgroundColor3={SLOT_BODY}
+				Position={new UDim2(0, props.x, 0, props.y)}
+				Size={new UDim2(0, props.size.X, 0, props.size.Y)}
+				Text=""
+				ZIndex={3}
+				Event={{
+					Activated: props.onClick,
+					MouseEnter: () => props.onHover(true),
+					MouseLeave: () => props.onHover(false),
+				}}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uistroke
+					Color={line}
+					Thickness={props.chosen ? 2.5 : 1.5}
+					Transparency={props.chosen ? 0 : faded}
+					ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
+				/>
+				{entry !== undefined && (
+					<>
+						{entry.ramp !== undefined && (
+							<frame
+								BackgroundColor3={COLORS.white}
+								BorderSizePixel={0}
+								Size={UDim2.fromScale(1, 1)}
+								ZIndex={3}
+							>
+								<uicorner CornerRadius={RADIUS.xlarge} />
+								<uigradient
+									Rotation={90}
+									Color={rampSequence(entry.ramp)}
+									Transparency={
+										new NumberSequence([
+											new NumberSequenceKeypoint(0, 0.93),
+											new NumberSequenceKeypoint(1, 0.62),
+										])
+									}
+								/>
+							</frame>
+						)}
+						<frame
+							AnchorPoint={new Vector2(0.5, 0.5)}
+							Position={new UDim2(0.5, 0, 0.5, -2)}
+							Size={new UDim2(0, art, 0, math.min(art, props.size.Y - 8))}
+							BackgroundTransparency={1}
+							ZIndex={4}
+						>
+							{entry.model !== undefined ? (
+								<ModelIcon template={entry.model} size={UDim2.fromScale(1, 1)} zIndex={4} />
+							) : (
+								<Glyph
+									icon={entry.icon}
+									size={UDim2.fromScale(1, 1)}
+									textSize={art * 0.66}
+									zIndex={4}
+								/>
+							)}
+						</frame>
+						{entry.count > 1 && (
+							<textlabel
+								AnchorPoint={new Vector2(1, 1)}
+								BackgroundTransparency={1}
+								Position={new UDim2(1, -7, 1, -5)}
+								Size={new UDim2(1, -10, 0, 24)}
+								Font={FONTS.display}
+								Text={formatCompact(entry.count)}
+								TextColor3={COLORS.white}
+								TextSize={22}
+								TextXAlignment={Enum.TextXAlignment.Right}
+								ZIndex={6}
+							>
+								<uistroke Color={COLORS.outline} Thickness={2.2} />
+							</textlabel>
+						)}
+						{entry.equipped && (
+							<frame
+								AnchorPoint={new Vector2(0.5, 1)}
+								BackgroundColor3={COLORS.success}
+								BorderSizePixel={0}
+								Position={new UDim2(0.5, 0, 1, -5)}
+								Size={new UDim2(0.34, 0, 0, 4)}
+								ZIndex={6}
+							>
+								<uicorner CornerRadius={RADIUS.round} />
+							</frame>
+						)}
+					</>
+				)}
+			</textbutton>
+		</>
+	);
+}
+
+const TOOLTIP_WIDTH = 184;
+const GRID_WIDTH = 562;
+
+/** The name of the thing under the pointer, along the bottom of its slot (never clipped by the scrolling grid). */
+function Tooltip(props: { text: string; color: Color3; centre: number; bottom: number }) {
+	const half = TOOLTIP_WIDTH / 2;
+	return (
+		<textlabel
+			AnchorPoint={new Vector2(0.5, 1)}
+			BackgroundColor3={rgb(12, 9, 36)}
+			BackgroundTransparency={0.08}
+			Position={new UDim2(0, math.clamp(props.centre, half + 2, GRID_WIDTH - half - 8), 0, props.bottom)}
+			Size={new UDim2(0, TOOLTIP_WIDTH, 0, 26)}
+			Font={FONTS.display}
+			Text={props.text}
+			TextColor3={COLORS.white}
+			TextScaled={true}
+			ZIndex={9}
+		>
+			<uicorner CornerRadius={RADIUS.medium} />
+			<uistroke Color={props.color} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
+			<uipadding
+				PaddingTop={new UDim(0, 5)}
+				PaddingBottom={new UDim(0, 5)}
+				PaddingLeft={new UDim(0, 8)}
+				PaddingRight={new UDim(0, 8)}
+			/>
+			<uitextsizeconstraint MaxTextSize={16} MinTextSize={9} />
+		</textlabel>
 	);
 }
 
@@ -422,8 +460,11 @@ function Grid(props: {
 	large: boolean;
 	height: number;
 	chosen?: string;
+	hovered?: string;
 	onPick: (key: string) => void;
+	onHover: (key: string | undefined) => void;
 }) {
+	let tooltip: React.Element | undefined;
 	const bigCount = props.large ? BIG_COUNT : 0;
 	const smallStart = props.large ? 134 : 6;
 	const rest = math.max(0, props.entries.size() - bigCount);
@@ -431,6 +472,17 @@ function Grid(props: {
 	const slots: React.Element[] = [];
 	const add = (index: number, x: number, y: number, size: Vector2, big: boolean) => {
 		const entry = index < props.entries.size() ? props.entries[index] : undefined;
+		if (entry !== undefined && entry.key === props.hovered) {
+			tooltip = (
+				<Tooltip
+					key="tooltip"
+					text={entry.name}
+					color={entry.line ?? SLOT_LINE}
+					centre={x + size.X / 2}
+					bottom={y + size.Y - 8}
+				/>
+			);
+		}
 		slots.push(
 			<Slot
 				key={`slot_${index}`}
@@ -445,6 +497,7 @@ function Grid(props: {
 						props.onPick(entry.key);
 					}
 				}}
+				onHover={(inside) => props.onHover(inside ? entry?.key : undefined)}
 			/>,
 		);
 	};
@@ -467,6 +520,7 @@ function Grid(props: {
 			ZIndex={3}
 		>
 			{slots}
+			{tooltip}
 		</scrollingframe>
 	);
 }
@@ -626,7 +680,7 @@ function Footer(props: { entry?: Entry; effects: boolean; canEquipBest: boolean;
 				width={205}
 				// Gear and weapons are never taken off: the worn one only says so.
 				text={
-					use !== undefined ? t(use.label) : t(entry?.equipped === true ? "common.equipped" : "common.equip")
+					use !== undefined ? t(use.label) : t(entry?.equipped === true ? "inventory.worn" : "common.equip")
 				}
 				textSize={32}
 				colors={new ColorSequence(rgb(150, 74, 255), rgb(100, 34, 210))}
@@ -655,11 +709,14 @@ export function InventoryWindow() {
 	const view = useView();
 	const [tab, setTab] = useState<Tab>("gear");
 	const [chosen, setChosen] = useState<string | undefined>(undefined);
+	const [hovered, setHovered] = useState<string | undefined>(undefined);
 	const scale = useFromScreen(screenScale);
 	const height = useFromScreen(windowHeight);
 	const entries = view !== undefined ? entriesOf(view, tab) : [];
 	// The chosen square, or the first one, so the line under the grid and the buttons always point at something.
 	const picked = entries.find((entry) => entry.key === chosen) ?? entries[0];
+	// The line under the grid follows the pointer; the buttons always act on the chosen square.
+	const described = entries.find((entry) => entry.key === hovered) ?? picked;
 	const gridHeight = height - GRID_TOP - BELOW_GRID;
 	const emptyKey: StringKey =
 		tab === "materials" ? "inventory.noOre" : tab === "weapons" ? "inventory.noWeapons" : "equip.empty";
@@ -697,6 +754,7 @@ export function InventoryWindow() {
 						if (isTab(entry.key)) {
 							setTab(entry.key);
 							setChosen(undefined);
+							setHovered(undefined);
 						}
 					}}
 				/>
@@ -707,15 +765,17 @@ export function InventoryWindow() {
 				large={tab !== "materials"}
 				height={gridHeight}
 				chosen={picked?.key}
+				hovered={hovered}
 				onPick={setChosen}
+				onHover={setHovered}
 			/>
 			<textlabel
 				BackgroundTransparency={1}
 				Position={new UDim2(0, 24, 0, GRID_TOP + gridHeight + 6)}
 				Size={new UDim2(0, 540, 0, 38)}
 				Font={FONTS.display}
-				Text={picked?.info ?? emptyText}
-				TextColor3={picked?.line ?? rgb(200, 202, 240)}
+				Text={described?.info ?? emptyText}
+				TextColor3={described?.line ?? rgb(200, 202, 240)}
 				TextScaled={true}
 				TextWrapped={true}
 				ZIndex={3}

@@ -193,6 +193,7 @@ export const EN = {
 	"menu.mapCodes": "Codes",
 	"shop.tab.weapons": "Weapons",
 	"inventory.title": "Inventory",
+	"inventory.worn": "Equipped",
 	"inventory.tab.gear": "Gear",
 	"inventory.tab.weapons": "Weapons",
 	"inventory.tab.effects": "Effects",

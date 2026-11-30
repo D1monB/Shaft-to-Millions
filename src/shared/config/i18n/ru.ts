@@ -192,6 +192,7 @@ export const RU: Strings = {
 	"menu.mapCodes": "Коды",
 	"shop.tab.weapons": "Оружие",
 	"inventory.title": "Инвентарь",
+	"inventory.worn": "Надето",
 	"inventory.tab.gear": "Снаряжение",
 	"inventory.tab.weapons": "Оружие",
 	"inventory.tab.effects": "Эффекты",

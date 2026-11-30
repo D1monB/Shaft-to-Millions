@@ -193,6 +193,7 @@ export const PL: Strings = {
 	"menu.mapCodes": "Kody",
 	"shop.tab.weapons": "Broń",
 	"inventory.title": "Ekwipunek",
+	"inventory.worn": "Założone",
 	"inventory.tab.gear": "Sprzęt",
 	"inventory.tab.weapons": "Broń",
 	"inventory.tab.effects": "Efekty",
