@@ -17,7 +17,7 @@ function bonusesOf(view: PlayerView) {
 export function startEquipmentController(): void {
 	setClientSellMultiplier((view) => bonusesOf(view).sellMultiplier);
 
-	setHudAction("collection", () =>
+	setHudAction("inventory", () =>
 		openPanel({
 			key: "equipment",
 			title: t("inventory.title"),

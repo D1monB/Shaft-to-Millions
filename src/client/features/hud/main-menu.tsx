@@ -180,7 +180,7 @@ export function LevelBadge(props: { view: PlayerView; onClick?: () => void }) {
 
 // ---------------------------------------------------------------- left: the big buttons
 
-export type PillTone = "settings" | "shop" | "quests" | "collection";
+export type PillTone = "settings" | "shop" | "quests" | "inventory";
 
 interface PillLook {
 	readonly ramp: Ramp;
@@ -201,7 +201,7 @@ const PILL_LOOKS: { readonly [K in PillTone]: PillLook } = {
 		ramp: { top: rgb(216, 118, 40), mid: rgb(176, 86, 28), bottom: rgb(128, 58, 18) },
 		rim: rgb(255, 168, 80),
 	},
-	collection: {
+	inventory: {
 		ramp: { top: rgb(206, 112, 30), mid: rgb(168, 84, 20), bottom: rgb(122, 56, 12) },
 		rim: rgb(250, 162, 66),
 	},

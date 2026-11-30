@@ -1,10 +1,16 @@
 // The inventory, laid out in the pixels of its mockup (docs/concept/inventory.png, a 588x670 window): four tabs, a
 // row of four large slots, a five-column grid with counts, and at the bottom the sell and equip buttons.
-// Only real things: the three kinds of items and the mined materials. Buttons send the same requests as before; the
+// Everything the player owns: gear, weapons, chest items (pets and auras) and materials. Buttons send the same requests as before; the
 // server checks ownership and works out the price.
 import React, { useEffect, useState } from "@rbxts/react";
 import { ART } from "shared/config/icons";
-import { ITEMS, ItemKind } from "shared/config/items";
+import { BAGS } from "shared/config/bags";
+import { ITEMS, ItemKind, Rarity } from "shared/config/items";
+import { PICKAXES } from "shared/config/pickaxes";
+import { SHOES } from "shared/config/shoes";
+import { WEAPONS, WEAPON_CLASSES, WeaponRarity } from "shared/config/weapons";
+import { EQUIP_WEAPON_REMOTE, temperOf } from "shared/features/combat";
+import { EQUIP_GEAR_REMOTE, GEAR_BY_SLOT, GEAR_SLOTS, GearSlot, gearCardState } from "shared/features/upgrades";
 import { ORE_IDS } from "shared/config/ores";
 import { StringKey } from "shared/config/i18n";
 import {
@@ -18,11 +24,11 @@ import {
 } from "shared/features/equipment";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
-import { formatCompact, formatMoney } from "shared/lib/format";
+import { formatCompact, formatMoney, formatPercent } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { KIND_ICONS, RARITY_LIGHT, RARITY_RAMPS, effectText } from "client/lib/item-display";
-import { ModelIcon, oreTemplate, petTemplate } from "client/lib/model-icon";
+import { ModelIcon, oreTemplate, petTemplate, pickaxeTemplate } from "client/lib/model-icon";
 import { closePanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import { resourceIcon } from "client/lib/resource-tile";
@@ -65,14 +71,21 @@ const SLOT_BODY = rgb(28, 23, 74);
 const SLOT_LINE = rgb(66, 56, 146);
 const GOLD = rgb(255, 188, 54);
 
-type Tab = ItemKind | "materials";
+type Tab = "gear" | "weapons" | "effects" | "materials";
 
 const TABS: ReadonlyArray<{ readonly key: Tab; readonly label: StringKey }> = [
-	{ key: "pet", label: "inventory.tab.pet" },
-	{ key: "speedAura", label: "inventory.tab.speedAura" },
-	{ key: "pickaxeAura", label: "inventory.tab.pickaxeAura" },
+	{ key: "gear", label: "inventory.tab.gear" },
+	{ key: "weapons", label: "inventory.tab.weapons" },
+	{ key: "effects", label: "inventory.tab.effects" },
 	{ key: "materials", label: "inventory.tab.materials" },
 ];
+
+/** What the bottom buttons can do with the chosen square. A thing without `use` is worn already or only held. */
+interface Use {
+	/** "Equip" or "Unequip". */
+	readonly label: StringKey;
+	readonly run: () => void;
+}
 
 /** One square of the grid, whatever it holds. */
 interface Entry {
@@ -85,12 +98,104 @@ interface Entry {
 	readonly ramp?: Ramp;
 	readonly line?: Color3;
 	readonly count: number;
-	/** Chest items only: they can be equipped and sold. */
-	readonly group?: ItemGroup;
+	readonly equipped: boolean;
+	readonly use?: Use;
+	/** Only spare chest items can be sold. */
+	readonly sale?: { readonly uid: string; readonly price: number };
+}
+
+const GEAR_ICONS: { readonly [K in GearSlot]: string } = { pickaxe: "⛏️", bag: ART.inventory, shoes: ART.speed };
+/** Gear colours climb along the catalogue, as in the shop, so the best gear looks the best. */
+const GEAR_RARITIES: ReadonlyArray<Rarity> = ["common", "uncommon", "rare", "epic", "legendary"];
+const WEAPON_LOOKS: { readonly [K in WeaponRarity]: Rarity } = {
+	common: "common",
+	rare: "rare",
+	epic: "epic",
+	legendary: "legendary",
+	mythic: "epic",
+};
+const BASE_WALK_SPEED = 16;
+
+function gearInfo(slot: GearSlot, index: number): string {
+	if (slot === "pickaxe") {
+		const def = PICKAXES[index];
+		return t("shop.pickaxeStats", { power: def.power, seconds: def.swingSeconds });
+	}
+	if (slot === "bag") {
+		return t("shop.bagEffect", { capacity: BAGS[index].capacity });
+	}
+	const faster = SHOES[index].walkSpeed / BASE_WALK_SPEED - 1;
+	return faster > 0 ? t("shop.shoesFaster", { percent: formatPercent(faster) }) : t("shop.shoesNormal");
+}
+
+/** Worn things come first, so the four large squares show what the player has on. */
+function wornFirst(entries: Entry[]): Entry[] {
+	return [...entries.filter((entry) => entry.equipped), ...entries.filter((entry) => !entry.equipped)];
+}
+
+/** Owned pickaxes, bags and shoes. One of each is always worn, so there is nothing to take off or sell. */
+function gearEntries(view: PlayerView): Entry[] {
+	const entries: Entry[] = [];
+	for (const slot of GEAR_SLOTS) {
+		const items = GEAR_BY_SLOT[slot];
+		items.forEach((def, index) => {
+			const state = gearCardState(def.id, view.gear);
+			if (state !== "equipped" && state !== "owned") {
+				return;
+			}
+			const step = math.floor((index * GEAR_RARITIES.size()) / items.size());
+			const look = GEAR_RARITIES[math.clamp(step, 0, GEAR_RARITIES.size() - 1)];
+			const pickaxe = PICKAXES.find((candidate) => candidate.id === def.id);
+			const name = t(nameKeys.gear(def.id));
+			entries.push({
+				key: def.id,
+				name,
+				info: `${name}  ·  ${gearInfo(slot, index)}`,
+				icon: GEAR_ICONS[slot],
+				model: pickaxe !== undefined ? pickaxeTemplate(pickaxe.tool) : undefined,
+				ramp: RARITY_RAMPS[look],
+				line: RARITY_LIGHT[look],
+				count: 1,
+				equipped: state === "equipped",
+				use:
+					state === "owned"
+						? { label: "common.equip", run: () => sendToServer(EQUIP_GEAR_REMOTE, def.id) }
+						: undefined,
+			});
+		});
+	}
+	return wornFirst(entries);
+}
+
+function weaponEntries(view: PlayerView): Entry[] {
+	const owned = WEAPONS.filter((weapon) => view.combat.weapons.includes(weapon.id));
+	return wornFirst(
+		owned.map((weapon) => {
+			const look = WEAPON_LOOKS[weapon.rarity];
+			const held = view.combat.equipped === weapon.id;
+			const temper = temperOf(view.combat, weapon.id);
+			const base = t(nameKeys.weapon(weapon.id));
+			const name = temper > 0 ? `${base} +${temper}` : base;
+			return {
+				key: weapon.id,
+				name,
+				info: `${name}  ·  ${t(`class.${weapon.class}` as StringKey)}  ·  ${t(nameKeys.rarity(weapon.rarity))}`,
+				icon: WEAPON_CLASSES[weapon.class].icon,
+				ramp: RARITY_RAMPS[look],
+				line: RARITY_LIGHT[look],
+				count: 1,
+				equipped: held,
+				use: held
+					? undefined
+					: { label: "common.equip", run: () => sendToServer(EQUIP_WEAPON_REMOTE, weapon.id) },
+			};
+		}),
+	);
 }
 
 function itemEntry(group: ItemGroup): Entry {
 	const def = ITEMS[group.item];
+	const uid = group.uids[0];
 	return {
 		key: `${group.item}_${group.equipped}`,
 		name: t(nameKeys.item(group.item)),
@@ -100,38 +205,51 @@ function itemEntry(group: ItemGroup): Entry {
 		ramp: RARITY_RAMPS[def.rarity],
 		line: RARITY_LIGHT[def.rarity],
 		count: group.uids.size(),
-		group,
+		equipped: group.equipped,
+		use: group.equipped
+			? { label: "common.unequip", run: () => sendToServer(UNEQUIP_REMOTE, uid) }
+			: { label: "common.equip", run: () => sendToServer(EQUIP_REMOTE, uid) },
+		sale: group.equipped ? undefined : { uid, price: itemSellValue(group.item) },
 	};
+}
+
+/** Pets and auras from chests: the things that give bonuses. */
+function effectEntries(view: PlayerView): Entry[] {
+	const kinds: ReadonlyArray<ItemKind> = ["pet", "speedAura", "pickaxeAura"];
+	const entries: Entry[] = [];
+	for (const kind of kinds) {
+		for (const group of groupInventory(view.inventory, view.equipped, kind)) {
+			entries.push(itemEntry(group));
+		}
+	}
+	return wornFirst(entries);
 }
 
 /** Mined ore in the bag and the essence from the arena. Nothing to press here: ore is sold at the seller. */
 function materialEntries(view: PlayerView): Entry[] {
 	const entries: Entry[] = [];
+	const add = (key: string, name: string, count: number, icon: string, model?: Instance) =>
+		entries.push({ key, name, info: `${name}  ·  ${count}`, icon, model, count, equipped: false });
 	for (const id of ORE_IDS) {
 		const count = view.bag[id] ?? 0;
 		if (count > 0) {
-			const name = t(nameKeys.ore(id));
-			entries.push({
-				key: id,
-				name,
-				info: `${name}  ·  ${count}`,
-				icon: resourceIcon(id),
-				model: oreTemplate(id),
-				count,
-			});
+			add(id, t(nameKeys.ore(id)), count, resourceIcon(id), oreTemplate(id));
 		}
 	}
 	if (view.combat.essence > 0) {
-		const name = t("combat.essence");
-		entries.push({
-			key: "essence",
-			name,
-			info: `${name}  ·  ${view.combat.essence}`,
-			icon: "🔷",
-			count: view.combat.essence,
-		});
+		add("essence", t("combat.essence"), view.combat.essence, "🔷");
 	}
 	return entries;
+}
+
+function entriesOf(view: PlayerView, tab: Tab): Entry[] {
+	if (tab === "gear") {
+		return gearEntries(view);
+	}
+	if (tab === "weapons") {
+		return weaponEntries(view);
+	}
+	return tab === "effects" ? effectEntries(view) : materialEntries(view);
 }
 
 function TabButton(props: { label: string; chosen: boolean; x: number; onClick: () => void }) {
@@ -281,7 +399,7 @@ function Slot(props: {
 							<uistroke Color={COLORS.outline} Thickness={2.2} />
 						</textlabel>
 					)}
-					{entry.group?.equipped === true && (
+					{entry.equipped && (
 						<frame
 							Position={new UDim2(0, 7, 0, 7)}
 							Size={new UDim2(0, 16, 0, 16)}
@@ -442,9 +560,11 @@ function TrashIcon() {
  * Sell, equip best and equip / unequip. Selling cannot be undone, so the bin asks for a second tap and shows the
  * price first.
  */
-function Footer(props: { view: PlayerView; entry?: Entry; y: number }) {
-	const group = props.entry?.group;
-	const uid = group?.uids[0];
+function Footer(props: { entry?: Entry; effects: boolean; canEquipBest: boolean; y: number }) {
+	const entry = props.entry;
+	const sale = entry?.sale;
+	const uid = sale?.uid;
+	const use = entry?.use;
 	const [armed, setArmed] = useState<string | undefined>(undefined);
 	const confirming = armed !== undefined && armed === uid;
 	useEffect(() => {
@@ -456,7 +576,6 @@ function Footer(props: { view: PlayerView; entry?: Entry; y: number }) {
 			pcall(() => task.cancel(timer));
 		};
 	}, [armed]);
-	const sellable = group !== undefined && !group.equipped;
 	const sellWidth = confirming ? 176 : 52;
 	return (
 		<>
@@ -464,7 +583,7 @@ function Footer(props: { view: PlayerView; entry?: Entry; y: number }) {
 				x={24}
 				y={props.y}
 				width={sellWidth}
-				text={confirming && group !== undefined ? `${formatMoney(itemSellValue(group.item))} ?` : undefined}
+				text={confirming && sale !== undefined ? `${formatMoney(sale.price)} ?` : undefined}
 				textSize={24}
 				colors={
 					confirming
@@ -472,7 +591,7 @@ function Footer(props: { view: PlayerView; entry?: Entry; y: number }) {
 						: new ColorSequence(rgb(52, 46, 120), rgb(38, 33, 92))
 				}
 				border={confirming ? rgb(255, 140, 160) : rgb(96, 84, 190)}
-				disabled={!sellable}
+				disabled={sale === undefined}
 				onClick={() => {
 					if (uid === undefined) {
 						return;
@@ -487,31 +606,33 @@ function Footer(props: { view: PlayerView; entry?: Entry; y: number }) {
 			>
 				{confirming ? undefined : <TrashIcon />}
 			</ActionButton>
-			<ActionButton
-				x={confirming ? 210 : 88}
-				y={props.y}
-				width={confirming ? 138 : 190}
-				text={t("equip.best")}
-				textSize={19}
-				colors={new ColorSequence(rgb(52, 46, 120), rgb(38, 33, 92))}
-				border={rgb(96, 84, 190)}
-				disabled={props.view.inventory.size() === 0}
-				onClick={() => sendToServer(EQUIP_BEST_REMOTE)}
-			/>
+			{/* "Equip best" picks among chest items only, so it belongs to that tab. */}
+			{props.effects && (
+				<ActionButton
+					x={confirming ? 210 : 88}
+					y={props.y}
+					width={confirming ? 138 : 190}
+					text={t("equip.best")}
+					textSize={19}
+					colors={new ColorSequence(rgb(52, 46, 120), rgb(38, 33, 92))}
+					border={rgb(96, 84, 190)}
+					disabled={!props.canEquipBest}
+					onClick={() => sendToServer(EQUIP_BEST_REMOTE)}
+				/>
+			)}
 			<ActionButton
 				x={359}
 				y={props.y}
 				width={205}
-				text={group?.equipped === true ? t("common.unequip") : t("common.equip")}
+				// Gear and weapons are never taken off: the worn one only says so.
+				text={
+					use !== undefined ? t(use.label) : t(entry?.equipped === true ? "common.equipped" : "common.equip")
+				}
 				textSize={32}
 				colors={new ColorSequence(rgb(150, 74, 255), rgb(100, 34, 210))}
 				border={rgb(188, 130, 255)}
-				disabled={group === undefined}
-				onClick={() => {
-					if (uid !== undefined && group !== undefined) {
-						sendToServer(group.equipped ? UNEQUIP_REMOTE : EQUIP_REMOTE, uid);
-					}
-				}}
+				disabled={use === undefined}
+				onClick={() => use?.run()}
 			/>
 		</>
 	);
@@ -532,21 +653,17 @@ function screenScale(): number {
 
 export function InventoryWindow() {
 	const view = useView();
-	const [tab, setTab] = useState<Tab>("pet");
+	const [tab, setTab] = useState<Tab>("gear");
 	const [chosen, setChosen] = useState<string | undefined>(undefined);
 	const scale = useFromScreen(screenScale);
 	const height = useFromScreen(windowHeight);
-	const entries =
-		view === undefined
-			? []
-			: tab === "materials"
-				? materialEntries(view)
-				: groupInventory(view.inventory, view.equipped, tab).map(itemEntry);
+	const entries = view !== undefined ? entriesOf(view, tab) : [];
 	// The chosen square, or the first one, so the line under the grid and the buttons always point at something.
 	const picked = entries.find((entry) => entry.key === chosen) ?? entries[0];
 	const gridHeight = height - GRID_TOP - BELOW_GRID;
-	const emptyText =
-		view === undefined ? t("common.loading") : t(tab === "materials" ? "inventory.noOre" : "equip.empty");
+	const emptyKey: StringKey =
+		tab === "materials" ? "inventory.noOre" : tab === "weapons" ? "inventory.noWeapons" : "equip.empty";
+	const emptyText = view === undefined ? t("common.loading") : t(emptyKey);
 	return (
 		<MockupWindow size={new Vector2(WIDTH, height)} scale={scale} onClose={closePanel}>
 			<Glyph
@@ -606,7 +723,14 @@ export function InventoryWindow() {
 				<uitextsizeconstraint MaxTextSize={18} MinTextSize={10} />
 				<uistroke Color={COLORS.outline} Thickness={1.4} />
 			</textlabel>
-			{view !== undefined && <Footer view={view} entry={picked} y={height - 71} />}
+			{view !== undefined && (
+				<Footer
+					entry={picked}
+					effects={tab === "effects"}
+					canEquipBest={view.inventory.size() > 0}
+					y={height - 71}
+				/>
+			)}
 		</MockupWindow>
 	);
 }

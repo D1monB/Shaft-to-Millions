@@ -176,7 +176,7 @@ const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
 	{ tone: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
 	{ tone: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
 	{ tone: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
-	{ tone: "collection", icon: ART.star, label: () => t("menu.collection"), run: () => runHudAction("collection") },
+	{ tone: "inventory", icon: ART.inventory, label: () => t("inventory.title"), run: () => runHudAction("inventory") },
 ];
 
 const TOP_Y = 8;
