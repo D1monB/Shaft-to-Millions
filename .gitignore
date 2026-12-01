@@ -52,3 +52,9 @@ desktop.ini
 
 # Night run reports (scripts/night-run.mjs)
 night-reports/
+
+# UI pictures stay on this machine: the game uses the ids of the uploaded assets (src/shared/config/ui-art.ts).
+# Originals: docs/concept/ui-art, processed copies: assets/ui-meshy (made by scripts/process-ui-art.mjs).
+docs/concept/ui-art/*
+!docs/concept/ui-art/README.md
+assets/ui-meshy/
