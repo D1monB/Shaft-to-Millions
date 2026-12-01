@@ -44,8 +44,15 @@ import {
 	waveReward,
 } from "shared/features/combat";
 import { text } from "shared/features/i18n";
-import { addXp, xpForEnemy } from "shared/features/progress";
-import { formatMoney } from "shared/lib/format";
+import {
+	BOSS_CORE_BAG_BONUS,
+	BOSS_CORE_LINE_SPEED,
+	addXp,
+	bossCores,
+	coreKind,
+	xpForEnemy,
+} from "shared/features/progress";
+import { formatMoney, formatPercent } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { lastHonestPosition, teleportCharacter } from "server/features/movement";
 import { armorHit, grantArmorDrop } from "server/features/armor";
@@ -218,6 +225,15 @@ function startWave(): void {
 	stateDirty = true;
 }
 
+/** Tells the player what a boss wave has just added to their plot, once per core. */
+function announceCores(player: Player, before: number, after: number): void {
+	for (let core = before + 1; core <= after; core++) {
+		const line = coreKind(core) === "line";
+		const value = formatPercent(line ? BOSS_CORE_LINE_SPEED : BOSS_CORE_BAG_BONUS);
+		notify(player, text(line ? "cores.litLine" : "cores.litBag", { n: core, value }), "success");
+	}
+}
+
 function payWave(): void {
 	for (const [player, fighter] of fighters) {
 		const data = getProfileData(player);
@@ -243,7 +259,9 @@ function payWave(): void {
 		const money = math.floor(base * today().money);
 		data.money = math.min(data.money + money, MAX_COUNTER);
 		data.stats.totalEarned = math.min(data.stats.totalEarned + money, MAX_COUNTER);
+		const coresBefore = bossCores(data.combat.bestWave);
 		data.combat.bestWave = math.max(data.combat.bestWave, run.wave);
+		announceCores(player, coresBefore, bossCores(data.combat.bestWave));
 		markDirty(player);
 		trackQuest(player, "arenaWaves", 1);
 		trackQuest(player, "earnMoney", money);

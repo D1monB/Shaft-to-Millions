@@ -3,7 +3,10 @@
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
 import { ARENA_ENTER_REMOTE, modifierAt } from "shared/features/combat";
+import { MAX_BOSS_CORES, coreBonuses, nextCoreWave } from "shared/features/progress";
+import { formatPercent } from "shared/lib/format";
 import { registerHudButton, setHudAction } from "client/features/hud";
+import { useView } from "client/features/profile";
 import { registerShopCategory } from "client/features/store";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
@@ -22,7 +25,21 @@ export function useInArena(): boolean {
 	return useStore(arenaStore).inside;
 }
 
+/** What the boss waves have lit on the plot so far, and the wave that lights the next core. */
+function coreStatus(bestWave: number): string {
+	const bonuses = coreBonuses(bestWave);
+	const upcoming = nextCoreWave(bestWave);
+	const lit = t("cores.status", {
+		n: bonuses.cores,
+		total: MAX_BOSS_CORES,
+		line: formatPercent(bonuses.lineSpeed - 1),
+		bag: formatPercent(bonuses.bagBonus),
+	});
+	return `💠 ${lit}\n${upcoming === undefined ? t("cores.all") : t("cores.next", { wave: upcoming })}`;
+}
+
 function ArenaPanel() {
+	const view = useView();
 	const rule = modifierAt(Workspace.GetServerTimeNow());
 	return (
 		<>
@@ -33,6 +50,7 @@ function ArenaPanel() {
 				order={0}
 			/>
 			<Label text={t("arena.info")} order={1} />
+			{view !== undefined && <Label text={coreStatus(view.combat.bestWave)} tone="gold" order={1} />}
 			<Button
 				text={t("arena.enter")}
 				variant="primary"

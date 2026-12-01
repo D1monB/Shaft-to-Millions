@@ -894,3 +894,14 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   weapon still needs: money, ore, essence, wave. While saving up, a bar shows the money.
 - **Removed:** the goal banner and its feature, with its drill and machine hints (the guide covers machines; drills have
   no hint now). No save changes.
+
+## 102. Boss cores: fighting strengthens the plot (2026-12-01)
+
+- **Problem:** the arena gave the mine and the factory almost nothing back.
+- **Decision (a bonus, not a gate):** the first clear of each boss wave 5-30 lights a core for good. Cores take turns:
+  +4% line speed (online and offline), then +4% bag capacity; at most six, so +12% of each. Mining stays open to
+  everyone: nothing is locked behind fighting.
+- **No save change:** cores are read from `combat.bestWave`, which only the server writes and which rebirth keeps, so
+  older players get theirs at once.
+- **Shown:** a message when a core lights, and a line in the arena panel. A visible core on the plot needs a model.
+- **One rule for the bag:** `playerBagCapacity` is used by the server and every screen.

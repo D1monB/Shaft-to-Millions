@@ -1,6 +1,7 @@
 // Sell panel: every line of the bag, the bonus and the exact total BEFORE the player sells,
 // plus room for other features to add context (e.g. "worth more if processed in the factory").
-import { bagCapacity, bagTotal } from "shared/features/bag";
+import { bagTotal } from "shared/features/bag";
+import { playerBagCapacity } from "shared/features/progress";
 import { baseEffects } from "shared/features/base";
 import { boostMultiplier } from "shared/features/boosters";
 import { itemValue, lineIncome } from "shared/features/line";
@@ -70,7 +71,7 @@ function SellPanel() {
 	if (preview.itemCount === 0) {
 		return <EmptyBag />;
 	}
-	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const capacity = playerBagCapacity(view);
 	const used = bagTotal(view.bag);
 	const rows = preview.lines.map((line) => ({ id: line.id as OreId, count: line.count, subtotal: line.subtotal }));
 	const chips: Chip[] = [];

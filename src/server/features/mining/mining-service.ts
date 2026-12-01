@@ -3,8 +3,7 @@ import { CollectionService, Players } from "@rbxts/services";
 import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
 import { ORES, OreId, isOreId } from "shared/config/ores";
 import { PICKAXES } from "shared/config/pickaxes";
-import { addToBag, bagCapacity, bagFreeSpace } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { addToBag, bagFreeSpace } from "shared/features/bag";
 import {
 	CLICK_DISTANCE,
 	canMineTier,
@@ -25,7 +24,7 @@ import {
 	veinYield,
 } from "shared/features/mining";
 import { isLayerOpen } from "shared/features/layers";
-import { liveBonuses, liveEventAt, addXp, xpForOre } from "shared/features/progress";
+import { liveBonuses, liveEventAt, addXp, playerBagCapacity, xpForOre } from "shared/features/progress";
 import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
@@ -119,7 +118,7 @@ function handleHit(player: Player, node: Instance, oreId: OreId): void {
 		return;
 	}
 
-	const capacity = bagCapacity(data.gear.equipped.bag, baseEffects(data.base).bagBonus);
+	const capacity = playerBagCapacity(data);
 	if (bagFreeSpace(data.bag, capacity) <= 0) {
 		if (noticeLimiter.tryTake(player.UserId, os.clock())) {
 			notify(player, text("mining.bagFull"), "error");

@@ -6,10 +6,9 @@ import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { ART } from "shared/config/icons";
 import { LINE_MACHINES } from "shared/config/line";
-import { bagCapacity, bagTotal } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { bagTotal } from "shared/features/bag";
 import { PlayerView } from "shared/features/profile";
-import { levelOfXp } from "shared/features/progress";
+import { levelOfXp, playerBagCapacity } from "shared/features/progress";
 import { formatCompact, formatMoney } from "shared/lib/format";
 import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
@@ -238,7 +237,7 @@ export function ProfileCard(props: {
 export function BagCard(props: { view: PlayerView; position: UDim2; width: number; height: number }) {
 	const view = props.view;
 	const used = bagTotal(view.bag);
-	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const capacity = playerBagCapacity(view);
 	const full = used >= capacity;
 	const icon = props.height - 12;
 	return (

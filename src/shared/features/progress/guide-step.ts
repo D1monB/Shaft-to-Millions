@@ -4,11 +4,11 @@ import { LAYER_COUNT } from "shared/config/layers";
 import { LINE_MACHINES } from "shared/config/line";
 import { ORES, ORE_IDS } from "shared/config/ores";
 import { checkForge, nextWeapon } from "shared/features/combat";
-import { bagCapacity, bagTotal } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { bagTotal } from "shared/features/bag";
 import { getPickaxe } from "shared/features/mining";
 import type { ProfileData } from "shared/features/profile";
 import { GEAR_SLOTS, GearSlot, nextGearToBuy } from "shared/features/upgrades";
+import { playerBagCapacity } from "./boss-cores";
 import { TUTORIAL_ORE, tutorialStep } from "./tutorial";
 import { tutorialStatsOf } from "./stats";
 
@@ -84,7 +84,7 @@ export function guideStep(data: ProfileData, hasPlot: boolean, rewardReady: bool
 		return { kind: "mine", layer: 1 };
 	}
 	const used = bagTotal(data.bag);
-	const capacity = bagCapacity(data.gear.equipped.bag, baseEffects(data.base).bagBonus);
+	const capacity = playerBagCapacity(data);
 	if (used >= capacity) {
 		return { kind: data.line.machines.size() > 0 ? "silo" : "sell" };
 	}

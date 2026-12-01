@@ -50,7 +50,7 @@ import { getSellMultiplier } from "server/features/selling";
 import { notify } from "server/lib/notify";
 import { localizeLabel, localizePrompt } from "server/lib/localized";
 import { getInstancePosition, getRootPosition } from "server/lib/proximity";
-import { GUIDE_SPOTS } from "shared/features/progress";
+import { GUIDE_SPOTS, coreBonuses } from "shared/features/progress";
 import { declareUnreliableClientEvent, logAbuse, onClientRequest } from "server/lib/remotes";
 import { buildSign } from "./buy-signs";
 import { placeIntakeBooth } from "./intake-booth";
@@ -554,6 +554,11 @@ export function setLineBonusProvider(provider: (player: Player) => LineBonus | u
 	lineBonusOf = provider;
 }
 
+/** What the plot itself adds to the line: the base's workshop and the boss cores (decision 102). */
+function plotLineSpeed(player: Player, data: ProfileData): number {
+	return (lineBonusOf(player)?.speed ?? 1) * coreBonuses(data.combat.bestWave).lineSpeed;
+}
+
 // ---- plots: claim, release, spawn ----
 
 /**
@@ -768,7 +773,7 @@ function tickPlayer(player: Player, seconds: number): void {
 	}
 	const moves: LineMove[] = [];
 	// The line booster (decision 057) runs the line faster while it is on.
-	const speed = LINE_BASE_SPEED * boostOf(player, "line") * (lineBonusOf(player)?.speed ?? 1);
+	const speed = LINE_BASE_SPEED * boostOf(player, "line") * plotLineSpeed(player, data);
 	const result = advanceLine(data.line, seconds * speed, valueOf, roll, moves, true);
 	credit(player, data, result.money);
 	trackQuest(player, "lineSold", result.sold);
@@ -829,7 +834,8 @@ function onLoaded(player: Player): void {
 	}
 	// Offline run: the time since the last save, at reduced speed and capped (config/line.ts).
 	if (data.lastSeen > 0) {
-		const result = advanceOffline(data.line, nowUnix() - data.lastSeen, valueOf, roll, lineBonusOf(player)?.speed);
+		const away = nowUnix() - data.lastSeen;
+		const result = advanceOffline(data.line, away, valueOf, roll, plotLineSpeed(player, data));
 		const income = credit(player, data, result.money);
 		if (income > 0) {
 			notify(player, text("line.offline", { money: formatMoney(income) }), "success");

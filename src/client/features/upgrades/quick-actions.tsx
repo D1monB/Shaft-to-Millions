@@ -2,10 +2,9 @@
 // factory and ore in the bag) sending the bag up to it (decision 073). They are part of the hotbar, so nothing floats.
 import React, { useEffect, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
-import { bagCapacity, bagTotal } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { bagTotal } from "shared/features/bag";
 import { SEND_UP_REMOTE } from "shared/features/line";
-import { GUIDE_SPOTS } from "shared/features/progress";
+import { GUIDE_SPOTS, playerBagCapacity } from "shared/features/progress";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
@@ -134,7 +133,7 @@ export function QuickActions(props: { height: number; compact: boolean }) {
 		return undefined;
 	}
 	const used = bagTotal(view.bag);
-	const full = used >= bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const full = used >= playerBagCapacity(view);
 	return (
 		<>
 			<Tile
