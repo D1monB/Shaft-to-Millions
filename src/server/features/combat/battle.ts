@@ -13,6 +13,10 @@ import {
 	FROST_SLOW,
 	FxHit,
 	HEAL_CAP_PER_SECOND,
+	ActionState,
+	BlessingStacks,
+	newActionState,
+	newStyleState,
 	STORM_POWER,
 	STORM_RADIUS,
 	Spot,
@@ -27,13 +31,16 @@ import {
 	selectTargets,
 	temperOf,
 } from "shared/features/combat";
-import { beaconReduction, secondWind, thunderDamage } from "shared/features/relics";
+import type { ProfileData } from "shared/features/profile";
+import { activeRelic, beaconReduction, secondWind, thunderDamage } from "shared/features/relics";
 import { armorHit } from "server/features/armor";
+import { teleportCharacter } from "server/features/movement";
 import { getProfileData } from "server/features/profile";
 import { fireClient, logAbuse } from "server/lib/remotes";
 import type { ArenaPlace } from "./arena-place";
 import { Enemy, Fighter, Run } from "./arena-types";
 import { spawnEnemyActor } from "./enemy-actor";
+import { holdWeapon, removeWeapon } from "./weapon-visual";
 
 /** Higher than this above the floor no attack counts: nobody fights hovering out of the enemies' reach. */
 const MAX_ATTACK_HEIGHT = 14;
@@ -55,6 +62,8 @@ export interface Battle {
 	enemySpeed: () => number;
 	/** The enemy is already dead and out of the run: pay for it and end the wave if it was the last. */
 	onDefeat: (enemy: Enemy) => void;
+	/** The player asked to leave. */
+	leave: (player: Player) => void;
 }
 
 const battles: Battle[] = [];
@@ -93,6 +102,120 @@ function showFx(battle: Battle, fx: CombatFx): void {
 	for (const [player] of battle.fighters) {
 		fxEvent?.FireClient(player, fx);
 	}
+}
+
+// ---------------------------------------------------------------- coming and going
+
+/** Cooldowns outlive a fight: leaving and coming back does not refresh skills or the dodge. */
+const actionsOf = new Map<number, ActionState>();
+
+export interface Entry {
+	/** Only a position the movement check approved: otherwise leaving would be a free teleport for a cheater. */
+	readonly returnTo: Vector3;
+	readonly spot: Vector3;
+	/** The first wave this player can be paid for. */
+	readonly paidFromWave?: number;
+	readonly offer?: Fighter["offer"];
+	readonly onDied: () => void;
+	readonly onRemoved: () => void;
+}
+
+/** Puts a player into the battle at full health with their weapon. False if they have no living character. */
+export function enterFight(battle: Battle, player: Player, data: ProfileData, entry: Entry): boolean {
+	const body = bodyOf(player);
+	if (body === undefined || player.Parent === undefined || battleOf(player) !== undefined) {
+		return false;
+	}
+	const actions = actionsOf.get(player.UserId) ?? newActionState();
+	actionsOf.set(player.UserId, actions);
+	const blessings: BlessingStacks = {};
+	const fighter: Fighter = {
+		actions,
+		style: newStyleState(),
+		blessings,
+		offer: entry.offer ?? [],
+		returnTo: entry.returnTo.add(new Vector3(0, 1, 0)),
+		enteredAt: os.clock(),
+		paidFromWave: entry.paidFromWave ?? battle.run.wave,
+		hitsThisWave: 0,
+		damageThisWave: 0,
+		idleWaves: 0,
+		healthBefore: body.humanoid.Health,
+		healSecond: 0,
+		healed: 0,
+		// The relic that comes in is the one that stays: it cannot be swapped in a fight.
+		relic: activeRelic(data.relics),
+		strikes: 0,
+		connections: [],
+	};
+	battle.fighters.set(player, fighter);
+	fighter.connections.push(
+		body.humanoid.Died.Connect(entry.onDied),
+		player.CharacterRemoving.Connect(entry.onRemoved),
+	);
+	body.humanoid.UnequipTools();
+	body.humanoid.Health = body.humanoid.MaxHealth;
+	teleportCharacter(player, entry.spot);
+	holdWeapon(body.character, equippedWeapon(data.combat));
+	battle.stateDirty = true;
+	return true;
+}
+
+export function forgetActions(player: Player): void {
+	actionsOf.delete(player.UserId);
+}
+
+/** Takes a fighter out and gives the character back as it was. False if they were not in this battle. */
+export function takeOutOfFight(battle: Battle, player: Player, sendBack: boolean): boolean {
+	const fighter = battle.fighters.get(player);
+	if (fighter === undefined) {
+		return false;
+	}
+	battle.fighters.delete(player);
+	for (const enemy of battle.run.enemies) {
+		enemy.helpers.delete(player);
+	}
+	fighter.connections.forEach((connection) => connection.Disconnect());
+	const character = player.Character;
+	if (character !== undefined) {
+		removeWeapon(character);
+	}
+	const body = bodyOf(player);
+	if (body !== undefined) {
+		// A fight starts everyone at full health; however they leave (fast travel too), they are never healthier
+		// than when they came.
+		body.humanoid.Health = math.min(body.humanoid.Health, fighter.healthBefore);
+		if (sendBack) {
+			teleportCharacter(player, fighter.returnTo);
+		}
+	}
+	battle.stateDirty = true;
+	return true;
+}
+
+/** Outside the floor this long counts as gone (a lag spike does not). */
+const OUTSIDE_SECONDS = 3;
+/** A fighter who just arrived is not thrown out while their device still reports the old spot. */
+const ARRIVAL_GRACE = 4;
+
+/** Keeps the pickaxe in the backpack. False once fast travel or anything else has taken the player away. */
+export function keepInFight(battle: Battle, player: Player, fighter: Fighter, now: number): boolean {
+	const body = bodyOf(player);
+	if (body === undefined) {
+		return true;
+	}
+	if (battle.inside(body.root.Position)) {
+		fighter.outsideSince = undefined;
+	} else if (now - fighter.enteredAt > ARRIVAL_GRACE) {
+		fighter.outsideSince ??= now;
+		if (now - fighter.outsideSince >= OUTSIDE_SECONDS) {
+			return false;
+		}
+	}
+	if (body.character.FindFirstChildOfClass("Tool") !== undefined) {
+		body.humanoid.UnequipTools();
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------- the wave

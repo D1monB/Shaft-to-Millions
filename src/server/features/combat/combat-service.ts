@@ -29,7 +29,7 @@ import { setGearChangeGuard } from "server/features/upgrades";
 import { setArmorChangeGuard } from "server/features/armor";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
-import { enterArena, fighterOf, leaveArena, pickBlessing, refreshWeapon, startArenaService } from "./arena-service";
+import { enterArena, fighterOf, pickBlessing, refreshWeapon, startArenaService } from "./arena-service";
 import type { Fighter } from "./arena-types";
 import { Strike, battleOf, skillStrike, strike } from "./battle";
 
@@ -189,7 +189,8 @@ export function startCombatService(): void {
 	});
 	onClientRequest(ARENA_LEAVE_REMOTE, new RateLimiter(2, 0.5), (player, args) => {
 		if (expect(player, args, 0, ARENA_LEAVE_REMOTE)) {
-			leaveArena(player);
+			// The same button leaves the arena or a raid.
+			battleOf(player)?.leave(player);
 		}
 	});
 	onClientRequest(ARENA_BLESSING_REMOTE, new RateLimiter(3, 1), (player, args) => {

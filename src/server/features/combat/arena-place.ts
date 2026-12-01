@@ -30,15 +30,13 @@ function part(parent: Instance, name: string, size: Vector3, position: Vector3, 
 	return created;
 }
 
-function buildPlaceholder(): ArenaPlace {
+function buildPlaceholder(name: string, center: Vector3, rim: Color3): ArenaPlace {
 	const model = new Instance("Model");
-	model.Name = "ArenaPlaceholder";
+	model.Name = name;
 	// The whole platform streams in at once: a player must never arrive before the floor does.
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic;
 	const size = PLACEHOLDER_SIZE;
-	const center = PLACEHOLDER_CENTER;
 	part(model, "Floor", new Vector3(size, 4, size), center.sub(new Vector3(0, 2, 0)), Color3.fromRGB(34, 30, 70));
-	const rim = Color3.fromRGB(176, 104, 255);
 	for (const side of [-1, 1]) {
 		for (const alongX of [true, false]) {
 			const offset = side * (size / 2);
@@ -70,13 +68,11 @@ export function arenaPlace(): ArenaPlace {
 			return place;
 		}
 	}
-	place = buildPlaceholder();
+	place = buildPlaceholder("ArenaPlaceholder", PLACEHOLDER_CENTER, Color3.fromRGB(176, 104, 255));
 	return place;
 }
 
-/** True while a position is in the arena (with a margin for jumps and the walls). */
-export function insideArena(position: Vector3, margin = 8): boolean {
-	const { center, radius } = arenaPlace();
+function isInside({ center, radius }: ArenaPlace, position: Vector3, margin: number): boolean {
 	const offset = position.sub(center);
 	return (
 		math.abs(offset.X) <= radius + margin &&
@@ -84,4 +80,19 @@ export function insideArena(position: Vector3, margin = 8): boolean {
 		offset.Y > -20 &&
 		offset.Y < WALL_HEIGHT + 20
 	);
+}
+
+/** True while a position is in the arena (with a margin for jumps and the walls). */
+export function insideArena(position: Vector3, margin = 8): boolean {
+	return isInside(arenaPlace(), position, margin);
+}
+
+/** Another fighting floor built from parts (the raids use one until the new map has its own place). */
+export function arenaPlatform(name: string, center: Vector3, rim: Color3) {
+	let built: ArenaPlace | undefined;
+	const get = () => {
+		built ??= buildPlaceholder(name, center, rim);
+		return built;
+	};
+	return { place: get, inside: (position: Vector3) => isInside(get(), position, 8) };
 }

@@ -6,7 +6,6 @@ import { ENEMIES, MUTATIONS } from "shared/config/enemies";
 import {
 	ARENA_STATE_REMOTE,
 	ARENA_TELEGRAPH_REMOTE,
-	ActionState,
 	ArenaView,
 	COMBAT_FX_REMOTE,
 	HELPER_DAMAGE_SHARE,
@@ -22,8 +21,6 @@ import {
 	equippedWeapon,
 	masteryLevel,
 	modifierAt,
-	newActionState,
-	newStyleState,
 	offerBlessings,
 	offersBlessing,
 	styleRank,
@@ -38,10 +35,9 @@ import {
 	coreKind,
 	xpForEnemy,
 } from "shared/features/progress";
-import { activeRelic } from "shared/features/relics";
 import { formatMoney, formatPercent } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
-import { lastHonestPosition, teleportCharacter } from "server/features/movement";
+import { lastHonestPosition } from "server/features/movement";
 import { grantArmorDrop } from "server/features/armor";
 import { trackQuest } from "server/features/quests";
 import { getProfileData, markDirty } from "server/features/profile";
@@ -54,6 +50,10 @@ import {
 	battleOf,
 	bodyOf,
 	clearEnemies,
+	enterFight,
+	forgetActions,
+	keepInFight,
+	takeOutOfFight,
 	registerBattle,
 	roll,
 	serverNow,
@@ -62,21 +62,17 @@ import {
 	stepEnemies,
 	useFxEvent,
 } from "./battle";
-import { holdWeapon, removeWeapon } from "./weapon-visual";
+import { holdWeapon } from "./weapon-visual";
 
 const TICK = 0.1;
 const STATE_EVERY_SECONDS = 0.5;
 /** Counted from the last entry or exit, so hopping out and in cannot be used to reset a fight. */
 const ENTER_COOLDOWN = 8;
-/** A fighter who just arrived is not thrown out while their device still reports the old spot. */
-const ARRIVAL_GRACE = 4;
 
 const random = new Random();
 const fighters = new Map<Player, Fighter>();
 const entering = new Set<Player>();
 const lastEnterAt = new Map<Player, number>();
-/** Cooldowns outlive a fight: leaving and coming back does not refresh skills or the dodge. */
-const actionsOf = new Map<Player, ActionState>();
 /** The run and wave a player walked out of: no way back into that same wave. */
 const leftAt = new Map<Player, { run: number; wave: number }>();
 /** This many waves in a row without taking part and the player is sent home, so nobody holds the arena idle. */
@@ -102,6 +98,7 @@ const arena: Battle = {
 	inside: (position) => insideArena(position),
 	enemySpeed: () => today().speed,
 	onDefeat: (enemy) => payKill(enemy),
+	leave: (player) => removeFighter(player, true),
 };
 
 // ---------------------------------------------------------------- what the client sees
@@ -311,37 +308,17 @@ export function refreshWeapon(player: Player): void {
 }
 
 function removeFighter(player: Player, sendBack: boolean): void {
-	const fighter = fighters.get(player);
-	if (fighter === undefined) {
+	if (!takeOutOfFight(arena, player, sendBack)) {
 		return;
 	}
-	fighters.delete(player);
 	lastEnterAt.set(player, os.clock());
 	leftAt.set(player, { run: run.id, wave: run.wave });
-	for (const enemy of run.enemies) {
-		enemy.helpers.delete(player);
-	}
-	fighter.connections.forEach((connection) => connection.Disconnect());
-	const character = player.Character;
-	if (character !== undefined) {
-		removeWeapon(character);
-	}
-	const body = bodyOf(player);
-	if (body !== undefined) {
-		// The arena starts everyone at full health; however they leave (fast travel too), they are never healthier
-		// than when they came.
-		body.humanoid.Health = math.min(body.humanoid.Health, fighter.healthBefore);
-		if (sendBack) {
-			teleportCharacter(player, fighter.returnTo);
-		}
-	}
 	if (player.Parent !== undefined) {
 		fireClient(ARENA_STATE_REMOTE, player, OUTSIDE_VIEW);
 	}
 	if (fighters.size() === 0) {
 		resetRun();
 	}
-	arena.stateDirty = true;
 }
 
 export function leaveArena(player: Player): void {
@@ -384,49 +361,26 @@ export function enterArena(player: Player): void {
 		notify(player, text("arena.notNow"), "info");
 		return;
 	}
-	const actions = actionsOf.get(player) ?? newActionState();
-	actionsOf.set(player, actions);
 	const first = fighters.size() === 0;
 	if (first) {
 		resetRun();
 		run.wave = checkpointWave(data.combat.bestWave);
 	}
-	const fighter: Fighter = {
-		actions,
-		style: newStyleState(),
-		blessings: {},
+	const entered = enterFight(arena, player, data, {
+		returnTo,
+		spot,
+		paidFromWave: !first && run.phase === "fight" ? run.wave + 1 : run.wave,
 		// A run from a checkpoint skips the early blessings, so one is offered at once.
 		offer: run.wave > 1 ? offerBlessings({}, roll) : [],
-		returnTo: returnTo.add(new Vector3(0, 1, 0)),
-		enteredAt: os.clock(),
-		paidFromWave: !first && run.phase === "fight" ? run.wave + 1 : run.wave,
-		hitsThisWave: 0,
-		damageThisWave: 0,
-		idleWaves: 0,
-		healthBefore: body.humanoid.Health,
-		healSecond: 0,
-		healed: 0,
-		// The relic that comes in is the one that stays: it cannot be swapped in a fight.
-		relic: activeRelic(data.relics),
-		strikes: 0,
-		connections: [],
-	};
-	fighters.set(player, fighter);
-	fighter.connections.push(
-		body.humanoid.Died.Connect(() => {
+		onDied: () => {
 			notify(player, text("arena.died", { wave: run.wave }), "info");
 			removeFighter(player, false);
-		}),
-		player.CharacterRemoving.Connect(() => removeFighter(player, false)),
-	);
-	body.humanoid.UnequipTools();
-	body.humanoid.Health = body.humanoid.MaxHealth;
-	teleportCharacter(player, spot);
-	holdWeapon(body.character, equippedWeapon(data.combat));
-	if (first) {
+		},
+		onRemoved: () => removeFighter(player, false),
+	});
+	if (entered && first) {
 		startBreak(ARENA.breakSeconds);
 	}
-	arena.stateDirty = true;
 }
 
 export function pickBlessing(player: Player, id: string): void {
@@ -440,38 +394,14 @@ export function pickBlessing(player: Player, id: string): void {
 	arena.stateDirty = true;
 }
 
-/** Outside the arena this long counts as gone (a lag spike does not). */
-const OUTSIDE_SECONDS = 3;
-
-function hasLeft(fighter: Fighter, position: Vector3, now: number): boolean {
-	if (insideArena(position)) {
-		fighter.outsideSince = undefined;
-		return false;
-	}
-	fighter.outsideSince ??= now;
-	return now - fighter.outsideSince >= OUTSIDE_SECONDS;
-}
-
 function tick(): void {
 	if (fighters.size() === 0) {
 		return;
 	}
 	const now = os.clock();
 	for (const [player, fighter] of fighters) {
-		const body = bodyOf(player);
-		// Fast travel or anything else that took the player away ends their part in the run.
-		if (
-			body !== undefined &&
-			now - fighter.enteredAt > ARRIVAL_GRACE &&
-			hasLeft(fighter, body.root.Position, now)
-		) {
+		if (!keepInFight(arena, player, fighter, now)) {
 			removeFighter(player, false);
-		} else if (body !== undefined) {
-			// The pickaxe stays in the backpack while fighting.
-			const tool = body.character.FindFirstChildOfClass("Tool");
-			if (tool !== undefined) {
-				body.humanoid.UnequipTools();
-			}
 		}
 	}
 	if (fighters.size() === 0) {
@@ -495,7 +425,7 @@ export function startArenaService(): void {
 		removeFighter(player, false);
 		entering.delete(player);
 		lastEnterAt.delete(player);
-		actionsOf.delete(player);
+		forgetActions(player);
 		leftAt.delete(player);
 	});
 	task.spawn(() => {

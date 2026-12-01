@@ -1,0 +1,440 @@
+// Guardian raids on this server (docs/briefs/raids-r1.md): parties, one raid at a time on its own floor, tokens.
+// The server decides the roster, the difficulty and the pay; clients only send intent.
+import { HttpService, Players } from "@rbxts/services";
+import { ARENA } from "shared/config/arena";
+import { RAIDS, RAID_RULES } from "shared/config/raids";
+import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, styleRank, tookPart } from "shared/features/combat";
+import { Text, text } from "shared/features/i18n";
+import {
+	PartyBook,
+	RAID_STATE_REMOTE,
+	RaidLobbyView,
+	RaidRun,
+	acceptInvite,
+	createParty,
+	declineInvite,
+	findParty,
+	forgetPlayer,
+	invitePlayer,
+	invitesOf,
+	kickMember,
+	leaveParty,
+	newPartyBook,
+	newRaidRun,
+	payRaid,
+	raidBossHealth,
+	stepRaid,
+} from "shared/features/raids";
+import { MAX_COUNTER } from "shared/lib/repair";
+import {
+	Battle,
+	Fighter,
+	arenaPlatform,
+	bodyOf,
+	battleOf,
+	clearEnemies,
+	enterFight,
+	keepInFight,
+	registerBattle,
+	roll,
+	serverNow,
+	spawnEnemies,
+	stepEnemies,
+	takeOutOfFight,
+} from "server/features/combat";
+import { lastHonestPosition } from "server/features/movement";
+import { getProfileData, markDirty } from "server/features/profile";
+import { notify } from "server/lib/notify";
+import { declareClientEvent, fireClient } from "server/lib/remotes";
+
+const TICK = 0.1;
+const STATE_EVERY_SECONDS = 0.5;
+/** R1 has one raid. The arena wave whose boss (and its strength) closes it. */
+const RAID = RAIDS[0];
+const BOSS_WAVE = ARENA.bossEveryWaves * 3;
+
+const floor = arenaPlatform("RaidPlaceholder", new Vector3(-3_000, 600, 3_000), Color3.fromRGB(255, 120, 70));
+
+const book: PartyBook = newPartyBook();
+const fighters = new Map<Player, Fighter>();
+
+interface ActiveRaid {
+	readonly party: number;
+	readonly run: RaidRun;
+	/** Everyone who was moved in; they may be paid even after falling. */
+	readonly entered: Set<Player>;
+	/** Fighters who fell during the boss fight after taking part in it. */
+	readonly earned: Set<Player>;
+}
+
+let raid: ActiveRaid | undefined;
+/** Which phase and room have been set up on the floor. */
+let prepared = "";
+let lobbyDirty = false;
+
+const battle: Battle = {
+	fighters,
+	run: { id: 0, wave: 1, phase: "fight", breakEndsAt: 0, enemies: new Set(), waveHealth: 0, mutationBonus: 0 },
+	stateDirty: false,
+	secondWindUsed: new Set(),
+	place: () => floor.place(),
+	inside: (position) => floor.inside(position),
+	enemySpeed: () => 1,
+	// Raids pay tokens at the end only, so a kill gives nothing to farm. The tick sees an empty room.
+	onDefeat: () => {},
+	leave: (player) => removeRaider(player, true, false),
+};
+
+function tookPartInBoss(fighter: Fighter): boolean {
+	return tookPart(fighter.hitsThisWave, fighter.damageThisWave, battle.run.waveHealth);
+}
+
+/** `fell` keeps what they earned: only walking away gives it up. */
+function removeRaider(player: Player, sendBack: boolean, fell: boolean): void {
+	const fighter = fighters.get(player);
+	if (fighter === undefined) {
+		return;
+	}
+	if (raid !== undefined) {
+		if (fell && raid.run.phase === "boss" && tookPartInBoss(fighter)) {
+			raid.earned.add(player);
+		} else if (!fell) {
+			raid.entered.delete(player);
+		}
+	}
+	takeOutOfFight(battle, player, sendBack);
+	if (player.Parent !== undefined) {
+		fireClient(ARENA_STATE_REMOTE, player, OUTSIDE_VIEW);
+	}
+}
+
+// ---------------------------------------------------------------- the run
+
+function memberPlayers(partyId: number): Player[] {
+	const found: Player[] = [];
+	for (const userId of book.parties.get(partyId)?.members ?? []) {
+		const player = Players.GetPlayerByUserId(userId);
+		if (player !== undefined) {
+			found.push(player);
+		}
+	}
+	return found;
+}
+
+/** Moves the party in at the end of the lobby. Nothing here yields. */
+function moveIn(current: ActiveRaid): void {
+	battle.run.id += 1;
+	battle.secondWindUsed.clear();
+	const { center } = floor.place();
+	for (const player of memberPlayers(current.party)) {
+		const data = getProfileData(player);
+		const returnTo = lastHonestPosition(player);
+		const spot = center.add(new Vector3(roll() * 16 - 8, 4, roll() * 16 - 8));
+		if (
+			data === undefined ||
+			returnTo === undefined ||
+			battleOf(player) !== undefined ||
+			!enterFight(battle, player, data, {
+				spot,
+				returnTo,
+				onDied: () => removeRaider(player, false, true),
+				onRemoved: () => removeRaider(player, false, true),
+			})
+		) {
+			notify(player, text("raid.skipped"), "info");
+			continue;
+		}
+		current.entered.add(player);
+	}
+}
+
+function startStage(current: ActiveRaid): void {
+	const run = current.run;
+	clearEnemies(battle);
+	battle.run.waveHealth = 0;
+	for (const [player, fighter] of fighters) {
+		fighter.hitsThisWave = 0;
+		fighter.damageThisWave = 0;
+		const body = bodyOf(player);
+		if (body !== undefined) {
+			const heal = body.humanoid.MaxHealth * ARENA.healBetweenWaves;
+			body.humanoid.Health = math.min(body.humanoid.MaxHealth, body.humanoid.Health + heal);
+		}
+	}
+	const players = math.max(1, fighters.size());
+	if (run.phase === "room") {
+		battle.run.wave = run.rooms[run.room].wave;
+		spawnEnemies(battle, buildWave(battle.run.wave, players, roll));
+	} else {
+		battle.run.wave = BOSS_WAVE;
+		const boss = buildWave(BOSS_WAVE, players, roll)[0];
+		spawnEnemies(battle, [{ ...boss, health: raidBossHealth(RAID, players), patterns: ["slam", "safeField"] }]);
+		for (const [player] of fighters) {
+			notify(player, text("arena.safeHint"), "info");
+		}
+	}
+}
+
+function payMessage(tokens: number, won: boolean): Text {
+	return tokens > 0 ? text(won ? "raid.won" : "raid.lost", { tokens }) : text("raid.noReward");
+}
+
+function finish(current: ActiveRaid): void {
+	const won = current.run.phase === "won";
+	for (const player of current.entered) {
+		const data = getProfileData(player);
+		const fighter = fighters.get(player);
+		if (data === undefined || player.Parent === undefined) {
+			continue;
+		}
+		const earned = current.earned.has(player) || (fighter !== undefined && tookPartInBoss(fighter));
+		if (!current.run.reachedBoss || !earned) {
+			notify(player, text("raid.noReward"), "info");
+			continue;
+		}
+		// Marks the run as paid in the same step, so the same run can never pay twice.
+		const tokens = payRaid(RAID, current.run, data.guardian, os.time());
+		if (tokens === undefined) {
+			continue;
+		}
+		data.guardian.tokens = math.min(data.guardian.tokens + tokens, MAX_COUNTER);
+		markDirty(player);
+		notify(player, payMessage(tokens, won), tokens > 0 ? "success" : "info");
+	}
+	const stayed: Player[] = [];
+	for (const [player] of fighters) {
+		stayed.push(player);
+	}
+	for (const player of stayed) {
+		removeRaider(player, true, true);
+	}
+	clearEnemies(battle);
+	const party = book.parties.get(current.party);
+	if (party !== undefined) {
+		party.locked = false;
+	}
+	raid = undefined;
+	lobbyDirty = true;
+}
+
+function tickRaid(): void {
+	const current = raid;
+	if (current === undefined) {
+		return;
+	}
+	const now = os.clock();
+	for (const [player, fighter] of fighters) {
+		if (!keepInFight(battle, player, fighter, now)) {
+			removeRaider(player, false, false);
+		}
+	}
+	const run = current.run;
+	const inside = run.phase !== "lobby";
+	if (!inside && memberPlayers(current.party).size() === 0) {
+		finish(current);
+		return;
+	}
+	const key = `${run.phase}:${run.room}`;
+	const ready = prepared === key;
+	const phase = stepRaid(run, now, {
+		failed: inside && fighters.size() === 0,
+		roomCleared: ready && run.phase === "room" && battle.run.enemies.size() === 0,
+		bossDefeated: ready && run.phase === "boss" && battle.run.enemies.size() === 0,
+	});
+	if (phase === "won" || phase === "lost") {
+		finish(current);
+		return;
+	}
+	if (phase !== "lobby") {
+		if (prepared === "lobby:0") {
+			moveIn(current);
+			lobbyDirty = true;
+			if (fighters.size() === 0) {
+				finish(current);
+				return;
+			}
+		}
+		if (prepared !== `${phase}:${run.room}`) {
+			startStage(current);
+		}
+	}
+	prepared = `${phase}:${run.room}`;
+	if (phase !== "lobby") {
+		stepEnemies(battle, now);
+	}
+}
+
+// ---------------------------------------------------------------- what the clients see
+
+function fightView(current: ActiveRaid, fighter: Fighter): ArenaView {
+	const run = current.run;
+	let boss: ArenaView["boss"];
+	if (run.phase === "boss") {
+		for (const enemy of battle.run.enemies) {
+			boss = { id: enemy.kind, health: math.ceil(enemy.health), maxHealth: enemy.maxHealth };
+		}
+	}
+	const now = os.clock();
+	const combo = now <= fighter.style.expiresAt ? fighter.style.hits : 0;
+	return {
+		inside: true,
+		phase: "fight",
+		wave: battle.run.wave,
+		modifier: "calm",
+		enemiesLeft: battle.run.enemies.size(),
+		startsIn: 0,
+		boss,
+		offer: [],
+		blessings: {},
+		combo,
+		rank: styleRank(combo).rank,
+		raid: {
+			room: run.phase === "room" ? run.rooms[run.room].kind : undefined,
+			endsIn: math.max(0, math.ceil(run.phaseEndsAt - now)),
+		},
+	};
+}
+
+export function lobbyView(player: Player): RaidLobbyView {
+	const now = os.clock();
+	const party = findParty(book, player.UserId);
+	const own = party !== undefined && raid !== undefined && raid.party === party.id;
+	return {
+		party: party === undefined ? undefined : { leader: party.leader, members: [...party.members] },
+		invites: invitesOf(book, player.UserId, now).map((invite) => ({ party: invite.id, from: invite.leader })),
+		state: !own ? "idle" : raid?.run.phase === "lobby" ? "lobby" : "running",
+		startsIn: own && raid?.run.phase === "lobby" ? math.max(0, math.ceil(raid.run.phaseEndsAt - now)) : 0,
+		busy: raid !== undefined && !own,
+	};
+}
+
+function sendLobbies(): void {
+	lobbyDirty = false;
+	for (const player of Players.GetPlayers()) {
+		fireClient(RAID_STATE_REMOTE, player, lobbyView(player));
+	}
+}
+
+// ---------------------------------------------------------------- what players ask
+
+const REFUSALS = {
+	self: "raid.cantInvite",
+	"not-leader": "raid.waitLeader",
+	full: "raid.full",
+	busy: "raid.targetBusy",
+	locked: "raid.running",
+	"no-invite": "raid.inviteGone",
+	"not-member": "raid.cantInvite",
+} as const;
+
+export function changeParty(player: Player, action: string, value: number | undefined): void {
+	const user = player.UserId;
+	const now = os.clock();
+	if (action === "create") {
+		createParty(book, user);
+	} else if (action === "leave") {
+		leaveParty(book, user);
+		// Leaving the party mid-raid is walking away from the raid.
+		removeRaider(player, true, false);
+	} else if (value === undefined) {
+		return;
+	} else if (action === "invite") {
+		const target = Players.GetPlayerByUserId(value);
+		if (target === undefined) {
+			return;
+		}
+		const already = invitesOf(book, value, now).some((invite) => invite.leader === user);
+		const result = invitePlayer(book, user, value, now);
+		if (result !== "ok") {
+			notify(player, text(REFUSALS[result]), "info");
+		} else if (!already) {
+			// Inviting again only renews it: the other player is not spammed.
+			notify(target, text("raid.invited", { name: player.DisplayName }), "info");
+		}
+	} else if (action === "accept") {
+		const result = acceptInvite(book, user, value, now);
+		if (result !== "ok") {
+			notify(player, text(REFUSALS[result]), "info");
+		}
+	} else if (action === "decline") {
+		declineInvite(book, user, value);
+	} else if (action === "kick") {
+		const result = kickMember(book, user, value);
+		if (result !== "ok") {
+			notify(player, text(REFUSALS[result]), "info");
+		}
+	}
+	lobbyDirty = true;
+}
+
+export function startRaid(player: Player): void {
+	const party = findParty(book, player.UserId);
+	if (party === undefined || party.leader !== player.UserId) {
+		return;
+	}
+	if (raid !== undefined) {
+		notify(player, text("raid.serverBusy"), "info");
+		return;
+	}
+	party.locked = true;
+	raid = {
+		party: party.id,
+		run: newRaidRun(HttpService.GenerateGUID(false), os.clock(), roll),
+		entered: new Set(),
+		earned: new Set(),
+	};
+	prepared = "lobby:0";
+	const { center } = floor.place();
+	for (const member of memberPlayers(party.id)) {
+		// Asked during the lobby, so moving in later does not have to wait.
+		task.spawn(() => pcall(() => member.RequestStreamAroundAsync(center, 5)));
+		notify(member, text("raid.startsIn", { seconds: RAID_RULES.lobbySeconds }), "info");
+	}
+	lobbyDirty = true;
+}
+
+/** True while the player is fighting or about to be moved into a fight: relics stay as they are. */
+export function isCommitted(player: Player): boolean {
+	const party = findParty(book, player.UserId);
+	return battleOf(player) !== undefined || (party !== undefined && party.locked);
+}
+
+export function startRaidService(): void {
+	declareClientEvent(RAID_STATE_REMOTE);
+	registerBattle(battle);
+	Players.PlayerRemoving.Connect((player) => {
+		removeRaider(player, false, false);
+		forgetPlayer(book, player.UserId);
+		lobbyDirty = true;
+	});
+	task.spawn(() => {
+		let nextState = 0;
+		for (;;) {
+			task.wait(TICK);
+			const [ok, err] = pcall(tickRaid);
+			if (!ok) {
+				warn(`[raid] tick failed: ${err}`);
+			}
+			const now = serverNow();
+			const due = now >= nextState;
+			if (due) {
+				nextState = now + STATE_EVERY_SECONDS;
+			}
+			const [sent, sendError] = pcall(() => {
+				if (raid !== undefined && (due || battle.stateDirty)) {
+					battle.stateDirty = false;
+					for (const [player, fighter] of fighters) {
+						fireClient(ARENA_STATE_REMOTE, player, fightView(raid, fighter));
+					}
+				}
+				// Lobby countdowns and invite expiry need a refresh too, at the same slow pace.
+				if (lobbyDirty || (due && (raid !== undefined || book.invites.size() > 0))) {
+					sendLobbies();
+				}
+			});
+			if (!sent) {
+				warn(`[raid] state failed: ${sendError}`);
+			}
+		}
+	});
+}

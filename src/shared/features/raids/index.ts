@@ -1,7 +1,16 @@
 // raids feature (shared): the phases and rewards of a co-op raid.
 export { newRaidSave, repairRaidSave } from "./save";
 export type { RaidSave } from "./save";
-// CONTENT PACK: not used by the game yet (decision 078). Public API of this feature.
+// Public API of this feature. Other code imports only from this file.
+export {
+	IDLE_LOBBY,
+	RAID_PARTY_REMOTE,
+	RAID_START_REMOTE,
+	RAID_STATE_REMOTE,
+	RELIC_BUY_REMOTE,
+	RELIC_CHOOSE_REMOTE,
+} from "./network";
+export type { PartyAction, RaidLobbyView } from "./network";
 export { findRaid, newRaidRun, payRaid, pickRaidRooms, raidBossHealth, stepRaid } from "./raids";
 export type { RaidPhase, RaidPlayerRecord, RaidRun, RaidSignals } from "./raids";
 export {
