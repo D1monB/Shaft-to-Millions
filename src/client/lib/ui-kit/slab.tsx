@@ -105,7 +105,8 @@ export function SlabFace(props: SlabFaceProps) {
 	const radius = props.radius ?? RADIUS.medium;
 	return (
 		<>
-			<DropShadow radius={radius} lift={3} />
+			{/* Not under a see-through slab: the dark shape would show through its face. */}
+			{(props.transparency ?? 0) <= 0.1 && <DropShadow radius={radius} lift={3} />}
 			{/* The glow is a wide faint line outside the edge: a filled backing would tint the see-through fill. */}
 			{props.glow !== false && (
 				<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
