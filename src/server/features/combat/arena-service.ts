@@ -200,6 +200,12 @@ function startWave(): void {
 	run.waveHealth = 0;
 	const { center, radius } = arenaPlace();
 	const spawns = buildWave(run.wave, fighters.size(), roll, today().mutations);
+	// A boss with a trick of its own says what it is, so the first defeat is not a puzzle.
+	if (spawns.some((spawn) => ENEMIES[spawn.enemy].pattern === "safeField")) {
+		for (const [player] of fighters) {
+			notify(player, text("arena.safeHint"), "info");
+		}
+	}
 	spawns.forEach((spawn, index) => {
 		// A ring around the middle: enemies come to the players, nobody has to run looking for them.
 		const angle = (index / spawns.size()) * math.pi * 2 + roll();

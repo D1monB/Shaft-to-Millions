@@ -788,6 +788,7 @@ export const EN = {
 	"modifier.essence_storm.desc": "+50% monster essence.",
 	"modifier.frenzy": "Frenzy",
 	"modifier.frenzy.desc": "Monsters are 20% faster. Waves pay 30% more.",
+	"arena.safeHint": "Ember Colossus! When the floor fills with red circles, run to the clear spot.",
 	"arena.tooHigh": "This wave is far above your record: no reward yet. Climb from your own waves.",
 	"arena.notNow": "Can't enter right now. Try again in a moment.",
 	"arena.armory": "🗡️ Weapons and forge",

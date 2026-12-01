@@ -788,6 +788,7 @@ export const PL: Strings = {
 	"modifier.essence_storm.desc": "+50% esencji z potworów.",
 	"modifier.frenzy": "Szał",
 	"modifier.frenzy.desc": "Potwory są o 20% szybsze. Fale płacą o 30% więcej.",
+	"arena.safeHint": "Żarowy kolos! Gdy podłogę pokryją czerwone kręgi, biegnij na czyste miejsce.",
 	"arena.tooHigh": "Ta fala jest dużo powyżej twojego rekordu: na razie bez nagrody. Wspinaj się od swoich fal.",
 	"arena.notNow": "Teraz nie można wejść. Spróbuj za chwilę.",
 	"arena.armory": "🗡️ Broń i kuźnia",
