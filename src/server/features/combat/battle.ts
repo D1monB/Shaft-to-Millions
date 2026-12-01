@@ -21,6 +21,7 @@ import {
 	STORM_RADIUS,
 	Spot,
 	addStyleHit,
+	sustainStyle,
 	bonusesOf,
 	bossAttack,
 	breakStyle,
@@ -466,7 +467,11 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 	if (targets.size() > 0) {
 		fighter.hitsThisWave += 1;
 		fighter.strikes += 1;
-		addStyleHit(fighter.style, now);
+		if (targets.every((target) => target.summoned === true)) {
+			sustainStyle(fighter.style, now);
+		} else {
+			addStyleHit(fighter.style, now);
+		}
 		// Found before any damage: defeating the first target must not change who a bolt jumps to.
 		const from = targets[0].actor.position();
 		const jump = weapon.element === "storm" ? closestOther(battle, from, STORM_RADIUS, targets) : undefined;
@@ -658,6 +663,11 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		burn.nextTick = now + 0.5;
 		if (now > burn.until) {
 			enemy.burn = undefined;
+		}
+		// Fire counts as taking part too, or a fire weapon would earn less than its damage.
+		const burner = battle.fighters.get(burn.by);
+		if (burner !== undefined) {
+			burner.damageThisWave += math.min(burn.perTick, enemy.health);
 		}
 		hurtEnemy(battle, enemy, burn.perTick);
 		// The burn may have defeated it.

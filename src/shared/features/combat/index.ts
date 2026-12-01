@@ -6,6 +6,7 @@ export { selectTargets } from "./targeting";
 export type { Point, TargetCandidate } from "./targeting";
 export {
 	addStyleHit,
+	sustainStyle,
 	breakStyle,
 	isInvulnerable,
 	newActionState,

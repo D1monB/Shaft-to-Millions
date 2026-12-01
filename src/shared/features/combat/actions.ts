@@ -91,6 +91,13 @@ export function addStyleHit(style: StyleState, now: number): void {
 	style.best = math.max(style.best, style.hits);
 }
 
+/** A hit that keeps a living combo going without growing it: a boss's endless helpers must not build a rank. */
+export function sustainStyle(style: StyleState, now: number): void {
+	if (now <= style.expiresAt) {
+		style.expiresAt = now + ARENA.comboResetSeconds;
+	}
+}
+
 /** Getting hurt ends the combo. */
 export function breakStyle(style: StyleState): void {
 	style.hits = 0;
