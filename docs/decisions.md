@@ -875,3 +875,11 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   at the bare belt's pace. Below half nothing changes. Offline nothing changes, so the stock is kept for the machines.
   Prices, machine times and multipliers are untouched.
 - **Trade-off:** a player who fills the silo and stays sells part of it raw. A tuning number: `OVERFLOW_SILO_SHARE`.
+
+## 100. Treasure crates no longer outpace mining (2026-12-01)
+
+- **Problem:** a crate every 300 s paid 40 ore prices plus 1.5% of everything ever earned. At $1M earned that is about
+  $3,000 a minute, more than mining at the silver stage, and the share survives rebirth (balance-analyst estimate; the
+  formula checked in code).
+- **Decision:** the share is 0.3% (`TREASURE_LIFETIME_SHARE`). At $1M earned a crate adds about $600 a minute.
+  Needs a look in play; the number is one constant.
