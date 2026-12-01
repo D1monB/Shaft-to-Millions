@@ -1,5 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { RAIDS, RAID_RULES } from "shared/config/raids";
+import { ARENA } from "shared/config/arena";
+import { RAIDS, RAID_ROOMS, RAID_RULES } from "shared/config/raids";
 import { RaidPlayerRecord, findRaid, newRaidRun, payRaid, pickRaidRooms, raidBossHealth, stepRaid } from "./raids";
 
 const NAN = 0 / 0;
@@ -72,11 +73,41 @@ class RaidTests {
 		const lost = newRaidRun("e", 0, () => 0);
 		stepRaid(lost, 100, {});
 		stepRaid(lost, 101, { failed: true });
-		Assert.equal(7, payRaid(raid, lost, record, DAY * 11));
+		Assert.equal(0, payRaid(raid, lost, record, DAY * 11));
 		for (let i = 0; i < 100; i++) {
 			payRaid(raid, wonRun(`many_${i}`), record, DAY * 11);
 		}
 		Assert.true(record.paidRuns.size() <= 30);
+	}
+
+	@Test
+	public onlyALossAtTheBossPaysAShare() {
+		const raid = must(findRaid("mines_guardian"));
+		const record: RaidPlayerRecord = { paidRuns: [], bonusDay: 0 };
+		const early = newRaidRun("early", 0, () => 0);
+		stepRaid(early, 100, {});
+		stepRaid(early, 101, { failed: true });
+		Assert.equal(0, payRaid(raid, early, record, DAY));
+		// A zero payout still counts as paid, so the run cannot be claimed again.
+		Assert.true(record.paidRuns.includes("early"));
+		Assert.equal(undefined, payRaid(raid, early, record, DAY));
+
+		const late = newRaidRun("late", 0, () => 0);
+		stepRaid(late, 100, {});
+		stepRaid(late, 101, { roomCleared: true });
+		stepRaid(late, 102, { roomCleared: true });
+		Assert.equal("lost", stepRaid(late, 103, { failed: true }));
+		Assert.equal(math.floor(raid.tokens * RAID_RULES.lossShare), payRaid(raid, late, record, DAY));
+		Assert.equal(undefined, payRaid(raid, late, record, DAY));
+		Assert.equal(0, record.bonusDay);
+	}
+
+	@Test
+	public noRaidRoomUsesABossWave() {
+		for (const room of RAID_ROOMS) {
+			Assert.true(room.wave >= 1 && room.wave <= ARENA.maxWave && room.wave % 1 === 0);
+			Assert.false(room.wave % ARENA.bossEveryWaves === 0);
+		}
 	}
 }
 

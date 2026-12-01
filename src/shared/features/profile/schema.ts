@@ -14,6 +14,8 @@ import { GearState, createStarterGear } from "shared/features/upgrades";
 import { CombatData, newCombatData } from "shared/features/combat";
 import { GiftState, newGiftState } from "shared/features/gifts";
 import { ArmorState, newArmorState } from "shared/features/armor";
+import { RaidSave, newRaidSave } from "shared/features/raids";
+import { RelicState, newRelicState } from "shared/features/relics";
 
 /**
  * Bump this ONLY for changes that old saves cannot survive on their own
@@ -96,6 +98,10 @@ export interface ProfileData {
 	armor: ArmorState;
 	/** Today's playtime and taken playtime gifts (decision 077). */
 	gifts: GiftState;
+	/** Raid tokens and which raid runs were already paid (docs/briefs/raids-r1.md). */
+	guardian: RaidSave;
+	/** Bought raid relics and the one that works (decision 107). */
+	relics: RelicState;
 	/** Equipped item uids (from `inventory`). */
 	equipped: Equipped;
 }
@@ -136,6 +142,8 @@ export function createDefaultProfileData(): ProfileData {
 		combat: newCombatData(),
 		gifts: newGiftState(),
 		armor: newArmorState(),
+		guardian: newRaidSave(),
+		relics: newRelicState(),
 	};
 }
 
@@ -197,6 +205,8 @@ const profileDataShape = t.interface({
 		marketRotation: t.integer,
 		marketBought: t.array(t.integer),
 	}),
+	guardian: t.interface({ tokens: t.integer, paidRuns: t.array(t.string), bonusDay: t.integer }),
+	relics: t.interface({ levels: t.table, active: t.optional(t.string) }),
 	combat: t.interface({
 		weapons: t.array(t.string),
 		equipped: t.string,

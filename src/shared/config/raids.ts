@@ -2,28 +2,33 @@
 // Rewards are FIXED (tokens and materials spent in a token shop with set prices), so nothing is a paid random item.
 import { WORLDS, WorldId } from "./worlds";
 
-export type RaidRoomKind = "golden_vein" | "defend_drill" | "carry_cart" | "light_beacons";
+// Rooms are fights (docs/briefs/raids-r1.md): the old mining rooms depended on the map that will be rebuilt.
+export type RaidRoomKind = "front_gate" | "crystal_den" | "ember_hall";
 
 export interface RaidRoom {
 	readonly kind: RaidRoomKind;
+	/** The arena wave whose enemies and strength fill this room. Never a boss wave. */
+	readonly wave: number;
+	/** When this runs out the group moves on and the enemies left behind are gone. */
 	readonly seconds: number;
 }
 
 export const RAID_ROOMS: ReadonlyArray<RaidRoom> = [
-	{ kind: "golden_vein", seconds: 60 },
-	{ kind: "defend_drill", seconds: 90 },
-	{ kind: "carry_cart", seconds: 90 },
-	{ kind: "light_beacons", seconds: 75 },
+	{ kind: "front_gate", wave: 6, seconds: 75 },
+	{ kind: "crystal_den", wave: 8, seconds: 90 },
+	{ kind: "ember_hall", wave: 9, seconds: 90 },
 ];
 
 export const RAID_RULES = {
 	maxPlayers: 4,
+	/** An unanswered party invite disappears after this long. */
+	inviteSeconds: 30,
 	rooms: 2,
 	lobbySeconds: 20,
 	bossSeconds: 180,
 	/** Extra boss health for each player after the first. */
 	bossHealthPerPlayer: 0.7,
-	/** Share of the tokens kept after a loss. */
+	/** Share of the tokens kept after a loss to the boss; a run lost before the boss pays nothing. */
 	lossShare: 0.35,
 	/** Extra share for the first win of a UTC day. */
 	firstWinBonus: 1,

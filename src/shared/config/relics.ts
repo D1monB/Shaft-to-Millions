@@ -14,16 +14,16 @@ export interface RelicDef {
 }
 
 export const RELICS: { readonly [K in RelicId]: RelicDef } = {
-	second_wind: { prices: [120, 220, 360] },
-	thunder_echo: { prices: [120, 220, 360] },
-	party_beacon: { prices: [100, 180, 300] },
+	second_wind: { prices: [60, 180, 360] },
+	thunder_echo: { prices: [60, 180, 360] },
+	party_beacon: { prices: [60, 150, 300] },
 };
 
 /** "Second wind": the share of health a player is left with after the blow that would have defeated them. */
 export const SECOND_WIND_HEALTH: ReadonlyArray<number> = [0.2, 0.3, 0.4];
 
 /** "Thunder echo": every N-th hit also jumps to one nearby enemy ... */
-export const THUNDER_EVERY: ReadonlyArray<number> = [8, 6, 5];
+export const THUNDER_EVERY: ReadonlyArray<number> = [8, 6, 4];
 /** ... for this share of the hit's damage ... */
 export const THUNDER_DAMAGE_SHARE = 0.6;
 /** ... if it stands this close, in studs. */

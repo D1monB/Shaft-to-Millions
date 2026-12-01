@@ -8,6 +8,8 @@ export interface RaidRun {
 	phase: RaidPhase;
 	/** 0-based room while in "room". */
 	room: number;
+	/** Set when the boss phase starts: only such a run pays anything after a loss. */
+	reachedBoss: boolean;
 	readonly rooms: ReadonlyArray<RaidRoom>;
 	phaseEndsAt: number;
 }
@@ -39,7 +41,14 @@ export function pickRaidRooms(roll: () => number): RaidRoom[] {
 }
 
 export function newRaidRun(id: string, now: number, roll: () => number): RaidRun {
-	return { id, phase: "lobby", room: 0, rooms: pickRaidRooms(roll), phaseEndsAt: now + RAID_RULES.lobbySeconds };
+	return {
+		id,
+		phase: "lobby",
+		room: 0,
+		reachedBoss: false,
+		rooms: pickRaidRooms(roll),
+		phaseEndsAt: now + RAID_RULES.lobbySeconds,
+	};
 }
 
 export interface RaidSignals {
@@ -71,6 +80,7 @@ export function stepRaid(run: RaidRun, now: number, signals: RaidSignals): RaidP
 			run.phaseEndsAt = now + run.rooms[run.room].seconds;
 		} else {
 			run.phase = "boss";
+			run.reachedBoss = true;
 			run.phaseEndsAt = now + RAID_RULES.bossSeconds;
 		}
 	} else if (run.phase === "boss") {
@@ -91,7 +101,7 @@ export interface RaidPlayerRecord {
 }
 
 /** Remembered run ids: enough to stop any realistic retry, small enough for the save. */
-const REMEMBERED_RUNS = 30;
+export const REMEMBERED_RUNS = 30;
 
 /**
  * Pays a finished run once. Returns the tokens, or undefined if the run is not over or was already paid. The id of
@@ -106,7 +116,8 @@ export function payRaid(def: RaidDef, run: RaidRun, record: RaidPlayerRecord, un
 		record.paidRuns.remove(0);
 	}
 	if (run.phase === "lost") {
-		return math.floor(def.tokens * RAID_RULES.lossShare);
+		// Otherwise losing in the first room, again and again, would beat winning.
+		return run.reachedBoss ? math.floor(def.tokens * RAID_RULES.lossShare) : 0;
 	}
 	const day = unixSeconds === unixSeconds && unixSeconds > 0 ? math.floor(unixSeconds / 86_400) : 0;
 	const first = day > record.bonusDay;
