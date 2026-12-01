@@ -22,6 +22,7 @@ export { bossAttack } from "./boss-attacks";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,
+	nextBossAfter,
 	canProgress,
 	recordAfter,
 	checkpointWave,

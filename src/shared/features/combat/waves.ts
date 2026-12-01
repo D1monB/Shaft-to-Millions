@@ -18,6 +18,19 @@ export function isBossWave(wave: number): boolean {
 	return wave % ARENA.bossEveryWaves === 0;
 }
 
+/** The boss of a boss wave: the arena's bosses come in turn. */
+function bossOfWave(wave: number): EnemyId {
+	return ARENA_BOSSES[(wave / ARENA.bossEveryWaves - 1) % ARENA_BOSSES.size()];
+}
+
+/** The first boss wave above this record, and who waits there; at the top it stays the last boss. */
+export function nextBossAfter(bestWave: number): { readonly wave: number; readonly boss: EnemyId } {
+	const best = bestWave === bestWave && bestWave !== math.huge && bestWave > 0 ? bestWave : 0;
+	const last = ARENA.maxWave - (ARENA.maxWave % ARENA.bossEveryWaves);
+	const wave = math.min((math.floor(best / ARENA.bossEveryWaves) + 1) * ARENA.bossEveryWaves, last);
+	return { wave, boss: bossOfWave(wave) };
+}
+
 function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: MutationId): EnemySpawn {
 	const def = ENEMIES[enemy];
 	const tough = mutation === undefined ? 1 : MUTATIONS[mutation].health;
@@ -43,7 +56,7 @@ export function buildWave(rawWave: number, rawPlayers: number, roll: () => numbe
 	const players = math.clamp(math.floor(rawPlayers), 1, ARENA.maxPlayers);
 	const spawns: EnemySpawn[] = [];
 	if (isBossWave(wave)) {
-		const boss = ARENA_BOSSES[(wave / ARENA.bossEveryWaves - 1) % ARENA_BOSSES.size()];
+		const boss = bossOfWave(wave);
 		spawns.push(spawnOf(boss, wave, players));
 		for (let i = 0; i < math.min(1 + players, 5); i++) {
 			spawns.push(spawnOf("crawler", wave, players));

@@ -2,7 +2,9 @@
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
-import { ARENA_ENTER_REMOTE, modifierAt } from "shared/features/combat";
+import { ARENA_ENTER_REMOTE, modifierAt, nextBossAfter } from "shared/features/combat";
+import { ENEMIES } from "shared/config/enemies";
+import { StringKey } from "shared/config/i18n";
 import { MAX_BOSS_CORES, coreBonuses, nextCoreWave } from "shared/features/progress";
 import { formatPercent } from "shared/lib/format";
 import { registerHudButton, setHudAction } from "client/features/hud";
@@ -23,6 +25,14 @@ export { CombatHud } from "./combat-hud";
 /** True while the player is in the arena: the rest of the HUD steps aside. */
 export function useInArena(): boolean {
 	return useStore(arenaStore).inside;
+}
+
+/** Who waits at the next boss wave and what to watch for, so the fight can be prepared. */
+function bossPreview(bestWave: number): string {
+	const upcoming = nextBossAfter(bestWave);
+	const name = t(`enemy.${upcoming.boss}` as StringKey);
+	const trick = t(ENEMIES[upcoming.boss].pattern === "safeField" ? "arena.trick.safeField" : "arena.trick.slam");
+	return `👑 ${t("arena.nextBoss", { wave: upcoming.wave, name })}\n${trick}`;
 }
 
 /** What the boss waves have lit on the plot so far, and the wave that lights the next core. */
@@ -50,6 +60,7 @@ function ArenaPanel() {
 				order={0}
 			/>
 			<Label text={t("arena.info")} order={1} />
+			{view !== undefined && <Label text={bossPreview(view.combat.bestWave)} order={2} />}
 			{view !== undefined && <Label text={coreStatus(view.combat.bestWave)} tone="gold" order={2} />}
 			<Button
 				text={t("arena.enter")}
