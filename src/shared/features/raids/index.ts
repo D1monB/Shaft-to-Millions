@@ -35,3 +35,5 @@ export {
 	newPartyBook,
 } from "./party";
 export type { Party, PartyBook, PartyCheck } from "./party";
+export { QUEUE_RULES, joinQueue, leaveQueue, matchQueue } from "./queue";
+export type { QueueStep, QueueTicket } from "./queue";
