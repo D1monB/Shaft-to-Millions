@@ -866,3 +866,12 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 ## 098. Deeper glass after the first look in the game (2026-12-01)
 
 - **Decision:** from the developer's screenshots: windows are almost solid obsidian with a thin quiet rim (the sky showed through and washed them out); shop cards are dark, narrower, and carry rarity in the rim and light, with currencies in the header and no doubled tab pictures; the pedestal is smaller, soft and whole; a quest button that cannot be pressed is dark and says "in progress"; menu and settings entries are glass rows; the calendar is a board of day tiles with all thirty days; map places are framed cards; locked ranks keep their pictures. Pictures the font lacks were replaced. Drawn frames and icons still need image assets (docs/briefs/ui-art.md).
+
+## 099. A bought machine never lowers income (2026-12-01)
+
+- **Problem:** the bare belt moves 1.2 ore per second; machine 1 takes 0.4 and adds 30%, so the first purchase cut the
+  line's pace by more than half whenever ore was plentiful (a balance-analyst finding, confirmed in code).
+- **Decision:** while the player is in the game, what waits above half of the silo rides past the machines and sells raw
+  at the bare belt's pace. Below half nothing changes. Offline nothing changes, so the stock is kept for the machines.
+  Prices, machine times and multipliers are untouched.
+- **Trade-off:** a player who fills the silo and stays sells part of it raw. A tuning number: `OVERFLOW_SILO_SHARE`.

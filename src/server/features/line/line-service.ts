@@ -769,7 +769,7 @@ function tickPlayer(player: Player, seconds: number): void {
 	const moves: LineMove[] = [];
 	// The line booster (decision 057) runs the line faster while it is on.
 	const speed = LINE_BASE_SPEED * boostOf(player, "line") * (lineBonusOf(player)?.speed ?? 1);
-	const result = advanceLine(data.line, seconds * speed, valueOf, roll, moves);
+	const result = advanceLine(data.line, seconds * speed, valueOf, roll, moves, true);
 	credit(player, data, result.money);
 	trackQuest(player, "lineSold", result.sold);
 	markDirty(player);
