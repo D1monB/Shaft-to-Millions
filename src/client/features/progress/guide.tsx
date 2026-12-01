@@ -14,10 +14,12 @@ import { formatMoney } from "shared/lib/format";
 import { getView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { hudTop, useCompactScreen } from "client/lib/screen";
-import { COLORS, FONTS, RADIUS, STROKE, TEXT_SIZES } from "client/lib/ui-kit";
+import { hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
+import { COLORS, FONTS, RADIUS, SlabFace, TEXT_SIZES } from "client/lib/ui-kit";
 
 const UPDATE_SECONDS = 0.4;
+/** On a computer the hint hugs the top edge. */
+const TOP_HINT_Y = 8;
 /** Closer than this the arrow hides: the player has arrived. */
 const ARRIVED = 9;
 
@@ -175,7 +177,14 @@ export function startGuideArrow(): void {
 	});
 }
 
-/** The card at the top: what to do now, and a ✕ that switches the guide off. */
+/** From the top of the right-hand group to the hint on a compact screen: under the goal banner. */
+const COMPACT_HINT_BELOW = 114;
+
+/**
+ * The hint: what to do now, and a button that switches the guide off. It stays out of the play area: a slim line at the
+ * very top on a computer, and under the goal banner in the top right corner on a phone, where the middle must stay
+ * clear.
+ */
 export function GuideCard() {
 	const [words, setWords] = useState("");
 	const compact = useCompactScreen();
@@ -198,34 +207,40 @@ export function GuideCard() {
 	}
 	return (
 		<frame
-			AnchorPoint={new Vector2(0.5, 0)}
-			// On a narrow phone the card would run into the money pills, so there it sits under them.
-			Position={new UDim2(0.5, -60, 0, compact ? hudTop(true) + 60 : hudTop(false))}
-			Size={new UDim2(0, 330, 0, 48)}
-			BackgroundColor3={COLORS.woodDark}
+			AnchorPoint={new Vector2(compact ? 1 : 0.5, 0)}
+			Position={
+				compact
+					? new UDim2(1, -hudEdge(true), 0, hudTop(true) + COMPACT_HINT_BELOW)
+					: new UDim2(0.5, -60, 0, TOP_HINT_Y)
+			}
+			Size={new UDim2(0, compact ? 300 : 340, 0, 40)}
+			BackgroundTransparency={1}
 		>
-			<uicorner CornerRadius={RADIUS.medium} />
-			<uistroke Color={COLORS.gold} Thickness={STROKE.thick} />
+			<SlabFace radius={RADIUS.medium} accent={COLORS.gold} glow={false} />
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 12, 0, 2)}
-				Size={new UDim2(1, -56, 1, -4)}
+				Position={new UDim2(0, 12, 0, 3)}
+				Size={new UDim2(1, -54, 1, -6)}
 				Font={FONTS.display}
 				Text={`👉 ${words}`}
-				TextSize={TEXT_SIZES.small + 1}
 				TextColor3={COLORS.white}
+				TextScaled={true}
 				TextWrapped={true}
 				TextXAlignment={Enum.TextXAlignment.Left}
-			/>
+				ZIndex={2}
+			>
+				<uitextsizeconstraint MaxTextSize={TEXT_SIZES.small + 1} MinTextSize={10} />
+			</textlabel>
 			<textbutton
 				AnchorPoint={new Vector2(1, 0.5)}
-				Position={new UDim2(1, -6, 0.5, 0)}
+				Position={new UDim2(1, -5, 0.5, 0)}
 				Size={new UDim2(0, 32, 0, 32)}
 				BackgroundColor3={COLORS.canyonDark}
 				Font={FONTS.display}
 				Text="X"
 				TextSize={TEXT_SIZES.body}
 				TextColor3={COLORS.white}
+				ZIndex={3}
 				Event={{
 					Activated: () => {
 						setWords("");

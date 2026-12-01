@@ -21,7 +21,6 @@ export {
 	nextLineMachine,
 	nextBeltLevel,
 	nextLineUpgrade,
-	queueLimit,
 	tryBeltUpgrade,
 	tryBuyLineMachine,
 	tryLineUpgrade,
@@ -53,7 +52,7 @@ export {
 	UPGRADE_POINT_TAG,
 	SEND_UP_REMOTE,
 } from "./network";
-export { formatUpgradeValue, machineGauge, upgradeRows } from "./line-view";
+export { formatUpgradeValue, machineGauge, machineLevel, upgradeRows } from "./line-view";
 export type { GaugeStatus, MachineGauge, UpgradeRow } from "./line-view";
 export { gapAround, splitStretch } from "./belt-gap";
 export type { Span } from "./belt-gap";

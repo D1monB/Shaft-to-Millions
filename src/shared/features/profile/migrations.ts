@@ -337,6 +337,30 @@ export interface Migration {
 }
 
 /**
+ * Version 10: what queue levels 2 to 5 cost, as a share of the machine's price, and the machine prices in line order.
+ * Frozen: never edit these lists. The cap is the money counter's cap at that time.
+ */
+const V10_QUEUE_FACTORS: ReadonlyArray<number> = [0.4, 1.5, 5, 15];
+const V10_MACHINE_PRICES: ReadonlyArray<number> = [
+	150, 800, 3_000, 11_000, 45_000, 160_000, 580_000, 2_100_000, 7_800_000, 26_000_000, 88_000_000, 300_000_000,
+];
+const V10_MONEY_CAP = 1_000_000_000_000;
+
+/** Money paid for the queue levels of the machine at `index`; a broken level or index pays only what is certain. */
+function queueRefundV10(index: number, level: unknown): number {
+	const price = V10_MACHINE_PRICES[index];
+	if (price === undefined || !typeIs(level, "number") || level !== level) {
+		return 0;
+	}
+	const bought = math.clamp(math.floor(level) - 1, 0, V10_QUEUE_FACTORS.size());
+	let paid = 0;
+	for (let i = 0; i < bought; i++) {
+		paid += math.floor(price * V10_QUEUE_FACTORS[i]);
+	}
+	return paid;
+}
+
+/**
  * One entry per schema bump, in order: from 1, 2, 3 ...
  * Version 1 is the first release, so there is nothing to migrate yet.
  * Example for later (bumping CURRENT_SCHEMA_VERSION to 2):
@@ -511,6 +535,33 @@ export const MIGRATIONS: ReadonlyArray<Migration> = [
 				if (line.polishLevel === undefined) {
 					line.polishLevel = 1;
 				}
+			}
+		},
+	},
+	{
+		// Version 10 (decision 091): the queue upgrade of the line's machines is gone, every machine has the same
+		// buffer now. What was paid for queue levels comes back as money; the ore waiting stays where it is. The bump
+		// stops an older server from loading the save and selling the levels again.
+		from: 9,
+		apply: (data) => {
+			if (!typeIs(data.line, "table")) {
+				return;
+			}
+			const machines = (data.line as PlainTable).machines;
+			if (!typeIs(machines, "table")) {
+				return;
+			}
+			let refund = 0;
+			(machines as defined[]).forEach((machine, index) => {
+				if (typeIs(machine, "table")) {
+					const fields = machine as PlainTable;
+					refund += queueRefundV10(index, fields.capacity);
+					fields.capacity = undefined;
+				}
+			});
+			const money = data.money;
+			if (refund > 0 && typeIs(money, "number") && money === money) {
+				data.money = math.min(money + refund, V10_MONEY_CAP);
 			}
 		},
 	},

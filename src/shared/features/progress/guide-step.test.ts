@@ -35,7 +35,7 @@ class GuideStepTests {
 		const data = veteran();
 		data.bag.copper = BAGS[0].capacity;
 		Assert.equal("sell", guideStep(data, true, false).kind);
-		data.line.machines.push({ speed: 1, duplicate: 1, quality: 1, capacity: 1, progress: 0, queue: [] });
+		data.line.machines.push({ speed: 1, duplicate: 1, quality: 1, progress: 0, queue: [] });
 		Assert.equal("silo", guideStep(data, true, false).kind);
 	}
 

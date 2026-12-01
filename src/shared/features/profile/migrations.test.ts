@@ -2,6 +2,7 @@ import { Assert, Test } from "@rbxts/lunit";
 import { PlainTable } from "shared/lib/tables";
 import { MIGRATIONS, Migration, isMigrationChainComplete, migrate } from "./migrations";
 import { CURRENT_SCHEMA_VERSION } from "./schema";
+import { MAX_COUNTER } from "shared/lib/repair";
 import { PICKAXES } from "shared/config/pickaxes";
 import { findGear } from "shared/features/upgrades";
 
@@ -22,7 +23,53 @@ const fakeChain: ReadonlyArray<Migration> = [
 	},
 ];
 
+/** A version 9 save with two machines; only what step 10 reads. */
+function queueSave(first: unknown, second: unknown, money: unknown = 100): PlainTable {
+	return {
+		schemaVersion: 9,
+		money,
+		line: {
+			machines: [
+				{ speed: 1, capacity: first, queue: ["copper", "iron"] },
+				{ speed: 2, capacity: second, queue: [] },
+			],
+		},
+	} as unknown as PlainTable;
+}
+
+function afterStep10(raw: PlainTable): { money: unknown; machines: PlainTable[] } {
+	const result = migrate(raw, MIGRATIONS, 10);
+	if (!result.ok) {
+		Assert.fail("migration should succeed");
+	}
+	return { money: result.data.money, machines: (result.data.line as PlainTable).machines as PlainTable[] };
+}
+
 class MigrationsTests {
+	@Test
+	public version10PaysBackTheQueueLevelsAndKeepsTheWaitingOre() {
+		// Machine 1 costs $150: levels 2 and 3 were 60 + 225. Machine 2 costs $800: all four were 320 + 1200 + 4000 + 12000.
+		const { money, machines } = afterStep10(queueSave(3, 5));
+		Assert.equal(money, 100 + 60 + 225 + 320 + 1_200 + 4_000 + 12_000);
+		Assert.undefined(machines[0].capacity);
+		Assert.undefined(machines[1].capacity);
+		Assert.equal((machines[0].queue as string[]).size(), 2);
+		Assert.equal(machines[1].speed, 2);
+	}
+
+	@Test
+	public version10PaysNothingForLevelOneOrBrokenLevels() {
+		for (const bad of [1, 0, -4, 0 / 0, "five", undefined]) {
+			Assert.equal(afterStep10(queueSave(bad, 1)).money, 100);
+		}
+	}
+
+	@Test
+	public version10NeverPaysForMoreThanTheTopLevelOrPastTheMoneyCap() {
+		Assert.equal(afterStep10(queueSave(math.huge, 1)).money, 100 + 60 + 225 + 750 + 2_250);
+		Assert.equal(afterStep10(queueSave(5, 5, MAX_COUNTER - 1)).money, MAX_COUNTER);
+	}
+
 	@Test
 	public realChainCoversEveryVersion() {
 		// Fails CI if someone bumps CURRENT_SCHEMA_VERSION without adding a migration.

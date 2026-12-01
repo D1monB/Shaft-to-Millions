@@ -1,4 +1,4 @@
-// quests feature (client): the quests panel, the "Quests" and gift buttons of the main screen (decision 055).
+// quests feature (client): the quests window, the "Quests" and gift buttons of the main screen (decision 055).
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
 import { nextGift } from "shared/features/gifts";
@@ -6,14 +6,15 @@ import { dayOf } from "shared/features/quests";
 import { setHudAction, setHudBadge } from "client/features/hud";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
-import { QuestTab, QuestsPanel } from "./quests-panel";
+import { QuestTab, QuestsWindow } from "./quests-panel";
 
+/** The window draws itself, after its mockup. */
 function openQuests(tab: QuestTab): void {
 	openPanel({
 		key: `quests_${tab}`,
 		title: t("quests.title"),
-		icon: "📜",
-		render: () => <QuestsPanel tab={tab} />,
+		ownWindow: true,
+		render: () => <QuestsWindow tab={tab} />,
 	});
 }
 

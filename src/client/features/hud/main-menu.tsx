@@ -536,10 +536,7 @@ export const FACTORY_HEIGHT = 98;
 const FACTORY_TILE = 48;
 const FACTORY_SHOWN = 4;
 
-/**
- * The next few machines of the line: built ones bright, the rest locked. A tap travels to the factory; upgrades are
- * bought there, because the server only accepts them next to the belt.
- */
+/** The next few machines of the line: built ones bright, the rest locked. A tap opens the factory window. */
 export function FactoryCard(props: { view: PlayerView; onClose: () => void; onClick?: () => void }) {
 	const built = props.view.line.machines.size();
 	// A window of four around the next machine to build.

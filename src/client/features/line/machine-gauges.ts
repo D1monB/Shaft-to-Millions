@@ -1,5 +1,5 @@
 // The card above every bought machine of the player's own plot (redesigned, decision 068): what it is doing (a status
-// dot and word), how far the current item is (a bar with percent) and how full its queue is (a bar with the count).
+// dot and word) and how far the current item is (a bar with percent).
 // Drawn from the player's own line state, so it needs no extra network traffic. At most 12 small billboards.
 import { CollectionService, RunService } from "@rbxts/services";
 import { LINE_BASE_SPEED, LINE_MACHINES } from "shared/config/line";
@@ -12,7 +12,7 @@ import { COLORS, FONTS } from "client/lib/ui-kit";
 import { isOnOwnPlot } from "./own-plot";
 
 const UPDATE_SECONDS = 0.1;
-const CARD_SIZE = UDim2.fromOffset(180, 74);
+const CARD_SIZE = UDim2.fromOffset(180, 54);
 /** Farther than this the cards are hidden, so a row of machines does not turn into a wall of labels. */
 const MAX_DISTANCE = 70;
 const GAUGE_NAME = "MachineGauge";
@@ -22,8 +22,6 @@ const STATUS_COLORS = {
 	working: Color3.fromRGB(90, 220, 120),
 	stalled: Color3.fromRGB(255, 110, 80),
 } as const;
-const QUEUE_COLOR = Color3.fromRGB(80, 170, 255);
-const QUEUE_FULL_COLOR = Color3.fromRGB(255, 170, 50);
 
 interface Bar {
 	readonly fill: Frame;
@@ -37,7 +35,6 @@ interface Gauge {
 	readonly title: TextLabel;
 	readonly status: TextLabel;
 	readonly work: Bar;
-	readonly queue: Bar;
 }
 
 const gauges = new Map<Instance, Gauge>();
@@ -126,10 +123,9 @@ function createGauge(anchor: BasePart): Gauge {
 	const title = label(card, new UDim2(0, 24, 0, 4), new UDim2(1, -96, 0, 20), 15, Enum.TextXAlignment.Left);
 	const status = label(card, new UDim2(1, -72, 0, 4), new UDim2(0, 64, 0, 20), 12, Enum.TextXAlignment.Right);
 	const work = bar(card, 28, 18);
-	const queue = bar(card, 52, 15);
 
 	gui.Parent = anchor; // created on this client only; it goes away with the anchor
-	return { gui, stroke, dot, title, status, work, queue };
+	return { gui, stroke, dot, title, status, work };
 }
 
 function draw(gauge: Gauge, state: MachineGauge, machineIndex: number): void {
@@ -143,10 +139,6 @@ function draw(gauge: Gauge, state: MachineGauge, machineIndex: number): void {
 	gauge.work.fill.Size = new UDim2(state.fraction, 0, 1, 0);
 	gauge.work.fill.BackgroundColor3 = color;
 	gauge.work.text.Text = state.status === "idle" ? "—" : `${math.floor(state.fraction * 100)}%`;
-	const full = state.limit > 0 ? math.clamp(state.queued / state.limit, 0, 1) : 0;
-	gauge.queue.fill.Size = new UDim2(full, 0, 1, 0);
-	gauge.queue.fill.BackgroundColor3 = full >= 1 ? QUEUE_FULL_COLOR : QUEUE_COLOR;
-	gauge.queue.text.Text = `📦 ${state.queued} / ${state.limit}`;
 }
 
 function update(): void {

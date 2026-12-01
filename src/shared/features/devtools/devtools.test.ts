@@ -28,7 +28,7 @@ class DevtoolsTests {
 		applyDevCommand(data, { kind: "maxGear" });
 		applyDevCommand(data, { kind: "ores" });
 		applyDevCommand(data, { kind: "openLayers" });
-		data.line.machines.push({ speed: 2, duplicate: 1, quality: 1, capacity: 1, progress: 0, queue: ["copper"] });
+		data.line.machines.push({ speed: 2, duplicate: 1, quality: 1, progress: 0, queue: ["copper"] });
 		data.stats.totalEarned = 500;
 		data.deepestMeters = 80;
 		data.inventory.push({ uid: "i1", item: "pet_mole" });

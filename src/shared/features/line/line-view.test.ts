@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LINE_MACHINES, LINE_UPGRADES } from "shared/config/line";
-import { LineState, applyBuyLineMachine, applyLineUpgrade, newLineState, queueLimit } from "./line";
-import { formatUpgradeValue, machineGauge, upgradeRows } from "./line-view";
+import { LINE_MACHINES, LINE_UPGRADES, MACHINE_BUFFER } from "shared/config/line";
+import { LineState, applyBuyLineMachine, applyLineUpgrade, newLineState } from "./line";
+import { formatUpgradeValue, machineGauge, machineLevel, upgradeRows } from "./line-view";
 
 function lineWith(machines: number): LineState {
 	const state = newLineState();
@@ -13,9 +13,9 @@ function lineWith(machines: number): LineState {
 
 class LineViewTests {
 	@Test
-	public newMachineHasFourRowsAtLevelOne() {
+	public newMachineHasThreeRowsAtLevelOne() {
 		const rows = upgradeRows(lineWith(1), 0);
-		Assert.equal(4, rows.size());
+		Assert.equal(3, rows.size());
 		for (const row of rows) {
 			Assert.equal(1, row.level);
 			Assert.equal(LINE_UPGRADES[row.track].size(), row.maxLevel);
@@ -49,7 +49,20 @@ class LineViewTests {
 		Assert.equal("×1.25", formatUpgradeValue("speed", 1.25));
 		Assert.equal("+5%", formatUpgradeValue("quality", 0.05));
 		Assert.equal("5%", formatUpgradeValue("duplicate", 0.05));
-		Assert.equal("20", formatUpgradeValue("capacity", 20));
+	}
+
+	@Test
+	public machineLevelCountsEveryBoughtUpgrade() {
+		const state = lineWith(1);
+		const max =
+			1 + LINE_UPGRADES.speed.size() - 1 + LINE_UPGRADES.duplicate.size() - 1 + LINE_UPGRADES.quality.size() - 1;
+		Assert.equal(1, machineLevel(state, 0).level);
+		Assert.equal(max, machineLevel(state, 0).max);
+		applyLineUpgrade(state, 0, "speed");
+		applyLineUpgrade(state, 0, "quality");
+		Assert.equal(3, machineLevel(state, 0).level);
+		Assert.equal(1, machineLevel(state, 5).level);
+		Assert.equal(1, machineLevel(state, 5).max);
 	}
 
 	@Test
@@ -67,7 +80,6 @@ class LineViewTests {
 		Assert.equal(0.5, machineGauge(state, 0, seconds / 2)?.fraction);
 		Assert.equal(1, machineGauge(state, 0, seconds * 50)?.fraction);
 		Assert.equal("working", machineGauge(state, 0, seconds * 50)?.status);
-		Assert.equal(1, machineGauge(state, 0, 0)?.queued);
 	}
 
 	@Test
@@ -84,7 +96,7 @@ class LineViewTests {
 		const state = lineWith(2);
 		state.machines[0].queue.push("copper");
 		state.machines[0].progress = LINE_MACHINES[0].seconds;
-		for (let i = 0; i < queueLimit(state, 1); i++) {
+		for (let i = 0; i < MACHINE_BUFFER; i++) {
 			state.machines[1].queue.push("copper");
 		}
 		Assert.equal("stalled", machineGauge(state, 0, 0)?.status);

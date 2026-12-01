@@ -11,6 +11,7 @@ import {
 	LINE_MACHINES,
 	LINE_UPGRADES,
 	LINE_UPGRADE_TRACKS,
+	MACHINE_BUFFER,
 } from "shared/config/line";
 import { CHAIN_QUESTS, DAILY_COUNT } from "shared/config/quests";
 import { BOOSTER_IDS } from "shared/config/boosters";
@@ -160,8 +161,8 @@ const MAX_TIMESTAMP = 4_102_444_800;
 
 /**
  * The tycoon line: the intake (known ores, at most HOPPER_CAPACITY), at most one entry per machine in the config,
- * levels within each track, progress within the machine time, queues of known ores within the queue limit of the
- * machine's own capacity level.
+ * levels within each track, progress within the machine time, at most MACHINE_BUFFER known ores
+ * waiting at each machine.
  */
 function repairLine(data: PlainTable, repairs: string[]): void {
 	const line = repairTable(data, "line", "line", repairs);
@@ -195,8 +196,7 @@ function repairLine(data: PlainTable, repairs: string[]): void {
 			repairInteger(machine, track, 1, LINE_UPGRADES[track].size(), 1, `${path}.${track}`, repairs);
 		}
 		repairNumber(machine, "progress", 0, LINE_MACHINES[index].seconds, 0, `${path}.progress`, repairs);
-		const limit = LINE_UPGRADES.capacity[(machine.capacity as number) - 1].value;
-		machine.queue = repairOreList(machine.queue, limit, `${path}.queue`, repairs);
+		machine.queue = repairOreList(machine.queue, MACHINE_BUFFER, `${path}.queue`, repairs);
 	});
 }
 

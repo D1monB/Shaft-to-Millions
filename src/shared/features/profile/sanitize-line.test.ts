@@ -1,5 +1,11 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BELT_SECONDS_PER_ITEM, HOPPER_CAPACITY, LINE_MACHINES, LINE_UPGRADES } from "shared/config/line";
+import {
+	BELT_SECONDS_PER_ITEM,
+	HOPPER_CAPACITY,
+	LINE_MACHINES,
+	LINE_UPGRADES,
+	MACHINE_BUFFER,
+} from "shared/config/line";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "./load-profile-data";
 import { createDefaultProfileData } from "./schema";
@@ -15,7 +21,7 @@ function loadWith(mutate: (raw: PlainTable) => void) {
 }
 
 function machine(fields: PlainTable = {}): PlainTable {
-	const base: PlainTable = { speed: 1, duplicate: 1, quality: 1, capacity: 1, progress: 0, queue: [] };
+	const base: PlainTable = { speed: 1, duplicate: 1, quality: 1, progress: 0, queue: [] };
 	for (const [key, value] of pairs(fields)) {
 		base[key as string] = value;
 	}
@@ -66,14 +72,13 @@ class SanitizeLineTests {
 	public levelsAndProgressAreClamped() {
 		const result = loadWith((raw) => {
 			raw.line = {
-				machines: [machine({ speed: 99, duplicate: -3, quality: 0 / 0, capacity: math.huge, progress: 1e9 })],
+				machines: [machine({ speed: 99, duplicate: -3, quality: 0 / 0, progress: 1e9 })],
 			};
 		});
 		const repaired = result.data.line.machines[0];
 		Assert.equal(repaired.speed, LINE_UPGRADES.speed.size());
 		Assert.equal(repaired.duplicate, 1);
 		Assert.equal(repaired.quality, 1);
-		Assert.true(repaired.capacity >= 1 && repaired.capacity <= LINE_UPGRADES.capacity.size());
 		Assert.true(repaired.progress <= LINE_MACHINES[0].seconds);
 	}
 
@@ -84,7 +89,7 @@ class SanitizeLineTests {
 				intake: [...repeatOre("copper", HOPPER_CAPACITY + 50), "coal", 7],
 				beltProgress: 99,
 				machines: [
-					machine({ queue: repeatOre("iron", 50) }),
+					machine({ queue: repeatOre("iron", MACHINE_BUFFER + 20) }),
 					machine({ queue: ["iron", "mystery", 3, "gold", ...repeatOre("gold", 500)] }),
 				],
 			};
@@ -93,8 +98,8 @@ class SanitizeLineTests {
 		const [first, second] = line.machines;
 		Assert.equal(line.intake.size(), HOPPER_CAPACITY);
 		Assert.true(line.beltProgress <= BELT_SECONDS_PER_ITEM);
-		Assert.equal(first.queue.size(), LINE_UPGRADES.capacity[0].value);
-		Assert.equal(second.queue.size(), LINE_UPGRADES.capacity[0].value);
+		Assert.equal(first.queue.size(), MACHINE_BUFFER);
+		Assert.equal(second.queue.size(), MACHINE_BUFFER);
 		Assert.equal(second.queue[0], "iron");
 		Assert.equal(second.queue[1], "gold");
 	}

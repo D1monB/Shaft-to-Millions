@@ -1,7 +1,7 @@
 // Remote names and distances of the tycoon line. Buying a machine and dropping ore use ProximityPrompts on the
 // machine models (handled on the server); upgrades come from the UI through this remote.
 
-/** Client -> server: (index: integer, track: "speed" | "duplicate" | "quality" | "capacity"). Near that own machine. */
+/** Client -> server: (index: integer, track: "speed" | "duplicate" | "quality"). The own machine, from anywhere (decision 091). */
 export const UPGRADE_LINE_MACHINE_REMOTE = "UpgradeLineMachine";
 
 /** Client -> server: (track: "speed" | "capacity" | "polish"). Buys the next belt level. Near the own belt. */

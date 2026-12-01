@@ -464,11 +464,8 @@ function handleUpgrade(player: Player, args: Array<unknown>): void {
 	if (plot === undefined || data === undefined) {
 		return;
 	}
-	if (!isNear(player, slotCFrame(plot, index + 1)?.Position, LINE_DISTANCE)) {
-		// Not logged as abuse: an honest player can walk off while the panel is open.
-		notify(player, text("line.tooFar"), "error");
-		return;
-	}
+	// No distance check (decision 091): the factory window buys from anywhere. Ownership, the price and the level
+	// are all decided here from the player's own profile, so standing next to the machine added nothing.
 	const result = tryLineUpgrade(data.line, index, track, data.money);
 	if (!result.ok) {
 		if (result.reason === "not-enough-money") {

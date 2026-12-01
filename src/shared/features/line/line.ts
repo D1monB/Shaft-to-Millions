@@ -1,6 +1,6 @@
 // Pure rules of the tycoon line (decisions 027). No Roblox API here, so everything is unit tested.
 // The belt always exists: ore dropped at its start waits in the intake. Bought machines sit on the belt in order; each
-// has a FIFO queue of ore ids waiting for it. An item in the queue of machine i has stage i (it passed machines
+// has a FIFO buffer (`queue`) of ore ids waiting for it. An item in the buffer of machine i has stage i (it passed machines
 // 0..i-1). What leaves the last bought machine falls into the SellStation; with no machine the raw ore rides the belt
 // to the SellStation at BELT_SECONDS_PER_ITEM each.
 import {
@@ -12,6 +12,7 @@ import {
 	SILO_LEVELS,
 	LINE_MACHINES,
 	LINE_MAX_STEP,
+	MACHINE_BUFFER,
 	LINE_UPGRADES,
 	LineMachineDef,
 	LineUpgradeTrack,
@@ -26,7 +27,6 @@ export interface LineMachineState {
 	speed: number;
 	duplicate: number;
 	quality: number;
-	capacity: number;
 	/** Seconds of work done on the item at the front of the queue. */
 	progress: number;
 	/** Ore ids waiting for this machine, front first. */
@@ -59,7 +59,7 @@ export function newLineState(): LineState {
 }
 
 function newMachine(): LineMachineState {
-	return { speed: 1, duplicate: 1, quality: 1, capacity: 1, progress: 0, queue: [] };
+	return { speed: 1, duplicate: 1, quality: 1, progress: 0, queue: [] };
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -211,12 +211,12 @@ export function tryBeltUpgrade(state: LineState, money: number, track: BeltTrack
 	return { ok: true, level: step.level, money: money - step.price };
 }
 
-// ---- queues ----
+// ---- room on the line ----
 
-/** How many items may wait for machine `index` (its capacity level). 0 for a machine not bought. */
-export function queueLimit(state: LineState, index: number): number {
+/** How many items may still wait for machine `index`; 0 for a machine not bought. */
+function roomAt(state: LineState, index: number): number {
 	const machine = state.machines[index];
-	return machine === undefined ? 0 : upgradeValue("capacity", machine.capacity);
+	return machine === undefined ? 0 : math.max(MACHINE_BUFFER - machine.queue.size(), 0);
 }
 
 /** Free room at the start of the belt. */
@@ -366,7 +366,7 @@ export function advanceLine(
 				}
 			} else {
 				const target = state.machines[i + 1];
-				const room = queueLimit(state, i + 1) - target.queue.size();
+				const room = roomAt(state, i + 1);
 				if (room <= 0) {
 					machine.progress = seconds; // stalled: ready to go as soon as there is room
 					break;
@@ -391,7 +391,7 @@ function feedFromIntake(state: LineState, dt: number, valueOf: OreValueOf, moves
 	const first = state.machines[0];
 	if (first !== undefined) {
 		state.beltProgress = 0;
-		const room = queueLimit(state, 0) - first.queue.size();
+		const room = roomAt(state, 0);
 		for (let n = 0; n < room && state.intake.size() > 0; n++) {
 			const ore = state.intake.remove(0) as string;
 			report(moves, ore, -1);
