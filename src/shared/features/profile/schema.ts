@@ -13,6 +13,7 @@ import { CalendarState, newCalendarState } from "shared/features/progress";
 import { GearState, createStarterGear } from "shared/features/upgrades";
 import { CombatData, newCombatData } from "shared/features/combat";
 import { GiftState, newGiftState } from "shared/features/gifts";
+import { ArmorState, newArmorState } from "shared/features/armor";
 
 /**
  * Bump this ONLY for changes that old saves cannot survive on their own
@@ -91,6 +92,8 @@ export interface ProfileData {
 	boosts: BoostState;
 	/** Weapons, mastery, monster essence and the arena record (decision 074). */
 	combat: CombatData;
+	/** Armor dropped by monsters, and what is worn (decision 093). A rebirth keeps it. */
+	armor: ArmorState;
 	/** Today's playtime and taken playtime gifts (decision 077). */
 	gifts: GiftState;
 	/** Equipped item uids (from `inventory`). */
@@ -132,6 +135,7 @@ export function createDefaultProfileData(): ProfileData {
 		redeemedCodes: [],
 		combat: newCombatData(),
 		gifts: newGiftState(),
+		armor: newArmorState(),
 	};
 }
 
@@ -182,6 +186,17 @@ const profileDataShape = t.interface({
 	guideClosed: t.boolean,
 	redeemedCodes: t.array(t.string),
 	gifts: t.interface({ day: t.integer, seconds: t.integer, claimed: t.integer }),
+	armor: t.interface({
+		items: t.array(t.interface({ uid: t.string, id: t.string, rarity: t.string })),
+		equipped: t.interface({
+			helmet: t.optional(t.string),
+			chest: t.optional(t.string),
+			legs: t.optional(t.string),
+		}),
+		nextUid: t.integer,
+		marketRotation: t.integer,
+		marketBought: t.array(t.integer),
+	}),
 	combat: t.interface({
 		weapons: t.array(t.string),
 		equipped: t.string,

@@ -1,7 +1,16 @@
 // What a player owns for fighting (saved in the profile) and forging weapons. Forging is never random.
 import { ARENA } from "shared/config/arena";
 import { ORE_IDS } from "shared/config/ores";
-import { MAX_TEMPER, STARTER_WEAPON, TEMPER_COST, WEAPONS, WEAPON_CLASS_IDS, WeaponDef } from "shared/config/weapons";
+import {
+	MAX_TEMPER,
+	STARTER_WEAPON,
+	TEMPER_COST,
+	WEAPONS,
+	WEAPON_CLASSES,
+	WEAPON_CLASS_IDS,
+	WeaponDef,
+} from "shared/config/weapons";
+import { bonusesOf, masteryLevel, rollDamage } from "./bonuses";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 
@@ -180,4 +189,18 @@ export function repairCombat(data: PlainTable, repairs: string[]): void {
 	repairCountMap(combat, "mastery", WEAPON_CLASS_IDS, "combat.mastery", repairs);
 	repairInteger(combat, "essence", 0, MAX_COUNTER, 0, "combat.essence", repairs);
 	repairInteger(combat, "bestWave", 0, ARENA.maxWave, 0, "combat.bestWave", repairs);
+}
+
+/** One plain hit with the held weapon: no combo, no blessings, and a roll of 1 can never be a critical hit. */
+export function plainHitDamage(data: CombatData): number {
+	const weapon = equippedWeapon(data);
+	return rollDamage(
+		weapon,
+		WEAPON_CLASSES[weapon.class],
+		1,
+		masteryLevel(data.mastery[weapon.class] ?? 0),
+		bonusesOf({}),
+		1,
+		temperOf(data, weapon.id),
+	).amount;
 }

@@ -181,6 +181,9 @@ class CombatTests {
 		Assert.equal(1, checkpointWave(0));
 		Assert.equal(1, checkpointWave(4));
 		Assert.equal(6, checkpointWave(7));
+		// The last wave is a boss: a run never starts on it, or its reward could be taken again and again.
+		Assert.equal(96, checkpointWave(100));
+		Assert.equal(96, checkpointWave(math.huge));
 		Assert.equal(1, checkpointWave(NAN));
 		Assert.true(offersBlessing(1));
 		Assert.false(offersBlessing(2));

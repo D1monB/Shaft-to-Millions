@@ -103,5 +103,8 @@ export function offersBlessing(wave: number): boolean {
 export function checkpointWave(bestWave: number): number {
 	const best = bestWave === bestWave ? math.clamp(math.floor(bestWave), 0, ARENA.maxWave) : 0;
 	const bosses = math.floor(best / ARENA.bossEveryWaves);
-	return math.min(bosses * ARENA.bossEveryWaves + 1, ARENA.maxWave);
+	// Never on a boss wave: a run that started there could be left and re-entered for the boss's reward again and
+	// again. With the last wave beaten, the run starts after the boss before it.
+	const lastStart = ARENA.maxWave - ARENA.bossEveryWaves + 1;
+	return math.min(bosses * ARENA.bossEveryWaves + 1, lastStart);
 }
