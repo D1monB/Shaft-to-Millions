@@ -10,9 +10,9 @@ import { GuideCard } from "client/features/progress";
 import { HealthBar } from "client/features/health";
 import { CombatHud, useInArena } from "client/features/combat";
 import { useLanguageChoice } from "client/lib/i18n";
-import { closePanel, useOpenPanel } from "client/lib/panels";
+import { useOpenPanel } from "client/lib/panels";
 import { useTopbarHeight } from "client/lib/screen";
-import { COLORS, PanelHost, ToastHost } from "client/lib/ui-kit";
+import { PanelHost, ToastHost } from "client/lib/ui-kit";
 
 /**
  * The UI is designed at this screen height; smaller screens (phones) scale it down, big ones up.
@@ -60,19 +60,6 @@ function App() {
 				{playing && <Hud topClear={topClear} />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
-				{/* A window also dims the strip beside Roblox's buttons, so the HUD's top bar there cannot be tapped. */}
-				{panel !== undefined && !fullScreen && (
-					<textbutton
-						Text=""
-						AutoButtonColor={false}
-						BackgroundColor3={COLORS.black}
-						BackgroundTransparency={0.5}
-						BorderSizePixel={0}
-						Size={topClear.map((value) => new UDim2(1, 0, 0, value))}
-						ZIndex={10}
-						Event={{ Activated: closePanel }}
-					/>
-				)}
 				{/* Fights, messages and windows stay where they were: below Roblox's top bar. */}
 				<frame
 					BackgroundTransparency={1}

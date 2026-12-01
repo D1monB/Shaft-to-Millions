@@ -13,7 +13,7 @@ import { PlayerView } from "shared/features/profile";
 import { formatCompact, formatPercent } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { KIND_ICONS } from "client/lib/item-display";
-import { COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
+import { COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS, useHoverScale } from "client/lib/ui-kit";
 import { CharacterPreview } from "client/lib/character-preview";
 import { ItemFace } from "./item-face";
 import { ARMOR_ICONS, BASE_WALK_SPEED, Entry, GEAR_ICONS, Tab, entriesOf } from "./inventory-entries";
@@ -112,6 +112,7 @@ function LoadoutSlot(props: {
 	onPress: (input: InputObject) => void;
 }) {
 	const entry = props.spec.entry;
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<>
 			<textlabel
@@ -135,11 +136,9 @@ function LoadoutSlot(props: {
 				Size={new UDim2(0, props.size, 0, props.size)}
 				Text=""
 				ZIndex={7}
-				Event={{
-					Activated: props.onClick,
-					InputBegan: (_, input) => props.onPress(input),
-				}}
+				Event={{ ...hoverEvents, Activated: props.onClick, InputBegan: (_, input) => props.onPress(input) }}
 			>
+				<uiscale Scale={hoverScale} />
 				<ItemFace
 					entry={entry}
 					ghost={props.spec.icon}

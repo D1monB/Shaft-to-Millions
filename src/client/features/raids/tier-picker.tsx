@@ -19,6 +19,7 @@ import {
 	ORNATE,
 	RADIUS,
 	rowItemWidth,
+	useHoverScale,
 } from "client/lib/ui-kit";
 
 const TILE_HEIGHT = 78;
@@ -61,6 +62,7 @@ function TierTile(props: {
 	const bottom = chosen ? goldBottom.Value : locked ? AMETHYST.offBottom : AMETHYST.cellBottom;
 	const dim = locked && !chosen;
 	const bestText = best > 0 ? t("raid.tier.best", { time: formatDuration(best) }) : t("raid.tier.noBest");
+	const [hoverScale, hoverEvents] = useHoverScale(props.onClick !== undefined);
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -69,8 +71,9 @@ function TierTile(props: {
 			Size={new UDim2(rowItemWidth(RAID_TIERS.size()), new UDim(0, TILE_HEIGHT))}
 			LayoutOrder={props.order}
 			Text=""
-			Event={{ Activated: () => props.onClick?.() }}
+			Event={{ ...hoverEvents, Activated: () => props.onClick?.() }}
 		>
+			<uiscale Scale={hoverScale} />
 			<GlassLayers
 				tone={chosen ? "gold" : "violet"}
 				top={top}

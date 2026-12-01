@@ -36,6 +36,12 @@ export function useFromScreen<T>(compute: () => T): T {
 	return value;
 }
 
+/**
+ * The windows sit below Roblox's top bar, but their dim backdrop must reach the very top of the screen, or a bright
+ * strip is left there. The backdrop grows upward by this much; whatever leaves the screen is simply not drawn.
+ */
+export const BACKDROP_OVERSCAN = 200;
+
 /** The mockups show the world out of focus behind the window. */
 export function useWorldBlur() {
 	useEffect(() => {
@@ -109,13 +115,24 @@ export function MockupWindow(props: MockupWindowProps) {
 	]);
 	return (
 		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
-			<textbutton
-				Text=""
-				AutoButtonColor={false}
+			<frame
+				Active={true}
+				BorderSizePixel={0}
 				BackgroundColor3={rgb(23, 13, 30)}
 				BackgroundTransparency={0.5}
-				Size={UDim2.fromScale(1, 1)}
-				Event={{ Activated: props.onClose }}
+				Position={new UDim2(0, 0, 0, -BACKDROP_OVERSCAN)}
+				Size={new UDim2(1, 0, 1, BACKDROP_OVERSCAN)}
+				Event={{
+					// A plain frame, not a button: the cursor stays an arrow. A press outside the window closes it.
+					InputBegan: (_, input) => {
+						if (
+							input.UserInputType === Enum.UserInputType.MouseButton1 ||
+							input.UserInputType === Enum.UserInputType.Touch
+						) {
+							props.onClose();
+						}
+					},
+				}}
 			/>
 			<frame
 				AnchorPoint={new Vector2(0.5, 0.5)}
@@ -138,17 +155,17 @@ export function MockupWindow(props: MockupWindowProps) {
 						<uicorner CornerRadius={new UDim(0, corner.Offset + 6)} />
 					</frame>
 				))}
-				{/* A button, so a tap on the window itself does not fall through to the backdrop. */}
-				<textbutton
-					Text=""
-					AutoButtonColor={false}
+				{/* Active, so a press on the window itself does not fall through to the backdrop. Not a button: no hand cursor. */}
+				<frame
+					Active={true}
+					BorderSizePixel={0}
 					BackgroundColor3={COLORS.white}
 					BackgroundTransparency={art === undefined ? WINDOW_TRANSPARENCY : 1}
 					Size={UDim2.fromScale(1, 1)}
 				>
 					<uicorner CornerRadius={corner} />
 					<uigradient Rotation={90} Color={new ColorSequence(rgb(38, 23, 56), rgb(14, 9, 24))} />
-				</textbutton>
+				</frame>
 				{art !== undefined && (
 					<frame
 						BackgroundTransparency={1}

@@ -66,17 +66,24 @@ export const WINDOW_TRANSPARENCY = 0.02;
 export const DEFAULT_PLAYER_COLOR = COLORS.gold;
 
 /**
- * BuilderSans has Ukrainian letters (FredokaOne does not and silently fell back to another font).
- * Chosen after comparing fonts in the UI showcase, see docs/decisions.md 018.
+ * Gotham Black and Gotham Bold both have Ukrainian letters (FredokaOne does not and silently fell back to another font).
+ * Chosen 2026-12-01 for the dark amethyst look; the earlier choice was BuilderSans (decisions.md 018).
  */
+/** Window titles, blessing cards, section names: the heaviest weight, with Cyrillic. Cream or gold, always outlined. */
+export const FONT_TITLE = Enum.Font.GothamBlack;
+/** Body text, buttons, descriptions and every counter (money, health, timers): an even geometric face, with Cyrillic. */
+export const FONT_BODY = Enum.Font.GothamBold;
+export const FONT_NUMBERS = Enum.Font.GothamBold;
+
+/** The only fonts the UI uses. Change a face here, not in a file. */
 export const FONTS = {
-	/** Big game numbers (money, damage, waves). Latin and digits only: it has no Cyrillic, so never use it for words. */
-	number: Enum.Font.LuckiestGuy,
-	/** Titles, numbers, buttons: the heaviest weight, always with an outline. */
-	display: Enum.Font.BuilderSansExtraBold,
+	/** Big game numbers (money, damage, waves). */
+	number: FONT_TITLE,
+	/** Titles, buttons and short labels: the heaviest weight, always with an outline. */
+	display: FONT_TITLE,
 	/** Readable body text. */
-	body: Enum.Font.BuilderSansBold,
-	bodyBold: Enum.Font.BuilderSansExtraBold,
+	body: FONT_BODY,
+	bodyBold: FONT_TITLE,
 };
 
 /** Sizes in design units (see ui-root.tsx for the screen scale). Raised after the first play-test: text was too small. */

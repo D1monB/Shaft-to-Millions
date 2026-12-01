@@ -9,7 +9,7 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { BRUSHED_GOLD, COLORS, Diamond, FONTS, ORNATE, RADIUS, frameArt } from "client/lib/ui-kit";
+import { BRUSHED_GOLD, COLORS, Diamond, FONTS, ORNATE, RADIUS, frameArt, useHoverScale } from "client/lib/ui-kit";
 import { autoMining, toggleAutoMining } from "./pickaxe-swing";
 
 const TILE_WIDTH = 78;
@@ -51,6 +51,7 @@ function Tile(
 	}>,
 ) {
 	const tone = props.active ? "gold" : "violet";
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -58,8 +59,9 @@ function Tile(
 			Size={new UDim2(0, props.width, 0, props.height)}
 			LayoutOrder={props.order}
 			Text=""
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			{frameArt(props.active ? "btn_square_active" : "btn_square")}
 			<Diamond x={props.width / 2} y={0} size={9} tone={tone} />
 			{props.children}

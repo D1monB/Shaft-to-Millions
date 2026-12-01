@@ -80,12 +80,12 @@ export function startProgressController(): void {
 		},
 		2,
 	);
-	panelButton("📅", "calendar", "menu.calendar", 3, () => <CalendarPanel />);
+	panelButton("📅", "calendar", "menu.calendar", 401, () => <CalendarPanel />);
 	setHudAction("profile", openProfile);
-	registerHudButton("👤", () => t("menu.profile"), openProfile, 1, "primary");
+	registerHudButton("👤", () => t("menu.profile"), openProfile, 201, "primary");
 	setHudAction("friends", invite);
-	panelButton("🏅", "titles", "menu.titles", 12, () => <TitlesPanel />);
-	panelButton("🌟", "rebirth", "menu.rebirth", 13, () => <RebirthPanel />);
+	panelButton("🏅", "titles", "menu.titles", 202, () => <TitlesPanel />);
+	panelButton("🌟", "rebirth", "menu.rebirth", 203, () => <RebirthPanel />);
 
 	// New players meet the base, the aura machine and the raid one by one.
 	setMenuGate((menu: "base" | "aura" | "raid", view: PlayerView) =>

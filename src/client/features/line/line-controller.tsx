@@ -33,7 +33,7 @@ function openUpgrades(anchor: Instance): void {
 export function startLineController(): void {
 	// The factory card of the HUD opens the factory; a phone, which hides the card, finds it in the menu.
 	setHudAction("factory", openFactory);
-	registerHudButton("⚙️", () => t("hud.factory"), openFactory, 18, "crystal");
+	registerHudButton("⚙️", () => t("hud.factory"), openFactory, 206, "crystal");
 	startBeltVisuals();
 	startMachineHum();
 	startMachineGauges();

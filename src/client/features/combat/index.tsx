@@ -102,7 +102,7 @@ export function startCombatController(): void {
 	// The compass opens these two when its step is a first fight or a weapon ready to forge.
 	setHudAction("arena", openArena);
 	setHudAction("armory", openArmory);
-	registerHudButton("⚔️", () => t("menu.arena"), openArena, 2, "primary");
+	registerHudButton("⚔️", () => t("menu.arena"), openArena, 101, "primary");
 }
 
 function openArena(): void {

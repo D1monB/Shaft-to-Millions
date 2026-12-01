@@ -85,7 +85,7 @@ export const ART = {
 	player: UI_ART.nav_profile,
 	house: UI_ART.map_home,
 	pets: "rbxassetid://16697439085",
-	rewards: "rbxassetid://17368068524",
+	rewards: UI_ART.hud_gift,
 	upgrade: UI_ART.sys_upgrade_arrow,
 	rebirth: UI_ART.sys_rebirth,
 	crate: "rbxassetid://17368402884",

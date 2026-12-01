@@ -13,7 +13,7 @@ import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
 import { HOTBAR_COMPACT_TOP, hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
 import { Store, useStore } from "client/lib/store";
-import { ButtonVariant, Label, ListRow, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
+import { COLORS, ButtonVariant, Label, ListRow, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
 import { LINE_MACHINES } from "shared/config/line";
 import { HudAction, hasHudBadge, hudAction, runHudAction } from "./actions";
 import {
@@ -95,7 +95,11 @@ function addButton(entry: ButtonEntry): void {
 	buttons.sort((a, b) => a.order < b.order);
 }
 
-/** Adds an entry to the menu behind the top right button. `variant` picks its colour. */
+/**
+ * Adds an entry to the menu behind the top right button. `variant` picks its colour.
+ * `order` is group * 100 + place: 1xx adventure, 2xx growth, 3xx world, 4xx rewards and ranking, 9xx developers.
+ * The menu shows each group under its own heading.
+ */
 export function registerHudButton(
 	icon: string,
 	label: string | (() => string),
@@ -122,6 +126,52 @@ function labelOf(button: ButtonEntry): string {
 }
 
 // ---------------------------------------------------------------- the two lists: the menu and the settings
+
+/** The menu's headings, in the order shown: entries whose `order` falls in [base, base + 100) belong to the group. */
+const MENU_GROUPS: ReadonlyArray<{ readonly base: number; readonly title: () => string }> = [
+	{ base: 100, title: () => t("menu.group.adventure") },
+	{ base: 200, title: () => t("menu.group.growth") },
+	{ base: 300, title: () => t("menu.group.world") },
+	{ base: 400, title: () => t("menu.group.rewards") },
+	{ base: 900, title: () => "Dev" },
+];
+
+function GroupedList() {
+	useStore(hudVersion);
+	const shown = buttons.filter((button) => !button.settings && button.visible());
+	const rows: React.Element[] = [];
+	for (const group of MENU_GROUPS) {
+		const inGroup = shown.filter((button) => button.order >= group.base && button.order < group.base + 100);
+		if (inGroup.size() === 0) {
+			continue;
+		}
+		rows.push(
+			<Label
+				key={`group_${group.base}`}
+				text={group.title()}
+				color={COLORS.gold}
+				bold={true}
+				outlined={true}
+				order={group.base}
+			/>,
+		);
+		for (const button of inGroup) {
+			rows.push(
+				<ListRow
+					key={`entry_${button.order}`}
+					icon={button.icon}
+					text={labelOf(button)}
+					onClick={() => {
+						closePanel();
+						button.onClick();
+					}}
+					order={button.order}
+				/>,
+			);
+		}
+	}
+	return <>{rows}</>;
+}
 
 function EntryList(props: { settings: boolean }) {
 	useStore(hudVersion);
@@ -163,7 +213,7 @@ function CompactInfo() {
 	return (
 		<>
 			{lines.map((line, index) => (
-				<Label key={`info_${index}`} text={line} order={1000 + index} />
+				<Label key={`info_${index}`} text={line} order={10000 + index} />
 			))}
 		</>
 	);
@@ -181,7 +231,7 @@ function openMenu(): void {
 		icon: "⋯",
 		render: () => (
 			<>
-				<EntryList settings={false} />
+				<GroupedList />
 				<CompactInfo />
 			</>
 		),
@@ -203,7 +253,6 @@ interface MainButton {
 
 /** In the order of the reference. Each one opens a window the game really has. */
 const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
-	{ key: "profile", icon: MENU_ART.profile, label: () => t("menu.profile"), run: () => runHudAction("profile") },
 	{
 		key: "inventory",
 		icon: MENU_ART.inventory,
@@ -230,8 +279,8 @@ interface NavSize {
 }
 
 /** A column of tiles on a computer; on a phone slim rows, still tall enough for a finger. */
-const NAV: NavSize = { width: 104, height: 76, gap: 7, text: 16 };
-const COMPACT_NAV: NavSize = { width: 138, height: 42, gap: 7, text: 16 };
+const NAV: NavSize = { width: 72, height: 72, gap: 8, text: 12 };
+const COMPACT_NAV: NavSize = { width: 60, height: 60, gap: 6, text: 11 };
 
 /** One column under the profile card. */
 function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) {
@@ -247,20 +296,18 @@ function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) 
 		>
 			<uilistlayout Padding={new UDim(0, size.gap)} SortOrder={Enum.SortOrder.LayoutOrder} />
 			{/* A phone keeps four, clear of the thumbstick: its profile card opens the profile, the factory is in "More". */}
-			{MAIN_BUTTONS.filter((button) => !compact || (button.key !== "profile" && button.key !== "upgrades")).map(
-				(button, index) => (
-					<NavButton
-						key={button.key}
-						icon={button.icon}
-						label={button.label()}
-						width={size.width}
-						height={size.height}
-						textSize={size.text}
-						onClick={button.run}
-						order={index}
-					/>
-				),
-			)}
+			{MAIN_BUTTONS.filter((button) => !compact || button.key !== "upgrades").map((button, index) => (
+				<NavButton
+					key={button.key}
+					icon={button.icon}
+					label={button.label()}
+					width={size.width}
+					height={size.height}
+					textSize={size.text}
+					onClick={button.run}
+					order={index}
+				/>
+			))}
 		</frame>
 	);
 }

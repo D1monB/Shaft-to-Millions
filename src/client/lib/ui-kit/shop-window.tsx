@@ -2,12 +2,13 @@
 // border, a big title, category tabs on the left and tall cards with their own colour, a price and a button at the
 // bottom. Only the looks: the shops pass real items, prices and actions.
 import { UI_ART } from "shared/config/ui-art";
+import { useHoverScale } from "./hover";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import { frameArt } from "./frame-art";
 import React, { createContext, useContext, useEffect, useState } from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
 import { Glyph } from "./glyph";
-import { WINDOW_SPACE, useWorldBlur } from "./mockup-window";
+import { BACKDROP_OVERSCAN, WINDOW_SPACE, useWorldBlur } from "./mockup-window";
 import { WindowTitle } from "./ornate";
 import { GlassSheen } from "./slab";
 import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
@@ -132,6 +133,7 @@ export interface ShopWindowProps extends React.PropsWithChildren {
 
 function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
 	const { size, right, y } = props.layout.close;
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AnchorPoint={new Vector2(1, 0)}
@@ -141,8 +143,9 @@ function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
 			BackgroundTransparency={1}
 			Text=""
 			ZIndex={5}
-			Event={{ Activated: props.onClose }}
+			Event={{ ...hoverEvents, Activated: props.onClose }}
 		>
+			<uiscale Scale={hoverScale} />
 			<imagelabel
 				BackgroundTransparency={1}
 				Size={UDim2.fromScale(1, 1)}
@@ -166,6 +169,7 @@ function TabButton(props: {
 	const height = props.height;
 	// The painted tab has a rim and a notch at its sides: the picture takes little over half of the height.
 	const icon = math.min(props.layout.tabs.icon, math.floor(height * 0.58));
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -173,8 +177,9 @@ function TabButton(props: {
 			Size={new UDim2(1, 0, 0, height)}
 			LayoutOrder={props.order}
 			Text=""
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			{frameArt(props.chosen ? "btn_tab_active" : "btn_tab_idle", 0, height)}
 			<Glyph
 				icon={props.tab.icon}
@@ -216,13 +221,24 @@ export function ShopWindow(props: ShopWindowProps) {
 	return (
 		<LayoutContext.Provider value={layout}>
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
-				<textbutton
-					Text=""
-					AutoButtonColor={false}
+				<frame
+					Active={true}
+					BorderSizePixel={0}
 					BackgroundColor3={rgb(23, 13, 30)}
 					BackgroundTransparency={0.72}
-					Size={UDim2.fromScale(1, 1)}
-					Event={{ Activated: props.onClose }}
+					Position={new UDim2(0, 0, 0, -BACKDROP_OVERSCAN)}
+					Size={new UDim2(1, 0, 1, BACKDROP_OVERSCAN)}
+					Event={{
+						// A plain frame, not a button: the cursor stays an arrow. A press outside the window closes it.
+						InputBegan: (_, input) => {
+							if (
+								input.UserInputType === Enum.UserInputType.MouseButton1 ||
+								input.UserInputType === Enum.UserInputType.Touch
+							) {
+								props.onClose();
+							}
+						},
+					}}
 				/>
 				<frame
 					AnchorPoint={new Vector2(0.5, 0.5)}
@@ -231,13 +247,8 @@ export function ShopWindow(props: ShopWindowProps) {
 					BackgroundTransparency={1}
 				>
 					<uiscale Scale={pop.map((value) => value * fit)} />
-					{/* A button, so a tap on the window itself does not fall through to the backdrop. */}
-					<textbutton
-						Text=""
-						AutoButtonColor={false}
-						BackgroundTransparency={1}
-						Size={UDim2.fromScale(1, 1)}
-					/>
+					{/* Active, so a press on the window itself does not fall through to the backdrop. Not a button: no hand cursor. */}
+					<frame Active={true} BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} />
 					<frame
 						BackgroundTransparency={1}
 						Position={new UDim2(0, -20, 0, -20)}

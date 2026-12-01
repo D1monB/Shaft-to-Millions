@@ -5,7 +5,7 @@ import { UiFrameName } from "shared/config/ui-frames";
 import { formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { AMETHYST, COLORS, FONTS, GlassLayers, ORNATE, OrnateTone, RADIUS } from "client/lib/ui-kit";
+import { AMETHYST, COLORS, FONTS, GlassLayers, ORNATE, OrnateTone, RADIUS, useHoverScale } from "client/lib/ui-kit";
 import type { Entry } from "./inventory-entries";
 
 /** Seconds the sell button waits for the second tap. */
@@ -90,6 +90,7 @@ function GlassButton(props: {
 	const inset = tab ? TAB_INSET : FACE_INSET;
 	// The square picture is stretched whole, so it keeps its shape.
 	const side = props.look.art === "btn_square" ? inset : 0;
+	const [hoverScale, hoverEvents] = useHoverScale(props.disabled !== true);
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -100,6 +101,7 @@ function GlassButton(props: {
 			Text=""
 			ZIndex={4}
 			Event={{
+				...hoverEvents,
 				Activated: () => {
 					if (props.disabled !== true) {
 						props.onClick();
@@ -107,6 +109,7 @@ function GlassButton(props: {
 				},
 			}}
 		>
+			<uiscale Scale={hoverScale} />
 			<frame
 				BackgroundTransparency={1}
 				Position={new UDim2(0, side, 0, inset)}

@@ -44,6 +44,7 @@ import {
 	useFromScreen,
 	windowRoom,
 	frameArt,
+	useHoverScale,
 } from "client/lib/ui-kit";
 import { UI_ART } from "shared/config/ui-art";
 
@@ -379,6 +380,7 @@ function Statistics(props: { view: PlayerView }) {
 
 function Badge(props: { def: AchievementDef; index: number; unlocked: boolean; chosen: boolean; onClick: () => void }) {
 	const x = (RIGHT_WIDTH - (6 * BADGE.X + 5 * BADGE_GAP)) / 2 + props.index * (BADGE.X + BADGE_GAP);
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -387,8 +389,9 @@ function Badge(props: { def: AchievementDef; index: number; unlocked: boolean; c
 			Size={new UDim2(0, BADGE.X, 0, BADGE.Y)}
 			Text=""
 			ZIndex={5}
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			<GlassLayers
 				radius={RADIUS.large}
 				tone={props.chosen ? "gold" : "violet"}
@@ -477,6 +480,7 @@ function BadgeDetail(props: { def: AchievementDef; stats: AchievementStats }) {
 }
 
 function TitlesButton(props: { onClick: () => void }) {
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -492,8 +496,9 @@ function TitlesButton(props: { onClick: () => void }) {
 			Size={new UDim2(0, TITLES_HIT.X, 0, TITLES_HIT.Y)}
 			Text=""
 			ZIndex={5}
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			<frame
 				BackgroundTransparency={1}
 				Position={new UDim2(0, TITLES_PAD.X, 0, TITLES_PAD.Y)}

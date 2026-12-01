@@ -171,7 +171,7 @@ export function startDevtoolsController(): void {
 		"🛠",
 		"Test",
 		() => openPanel({ key: "devtools", title: "Dev tools", icon: "🛠", render: () => <DevPanel /> }),
-		90,
+		902,
 		"slate",
 	);
 }

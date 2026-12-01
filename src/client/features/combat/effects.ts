@@ -4,6 +4,7 @@ import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
 import { CombatFx } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { playSound } from "client/lib/sounds";
+import { FONTS } from "client/lib/ui-kit";
 
 const localPlayer = Players.LocalPlayer;
 
@@ -147,7 +148,7 @@ function numberSlot(): NumberSlot {
 		const label = new Instance("TextLabel");
 		label.BackgroundTransparency = 1;
 		label.Size = UDim2.fromScale(1, 1);
-		label.Font = Enum.Font.BuilderSansExtraBold;
+		label.Font = FONTS.display;
 		const stroke = new Instance("UIStroke");
 		stroke.Thickness = 2;
 		stroke.Parent = label;

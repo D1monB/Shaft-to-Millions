@@ -27,6 +27,9 @@ export function Gloss(props: { zIndex?: number; height?: number }) {
 	);
 }
 
+/** Decorative motion needs no more than this many updates a second; each one touches UI properties. */
+const EFFECT_STEP = 1 / 30;
+
 /** Seconds for one sweep plus the pause after it. */
 const SHINE_PERIOD = 3.2;
 /** Share of the period the sweep takes; the rest is a pause so the shine does not nag. */
@@ -40,9 +43,21 @@ export function Shine(props: { zIndex?: number }) {
 	const [offset, setOffset] = useBinding(2);
 	useEffect(() => {
 		const started = os.clock();
+		let lastAt = 0;
+		let lastValue = 2;
 		const connection = RunService.Heartbeat.Connect(() => {
-			const phase = ((os.clock() - started) % SHINE_PERIOD) / SHINE_PERIOD;
-			setOffset(phase < SHINE_ACTIVE ? -0.5 + (phase / SHINE_ACTIVE) * 2 : 2);
+			const now = os.clock();
+			if (now - lastAt < EFFECT_STEP) {
+				return;
+			}
+			lastAt = now;
+			const phase = ((now - started) % SHINE_PERIOD) / SHINE_PERIOD;
+			const value = phase < SHINE_ACTIVE ? -0.5 + (phase / SHINE_ACTIVE) * 2 : 2;
+			// In the pause the band is parked off the surface: nothing to write.
+			if (value !== lastValue) {
+				lastValue = value;
+				setOffset(value);
+			}
 		});
 		return () => connection.Disconnect();
 	}, [setOffset]);
@@ -76,7 +91,14 @@ export function Sunburst(props: { zIndex?: number; color?: Color3 }) {
 	useEffect(() => {
 		const started = os.clock();
 		// A full turn every 14 s, like the reference.
-		const connection = RunService.Heartbeat.Connect(() => setAngle(((os.clock() - started) / 14) * 360));
+		let lastAt = 0;
+		const connection = RunService.Heartbeat.Connect(() => {
+			const now = os.clock();
+			if (now - lastAt >= EFFECT_STEP) {
+				lastAt = now;
+				setAngle(((now - started) / 14) * 360);
+			}
+		});
 		return () => connection.Disconnect();
 	}, [setAngle]);
 	const bars: React.Element[] = [];

@@ -18,8 +18,8 @@ export function startTravelController(): void {
 		"🏭",
 		() => t("menu.home"),
 		() => sendToServer(TRAVEL_REMOTE, HOME),
-		19,
+		301,
 		"crystal",
 	);
-	registerHudButton("🧭", () => t("menu.travel"), openWorldMap, 20, "crystal");
+	registerHudButton("🧭", () => t("menu.travel"), openWorldMap, 302, "crystal");
 }

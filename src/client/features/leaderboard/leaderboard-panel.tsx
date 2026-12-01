@@ -117,7 +117,7 @@ export function startLeaderboardController(): void {
 		() => t("menu.top"),
 		() =>
 			openPanel({ key: "leaderboard", title: t("board.title"), icon: "🏆", render: () => <LeaderboardPanel /> }),
-		30,
+		403,
 		"primary",
 	);
 }

@@ -3,7 +3,16 @@
 import React from "@rbxts/react";
 import { PickaxeDef } from "shared/config/pickaxes";
 import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
-import { BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, RADIUS, TEXT_SIZES } from "client/lib/ui-kit";
+import {
+	BRUSHED_GOLD,
+	COLORS,
+	Diamond,
+	FONTS,
+	GlassLayers,
+	RADIUS,
+	TEXT_SIZES,
+	useHoverScale,
+} from "client/lib/ui-kit";
 
 /** Tier 1..5: brown, green, blue, purple, gold. */
 const TIER_COLORS: ReadonlyArray<Color3> = [
@@ -29,6 +38,7 @@ export function HotbarSlot(props: HotbarSlotProps) {
 	const tier = TIER_COLORS[math.clamp(props.def.tier, 1, TIER_COLORS.size()) - 1];
 	const template = pickaxeTemplate(props.def.tool);
 	const size = props.size;
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<frame BackgroundTransparency={1} Size={UDim2.fromOffset(size, size + CHOSEN_LIFT)} LayoutOrder={props.index}>
 			<textbutton
@@ -37,8 +47,9 @@ export function HotbarSlot(props: HotbarSlotProps) {
 				Position={UDim2.fromOffset(0, props.chosen ? 0 : CHOSEN_LIFT)}
 				Size={UDim2.fromOffset(size, size)}
 				BackgroundTransparency={1}
-				Event={{ Activated: props.onClick }}
+				Event={{ ...hoverEvents, Activated: props.onClick }}
 			>
+				<uiscale Scale={hoverScale} />
 				<GlassLayers
 					radius={RADIUS.medium}
 					tone={props.chosen ? "gold" : "violet"}
