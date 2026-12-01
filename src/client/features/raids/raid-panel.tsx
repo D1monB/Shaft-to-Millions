@@ -22,14 +22,12 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
 import { Button, ButtonRow, Card, Label, ListRow, rowItemWidth } from "client/lib/ui-kit";
+import { nameOf } from "./names";
 import { lobbyStore } from "./raid-store";
+import { TierPicker } from "./tier-picker";
 
 function party(action: PartyAction, value?: number): void {
 	sendToServer(RAID_PARTY_REMOTE, action, value);
-}
-
-function nameOf(userId: number): string {
-	return Players.GetPlayerByUserId(userId)?.DisplayName ?? "?";
 }
 
 function Invites(props: { lobby: RaidLobbyView; order: number }) {
@@ -93,16 +91,6 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 			{lobby.state === "running" && <Label text={t("raid.running")} tone="gold" order={1} />}
 			{lobby.busy && <Label text={t("raid.serverBusy")} tone="muted" order={2} />}
 			{idle && !leads && <Label text={t("raid.leaderStarts")} tone="muted" order={3} />}
-			{idle && leads && (
-				<Button
-					text={t("raid.start")}
-					variant="primary"
-					height={56}
-					shine={true}
-					onClick={() => sendToServer(RAID_START_REMOTE)}
-					order={4}
-				/>
-			)}
 			{own.members.map((userId, index) => (
 				<Label
 					key={`member_${userId}`}
@@ -131,6 +119,23 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 				order={24}
 			/>
 		</Card>
+	);
+}
+
+/** Pinned under the list, so the leader sees Start on a phone without scrolling. */
+export function RaidStartFooter() {
+	const lobby = useStore(lobbyStore);
+	if (lobby.state !== "idle" || lobby.party?.leader !== Players.LocalPlayer.UserId) {
+		return undefined;
+	}
+	return (
+		<Button
+			text={t("raid.start")}
+			variant="primary"
+			height={52}
+			shine={true}
+			onClick={() => sendToServer(RAID_START_REMOTE)}
+		/>
 	);
 }
 
@@ -240,8 +245,9 @@ export function RaidPanel() {
 	const view = useView();
 	return (
 		<>
-			<Label text={t("raid.info")} order={1} />
-			{view !== undefined && <Label text={weeklyGoal(view)} tone="gold" order={2} />}
+			{view !== undefined && <TierPicker view={view} lobby={lobby} order={1} />}
+			<Label text={t("raid.info")} order={2} />
+			{view !== undefined && <Label text={weeklyGoal(view)} tone="gold" order={3} />}
 			<Invites lobby={lobby} order={10} />
 			<PartyCard lobby={lobby} order={20} />
 			<InviteList lobby={lobby} order={30} />
