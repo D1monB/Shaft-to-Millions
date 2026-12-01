@@ -29,7 +29,8 @@
 
 ## Поточна задача
 **2026-12-01 (ніч):** стек локальних гілок (нічого не запушено): `feat/relics` → `feat/raids-r1` → `feat/raid-queue` →
-`feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` → `chore/audit-fix` → `feat/raid-tiers` (вершина). Рейди R1,
+`feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` → `chore/audit-fix` → `feat/raid-tiers` → `feat/ui-frames` (вершина). Новий UI: власні рамки в `assets/ui` (розробник схвалив
+2026-12-01); далі 5 Image ID, спочатку лише інвентар. Рейди R1,
 Матка рою, оновлення UI. Чекає Play-тест: `docs/briefs/playtest-2026-12-01.md`; звіт `docs/REPORT-2026-12-01.md`.
 `cross-spawn` виправлено (override, рішення 115); audit чистий.
 
