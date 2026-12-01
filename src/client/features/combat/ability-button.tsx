@@ -1,5 +1,5 @@
 // One of the big touch buttons of a fight: a layered glass slot with its icon, cooldown shade and keyboard key.
-import React from "@rbxts/react";
+import React, { useEffect, useState } from "@rbxts/react";
 import { UserInputService } from "@rbxts/services";
 import { AMETHYST, BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
 import { Wait } from "./combat-controller";
@@ -16,13 +16,67 @@ export interface AbilityButtonProps {
 	/** The keyboard key, shown only on a computer. */
 	readonly keyName?: string;
 	readonly wait?: Wait;
-	readonly now: number;
 	readonly onDown: (input: InputObject) => void;
 }
 
+/**
+ * The dark cover that drains while a skill recharges. Only this part re-renders, and only while it is counting: the
+ * buttons themselves are many layers and must not be rebuilt ten times a second.
+ */
+function CooldownShade(props: { wait?: Wait; size: number }) {
+	const until = props.wait?.until ?? 0;
+	const [now, setNow] = useState(os.clock());
+	useEffect(() => {
+		let running = true;
+		setNow(os.clock());
+		task.spawn(() => {
+			while (running && os.clock() < until) {
+				task.wait(0.1);
+				if (running) {
+					setNow(os.clock());
+				}
+			}
+		});
+		return () => {
+			running = false;
+		};
+	}, [until]);
+	const left = math.max(0, until - now);
+	if (left <= 0.05 || props.wait === undefined) {
+		return undefined;
+	}
+	const share = math.clamp(left / props.wait.total, 0, 1);
+	const top = share >= 0.99 ? 0 : 1;
+	return (
+		<frame BackgroundColor3={COLORS.black} BackgroundTransparency={0.3} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
+			<uicorner CornerRadius={RADIUS.xlarge} />
+			{/* The shade drains from the top as the cooldown runs out. */}
+			<uigradient
+				Rotation={90}
+				Transparency={
+					new NumberSequence([
+						new NumberSequenceKeypoint(0, top),
+						new NumberSequenceKeypoint(math.clamp(1 - share - 0.001, 0.001, 0.998), top),
+						new NumberSequenceKeypoint(math.clamp(1 - share, 0.002, 0.999), 0),
+						new NumberSequenceKeypoint(1, 0),
+					])
+				}
+			/>
+			<textlabel
+				BackgroundTransparency={1}
+				Size={UDim2.fromScale(1, 1)}
+				Font={FONTS.number}
+				Text={left >= 1 ? `${math.ceil(left)}` : ""}
+				TextSize={props.size * 0.4}
+				TextColor3={COLORS.white}
+			>
+				<uistroke Color={COLORS.outline} Thickness={2} />
+			</textlabel>
+		</frame>
+	);
+}
+
 export function AbilityButton(props: AbilityButtonProps) {
-	const left = props.wait === undefined ? 0 : math.max(0, props.wait.until - props.now);
-	const share = props.wait === undefined ? 0 : math.clamp(left / props.wait.total, 0, 1);
 	const keyboard = UserInputService.PreferredInput === Enum.PreferredInput.KeyboardAndMouse;
 	const main = props.main === true;
 	const half = props.size / 2;
@@ -100,41 +154,7 @@ export function AbilityButton(props: AbilityButtonProps) {
 					<Diamond x={props.size - 1} y={half} size={9} tone="gold" zIndex={2} />
 				</>
 			)}
-			{left > 0.05 && (
-				<frame
-					BackgroundColor3={COLORS.black}
-					BackgroundTransparency={0.3}
-					Size={UDim2.fromScale(1, 1)}
-					ZIndex={3}
-				>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					{/* The shade drains from the top as the cooldown runs out. */}
-					<uigradient
-						Rotation={90}
-						Transparency={
-							new NumberSequence([
-								new NumberSequenceKeypoint(0, share >= 0.99 ? 0 : 1),
-								new NumberSequenceKeypoint(
-									math.clamp(1 - share - 0.001, 0.001, 0.998),
-									share >= 0.99 ? 0 : 1,
-								),
-								new NumberSequenceKeypoint(math.clamp(1 - share, 0.002, 0.999), 0),
-								new NumberSequenceKeypoint(1, 0),
-							])
-						}
-					/>
-					<textlabel
-						BackgroundTransparency={1}
-						Size={UDim2.fromScale(1, 1)}
-						Font={FONTS.number}
-						Text={left >= 1 ? `${math.ceil(left)}` : ""}
-						TextSize={props.size * 0.4}
-						TextColor3={COLORS.white}
-					>
-						<uistroke Color={COLORS.outline} Thickness={2} />
-					</textlabel>
-				</frame>
-			)}
+			<CooldownShade wait={props.wait} size={props.size} />
 			{keyboard && props.keyName !== undefined && (
 				<textlabel
 					AnchorPoint={new Vector2(0.5, 0.5)}

@@ -1,6 +1,6 @@
 // The screen during a fight: four big buttons by the jump button, the wave banner, the boss bar, the style rank and
 // the blessing cards. Everything else of the HUD is hidden in the arena so the fight is seen.
-import React, { useEffect, useState } from "@rbxts/react";
+import React from "@rbxts/react";
 import { BlessingId, StyleRank } from "shared/config/arena";
 import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
@@ -16,24 +16,6 @@ import { EssencePill, ExitButton } from "./arena-corner";
 import { arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "./combat-controller";
 import { blessingName, blessingText } from "./names";
 import { Words } from "./words";
-
-/** Re-renders a few times a second while something is counting down. */
-function useClock(): number {
-	const [now, setNow] = useState(os.clock());
-	useEffect(() => {
-		let running = true;
-		task.spawn(() => {
-			while (running) {
-				task.wait(0.1);
-				setNow(os.clock());
-			}
-		});
-		return () => {
-			running = false;
-		};
-	}, []);
-	return now;
-}
 
 const RANK_COLORS: { readonly [K in StyleRank]: Color3 } = {
 	D: Color3.fromRGB(190, 190, 205),
@@ -110,14 +92,13 @@ function Blessings(props: { arena: ArenaView }) {
 	);
 }
 
-/** Mounted only during a fight, so the countdown timer costs nothing the rest of the time. */
+/** Mounted only during a fight. */
 function CombatScreen(props: { arena: ArenaView }) {
 	const { arena } = props;
 	const view = useView();
 	const first = useStore(skillWaits[0]);
 	const second = useStore(skillWaits[1]);
 	const roll = useStore(dodgeWait);
-	const now = useClock();
 	if (view === undefined) {
 		return undefined;
 	}
@@ -140,7 +121,6 @@ function CombatScreen(props: { arena: ArenaView }) {
 				bottom={24}
 				accent={COLORS.gold}
 				main={true}
-				now={now}
 				onDown={holdAttack}
 			/>
 			<AbilityButton
@@ -151,7 +131,6 @@ function CombatScreen(props: { arena: ArenaView }) {
 				accent={COLORS.glow}
 				keyName="Q"
 				wait={first}
-				now={now}
 				onDown={() => castSkill(0)}
 			/>
 			<AbilityButton
@@ -162,7 +141,6 @@ function CombatScreen(props: { arena: ArenaView }) {
 				accent={COLORS.glow}
 				keyName="E"
 				wait={second}
-				now={now}
 				onDown={() => castSkill(1)}
 			/>
 			<AbilityButton
@@ -173,7 +151,6 @@ function CombatScreen(props: { arena: ArenaView }) {
 				accent={COLORS.glowBlue}
 				keyName="F"
 				wait={roll}
-				now={now}
 				onDown={dodge}
 			/>
 		</frame>

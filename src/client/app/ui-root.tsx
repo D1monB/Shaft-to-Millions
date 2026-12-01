@@ -83,7 +83,7 @@ function App() {
 					{/* Outside a fight health lives in the profile card. */}
 					{fighting && !fullScreen && <HealthBar />}
 					<CombatHud />
-					<ToastHost />
+					<ToastHost fighting={fighting} />
 					<PanelHost />
 				</frame>
 			</frame>

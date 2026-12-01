@@ -57,6 +57,8 @@ const TOAST_TITLES: { [K in NotifyKind]: StringKey } = {
 /** Width of a message, and how far from the top the stack starts (under the small tiles and a phone's guide card). */
 const TOAST_WIDTH = 290;
 const TOAST_TOP = 192;
+/** In a fight the lower right belongs to the skill buttons, so messages start at the very top. */
+const FIGHT_TOAST_TOP = 8;
 /** A phone shows only the newest messages: a tall stack would hide the buttons on the right. */
 const PHONE_TOASTS = 2;
 /** The socket the icon glows in, and where the text starts after the divider. */
@@ -164,14 +166,14 @@ function Toast(props: { entry: ToastEntry; order: number }) {
 	);
 }
 
-export function ToastHost() {
+export function ToastHost(props: { fighting?: boolean }) {
 	const all = useToasts();
 	const phone = UserInputService.PreferredInput === Enum.PreferredInput.Touch;
 	const toasts = phone ? all.filter((_, index) => index >= all.size() - PHONE_TOASTS) : all;
 	return (
 		<frame
 			AnchorPoint={new Vector2(1, 0)}
-			Position={new UDim2(1, -18, 0, TOAST_TOP)}
+			Position={new UDim2(1, -18, 0, props.fighting === true ? FIGHT_TOAST_TOP : TOAST_TOP)}
 			Size={new UDim2(0, TOAST_WIDTH, 0, 0)}
 			AutomaticSize={Enum.AutomaticSize.Y}
 			BackgroundTransparency={1}
