@@ -153,7 +153,6 @@ function Hero(props: { view: PlayerView }) {
 	// U+E000 is the verified badge in Roblox's fonts; shown only to players Roblox has really verified.
 	const name = player.HasVerifiedBadge ? `${player.DisplayName} ${utf8.char(0xe000)}` : player.DisplayName;
 	const worn = view.gear.equipped;
-	const middle = LEFT_WIDTH / 2;
 	return (
 		<Panel x={LEFT_X} width={LEFT_WIDTH}>
 			{/* The alcove behind the character. */}
@@ -178,8 +177,8 @@ function Hero(props: { view: PlayerView }) {
 			/>
 			<frame
 				BackgroundTransparency={1}
-				Position={new UDim2(0, middle - 66, 0, 14)}
-				Size={new UDim2(0, 132, 0, 40)}
+				Position={new UDim2(0, 14, 0, 14)}
+				Size={new UDim2(0, 104, 0, 38)}
 				ZIndex={6}
 			>
 				<GlassLayers radius={RADIUS.round} rim={0.2} />
@@ -187,24 +186,22 @@ function Hero(props: { view: PlayerView }) {
 					text={t("hud.level", { level: level.level })}
 					x={8}
 					y={5}
-					width={116}
-					height={30}
-					size={27}
+					width={88}
+					height={28}
+					size={23}
 					align={Enum.TextXAlignment.Center}
 				/>
 			</frame>
-			<Diamond x={middle - 70} y={34} size={11} zIndex={7} />
-			<Diamond x={middle + 70} y={34} size={11} zIndex={7} />
 			{rank !== undefined && (
 				<Words
 					text={t(`title.${rank.id}` as StringKey)}
-					x={40}
-					y={57}
-					width={LEFT_WIDTH - 80}
+					x={LEFT_WIDTH - 194}
+					y={20}
+					width={178}
 					height={24}
-					size={20}
+					size={18}
 					color={GOLD}
-					align={Enum.TextXAlignment.Center}
+					align={Enum.TextXAlignment.Right}
 				/>
 			)}
 			<Words
@@ -331,6 +328,20 @@ function Statistics(props: { view: PlayerView }) {
 				size={18}
 				align={Enum.TextXAlignment.Center}
 			/>
+			{/* A strip behind every pair of numbers, so the eye follows a row across. */}
+			{[0, 1, 2, 3].map((row) => (
+				<frame
+					key={`strip_${row}`}
+					BackgroundColor3={COLORS.white}
+					BackgroundTransparency={row % 2 === 0 ? 0.93 : 0.97}
+					BorderSizePixel={0}
+					Position={new UDim2(0, 12, 0, 90 + row * 31)}
+					Size={new UDim2(0, RIGHT_WIDTH - 24, 0, 28)}
+					ZIndex={3}
+				>
+					<uicorner CornerRadius={RADIUS.medium} />
+				</frame>
+			))}
 			{rows.map(([label, value], index) => {
 				const x = 22 + (index % 2) * 276;
 				const y = 92 + math.floor(index / 2) * 31;

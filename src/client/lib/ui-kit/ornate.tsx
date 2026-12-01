@@ -3,6 +3,7 @@
 // assets here, so all of it is built from frames and gradients.
 import React from "@rbxts/react";
 import { Glyph } from "./glyph";
+import { DropShadow } from "./slab";
 import { COLORS, FONTS, RADIUS } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -57,6 +58,8 @@ export interface GlassLayersProps {
 	readonly top?: Color3;
 	readonly bottom?: Color3;
 	readonly transparency?: number;
+	/** How high the surface stands, in pixels of shadow under it; 0 lies flat. */
+	readonly lift?: number;
 	/** 0 = a solid bright rim; closer to 1 fades it away. */
 	readonly rim?: number;
 	readonly thickness?: number;
@@ -68,8 +71,11 @@ export function GlassLayers(props: GlassLayersProps) {
 	const zIndex = props.zIndex ?? 0;
 	const [from, to] = RIMS[props.tone ?? "violet"];
 	const rim = props.rim ?? 0.15;
+	// A see-through surface casts no shadow: the dark shape would show through it.
+	const lift = (props.transparency ?? 0) > 0.1 ? 0 : (props.lift ?? 4);
 	return (
 		<>
+			{lift > 0 && <DropShadow radius={radius} lift={lift} zIndex={zIndex} />}
 			<frame
 				BackgroundColor3={COLORS.white}
 				BackgroundTransparency={props.transparency ?? 0.04}
@@ -110,6 +116,25 @@ export function GlassLayers(props: GlassLayersProps) {
 					}
 				/>
 			</frame>
+			{/* The lower edge in shade, as the underside of a slab that has thickness. */}
+			<frame
+				AnchorPoint={new Vector2(0.5, 1)}
+				BackgroundColor3={COLORS.black}
+				BorderSizePixel={0}
+				Position={new UDim2(0.5, 0, 1, -2)}
+				Size={new UDim2(0.9, 0, 0, 2)}
+				ZIndex={zIndex}
+			>
+				<uigradient
+					Transparency={
+						new NumberSequence([
+							new NumberSequenceKeypoint(0, 1),
+							new NumberSequenceKeypoint(0.5, 0.4),
+							new NumberSequenceKeypoint(1, 1),
+						])
+					}
+				/>
+			</frame>
 			{/* The specular line along the top edge, fading out toward the corners. */}
 			<frame
 				AnchorPoint={new Vector2(0.5, 0)}
@@ -142,7 +167,8 @@ export function GlassLayers(props: GlassLayersProps) {
 				Size={new UDim2(1, -8, 1, -8)}
 				ZIndex={zIndex}
 			>
-				<uicorner CornerRadius={new UDim(0, math.max(2, radius.Offset - 4))} />
+				{/* A round pill's radius is a share, not pixels: taking pixels off it drew a square line inside. */}
+				<uicorner CornerRadius={radius.Scale > 0 ? radius : new UDim(0, math.max(2, radius.Offset - 4))} />
 				<uistroke Color={from} Thickness={1} Transparency={math.min(0.92, rim + 0.62)} />
 			</frame>
 		</>

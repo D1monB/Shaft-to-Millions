@@ -54,12 +54,56 @@ const CONTENT_LEFT = 24;
 const CONTENT_RIGHT = 552;
 const GRID_TOP = 160;
 /** From the grid's bottom edge to the window's bottom: the line about the chosen item and the two buttons. */
-const BELOW_GRID = 128;
+const BELOW_GRID = 144;
 const FOOTER_FROM_BOTTOM = 84;
 /** The title sits over the middle of the backpack column. */
 const TITLE_CENTRE = LOADOUT_WIDTH + PANEL_X + PANEL_WIDTH / 2 - 14;
 
 const EMPTY_PREFIX = "empty-";
+
+const DETAIL_HEIGHT = 52;
+
+/** The chosen thing on its own card: the name large in its rarity's colour, and what it does under it. */
+function DetailCard(props: { entry?: Entry; empty: string; y: number }) {
+	const entry = props.entry;
+	// An entry's line starts with its name; the card shows the name on its own, so it is cut off the rest.
+	const rest = entry === undefined ? "" : entry.info.sub(entry.name.size() + 1).gsub("^[%s·]+", "")[0];
+	const line = (text: string, y: number, height: number, size: number, color: Color3) => (
+		<textlabel
+			BackgroundTransparency={1}
+			Position={new UDim2(0, 16, 0, y)}
+			Size={new UDim2(1, -32, 0, height)}
+			Font={FONTS.display}
+			Text={text}
+			TextColor3={color}
+			TextScaled={true}
+			TextWrapped={true}
+			ZIndex={4}
+		>
+			<uitextsizeconstraint MaxTextSize={size} MinTextSize={10} />
+			<uistroke Color={COLORS.outline} Thickness={1.4} />
+		</textlabel>
+	);
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Position={new UDim2(0, CONTENT_LEFT, 0, props.y)}
+			Size={new UDim2(0, CONTENT_RIGHT - CONTENT_LEFT, 0, DETAIL_HEIGHT)}
+			ZIndex={3}
+		>
+			<GlassLayers
+				radius={RADIUS.large}
+				rim={0.45}
+				thickness={1.5}
+				top={AMETHYST.cellBottom}
+				bottom={AMETHYST.shade}
+			/>
+			{entry === undefined && line(props.empty, 8, DETAIL_HEIGHT - 16, 18, ORNATE.muted)}
+			{entry !== undefined && line(entry.name, 5, 24, 21, entry.line ?? ORNATE.text)}
+			{entry !== undefined && line(rest, 29, 18, 15, ORNATE.muted)}
+		</frame>
+	);
+}
 
 function isTab(value: string): value is Tab {
 	return TABS.some((tab) => tab.key === value);
@@ -275,30 +319,7 @@ export function InventoryWindow() {
 					carrying={carried !== undefined}
 					takesOff={takesOff}
 				/>
-				{/* The line about the chosen thing, on its own bar. */}
-				<frame
-					BackgroundColor3={AMETHYST.shade}
-					BackgroundTransparency={0.45}
-					Position={new UDim2(0, CONTENT_LEFT, 0, GRID_TOP + gridHeight + 4)}
-					Size={new UDim2(0, CONTENT_RIGHT - CONTENT_LEFT, 0, 36)}
-					ZIndex={3}
-				>
-					<uicorner CornerRadius={RADIUS.large} />
-					<textlabel
-						BackgroundTransparency={1}
-						Position={new UDim2(0, 10, 0, 3)}
-						Size={new UDim2(1, -20, 1, -6)}
-						Font={FONTS.display}
-						Text={described?.info ?? emptyText}
-						TextColor3={described?.line ?? ORNATE.muted}
-						TextScaled={true}
-						TextWrapped={true}
-						ZIndex={4}
-					>
-						<uitextsizeconstraint MaxTextSize={18} MinTextSize={10} />
-						<uistroke Color={COLORS.outline} Thickness={1.4} />
-					</textlabel>
-				</frame>
+				<DetailCard entry={described} empty={emptyText} y={GRID_TOP + gridHeight + 4} />
 				{view !== undefined && (
 					<Footer
 						entry={picked}

@@ -3,7 +3,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
-import { GlassSheen } from "./slab";
+import { DropShadow, GlassSheen } from "./slab";
 import { COLORS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -135,6 +135,7 @@ export function MockupWindow(props: MockupWindowProps) {
 				BackgroundTransparency={1}
 			>
 				<uiscale Scale={pop.map((value) => value * props.scale)} />
+				<DropShadow radius={corner} lift={12} />
 				{[18, 9].map((spread) => (
 					<frame
 						key={`halo_${spread}`}

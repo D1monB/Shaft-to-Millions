@@ -31,7 +31,37 @@ export interface ItemFaceProps {
 /** Put inside a button of `size` by `size` design pixels; it draws, the button takes the input. */
 export function ItemFace(props: ItemFaceProps) {
 	const entry = props.entry;
-	const art = math.floor(props.size * 0.74);
+	// The level mark takes the top corner, so a marked picture is smaller and sits lower.
+	const tagged = entry?.tag !== undefined;
+	const art = math.floor(props.size * (tagged ? 0.62 : 0.74));
+	// An empty square of the backpack is only a quiet socket: thirty framed glass squares drowned the real items.
+	if (entry === undefined && props.ghost === undefined && !props.chosen && props.target !== true) {
+		return (
+			<frame
+				BackgroundColor3={AMETHYST.shade}
+				BackgroundTransparency={0.45}
+				BorderSizePixel={0}
+				Size={UDim2.fromScale(1, 1)}
+				ZIndex={4}
+			>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uistroke Color={AMETHYST.line} Thickness={1} Transparency={0.7} />
+				<frame BackgroundColor3={COLORS.black} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={4}>
+					<uicorner CornerRadius={RADIUS.xlarge} />
+					<uigradient
+						Rotation={90}
+						Transparency={
+							new NumberSequence([
+								new NumberSequenceKeypoint(0, 0.55),
+								new NumberSequenceKeypoint(0.35, 0.92),
+								new NumberSequenceKeypoint(1, 1),
+							])
+						}
+					/>
+				</frame>
+			</frame>
+		);
+	}
 	const glow = props.target === true ? COLORS.success : props.chosen ? ORNATE.gold : entry?.line;
 	return (
 		<>
@@ -75,7 +105,7 @@ export function ItemFace(props: ItemFaceProps) {
 				<frame
 					AnchorPoint={new Vector2(0.5, 0.5)}
 					BackgroundTransparency={1}
-					Position={new UDim2(0.5, 0, 0.5, -2)}
+					Position={new UDim2(0.5, 0, 0.5, tagged ? 6 : -2)}
 					Size={new UDim2(0, art, 0, art)}
 					ZIndex={6}
 				>
@@ -103,18 +133,12 @@ export function ItemFace(props: ItemFaceProps) {
 					<uicorner CornerRadius={RADIUS.large} />
 				</frame>
 			)}
-			{entry === undefined && props.ghost === undefined && !props.chosen && (
-				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={5}>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					<uistroke Color={AMETHYST.line} Thickness={1} Transparency={0.45} />
-				</frame>
-			)}
 			{entry?.tag !== undefined && (
 				<textlabel
 					BackgroundColor3={AMETHYST.shade}
 					BackgroundTransparency={0.3}
-					Position={new UDim2(0, 5, 0, 5)}
-					Size={new UDim2(0, 44, 0, 20)}
+					Position={new UDim2(0, 4, 0, 4)}
+					Size={new UDim2(0, 36, 0, 16)}
 					Font={FONTS.display}
 					Text={entry.tag}
 					TextColor3={ORNATE.text}
@@ -128,7 +152,7 @@ export function ItemFace(props: ItemFaceProps) {
 						PaddingTop={new UDim(0, 2)}
 						PaddingBottom={new UDim(0, 2)}
 					/>
-					<uitextsizeconstraint MaxTextSize={16} MinTextSize={9} />
+					<uitextsizeconstraint MaxTextSize={13} MinTextSize={9} />
 				</textlabel>
 			)}
 			{entry !== undefined && entry.count > 1 && (

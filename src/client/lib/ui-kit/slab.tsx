@@ -58,6 +58,36 @@ export function GlassSheen(props: GlassSheenProps) {
 	);
 }
 
+/** The two parts of a shadow: how far below the surface, how much wider on each side, how see-through. */
+const SHADOW_LAYERS: ReadonlyArray<readonly [number, number, number]> = [
+	[1.6, 2, 0.84],
+	[0.8, 0, 0.62],
+];
+
+/**
+ * What lifts a surface off what is behind it: a soft dark shape under it, wider and fainter at the bottom. Black only,
+ * so no colour of the design changes. Put it BEFORE the surface's own layers.
+ */
+export function DropShadow(props: { radius: UDim; lift: number; zIndex?: number }) {
+	return (
+		<>
+			{SHADOW_LAYERS.map(([drop, spread, transparency], index) => (
+				<frame
+					key={`shadow_${index}`}
+					BackgroundColor3={COLORS.black}
+					BackgroundTransparency={transparency}
+					BorderSizePixel={0}
+					Position={new UDim2(0, -spread, 0, math.floor(props.lift * drop))}
+					Size={new UDim2(1, spread * 2, 1, 0)}
+					ZIndex={props.zIndex ?? 0}
+				>
+					<uicorner CornerRadius={props.radius} />
+				</frame>
+			))}
+		</>
+	);
+}
+
 export interface SlabFaceProps {
 	/** Colour of the outline and the glow. Default: the game's neon purple. */
 	readonly accent?: Color3;
@@ -75,6 +105,7 @@ export function SlabFace(props: SlabFaceProps) {
 	const radius = props.radius ?? RADIUS.medium;
 	return (
 		<>
+			<DropShadow radius={radius} lift={3} />
 			{/* The glow is a wide faint line outside the edge: a filled backing would tint the see-through fill. */}
 			{props.glow !== false && (
 				<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>

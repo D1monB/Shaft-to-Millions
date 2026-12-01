@@ -1,20 +1,19 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { useWorldBlur } from "./mockup-window";
-import { GlassSheen } from "./slab";
+import { AMETHYST, Diamond, GlassLayers } from "./ornate";
+import { DropShadow, GlassSheen } from "./slab";
 import {
 	ACCENTS,
 	Accent,
 	COLORS,
 	FONTS,
-	GLASS_TRANSPARENCY,
 	MIN_TOUCH,
 	RADIUS,
-	RAMPS,
 	SPRINGS,
 	STROKE,
 	TEXT_SIZES,
-	rampSequence,
+	WINDOW_TRANSPARENCY,
 } from "./theme";
 
 export interface PanelProps extends React.PropsWithChildren {
@@ -29,7 +28,19 @@ export interface PanelProps extends React.PropsWithChildren {
 
 /** Wider than tall: card lists scroll left-right, so a landscape phone shows a whole row. */
 const MAX_SIZE = new Vector2(820, 520);
-const HEADER_HEIGHT = 46;
+const CORNER = new UDim(0, 22);
+const RIM = new ColorSequence([
+	new ColorSequenceKeypoint(0, Color3.fromRGB(170, 136, 204)),
+	new ColorSequenceKeypoint(0.5, Color3.fromRGB(92, 66, 128)),
+	new ColorSequenceKeypoint(1, Color3.fromRGB(150, 116, 186)),
+]);
+const HEADER_HEIGHT = 56;
+const TITLE_PLATE_HEIGHT = 44;
+/** Gems beside the title plate: distance beyond its edge, and size. */
+const HEADER_GEMS: ReadonlyArray<readonly [number, number]> = [
+	[18, 13],
+	[38, 9],
+];
 const PADDING = 14;
 /** The board never gets shorter than this share of the space (a loading panel with one line). */
 const MIN_FRACTION = 0.3;
@@ -110,33 +121,42 @@ export function Panel(props: PanelProps) {
 					BackgroundTransparency={1}
 					ref={boardRef}
 				>
-					{/* A faint halo of the accent around the board: reads as a neon glow without images. */}
+					<DropShadow radius={CORNER} lift={12} />
+					{/* The same halo, board and double rim as the inventory's window. */}
 					<frame
 						AnchorPoint={new Vector2(0.5, 0.5)}
 						Position={new UDim2(0.5, 0, 0.5, 0)}
 						Size={new UDim2(1, 10, 1, 10)}
-						BackgroundColor3={accent}
-						BackgroundTransparency={0.85}
+						BackgroundColor3={Color3.fromRGB(140, 84, 200)}
+						BackgroundTransparency={0.88}
 						BorderSizePixel={0}
 					>
-						<uicorner CornerRadius={new UDim(0, 22)} />
+						<uicorner CornerRadius={new UDim(0, 26)} />
 					</frame>
-					{/* The glass. Separate from the outlined frame: a UIGradient also tints a sibling UIStroke. */}
+					{/* Separate from the outlined frames: a UIGradient also tints a sibling UIStroke. */}
 					<frame
 						BackgroundColor3={COLORS.white}
-						BackgroundTransparency={GLASS_TRANSPARENCY}
+						BackgroundTransparency={WINDOW_TRANSPARENCY}
 						BorderSizePixel={0}
 						Size={new UDim2(1, 0, 1, 0)}
 					>
-						<uicorner CornerRadius={RADIUS.xlarge} />
-						<uigradient Rotation={90} Color={rampSequence(RAMPS.panel)} />
+						<uicorner CornerRadius={CORNER} />
+						<uigradient Rotation={90} Color={new ColorSequence(AMETHYST.boardTop, AMETHYST.boardBottom)} />
 					</frame>
-					<GlassSheen radius={RADIUS.xlarge} wash={0.92} />
+					<GlassSheen radius={CORNER} wash={0.92} />
+					<frame BackgroundTransparency={1} Position={new UDim2(0, 6, 0, 6)} Size={new UDim2(1, -12, 1, -12)}>
+						<uicorner CornerRadius={new UDim(0, 17)} />
+						<uistroke Color={Color3.fromRGB(150, 116, 186)} Thickness={1} Transparency={0.72} />
+					</frame>
 					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
-						<uicorner CornerRadius={RADIUS.xlarge} />
-						<uistroke Color={COLORS.frame} Thickness={3} />
+						<uicorner CornerRadius={CORNER} />
+						<uistroke Color={COLORS.white} Thickness={2.5}>
+							<uigradient Rotation={35} Color={RIM} />
+						</uistroke>
+					</frame>
+					<frame BackgroundTransparency={1} BorderSizePixel={0} Size={new UDim2(1, 0, 1, 0)}>
 						<uipadding
-							PaddingTop={new UDim(0, 8)}
+							PaddingTop={new UDim(0, 12)}
 							PaddingBottom={new UDim(0, PADDING)}
 							PaddingLeft={new UDim(0, PADDING)}
 							PaddingRight={new UDim(0, PADDING)}
@@ -146,7 +166,7 @@ export function Panel(props: PanelProps) {
 							Padding={new UDim(0, 8)}
 							SortOrder={Enum.SortOrder.LayoutOrder}
 						/>
-						<Header title={title} accent={accent} onClose={props.onClose} />
+						<Header title={title} onClose={props.onClose} />
 						<scrollingframe
 							BackgroundTransparency={1}
 							BorderSizePixel={0}
@@ -187,32 +207,42 @@ export function Panel(props: PanelProps) {
 	);
 }
 
-/** Title on the left with an accent bar, close button on the right, a thin accent line under them. */
-function Header(props: { title: string; accent: Color3; onClose: () => void }) {
+/** The title on its own plate in the middle, framed with gems, and the close button on the right. */
+function Header(props: { title: string; onClose: () => void }) {
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, HEADER_HEIGHT)} LayoutOrder={1}>
-			<textlabel
-				BackgroundTransparency={1}
-				Position={new UDim2(0, 4, 0, 0)}
-				Size={new UDim2(1, -(4 + MIN_TOUCH + 8), 1, -4)}
-				Font={FONTS.display}
-				Text={props.title}
-				TextSize={TEXT_SIZES.title + 2}
-				TextColor3={COLORS.white}
-				TextXAlignment={Enum.TextXAlignment.Left}
-				TextTruncate={Enum.TextTruncate.AtEnd}
-			>
-				<uistroke Color={COLORS.outline} Thickness={2.5} />
-			</textlabel>
-			<CloseButton onClose={props.onClose} />
 			<frame
-				AnchorPoint={new Vector2(0, 1)}
-				Position={new UDim2(0, 0, 1, 0)}
-				Size={new UDim2(1, 0, 0, 1)}
-				BackgroundColor3={props.accent}
-				BackgroundTransparency={0.6}
-				BorderSizePixel={0}
-			/>
+				AnchorPoint={new Vector2(0.5, 0)}
+				BackgroundTransparency={1}
+				Position={new UDim2(0.5, -14, 0, 2)}
+				Size={new UDim2(0.56, 0, 0, TITLE_PLATE_HEIGHT)}
+			>
+				<GlassLayers rim={0.25} top={AMETHYST.cellTop} bottom={AMETHYST.panelBottom} />
+				{HEADER_GEMS.map(([away, size]) => (
+					<React.Fragment key={`gems_${away}`}>
+						<frame BackgroundTransparency={1} Position={new UDim2(0, -away, 0.5, 0)}>
+							<Diamond x={0} y={0} size={size} />
+						</frame>
+						<frame BackgroundTransparency={1} Position={new UDim2(1, away, 0.5, 0)}>
+							<Diamond x={0} y={0} size={size} />
+						</frame>
+					</React.Fragment>
+				))}
+				<textlabel
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 12, 0, 6)}
+					Size={new UDim2(1, -24, 1, -12)}
+					Font={FONTS.display}
+					Text={props.title}
+					TextScaled={true}
+					TextColor3={COLORS.white}
+					ZIndex={3}
+				>
+					<uitextsizeconstraint MaxTextSize={TEXT_SIZES.title + 4} MinTextSize={12} />
+					<uistroke Color={COLORS.outline} Thickness={2.2} />
+				</textlabel>
+			</frame>
+			<CloseButton onClose={props.onClose} />
 		</frame>
 	);
 }
