@@ -402,6 +402,10 @@ export function isCommitted(player: Player): boolean {
 export function startRaidService(): void {
 	declareClientEvent(RAID_STATE_REMOTE);
 	registerBattle(battle);
+	// The invite list in the window follows who is here.
+	Players.PlayerAdded.Connect(() => {
+		lobbyDirty = true;
+	});
 	Players.PlayerRemoving.Connect((player) => {
 		removeRaider(player, false, false);
 		forgetPlayer(book, player.UserId);

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { UserInputService } from "@rbxts/services";
 import { ARENA_MODIFIERS, BlessingId, StyleRank } from "shared/config/arena";
 import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
+import { StringKey } from "shared/config/i18n";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
 import { formatCompact } from "shared/lib/format";
 import { useView } from "client/features/profile";
@@ -186,10 +187,14 @@ function useWaveShare(arena: ArenaView): number {
 function Banner(props: { arena: ArenaView }) {
 	const { arena } = props;
 	const share = useWaveShare(arena);
+	// A guardian raid shows its room and the time left instead of the wave number.
+	const raid = arena.raid;
 	const status =
-		arena.phase === "break"
-			? t("arena.nextIn", { seconds: arena.startsIn })
-			: t("arena.enemies", { count: arena.enemiesLeft });
+		raid !== undefined
+			? `${t("arena.enemies", { count: arena.enemiesLeft })} · ${t("raid.timeLeft", { seconds: raid.endsIn })}`
+			: arena.phase === "break"
+				? t("arena.nextIn", { seconds: arena.startsIn })
+				: t("arena.enemies", { count: arena.enemiesLeft });
 	const rule = ARENA_MODIFIERS.find((candidate) => candidate.id === arena.modifier)?.icon ?? "";
 	const boss = arena.boss;
 	const bossShare = boss === undefined ? 0 : math.clamp(boss.health / boss.maxHealth, 0, 1);
@@ -207,7 +212,16 @@ function Banner(props: { arena: ArenaView }) {
 				BackgroundTransparency={1}
 			>
 				<SlabFace />
-				<Words text={`${rule} ${t("arena.wave", { wave: arena.wave })}`} size={23} color={COLORS.gold} y={4} />
+				<Words
+					text={
+						raid === undefined
+							? `${rule} ${t("arena.wave", { wave: arena.wave })}`
+							: t(raid.room === undefined ? "raid.bossStage" : (`raid.room.${raid.room}` as StringKey))
+					}
+					size={23}
+					color={COLORS.gold}
+					y={4}
+				/>
 				<Words text={status} size={14} y={31} />
 				<Bar share={share} color={COLORS.success} x={14} y={52} height={6} width={new UDim2(1, -28, 0, 6)} />
 			</frame>
