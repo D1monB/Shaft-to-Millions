@@ -926,3 +926,14 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   will be worked on. Do not build further systems on the present forge recipes.
 - The tutorial only teaches: it can be switched off and on, and past a certain progress it is gone. It is rewritten
   last, for the new map. This applies to the compass card (101), including its weapon line.
+
+## 105. One look, with depth (2026-12-01)
+
+- **Developer:** new interfaces and list screens must look like the inventory and the profile, not cheap; keep the
+  colours. Also agreed: quick match before friend invites, boss cores stay with the arena, raids need no keys; relics
+  are left to Claude to propose (`docs/briefs/raids-and-arena.md`, section 7).
+- **Done:** depth from black shadows and edge light only (`DropShadow` in surfaces, slabs and windows; sunken empty
+  squares); list panels framed and titled like the inventory; fixed from the developer's screenshots: a square line
+  inside every round pill, the level mark over item pictures, the profile's level pill over the weapon, flat
+  statistics, a one-line item description.
+- **Not changed:** palette and buttons. Item pictures are still emoji and need image assets.
