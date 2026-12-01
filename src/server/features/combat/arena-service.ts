@@ -25,6 +25,7 @@ import {
 	offersBlessing,
 	styleRank,
 	waveReward,
+	breakEndAfterPick,
 } from "shared/features/combat";
 import { text } from "shared/features/i18n";
 import {
@@ -388,7 +389,8 @@ export function enterArena(player: Player): void {
 		onRemoved: () => removeFighter(player, false),
 	});
 	if (entered && first) {
-		startBreak(ARENA.breakSeconds);
+		// A run from a checkpoint is offered a blessing at once, so it gets the long break too.
+		startBreak(run.wave > 1 ? ARENA.blessingBreakSeconds : ARENA.breakSeconds);
 	}
 }
 
@@ -401,6 +403,14 @@ export function pickBlessing(player: Player, id: string): void {
 	addBlessing(fighter.blessings, picked);
 	fighter.offer = [];
 	arena.stateDirty = true;
+	// When the last open offer is taken the wave need not wait for the clock.
+	if (run.phase === "break") {
+		let offersLeft = false;
+		for (const [, other] of fighters) {
+			offersLeft = offersLeft || other.offer.size() > 0;
+		}
+		run.breakEndsAt = breakEndAfterPick(run.breakEndsAt, os.clock(), offersLeft, ARENA.afterPickSeconds);
+	}
 }
 
 function tick(): void {

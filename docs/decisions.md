@@ -1007,3 +1007,10 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - GHSA-ghv9-86vm-4v8m (critical, a dev dependency through ESLint). `npm audit fix` kept 7.0.6, so `package.json`
   overrides it with `^7.1.0`. Approved by the developer.
+
+## 116. The blessing break is longer and ends when everyone has chosen (2026-12-01) (draft, check)
+
+- The break after a wave that offers blessings is 20 s (was 10): three cards need reading. Once nobody has an open
+  offer any more, the wave starts after 1 s (`breakEndAfterPick`, tested); while someone still chooses, the clock runs
+  on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
+- Open: with several players, one slow chooser holds the others for up to 20 s.

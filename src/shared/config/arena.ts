@@ -6,8 +6,10 @@ export const ARENA = {
 	maxPlayers: 6,
 	/** Seconds before the first wave and between waves. Short on purpose: testers said "slow". */
 	breakSeconds: 3,
-	/** A longer break after a wave that offers blessings. */
-	blessingBreakSeconds: 10,
+	/** A longer break after a wave that offers blessings: three cards have to be read. */
+	blessingBreakSeconds: 20,
+	/** Once everyone who was offered a blessing has chosen, the wave starts after this short beat. */
+	afterPickSeconds: 1,
 	/** A blessing is offered after wave 1 and then every this many waves (1, 3, 5...). */
 	blessingEveryWaves: 2,
 	blessingChoices: 3,
