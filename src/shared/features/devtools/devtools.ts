@@ -10,6 +10,12 @@ import { MAX_COUNTER } from "shared/lib/repair";
 
 export const DEV_MONEY_AMOUNTS: ReadonlyArray<number> = [1_000, 100_000, 10_000_000];
 
+/** Arena records to jump to: the next run then starts just before the boss of wave 10, 15 or 20. */
+export const DEV_ARENA_RECORDS: ReadonlyArray<number> = [9, 14, 19];
+
+/** Raid tokens given by one "raidTokens" command, to try the relic shop. */
+export const DEV_RAID_TOKENS = 200;
+
 /** Pieces of every ore put into the bag by one "ores" command (over the bag limit: it is a test shortcut). */
 export const DEV_ORE_AMOUNT = 30;
 
@@ -20,6 +26,8 @@ export type DevCommand =
 	| { readonly kind: "money"; readonly amount: number }
 	| { readonly kind: "maxGear" }
 	| { readonly kind: "ores" }
+	| { readonly kind: "raidTokens" }
+	| { readonly kind: "arenaRecord"; readonly wave: number }
 	| { readonly kind: "crystals" }
 	| { readonly kind: "openLayers" }
 	| { readonly kind: "resetProfile" };
@@ -34,8 +42,16 @@ export function parseDevCommand(args: ReadonlyArray<unknown>): DevCommand | unde
 		}
 		return { kind: "money", amount };
 	}
+	if (kind === "arenaRecord") {
+		const wave = args[1];
+		if (args.size() !== 2 || !typeIs(wave, "number") || !DEV_ARENA_RECORDS.includes(wave)) {
+			return undefined;
+		}
+		return { kind: "arenaRecord", wave };
+	}
 	if (
-		(kind === "maxGear" ||
+		(kind === "raidTokens" ||
+			kind === "maxGear" ||
 			kind === "ores" ||
 			kind === "crystals" ||
 			kind === "openLayers" ||
@@ -52,7 +68,12 @@ export function parseDevCommand(args: ReadonlyArray<unknown>): DevCommand | unde
  * and never exceeds the global counter cap.
  */
 export function applyDevCommand(data: ProfileData, command: DevCommand): void {
-	if (command.kind === "money") {
+	if (command.kind === "raidTokens") {
+		data.guardian.tokens = math.min(data.guardian.tokens + DEV_RAID_TOKENS, MAX_COUNTER);
+	} else if (command.kind === "arenaRecord") {
+		// Never lowered: a record already higher stays.
+		data.combat.bestWave = math.max(data.combat.bestWave, command.wave);
+	} else if (command.kind === "money") {
 		data.money = math.min(data.money + command.amount, MAX_COUNTER);
 	} else if (command.kind === "maxGear") {
 		// Own every item and wear the last (strongest) one of each slot.

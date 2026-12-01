@@ -2,7 +2,7 @@
 // so hiding the buttons here is just tidiness.
 import React, { useState } from "@rbxts/react";
 import { RunService } from "@rbxts/services";
-import { DEV_COMMAND_REMOTE, DEV_MONEY_AMOUNTS } from "shared/features/devtools";
+import { DEV_ARENA_RECORDS, DEV_COMMAND_REMOTE, DEV_MONEY_AMOUNTS, DEV_RAID_TOKENS } from "shared/features/devtools";
 import { formatMoney } from "shared/lib/format";
 import { registerHudButton } from "client/features/hud";
 import { openPanel } from "client/lib/panels";
@@ -79,6 +79,21 @@ function DevPanel() {
 				variant="crystal"
 				onClick={() => sendToServer(DEV_COMMAND_REMOTE, "openLayers")}
 				order={51}
+			/>
+			{DEV_ARENA_RECORDS.map((wave, index) => (
+				<Button
+					key={`record_${wave}`}
+					text={`Arena record ${wave}`}
+					variant="secondary"
+					onClick={() => sendToServer(DEV_COMMAND_REMOTE, "arenaRecord", wave)}
+					order={54 + index}
+				/>
+			))}
+			<Button
+				text={`+${DEV_RAID_TOKENS} raid tokens`}
+				variant="secondary"
+				onClick={() => sendToServer(DEV_COMMAND_REMOTE, "raidTokens")}
+				order={58}
 			/>
 			<ResetProfileButton order={59} />
 			<Button text="🎨 UI showcase" variant="secondary" onClick={openShowcase} order={60} />
