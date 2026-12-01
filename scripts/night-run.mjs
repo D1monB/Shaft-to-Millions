@@ -6,11 +6,12 @@
 // only when the checks run here pass, whatever the agent says about it. It never pushes, merges, resets or deletes.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const WORKTREE = resolve(ROOT, "..", `${basename(ROOT)}-night`);
+// In the home folder: the folder next to the repository may not be writable (the root of a drive).
+const WORKTREE = resolve(process.env.NIGHT_WORKTREE ?? join(homedir(), ".night-worktrees", basename(ROOT)));
 // Taken from the developer's own copy, not from the worktree the agent edits.
 const SETTINGS = join(ROOT, ".claude", "night.settings.json");
 const PROMPT = join(ROOT, "docs", "night", "AGENT_PROMPT.md");
@@ -259,6 +260,21 @@ function runTask(task, branch, startPoint, baseline) {
 	}
 }
 
+function prepareWorktree(base) {
+	if (!existsSync(WORKTREE)) {
+		mkdirSync(dirname(WORKTREE), { recursive: true });
+		git(["worktree", "add", "--quiet", "--detach", WORKTREE, base]);
+		return;
+	}
+	// git prints forward slashes.
+	const known = git(["worktree", "list", "--porcelain"]).toLowerCase();
+	if (!known.split("\n").includes(`worktree ${WORKTREE.replace(/\\/g, "/").toLowerCase()}`)) {
+		throw new StopRun(`${WORKTREE} exists but is not a worktree of this repository`);
+	}
+	if (changedFiles().length > 0) throw new StopRun(`${WORKTREE} has uncommitted changes: look at them first`);
+	git(["switch", "--quiet", "--detach", base], WORKTREE);
+}
+
 function writeReport(file, run) {
 	const names = {
 		done: "✅ зроблено, перевірки зелені",
@@ -301,16 +317,6 @@ function main() {
 	if (dryRun || picked.length === 0) return;
 
 	if (spawnSync("claude", ["--version"]).status !== 0) throw new Error("the `claude` command does not run");
-	if (!existsSync(WORKTREE)) {
-		git(["worktree", "add", "--quiet", "--detach", WORKTREE, base]);
-	} else {
-		if (!git(["worktree", "list", "--porcelain"]).includes(basename(WORKTREE))) {
-			throw new Error(`${WORKTREE} exists but is not a worktree of this repository`);
-		}
-		if (changedFiles().length > 0) throw new Error(`${WORKTREE} has uncommitted changes: look at them first`);
-		git(["switch", "--quiet", "--detach", base], WORKTREE);
-	}
-
 	const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
 	const folder = join(ROOT, "night-reports", stamp);
 	mkdirSync(folder, { recursive: true });
@@ -318,6 +324,8 @@ function main() {
 	const run = { stamp, base, results: [] };
 
 	try {
+		console.log(`Night worktree: ${WORKTREE}`);
+		prepareWorktree(base);
 		console.log("Installing dependencies in the night worktree (npm ci)");
 		const install = shell("npm ci");
 		if (!install.ok) throw new StopRun(`npm ci failed:\n${tail(install.output)}`);
