@@ -206,6 +206,8 @@ const profileDataShape = t.interface({
 		marketBought: t.array(t.integer),
 	}),
 	guardian: t.interface({
+		cleared: t.integer,
+		best: t.interface({ normal: t.integer, hard: t.integer, heroic: t.integer }),
 		tokens: t.integer,
 		week: t.integer,
 		weekWins: t.integer,

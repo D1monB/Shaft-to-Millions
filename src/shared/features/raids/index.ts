@@ -5,12 +5,13 @@ export type { RaidSave } from "./save";
 export {
 	IDLE_LOBBY,
 	RAID_PARTY_REMOTE,
+	RAID_RESULT_REMOTE,
 	RAID_START_REMOTE,
 	RAID_STATE_REMOTE,
 	RELIC_BUY_REMOTE,
 	RELIC_CHOOSE_REMOTE,
 } from "./network";
-export type { PartyAction, RaidLobbyView } from "./network";
+export type { PartyAction, RaidLobbyView, RaidResult } from "./network";
 export {
 	findRaid,
 	foughtGuardian,
@@ -33,9 +34,12 @@ export {
 	kickMember,
 	leaveParty,
 	newPartyBook,
+	setPartyTier,
 } from "./party";
 export type { Party, PartyBook, PartyCheck } from "./party";
 export { QUEUE_RULES, joinQueue, leaveQueue, matchQueue } from "./queue";
 export type { QueueStep, QueueTicket } from "./queue";
 export { countWin, weeklyWins } from "./weekly";
 export { floorHolder, newFloorTurns, takeFloor, waitForFloor } from "./turns";
+export { raidForTier, raidShares, recordTierWin, tierAt, tierUnlocked } from "./tiers";
+export type { RaidShare } from "./tiers";

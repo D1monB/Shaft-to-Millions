@@ -620,7 +620,10 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	const { center, radius: placeRadius } = battle.place();
 	const onFloor = (at: Vector3) => new Vector3(at.X, center.Y + 3, at.Z);
 	const own = enemy.actor.position();
-	const pattern = enemy.patterns === undefined ? def.pattern : enemy.patterns[enemy.attacks % enemy.patterns.size()];
+	const pattern =
+		enemy.patterns === undefined
+			? def.pattern
+			: enemy.patterns[math.floor(enemy.attacks / 3) % enemy.patterns.size()];
 	let points: Vector3[];
 	let radius = def.attackRadius;
 	let windup = def.windupSeconds;

@@ -1,5 +1,6 @@
 // Guardian raids (decision 078, wired as stage R1: docs/briefs/raids-r1.md). R1 uses the first raid only. Rewards are
 // FIXED tokens spent at set prices, so nothing is a paid random item.
+import type { BossPattern } from "./enemies";
 import { WORLDS, WorldId } from "./worlds";
 
 // Rooms are fights (docs/briefs/raids-r1.md): the old mining rooms depended on the map that will be rebuilt.
@@ -17,6 +18,27 @@ export const RAID_ROOMS: ReadonlyArray<RaidRoom> = [
 	{ kind: "front_gate", wave: 6, seconds: 75 },
 	{ kind: "crystal_den", wave: 8, seconds: 90 },
 	{ kind: "ember_hall", wave: 9, seconds: 90 },
+];
+
+export type RaidTierId = "normal" | "hard" | "heroic";
+
+export interface RaidTier {
+	readonly id: RaidTierId;
+	/** Added to the arena wave of every room and of the guardian: stronger and harder-hitting enemies. */
+	readonly waveOffset: number;
+	/** Multiplies the guardian's health. */
+	readonly healthFactor: number;
+	/** Multiplies the tokens. */
+	readonly tokenFactor: number;
+	/** The guardian takes these in turn, three attacks each. */
+	readonly patterns: ReadonlyArray<BossPattern>;
+}
+
+/** In order: a tier opens once the one before it has been won. */
+export const RAID_TIERS: ReadonlyArray<RaidTier> = [
+	{ id: "normal", waveOffset: 0, healthFactor: 1, tokenFactor: 1, patterns: ["slam", "safeField"] },
+	{ id: "hard", waveOffset: 5, healthFactor: 2, tokenFactor: 1.75, patterns: ["slam", "ring", "safeField"] },
+	{ id: "heroic", waveOffset: 10, healthFactor: 3.5, tokenFactor: 2.5, patterns: ["ring", "safeField", "slam"] },
 ];
 
 export const RAID_RULES = {

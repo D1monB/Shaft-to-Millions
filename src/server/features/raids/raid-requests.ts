@@ -14,7 +14,15 @@ import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
 import { changeParty, isCommitted, startRaid, startRaidService } from "./raid-service";
 
-const ACTIONS: ReadonlyArray<string> = ["create", "invite", "accept", "decline", "leave", "kick"] as PartyAction[];
+const ACTIONS: ReadonlyArray<string> = [
+	"create",
+	"invite",
+	"accept",
+	"decline",
+	"leave",
+	"kick",
+	"tier",
+] as PartyAction[];
 
 /** A user id or a party id: a whole positive number that a double holds exactly. */
 function isId(value: unknown): value is number {

@@ -2,11 +2,18 @@
 // The server decides the roster, the difficulty and the pay; clients only send intent.
 import { HttpService, Players } from "@rbxts/services";
 import { ARENA } from "shared/config/arena";
-import { RAIDS, RAID_RULES } from "shared/config/raids";
-import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, styleRank } from "shared/features/combat";
+import { RAIDS, RAID_RULES, RAID_TIERS } from "shared/config/raids";
+import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, spawnOf, styleRank } from "shared/features/combat";
 import { Text, text } from "shared/features/i18n";
 import {
 	PartyBook,
+	RAID_RESULT_REMOTE,
+	RaidResult,
+	raidForTier,
+	raidShares,
+	recordTierWin,
+	setPartyTier,
+	tierUnlocked,
 	RAID_STATE_REMOTE,
 	RaidLobbyView,
 	RaidRun,
@@ -71,6 +78,13 @@ interface ActiveRaid {
 	readonly run: RaidRun;
 	/** User ids of the party at the start: they all rest afterwards. */
 	readonly roster: ReadonlyArray<number>;
+	/** Fixed at the start. */
+	readonly tier: number;
+	/** The guardian's full health, once it has appeared. */
+	bossHealth: number;
+	/** UserId -> damage to the guardian, for the summary. */
+	readonly bossDamage: Map<number, number>;
+	startedAt: number;
 	/** Everyone who was moved in; they may be paid even after falling. */
 	readonly entered: Set<Player>;
 	/** Fighters who fell during the boss fight after taking part in it. */
@@ -114,6 +128,9 @@ function removeRaider(player: Player, sendBack: boolean, fell: boolean): void {
 		return;
 	}
 	if (raid !== undefined) {
+		if (raid.run.phase === "boss") {
+			raid.bossDamage.set(player.UserId, fighter.damageThisWave);
+		}
 		if (fell && raid.run.phase === "boss" && tookPartInBoss(fighter)) {
 			raid.earned.add(player);
 		} else if (!fell) {
@@ -141,6 +158,7 @@ function memberPlayers(partyId: number): Player[] {
 
 /** Moves the party in at the end of the lobby. Nothing here yields. */
 function moveIn(current: ActiveRaid): void {
+	current.startedAt = os.clock();
 	battle.run.id += 1;
 	battle.secondWindUsed.clear();
 	const { center } = floor.place();
@@ -180,15 +198,19 @@ function startStage(current: ActiveRaid): void {
 		}
 	}
 	const players = math.max(1, fighters.size());
+	const tier = RAID_TIERS[current.tier];
 	if (run.phase === "room") {
-		battle.run.wave = run.rooms[run.room].wave;
+		battle.run.wave = run.rooms[run.room].wave + tier.waveOffset;
 		spawnEnemies(battle, buildWave(battle.run.wave, players, roll));
 	} else {
-		battle.run.wave = BOSS_WAVE;
-		const boss = buildWave(BOSS_WAVE, players, roll)[0];
-		spawnEnemies(battle, [{ ...boss, health: raidBossHealth(RAID, players), patterns: ["slam", "safeField"] }]);
+		battle.run.wave = BOSS_WAVE + tier.waveOffset;
+		// Always the same guardian: only its strength and its tricks follow the tier.
+		const boss = spawnOf("ember_colossus", battle.run.wave, players);
+		const health = math.floor(raidBossHealth(RAID, players) * tier.healthFactor);
+		current.bossHealth = health;
+		spawnEnemies(battle, [{ ...boss, health, patterns: tier.patterns }]);
 		for (const [player] of fighters) {
-			notify(player, text("arena.safeHint"), "info");
+			notify(player, text(tier.patterns.includes("ring") ? "raid.ringHint" : "arena.safeHint"), "info");
 		}
 	}
 }
@@ -199,6 +221,18 @@ function payMessage(tokens: number, won: boolean): Text {
 
 function finish(current: ActiveRaid): void {
 	const won = current.run.phase === "won";
+	const tier = RAID_TIERS[current.tier];
+	const seconds = current.startedAt > 0 ? math.floor(os.clock() - current.startedAt) : 0;
+	if (current.run.phase === "won" || current.run.reachedBoss) {
+		for (const [player, fighter] of fighters) {
+			current.bossDamage.set(player.UserId, fighter.damageThisWave);
+		}
+	}
+	const team = raidShares(current.bossDamage, current.bossHealth);
+	const summary = (player: Player, tokens: number, weeklyBonus: number, newBest: boolean) => {
+		const result: RaidResult = { won, tier: current.tier, seconds, tokens, weeklyBonus, newBest, team };
+		fireClient(RAID_RESULT_REMOTE, player, result);
+	};
 	for (const player of current.entered) {
 		const data = getProfileData(player);
 		const fighter = fighters.get(player);
@@ -208,21 +242,24 @@ function finish(current: ActiveRaid): void {
 		const earned = current.earned.has(player) || (fighter !== undefined && tookPartInBoss(fighter));
 		if (!current.run.reachedBoss || !earned) {
 			notify(player, text("raid.noReward"), "info");
+			summary(player, 0, 0, false);
 			continue;
 		}
 		// Marks the run as paid in the same step, so the same run can never pay twice.
-		const tokens = payRaid(RAID, current.run, data.guardian, os.time());
+		const tokens = payRaid(raidForTier(RAID, tier), current.run, data.guardian, os.time());
 		if (tokens === undefined) {
 			continue;
 		}
 		// Counted in the same step as the pay, so a run can count once at most.
 		const bonus = won ? countWin(data.guardian, weekOf(os.time())) : 0;
+		const newBest = won && recordTierWin(data.guardian, current.tier, seconds);
 		data.guardian.tokens = math.min(data.guardian.tokens + tokens + bonus, MAX_COUNTER);
 		markDirty(player);
 		notify(player, payMessage(tokens, won), tokens > 0 ? "success" : "info");
 		if (bonus > 0) {
 			notify(player, text("raid.weeklyDone", { tokens: bonus }), "success");
 		}
+		summary(player, tokens, bonus, newBest);
 	}
 	const stayed: Player[] = [];
 	for (const [player] of fighters) {
@@ -335,7 +372,8 @@ export function lobbyView(player: Player): RaidLobbyView {
 	const party = findParty(book, player.UserId);
 	const own = party !== undefined && raid !== undefined && raid.party === party.id;
 	return {
-		party: party === undefined ? undefined : { leader: party.leader, members: [...party.members] },
+		party:
+			party === undefined ? undefined : { leader: party.leader, members: [...party.members], tier: party.tier },
 		invites: invitesOf(book, player.UserId, now).map((invite) => ({ party: invite.id, from: invite.leader })),
 		state: !own ? "idle" : raid?.run.phase === "lobby" ? "lobby" : "running",
 		startsIn: own && raid?.run.phase === "lobby" ? math.max(0, math.ceil(raid.run.phaseEndsAt - now)) : 0,
@@ -373,6 +411,14 @@ export function changeParty(player: Player, action: string, value: number | unde
 		removeRaider(player, true, false);
 	} else if (value === undefined) {
 		return;
+	} else if (action === "tier") {
+		const data = getProfileData(player);
+		// A tier the leader has not opened cannot even be chosen.
+		if (data === undefined || !tierUnlocked(data.guardian.cleared, value)) {
+			notify(player, text("raid.tierLocked"), "info");
+			return;
+		}
+		setPartyTier(book, user, value);
 	} else if (action === "invite") {
 		const target = Players.GetPlayerByUserId(value);
 		if (target === undefined) {
@@ -427,11 +473,23 @@ export function startRaid(player: Player): void {
 		notify(player, text("raid.resting", { seconds: wait }), "info");
 		return;
 	}
+	// Everyone must have opened the tier themselves, or a strong friend would unlock it for a new account.
+	for (const member of memberPlayers(party.id)) {
+		const data = getProfileData(member);
+		if (data === undefined || !tierUnlocked(data.guardian.cleared, party.tier)) {
+			notify(player, text("raid.tierLockedFor", { name: member.DisplayName }), "info");
+			return;
+		}
+	}
 	party.locked = true;
 	takeFloor(turns, party.id);
 	raid = {
 		party: party.id,
 		roster: [...party.members],
+		tier: party.tier,
+		bossDamage: new Map(),
+		bossHealth: 0,
+		startedAt: 0,
 		run: newRaidRun(HttpService.GenerateGUID(false), os.clock(), roll),
 		entered: new Set(),
 		earned: new Set(),
@@ -454,6 +512,7 @@ export function isCommitted(player: Player): boolean {
 
 export function startRaidService(): void {
 	declareClientEvent(RAID_STATE_REMOTE);
+	declareClientEvent(RAID_RESULT_REMOTE);
 	registerBattle(battle);
 	// The invite list in the window follows who is here.
 	Players.PlayerAdded.Connect(() => {

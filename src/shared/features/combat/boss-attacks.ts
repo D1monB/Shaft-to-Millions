@@ -3,6 +3,10 @@
 // circle, the ember colossus to find the one safe place.
 import type { BossPattern } from "shared/config/enemies";
 import {
+	RING_AWAY,
+	RING_CIRCLES,
+	RING_CIRCLE_RADIUS,
+	RING_EXTRA_WINDUP,
 	SAFE_FIELD_CIRCLE_RADIUS,
 	SAFE_FIELD_EXTRA_WINDUP,
 	SAFE_FIELD_MAX_CIRCLES,
@@ -143,6 +147,19 @@ function safeField(input: BossAttackInput, roll: () => number): BossAttack {
 	};
 }
 
+/** A ring of circles around the boss: safe right next to it, or well outside. */
+function ring(input: BossAttackInput): BossAttack {
+	const points: Spot[] = [];
+	for (let i = 0; i < RING_CIRCLES; i++) {
+		const angle = (i / RING_CIRCLES) * math.pi * 2;
+		points.push({
+			x: input.own.x + math.cos(angle) * RING_AWAY,
+			z: input.own.z + math.sin(angle) * RING_AWAY,
+		});
+	}
+	return { points, radius: RING_CIRCLE_RADIUS, extraWindup: RING_EXTRA_WINDUP };
+}
+
 /** Every pattern goes through three attacks: under the boss, one aimed, and its own special third. */
 export function bossAttack(input: BossAttackInput, roll: () => number): BossAttack {
 	const turn = input.attacks % 3;
@@ -154,6 +171,9 @@ export function bossAttack(input: BossAttackInput, roll: () => number): BossAtta
 	}
 	if (turn === 2) {
 		return crowd(input, roll);
+	}
+	if (input.pattern === "ring" && turn === 1) {
+		return ring(input);
 	}
 	return plain(turn === 1 ? input.victim : input.own, 0, input.attackRadius);
 }

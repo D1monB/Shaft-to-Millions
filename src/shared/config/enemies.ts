@@ -3,8 +3,8 @@
 
 export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus" | "brood_mother";
 
-/** What a boss teaches: stepping out of a circle, or finding the one safe place. */
-export type BossPattern = "slam" | "safeField";
+/** What a boss teaches: stepping out of a circle, finding the one safe place, or hugging the boss (or running far). */
+export type BossPattern = "slam" | "safeField" | "ring";
 
 /** melee: hits around itself. spit: marks the ground under the player. boss: both, in turns. */
 export type EnemyBehaviour = "melee" | "spit" | "boss";

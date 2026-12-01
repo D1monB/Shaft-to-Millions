@@ -1,6 +1,7 @@
 // Parties of one server: who is with whom, who leads and who is invited. Pure; players are their user ids and the
 // server passes only ids of players who are really here. No names or free text are stored.
 import { RAID_RULES } from "shared/config/raids";
+import { tierAt } from "./tiers";
 
 export interface Party {
 	readonly id: number;
@@ -9,6 +10,8 @@ export interface Party {
 	readonly members: number[];
 	/** True while the party is in a raid: the roster cannot change except by leaving. */
 	locked: boolean;
+	/** The raid difficulty the leader chose (position in RAID_TIERS). */
+	tier: number;
 }
 
 export interface PartyBook {
@@ -36,7 +39,7 @@ export function createParty(book: PartyBook, user: number): Party {
 	if (existing !== undefined) {
 		return existing;
 	}
-	const party: Party = { id: book.nextId, leader: user, members: [user], locked: false };
+	const party: Party = { id: book.nextId, leader: user, members: [user], locked: false, tier: 0 };
 	book.nextId += 1;
 	book.parties.set(party.id, party);
 	book.partyOf.set(user, party.id);
@@ -139,6 +142,21 @@ export function leaveParty(book: PartyBook, user: number): Party | undefined {
 		party.leader = party.members[0];
 	}
 	return party;
+}
+
+export function setPartyTier(book: PartyBook, user: number, tier: number): PartyCheck {
+	const party = findParty(book, user);
+	if (party === undefined || party.leader !== user) {
+		return "not-leader";
+	}
+	if (party.locked) {
+		return "locked";
+	}
+	if (tierAt(tier) === undefined) {
+		return "not-member";
+	}
+	party.tier = tier;
+	return "ok";
 }
 
 export function kickMember(book: PartyBook, leader: number, target: number): PartyCheck {

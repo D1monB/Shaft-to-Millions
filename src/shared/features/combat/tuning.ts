@@ -51,3 +51,9 @@ export const SAFE_SPOT_ENRAGED_RADIUS = 5;
 export const SAFE_SPOT_MIN_AWAY = 14;
 export const SAFE_SPOT_MAX_AWAY = 17;
 export const SAFE_FIELD_EXTRA_WINDUP = 0.7;
+
+/** The ring attack: circles this far from the boss. With these numbers they cover 8 to 18 studs without a gap. */
+export const RING_AWAY = 13;
+export const RING_CIRCLE_RADIUS = 5;
+export const RING_CIRCLES = 16;
+export const RING_EXTRA_WINDUP = 0.6;
