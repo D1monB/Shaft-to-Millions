@@ -914,3 +914,15 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Decision:** the record grows only when the paid wave is the next one. Money, essence, XP and drops follow the old
   rule. A run from the checkpoint goes wave by wave, so playing alone loses nothing. A player who misses a wave in a
   shared run keeps the rewards but raises the record in a later run.
+
+## 104. Developer's direction after trying the game (2026-12-01)
+
+- The mine map will be erased and built anew. Drills may or may not stay beside the "send up" button.
+- The arena is for farming and gets its own bosses. Raids: parties, also across servers, in a separate world on its own
+  server, with stronger enemies and rewards worth coming for; how often is open. Draft: `docs/briefs/raids-and-arena.md`.
+- Treasures and cave monsters will come later, in worlds that open one by one (so decision 100 tunes a feature that
+  will move).
+- Weapons and the forge are not designed yet (the present ones were added by AI in earlier prompts); weapons stay and
+  will be worked on. Do not build further systems on the present forge recipes.
+- The tutorial only teaches: it can be switched off and on, and past a certain progress it is gone. It is rewritten
+  last, for the new map. This applies to the compass card (101), including its weapon line.
