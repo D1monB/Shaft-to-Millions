@@ -471,7 +471,7 @@ export const RU: Strings = {
 	"events.raidWait": "Следующий рейд через {minutes} мин.",
 	"events.raidDone": "Рейд окончен: руды на {score}, +{crystals} 💎",
 	"events.raidBest": "Новый рекорд недели! Руды на {score}, +{crystals} 💎",
-	"menu.raid": "Рейд",
+	"menu.raid": "Рудный рейд",
 	"events.raidTitle": "Рудный рейд",
 	"events.raidInfo": "{seconds} с, чтобы набить как можно более дорогой руды. Топ недели!",
 	"events.raidYourBest": "Твой лучший за неделю: {score}",

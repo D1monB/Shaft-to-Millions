@@ -472,7 +472,7 @@ export const EN = {
 	"events.raidWait": "Next raid in {minutes} min.",
 	"events.raidDone": "Raid over: {score} of ore, +{crystals} 💎",
 	"events.raidBest": "New weekly best! {score} of ore, +{crystals} 💎",
-	"menu.raid": "Raid",
+	"menu.raid": "Ore raid",
 	"events.raidTitle": "Ore raid",
 	"events.raidInfo": "{seconds} s to mine as much valuable ore as you can. Weekly top!",
 	"events.raidYourBest": "Your best this week: {score}",

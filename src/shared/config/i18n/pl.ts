@@ -472,7 +472,7 @@ export const PL: Strings = {
 	"events.raidWait": "Następny rajd za {minutes} min.",
 	"events.raidDone": "Koniec rajdu: ruda za {score}, +{crystals} 💎",
 	"events.raidBest": "Nowy rekord tygodnia! Ruda za {score}, +{crystals} 💎",
-	"menu.raid": "Rajd",
+	"menu.raid": "Rajd rudny",
 	"events.raidTitle": "Rajd po rudę",
 	"events.raidInfo": "{seconds} s, by wykopać jak najcenniejszą rudę. Ranking tygodnia!",
 	"events.raidYourBest": "Twój najlepszy w tym tygodniu: {score}",

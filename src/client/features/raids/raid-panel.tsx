@@ -85,11 +85,28 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 				display={true}
 				order={0}
 			/>
+			{lobby.state === "lobby" && (
+				<Label text={t("raid.startsIn", { seconds: lobby.startsIn })} tone="gold" order={1} />
+			)}
+			{lobby.state === "running" && <Label text={t("raid.running")} tone="gold" order={1} />}
+			{lobby.busy && <Label text={t("raid.serverBusy")} tone="muted" order={2} />}
+			{idle && !leads && <Label text={t("raid.leaderStarts")} tone="muted" order={3} />}
+			{idle && leads && (
+				<Button
+					text={t("raid.start")}
+					variant="primary"
+					height={56}
+					shine={true}
+					disabled={lobby.busy}
+					onClick={() => sendToServer(RAID_START_REMOTE)}
+					order={4}
+				/>
+			)}
 			{own.members.map((userId, index) => (
 				<Label
 					key={`member_${userId}`}
 					text={`${userId === own.leader ? "👑" : "👤"} ${nameOf(userId)}`}
-					order={index + 1}
+					order={index + 5}
 				/>
 			))}
 			{leads &&
@@ -105,23 +122,6 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 							order={index + 10}
 						/>
 					))}
-			{lobby.state === "lobby" && (
-				<Label text={t("raid.startsIn", { seconds: lobby.startsIn })} tone="gold" order={20} />
-			)}
-			{lobby.state === "running" && <Label text={t("raid.running")} tone="gold" order={20} />}
-			{lobby.busy && <Label text={t("raid.serverBusy")} tone="muted" order={21} />}
-			{idle && !leads && <Label text={t("raid.leaderStarts")} tone="muted" order={22} />}
-			{idle && leads && (
-				<Button
-					text={t("raid.start")}
-					variant="primary"
-					height={56}
-					shine={true}
-					disabled={lobby.busy}
-					onClick={() => sendToServer(RAID_START_REMOTE)}
-					order={23}
-				/>
-			)}
 			<Button
 				text={t("raid.leaveParty")}
 				variant="danger"

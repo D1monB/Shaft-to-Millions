@@ -67,6 +67,10 @@ interface ActiveRaid {
 	readonly earned: Set<Player>;
 }
 
+/** One inviter can ping the same player this often at most, whatever happens to the invite or the party. */
+const INVITE_NOTICE_SECONDS = 60;
+const invitedAt = new Map<string, number>();
+
 let raid: ActiveRaid | undefined;
 /** Which phase and room have been set up on the floor. */
 let prepared = "";
@@ -343,12 +347,12 @@ export function changeParty(player: Player, action: string, value: number | unde
 		if (target === undefined) {
 			return;
 		}
-		const already = invitesOf(book, value, now).some((invite) => invite.leader === user);
 		const result = invitePlayer(book, user, value, now);
 		if (result !== "ok") {
 			notify(player, text(REFUSALS[result]), "info");
-		} else if (!already) {
-			// Inviting again only renews it: the other player is not spammed.
+		} else if (now - (invitedAt.get(`${user}:${value}`) ?? -math.huge) >= INVITE_NOTICE_SECONDS) {
+			// Declining and being asked again, or a new party, does not bring the message back at once.
+			invitedAt.set(`${user}:${value}`, now);
 			notify(target, text("raid.invited", { name: player.DisplayName }), "info");
 		}
 	} else if (action === "accept") {
