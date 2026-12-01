@@ -27,6 +27,7 @@ import {
 	breakStyle,
 	buildWave,
 	canProgress,
+	recordAfter,
 	tookPart,
 	checkpointWave,
 	equippedWeapon,
@@ -260,7 +261,7 @@ function payWave(): void {
 		data.money = math.min(data.money + money, MAX_COUNTER);
 		data.stats.totalEarned = math.min(data.stats.totalEarned + money, MAX_COUNTER);
 		const coresBefore = bossCores(data.combat.bestWave);
-		data.combat.bestWave = math.max(data.combat.bestWave, run.wave);
+		data.combat.bestWave = recordAfter(run.wave, data.combat.bestWave);
 		announceCores(player, coresBefore, bossCores(data.combat.bestWave));
 		markDirty(player);
 		trackQuest(player, "arenaWaves", 1);

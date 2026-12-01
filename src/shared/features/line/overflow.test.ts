@@ -90,6 +90,23 @@ class OverflowTests {
 	}
 
 	@Test
+	public aStockUnderTheTopEarnsTheSameStayingOrLeaving() {
+		// Leaving processes everything, so staying must not be worse, or quitting would beat playing.
+		const staying = stocked(400);
+		const leaving = stocked(400);
+		let online = 0;
+		for (let i = 0; i < 3000; i++) {
+			online += advanceLine(staying, 1, VALUE, NO_DOUBLE, undefined, true).money;
+		}
+		Assert.equal(advanceOffline(leaving, 8 * 3600, VALUE, NO_DOUBLE).money, online);
+	}
+
+	@Test
+	public onlyTheTopOfAFullSiloIsEverAtStake() {
+		Assert.true(OVERFLOW_SILO_SHARE >= 0.85 && OVERFLOW_SILO_SHARE < 1);
+	}
+
+	@Test
 	public brokenTimeSellsNothing() {
 		const line = stocked(500);
 		for (const bad of [0 / 0, -5, math.huge, -math.huge]) {

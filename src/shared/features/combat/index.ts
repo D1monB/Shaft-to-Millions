@@ -21,6 +21,7 @@ export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export {
 	buildWave,
 	canProgress,
+	recordAfter,
 	checkpointWave,
 	isBossWave,
 	modifierAt,

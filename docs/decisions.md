@@ -871,10 +871,11 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - **Problem:** the bare belt moves 1.2 ore per second; machine 1 takes 0.4 and adds 30%, so the first purchase cut the
   line's pace by more than half whenever ore was plentiful (a balance-analyst finding, confirmed in code).
-- **Decision:** while the player is in the game, what waits above half of the silo rides past the machines and sells raw
-  at the bare belt's pace. Below half nothing changes. Offline nothing changes, so the stock is kept for the machines.
+- **Decision:** while the player is in the game, what waits above 90% of the silo rides past the machines and sells raw
+  at the bare belt's pace. Below that nothing changes. Offline nothing changes, so the stock is kept for the machines.
   Prices, machine times and multipliers are untouched.
-- **Trade-off:** a player who fills the silo and stays sells part of it raw. A tuning number: `OVERFLOW_SILO_SHARE`.
+- **Trade-off:** a player who keeps the silo full sells its top tenth raw. The share started at half; the
+  exploit review showed that made quitting beat playing, since offline the whole stock is processed. A tuning number: `OVERFLOW_SILO_SHARE`.
 
 ## 100. Treasure crates no longer outpace mining (2026-12-01)
 
@@ -905,3 +906,11 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   older players get theirs at once.
 - **Shown:** a message when a core lights, and a line in the arena panel. A visible core on the plot needs a model.
 - **One rule for the bag:** `playerBagCapacity` is used by the server and every screen.
+
+## 103. The arena record grows one wave at a time (2026-12-01)
+
+- **Problem:** a wave paid up to five ahead of the record also set the record there. A strong friend could carry a new
+  account to six boss cores and every wave gate with about 18 swings, joining only for boss waves.
+- **Decision:** the record grows only when the paid wave is the next one. Money, essence, XP and drops follow the old
+  rule. A run from the checkpoint goes wave by wave, so playing alone loses nothing. A player who misses a wave in a
+  shared run keeps the rewards but raises the record in a later run.

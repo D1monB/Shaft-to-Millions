@@ -87,6 +87,15 @@ export function canProgress(wave: number, bestWave: number): boolean {
 	return wave <= bestWave + ARENA.bossEveryWaves;
 }
 
+/**
+ * The record after being paid for `wave`. It only grows one wave at a time, so every boss on the way has to be fought:
+ * the record unlocks recipes, the armor market and the boss cores for good, and joining a strong friend only for the
+ * boss waves must not hand them out (decision 103). Money and essence still follow `canProgress`.
+ */
+export function recordAfter(wave: number, bestWave: number): number {
+	return wave === wave && wave <= bestWave + 1 ? math.max(bestWave, wave) : bestWave;
+}
+
 /** Took part in a wave: enough hits, or a real share of its health (a strong player may need only one swing). */
 export function tookPart(hits: number, damage: number, waveHealth: number): boolean {
 	return hits >= MIN_HITS_FOR_REWARD || (waveHealth > 0 && damage >= waveHealth * MIN_DAMAGE_SHARE);
