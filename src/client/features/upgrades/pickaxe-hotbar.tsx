@@ -20,7 +20,7 @@ const COMPACT_SLOT = 50;
 /** Room for the pickaxe's name over the tray; a compact screen leaves it out to show more of the world. */
 const NAME_HEIGHT = 30;
 const GAP = 8;
-/** At the bottom edge, like Roblox's own bar; the goal banner moved to the top centre. */
+/** At the bottom edge, like Roblox's own bar. */
 const BOTTOM_OFFSET = 10;
 const KEYS: ReadonlyArray<Enum.KeyCode> = [
 	Enum.KeyCode.One,

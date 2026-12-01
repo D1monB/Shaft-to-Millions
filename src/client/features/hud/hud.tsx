@@ -263,8 +263,8 @@ function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) 
 // ---------------------------------------------------------------- top right
 
 const TILE_GAP = 8;
-/** The goal banner sits under the top bar (goals feature), the stat tiles under the goal; counted from the top of the group. */
-const STATS_BELOW_TOP = 126;
+/** The stat tiles sit under the top bar; counted from the top of the group. */
+const STATS_BELOW_TOP = 62;
 
 function TopBar(props: { view: PlayerView; compact: boolean }) {
 	const square = (name: HudAction, icon: string, order: number) => {

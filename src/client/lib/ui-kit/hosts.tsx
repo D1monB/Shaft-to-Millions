@@ -53,7 +53,7 @@ const TOAST_TITLES: { [K in NotifyKind]: StringKey } = {
 	error: "toast.error",
 };
 
-/** Width of a message, and how far from the top the stack starts (under the goal and the small tiles). */
+/** Width of a message, and how far from the top the stack starts (under the small tiles and a phone's guide card). */
 const TOAST_WIDTH = 290;
 const TOAST_TOP = 192;
 /** A phone shows only the newest messages: a tall stack would hide the buttons on the right. */

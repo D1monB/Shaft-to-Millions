@@ -2,7 +2,7 @@
 // leading there. ✕ switches it off; More -> Guide switches it on again (saved). Looks only; nothing moves value.
 // Far places are streamed out on this client, so the server publishes their positions as attributes.
 import React, { useEffect, useState } from "@rbxts/react";
-import { CollectionService, Players, RunService, Workspace } from "@rbxts/services";
+import { CollectionService, Players, RunService, StarterGui, Workspace } from "@rbxts/services";
 import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
 import { ORES, isOreId } from "shared/config/ores";
 import { StringKey } from "shared/config/i18n";
@@ -24,7 +24,7 @@ import { getView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
-import { COLORS, FONTS, RADIUS, SlabFace, TEXT_SIZES } from "client/lib/ui-kit";
+import { COLORS, FONTS, MIN_TOUCH, RADIUS, SlabFace, TEXT_SIZES } from "client/lib/ui-kit";
 
 const UPDATE_SECONDS = 0.4;
 /** On a computer the hint hugs the top edge. */
@@ -178,6 +178,9 @@ function updateArrow(): void {
 }
 
 export function startGuideArrow(): void {
+	// The top right corner is ours (the money bar, and on a phone the guide card): Roblox's player list would cover it,
+	// and we have our own boards.
+	pcall(() => StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false));
 	let elapsed = 0;
 	RunService.Heartbeat.Connect((dt) => {
 		elapsed += dt;
@@ -190,9 +193,11 @@ export function startGuideArrow(): void {
 
 /** From the top of the right-hand group to the card on a compact screen: under the money bar. */
 const COMPACT_BELOW_TOP_BAR = 62;
-const HEIGHT = 40;
-/** With the second line (the next weapon) or the savings bar. */
-const TALL_HEIGHT = 60;
+/** The words alone; tall enough that tapping the card is comfortable on a phone. */
+const HEIGHT = 48;
+/** Added under the words by the savings bar and by the two lines about the next weapon. */
+const BAR_ROOM = 10;
+const WEAPON_ROOM = 36;
 
 /** Steps the card itself can carry out: tapping it opens the right panel. The others have the arrow in the world. */
 const STEP_ACTIONS: { readonly [kind: string]: HudAction | undefined } = { fight: "arena", forge: "armory" };
@@ -221,7 +226,7 @@ function weaponLine(view: PlayerView): string {
 		return "";
 	}
 	const name = t(nameKeys.weapon(needs.weapon)).gsub("&", "&amp;")[0].gsub("<", "&lt;")[0];
-	return `⚔️ ${name}   ${needs.parts.map(needText).join("   ")}`;
+	return `⚔️ ${name}\n${needs.parts.map(needText).join("   ")}`;
 }
 
 interface Shown {
@@ -277,7 +282,8 @@ export function GuideCard() {
 	if (shown.words === "") {
 		return undefined;
 	}
-	const second = shown.weapon !== "" || shown.saved >= 0;
+	const barRoom = shown.saved >= 0 ? BAR_ROOM : 0;
+	const height = HEIGHT + barRoom + (shown.weapon !== "" ? WEAPON_ROOM : 0);
 	const action = shown.action;
 	return (
 		<frame
@@ -287,7 +293,7 @@ export function GuideCard() {
 					? new UDim2(1, -hudEdge(true), 0, hudTop(true) + COMPACT_BELOW_TOP_BAR)
 					: new UDim2(0.5, -60, 0, TOP_HINT_Y)
 			}
-			Size={new UDim2(0, compact ? 300 : 360, 0, second ? TALL_HEIGHT : HEIGHT)}
+			Size={new UDim2(0, compact ? 300 : 360, 0, height)}
 			BackgroundTransparency={1}
 		>
 			<SlabFace radius={RADIUS.medium} accent={COLORS.gold} glow={false} />
@@ -309,8 +315,8 @@ export function GuideCard() {
 				<frame
 					BackgroundColor3={COLORS.canyonDark}
 					BorderSizePixel={0}
-					Position={new UDim2(0, 12, 0, HEIGHT - 2)}
-					Size={new UDim2(1, -24, 0, shown.weapon === "" ? 10 : 4)}
+					Position={new UDim2(0, 12, 0, HEIGHT - 4)}
+					Size={new UDim2(1, -24, 0, 8)}
 					ZIndex={2}
 				>
 					<uicorner CornerRadius={RADIUS.round} />
@@ -327,8 +333,8 @@ export function GuideCard() {
 			{shown.weapon !== "" && (
 				<textlabel
 					BackgroundTransparency={1}
-					Position={new UDim2(0, 12, 0, HEIGHT + (shown.saved >= 0 ? 3 : -2))}
-					Size={new UDim2(1, -24, 0, shown.saved >= 0 ? 15 : 18)}
+					Position={new UDim2(0, 12, 0, HEIGHT + barRoom - 3)}
+					Size={new UDim2(1, -24, 0, WEAPON_ROOM - 2)}
 					Font={FONTS.body}
 					RichText={true}
 					Text={shown.weapon}
@@ -343,21 +349,19 @@ export function GuideCard() {
 			{action !== undefined && (
 				<textbutton
 					BackgroundTransparency={1}
-					Size={new UDim2(1, -44, 1, 0)}
+					Size={new UDim2(1, -52, 1, 0)}
 					Text=""
 					ZIndex={4}
 					Event={{ Activated: () => runHudAction(action) }}
 				/>
 			)}
+			{/* The cross looks small but takes a full touch target. */}
 			<textbutton
 				AnchorPoint={new Vector2(1, 0)}
-				Position={new UDim2(1, -5, 0, 4)}
-				Size={new UDim2(0, 32, 0, 32)}
-				BackgroundColor3={COLORS.canyonDark}
-				Font={FONTS.display}
-				Text="X"
-				TextSize={TEXT_SIZES.body}
-				TextColor3={COLORS.white}
+				Position={new UDim2(1, 0, 0, 2)}
+				Size={new UDim2(0, MIN_TOUCH, 0, MIN_TOUCH)}
+				BackgroundTransparency={1}
+				Text=""
 				ZIndex={5}
 				Event={{
 					Activated: () => {
@@ -367,7 +371,19 @@ export function GuideCard() {
 					},
 				}}
 			>
-				<uicorner CornerRadius={RADIUS.small} />
+				<textlabel
+					AnchorPoint={new Vector2(0.5, 0.5)}
+					Position={UDim2.fromScale(0.5, 0.5)}
+					Size={new UDim2(0, 30, 0, 30)}
+					BackgroundColor3={COLORS.canyonDark}
+					Font={FONTS.display}
+					Text="X"
+					TextSize={TEXT_SIZES.body}
+					TextColor3={COLORS.white}
+					ZIndex={6}
+				>
+					<uicorner CornerRadius={RADIUS.small} />
+				</textlabel>
 			</textbutton>
 		</frame>
 	);

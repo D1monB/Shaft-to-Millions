@@ -1,4 +1,4 @@
-// Mounts the React UI. Features register their HUD stats, buttons and goal sources in their start
+// Mounts the React UI. Features register their HUD stats and buttons in their start
 // functions, so this runs AFTER every controller has started.
 import { useViewport } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
