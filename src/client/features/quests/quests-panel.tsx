@@ -1,7 +1,6 @@
 // The quests window (decision 055; laid out after the Quests mockup, decision 092): tabs for the story chain, today's
 // quests and the rewards (login streak and playtime gift). Each row has its picture, the quest, a progress bar, what it
 // pays and the claim button. Buttons only name the reward to claim; the server checks that it is earned.
-import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
 import { ART } from "shared/config/icons";
 import { Players } from "@rbxts/services";
@@ -28,7 +27,7 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { closePanel } from "client/lib/panels";
 import {
-	BRUSHED_GOLD,
+	BUTTON_HEIGHT,
 	Button,
 	COLORS,
 	CloseSquare,
@@ -42,6 +41,7 @@ import {
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
+import { UI_ART } from "shared/config/ui-art";
 
 export function snapshotOf(view: PlayerView): QuestSnapshot {
 	let drills = 0;
@@ -95,36 +95,42 @@ function rewardLines(reward: QuestReward, kind?: QuestKind): RewardLine[] {
 
 /** A picture per kind of quest, for the row. Emoji with an image in config/icons.ts are drawn as that image. */
 const KIND_ART: { readonly [K in QuestKind]: string } = {
-	mineOre: "⛏️",
-	emptyBlocks: "🧱",
-	crits: "⚡",
-	treasure: "📦",
-	sellBag: "💰",
-	earnMoney: "$",
-	lineSold: "🏭",
-	upgradeMachine: "⬆️",
-	openChest: "🎁",
-	arenaWaves: "⚔️",
-	slay: "💀",
-	machines: "🏭",
-	layer: "🕳",
-	gear: "🛒",
-	belt: "🛤",
-	drills: "🔩",
+	mineOre: UI_ART.quest_mine,
+	emptyBlocks: UI_ART.quest_blocks,
+	crits: UI_ART.quest_crit,
+	treasure: UI_ART.quest_treasure,
+	sellBag: UI_ART.quest_sell,
+	earnMoney: UI_ART.cur_cash,
+	lineSold: UI_ART.quest_line,
+	upgradeMachine: UI_ART.sys_upgrade_arrow,
+	openChest: UI_ART.chest_pet,
+	arenaWaves: UI_ART.quest_waves,
+	slay: UI_ART.quest_slay,
+	machines: UI_ART.factory,
+	layer: UI_ART.quest_layer,
+	gear: UI_ART.nav_shop,
+	belt: UI_ART.quest_belt,
+	drills: UI_ART.quest_drill,
 };
 
-const SIZE = new Vector2(806, 620);
+const SIZE = new Vector2(940, 560);
 /** The window never covers the whole screen. */
 const MAX_SCALE = 0.92;
 const ROOM_SHARE = 0.96;
 const MARGIN = 26;
-/** Measured on the mockup and scaled to the window. */
-const ROW = new Vector2(754, 126);
-const REWARD_X = 497;
-const REWARD_WIDTH = 90;
-const BUTTON_X = 602;
-const BUTTON_WIDTH = 138;
-const BAR_WIDTH = 354;
+/** A row, left to right: picture, the quest with its progress, what it pays, the button. */
+const ROW = new Vector2(888, 118);
+const ICON_SIZE = 80;
+const TEXT_X = 110;
+const TEXT_WIDTH = 418;
+const REWARD_X = 546;
+const REWARD_WIDTH = 170;
+const REWARD_HEIGHT = 92;
+const BUTTON_X = 734;
+const BUTTON_WIDTH = 140;
+const ACTION_HEIGHT = 48;
+/** The tap area reaches this far above and below the row button and the tabs. */
+const HIT_SLOP = 4;
 
 const LINE_COLOR = Color3.fromRGB(191, 138, 232);
 const MUTED = Color3.fromRGB(212, 194, 226);
@@ -167,8 +173,8 @@ function ProgressLine(props: { share: number; text: string; done: boolean }) {
 	return (
 		<frame
 			BackgroundColor3={Color3.fromRGB(24, 14, 32)}
-			Position={new UDim2(0, 96, 0, 84)}
-			Size={new UDim2(0, BAR_WIDTH, 0, 26)}
+			Position={new UDim2(0, TEXT_X, 0, 70)}
+			Size={new UDim2(0, TEXT_WIDTH, 0, 28)}
 			ZIndex={4}
 		>
 			<uicorner CornerRadius={RADIUS.round} />
@@ -186,8 +192,8 @@ function ProgressLine(props: { share: number; text: string; done: boolean }) {
 			<Words
 				text={props.text}
 				x={0}
-				y={2}
-				width={BAR_WIDTH}
+				y={3}
+				width={TEXT_WIDTH}
 				height={22}
 				size={19}
 				align={Enum.TextXAlignment.Center}
@@ -196,63 +202,44 @@ function ProgressLine(props: { share: number; text: string; done: boolean }) {
 	);
 }
 
-/** The dark square with what the row pays. */
+/** What the row pays: one plate, the rewards side by side, each picture above its amount. */
 function RewardBox(props: { lines: ReadonlyArray<RewardLine> }) {
 	const count = props.lines.size();
 	if (count === 0) {
 		return undefined;
 	}
-	const height = count === 1 ? 92 : 46;
+	const column = REWARD_WIDTH / count;
+	const icon = math.min(46, column - 10);
 	return (
 		<frame
 			BackgroundColor3={Color3.fromRGB(36, 21, 48)}
 			BackgroundTransparency={0.2}
-			Position={new UDim2(0, REWARD_X, 0, 17)}
-			Size={new UDim2(0, REWARD_WIDTH, 0, count <= 2 ? 92 : 46 * count)}
+			Position={new UDim2(0, REWARD_X, 0, (ROW.Y - REWARD_HEIGHT) / 2)}
+			Size={new UDim2(0, REWARD_WIDTH, 0, REWARD_HEIGHT)}
 			ZIndex={4}
 		>
 			<uicorner CornerRadius={RADIUS.xlarge} />
 			<uistroke Color={LINE_COLOR} Thickness={1.5} Transparency={0.4} />
-			{props.lines.map((line, index) =>
-				count === 1 ? (
-					<React.Fragment key={`reward_${index}`}>
-						<Glyph
-							icon={line.icon}
-							position={new UDim2(0, (REWARD_WIDTH - 52) / 2, 0, 8)}
-							size={new UDim2(0, 52, 0, 50)}
-							textSize={40}
-							zIndex={5}
-						/>
-						<Words
-							text={line.text}
-							x={6}
-							y={62}
-							width={REWARD_WIDTH - 12}
-							height={24}
-							size={22}
-							align={Enum.TextXAlignment.Center}
-						/>
-					</React.Fragment>
-				) : (
-					<React.Fragment key={`reward_${index}`}>
-						<Glyph
-							icon={line.icon}
-							position={new UDim2(0, 6, 0, index * (92 / math.min(count, 3)) + 4)}
-							size={new UDim2(0, 28, 0, count > 2 ? 24 : height - 8)}
-							textSize={count > 2 ? 18 : 24}
-							zIndex={5}
-						/>
-						<Words
-							text={line.text}
-							x={38}
-							y={index * (92 / math.min(count, 3)) + (count > 2 ? 6 : 11)}
-							width={REWARD_WIDTH - 44}
-							height={count > 2 ? 20 : 24}
-							size={20}
-						/>
-					</React.Fragment>
-				),
-			)}
+			{props.lines.map((line, index) => (
+				<React.Fragment key={`reward_${index}`}>
+					<Glyph
+						icon={line.icon}
+						position={new UDim2(0, index * column + (column - icon) / 2, 0, 10)}
+						size={new UDim2(0, icon, 0, 46)}
+						textSize={34}
+						zIndex={5}
+					/>
+					<Words
+						text={line.text}
+						x={index * column + 4}
+						y={60}
+						width={column - 8}
+						height={24}
+						size={22}
+						align={Enum.TextXAlignment.Center}
+					/>
+				</React.Fragment>
+			))}
 		</frame>
 	);
 }
@@ -272,87 +259,28 @@ interface RowProps {
 }
 
 /**
- * The blue button of the mockup. Bright with a light rim when there is something to take; darker while the quest runs;
- * muted once it was taken. Only a ready one can be pressed.
+ * The row's action, always the same size: gold when there is something to take, dark green once it was taken, dark
+ * while the quest runs. Only a gold one can be pressed.
  */
-function MockupButton(props: { text: string; ready: boolean; claimed: boolean; onClick: () => void }) {
-	const [scale, scaleMotion] = useMotion(1);
-	const face = props.ready
-		? BRUSHED_GOLD.face
-		: props.claimed
-			? new ColorSequence(Color3.fromRGB(92, 66, 112), Color3.fromRGB(68, 48, 84))
-			: new ColorSequence(Color3.fromRGB(131, 76, 172), Color3.fromRGB(95, 52, 128));
-	const hover = (value: number) => {
-		if (props.ready) {
-			scaleMotion.spring(value, { tension: 400, friction: 18 });
-		}
-	};
+function ActionButton(props: { text: string; ready: boolean; claimed: boolean; onClick: () => void }) {
+	const waiting = props.claimed ? "btn_claimed" : "btn_dark";
 	return (
 		<frame
 			BackgroundTransparency={1}
-			Position={new UDim2(0, BUTTON_X, 0, 31)}
-			Size={new UDim2(0, BUTTON_WIDTH, 0, 64)}
+			Position={new UDim2(0, BUTTON_X, 0, (ROW.Y - ACTION_HEIGHT) / 2 - 2)}
+			Size={new UDim2(0, BUTTON_WIDTH, 0, ACTION_HEIGHT)}
 			ZIndex={5}
 		>
-			<uiscale Scale={scale} />
-			<frame
-				BackgroundColor3={Color3.fromRGB(46, 26, 62)}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, 5)}
-				Size={UDim2.fromScale(1, 1)}
-				ZIndex={5}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-			</frame>
-			<textbutton
-				AutoButtonColor={false}
-				Active={props.ready}
-				BackgroundColor3={COLORS.white}
-				BorderSizePixel={0}
-				Size={UDim2.fromScale(1, 1)}
-				Text=""
-				ZIndex={6}
-				Event={{
-					Activated: () => {
-						if (props.ready) {
-							props.onClick();
-						}
-					},
-					MouseEnter: () => hover(1.04),
-					MouseLeave: () => hover(1),
-					MouseButton1Down: () => hover(0.96),
-					MouseButton1Up: () => hover(1.04),
-				}}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={face} />
-				<frame
-					BackgroundTransparency={1}
-					Position={new UDim2(0, 2, 0, 2)}
-					Size={new UDim2(1, -4, 1, -4)}
-					ZIndex={6}
-				>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					<uistroke
-						Color={props.ready ? BRUSHED_GOLD.rim : LINE_COLOR}
-						Thickness={2}
-						Transparency={props.ready ? 0.1 : 0.45}
-					/>
-				</frame>
-				<textlabel
-					BackgroundTransparency={1}
-					Position={new UDim2(0, 8, 0, 12)}
-					Size={new UDim2(1, -16, 1, -24)}
-					Font={FONTS.display}
-					Text={props.text}
-					TextColor3={props.ready ? COLORS.white : MUTED}
-					TextScaled={true}
-					ZIndex={7}
-				>
-					<uitextsizeconstraint MaxTextSize={28} MinTextSize={11} />
-					<uistroke Color={COLORS.outline} Thickness={1.6} />
-				</textlabel>
-			</textbutton>
+			<Button
+				text={props.text}
+				variant="gold"
+				art={props.ready ? "btn_gold" : waiting}
+				disabled={!props.ready}
+				height={ACTION_HEIGHT}
+				textSize={20}
+				hitSlop={HIT_SLOP}
+				onClick={props.onClick}
+			/>
 		</frame>
 	);
 }
@@ -371,18 +299,19 @@ function QuestRow(props: RowProps) {
 			/>
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 12, 0, 28)}
-				size={new UDim2(0, 70, 0, 70)}
-				textSize={50}
+				position={new UDim2(0, 14, 0, (ROW.Y - ICON_SIZE) / 2)}
+				size={new UDim2(0, ICON_SIZE, 0, ICON_SIZE)}
+				textSize={56}
 				zIndex={4}
 			/>
 			<Words
 				text={props.title}
-				x={96}
-				y={props.progress !== undefined ? 14 : 34}
-				width={390}
-				height={58}
-				size={27}
+				x={TEXT_X}
+				// Without a progress bar the title stands in the middle of the row.
+				y={props.progress !== undefined ? 18 : (ROW.Y - 48) / 2}
+				width={TEXT_WIDTH}
+				height={48}
+				size={26}
 				wrap={true}
 			/>
 			{props.progress !== undefined && (
@@ -393,8 +322,10 @@ function QuestRow(props: RowProps) {
 				/>
 			)}
 			<RewardBox lines={props.reward} />
-			<MockupButton
-				text={props.button.claimed ? t("quests.claimedLabel") : props.button.text}
+			<ActionButton
+				text={
+					props.button.claimed ? t("quests.claimedLabel") : ready ? props.button.text : t("quests.inProgress")
+				}
 				ready={ready}
 				claimed={props.button.claimed}
 				onClick={props.button.onClick}
@@ -452,12 +383,12 @@ function DailyRows(props: { view: PlayerView }) {
 	const allClaimed = quests.daily.size() > 0 && quests.daily.every((entry) => entry.claimed);
 	if (allClaimed && !quests.allDoneClaimed) {
 		elements.push(
-			<frame key="allDone" BackgroundTransparency={1} Size={new UDim2(0, ROW.X, 0, 62)} LayoutOrder={10}>
+			<frame key="allDone" BackgroundTransparency={1} Size={new UDim2(0, ROW.X, 0, 58)} LayoutOrder={10}>
 				<Button
 					text={t("quests.allDone", { crystals: DAILY_ALL_DONE_REWARD.crystals ?? 0 })}
 					variant="primary"
 					shine={true}
-					height={56}
+					height={BUTTON_HEIGHT.primary}
 					textSize={22}
 					onClick={() => sendToServer(CLAIM_QUEST_REMOTE, "allDone")}
 				/>
@@ -506,7 +437,7 @@ function StoryRows(props: { view: PlayerView }) {
 				<Button
 					text={t("quests.skip")}
 					variant="slate"
-					height={46}
+					height={BUTTON_HEIGHT.regular}
 					textSize={TEXT_SIZES.body}
 					onClick={() => sendToServer(CLAIM_QUEST_REMOTE, "skip")}
 				/>
@@ -570,60 +501,31 @@ function GiftRow(props: { view: PlayerView; order: number }) {
 }
 
 const TAB_GAP = 12;
+const TAB_Y = 97;
+const TAB_HEIGHT = 46;
 
 function TabBar(props: { selected: QuestTab; onSelect: (tab: QuestTab) => void }) {
 	const width = (SIZE.X - MARGIN * 2 - TAB_GAP * (TABS.size() - 1)) / TABS.size();
 	return (
 		<>
-			{TABS.map((tab, index) => {
-				const chosen = tab === props.selected;
-				return (
-					<textbutton
-						key={tab}
-						AutoButtonColor={false}
-						BackgroundTransparency={1}
-						Position={new UDim2(0, MARGIN + index * (width + TAB_GAP), 0, 94)}
-						Size={new UDim2(0, width, 0, 58)}
-						Text=""
-						ZIndex={3}
-						Event={{ Activated: () => props.onSelect(tab) }}
-					>
-						<frame
-							BackgroundColor3={COLORS.white}
-							BackgroundTransparency={chosen ? 0.04 : 0.35}
-							Size={UDim2.fromScale(1, 1)}
-						>
-							<uicorner CornerRadius={RADIUS.xlarge} />
-							<uigradient
-								Rotation={90}
-								Color={
-									chosen
-										? BRUSHED_GOLD.face
-										: new ColorSequence(Color3.fromRGB(94, 62, 118), Color3.fromRGB(66, 41, 84))
-								}
-							/>
-						</frame>
-						<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
-							<uicorner CornerRadius={RADIUS.xlarge} />
-							<uistroke
-								Color={chosen ? BRUSHED_GOLD.rim : LINE_COLOR}
-								Thickness={chosen ? 2.5 : 1.5}
-								Transparency={chosen ? 0 : 0.4}
-							/>
-						</frame>
-						<Words
-							text={t(`quests.tab.${tab}` as StringKey)}
-							x={8}
-							y={13}
-							width={width - 16}
-							height={32}
-							size={26}
-							color={chosen ? COLORS.white : MUTED}
-							align={Enum.TextXAlignment.Center}
-						/>
-					</textbutton>
-				);
-			})}
+			{TABS.map((tab, index) => (
+				<frame
+					key={tab}
+					BackgroundTransparency={1}
+					Position={new UDim2(0, MARGIN + index * (width + TAB_GAP), 0, TAB_Y)}
+					Size={new UDim2(0, width, 0, TAB_HEIGHT)}
+					ZIndex={3}
+				>
+					<Button
+						text={t(`quests.tab.${tab}` as StringKey)}
+						art={tab === props.selected ? "btn_gold" : "btn_tab_idle"}
+						height={TAB_HEIGHT}
+						textSize={22}
+						hitSlop={HIT_SLOP}
+						onClick={() => props.onSelect(tab)}
+					/>
+				</frame>
+			))}
 		</>
 	);
 }
@@ -655,8 +557,8 @@ export function QuestsWindow(props: { tab: QuestTab }) {
 				<scrollingframe
 					BackgroundTransparency={1}
 					BorderSizePixel={0}
-					Position={new UDim2(0, MARGIN - 6, 0, 164)}
-					Size={new UDim2(0, SIZE.X - MARGIN * 2 + 16, 0, SIZE.Y - 178)}
+					Position={new UDim2(0, MARGIN - 6, 0, 158)}
+					Size={new UDim2(0, SIZE.X - MARGIN * 2 + 16, 0, SIZE.Y - 170)}
 					CanvasSize={new UDim2(0, 0, 0, 0)}
 					AutomaticCanvasSize={Enum.AutomaticSize.Y}
 					ScrollingDirection={Enum.ScrollingDirection.Y}

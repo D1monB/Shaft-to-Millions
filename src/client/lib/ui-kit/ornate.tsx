@@ -2,7 +2,10 @@
 // bottom, a gradient rim with a fine second line inside it, drawn diamonds and currency pills. Roblox has no image
 // assets here, so all of it is built from frames and gradients.
 import React from "@rbxts/react";
+import { UI_FRAMES, UiFrameName } from "shared/config/ui-frames";
+import { frameArt } from "./frame-art";
 import { Glyph } from "./glyph";
+import { DropShadow } from "./slab";
 import { COLORS, FONTS, RADIUS } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -13,28 +16,28 @@ export type OrnateTone = "violet" | "gold" | "cyan";
 
 /** The two ends of a rim and of the fine line inside it. */
 const RIMS: { readonly [K in OrnateTone]: readonly [Color3, Color3] } = {
-	violet: [rgb(214, 178, 240), rgb(112, 74, 160)],
+	violet: [rgb(186, 150, 216), rgb(84, 56, 122)],
 	gold: [rgb(255, 232, 176), rgb(188, 140, 74)],
 	cyan: [rgb(176, 214, 255), rgb(128, 92, 190)],
 };
 
 /** The fills of the dark amethyst design, top and bottom of each surface. */
 export const AMETHYST = {
-	boardTop: rgb(50, 30, 70),
-	boardBottom: rgb(24, 14, 38),
-	panelTop: rgb(54, 34, 76),
-	panelBottom: rgb(25, 15, 40),
-	cellTop: rgb(82, 54, 112),
-	cellBottom: rgb(40, 25, 62),
-	buttonTop: rgb(112, 76, 150),
-	buttonBottom: rgb(58, 36, 88),
+	boardTop: rgb(38, 23, 56),
+	boardBottom: rgb(15, 9, 25),
+	panelTop: rgb(38, 24, 57),
+	panelBottom: rgb(16, 10, 28),
+	cellTop: rgb(60, 40, 86),
+	cellBottom: rgb(27, 17, 44),
+	buttonTop: rgb(88, 60, 120),
+	buttonBottom: rgb(42, 26, 64),
 	/** The one button that does something now. */
-	actionTop: rgb(190, 144, 230),
-	actionBottom: rgb(108, 68, 158),
-	offTop: rgb(72, 56, 92),
-	offBottom: rgb(40, 30, 56),
-	shade: rgb(18, 10, 30),
-	line: rgb(124, 92, 162),
+	actionTop: rgb(178, 130, 220),
+	actionBottom: rgb(96, 60, 146),
+	offTop: rgb(54, 42, 70),
+	offBottom: rgb(30, 22, 42),
+	shade: rgb(11, 6, 20),
+	line: rgb(106, 78, 142),
 };
 
 export const ORNATE = {
@@ -57,9 +60,15 @@ export interface GlassLayersProps {
 	readonly top?: Color3;
 	readonly bottom?: Color3;
 	readonly transparency?: number;
+	/** How high the surface stands, in pixels of shadow under it; 0 lies flat. */
+	readonly lift?: number;
 	/** 0 = a solid bright rim; closer to 1 fades it away. */
 	readonly rim?: number;
 	readonly thickness?: number;
+	/** The painted frame that replaces all these layers once its picture is set. */
+	readonly art?: UiFrameName;
+	/** The height it is shown at, for a picture whose ends scale with it (buttons). */
+	readonly artHeight?: number;
 }
 
 /** Put FIRST inside a frame or button: it fills the parent and never takes input. */
@@ -68,8 +77,15 @@ export function GlassLayers(props: GlassLayersProps) {
 	const zIndex = props.zIndex ?? 0;
 	const [from, to] = RIMS[props.tone ?? "violet"];
 	const rim = props.rim ?? 0.15;
+	// A see-through surface casts no shadow: the dark shape would show through it.
+	const lift = (props.transparency ?? 0) > 0.1 ? 0 : (props.lift ?? 4);
+	const painted = frameArt(props.art, zIndex, props.artHeight);
+	if (painted !== undefined) {
+		return painted;
+	}
 	return (
 		<>
+			{lift > 0 && <DropShadow radius={radius} lift={lift} zIndex={zIndex} />}
 			<frame
 				BackgroundColor3={COLORS.white}
 				BackgroundTransparency={props.transparency ?? 0.04}
@@ -90,8 +106,8 @@ export function GlassLayers(props: GlassLayersProps) {
 					Rotation={90}
 					Transparency={
 						new NumberSequence([
-							new NumberSequenceKeypoint(0, 0.9),
-							new NumberSequenceKeypoint(0.32, 0.985),
+							new NumberSequenceKeypoint(0, 0.93),
+							new NumberSequenceKeypoint(0.28, 0.99),
 							new NumberSequenceKeypoint(1, 1),
 						])
 					}
@@ -106,6 +122,37 @@ export function GlassLayers(props: GlassLayersProps) {
 							new NumberSequenceKeypoint(0, 1),
 							new NumberSequenceKeypoint(0.65, 0.96),
 							new NumberSequenceKeypoint(1, 0.76),
+						])
+					}
+				/>
+			</frame>
+			{/* The glow inside the rim, as light caught in thick glass. Only on surfaces that stand up. */}
+			{lift > 0 && (
+				<frame
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 3, 0, 3)}
+					Size={new UDim2(1, -6, 1, -6)}
+					ZIndex={zIndex}
+				>
+					<uicorner CornerRadius={radius.Scale > 0 ? radius : new UDim(0, math.max(2, radius.Offset - 3))} />
+					<uistroke Color={from} Thickness={4} Transparency={0.88} />
+				</frame>
+			)}
+			{/* The lower edge in shade, as the underside of a slab that has thickness. */}
+			<frame
+				AnchorPoint={new Vector2(0.5, 1)}
+				BackgroundColor3={COLORS.black}
+				BorderSizePixel={0}
+				Position={new UDim2(0.5, 0, 1, -2)}
+				Size={new UDim2(0.9, 0, 0, 2)}
+				ZIndex={zIndex}
+			>
+				<uigradient
+					Transparency={
+						new NumberSequence([
+							new NumberSequenceKeypoint(0, 1),
+							new NumberSequenceKeypoint(0.5, 0.4),
+							new NumberSequenceKeypoint(1, 1),
 						])
 					}
 				/>
@@ -142,7 +189,8 @@ export function GlassLayers(props: GlassLayersProps) {
 				Size={new UDim2(1, -8, 1, -8)}
 				ZIndex={zIndex}
 			>
-				<uicorner CornerRadius={new UDim(0, math.max(2, radius.Offset - 4))} />
+				{/* A round pill's radius is a share, not pixels: taking pixels off it drew a square line inside. */}
+				<uicorner CornerRadius={radius.Scale > 0 ? radius : new UDim(0, math.max(2, radius.Offset - 4))} />
 				<uistroke Color={from} Thickness={1} Transparency={math.min(0.92, rim + 0.62)} />
 			</frame>
 		</>
@@ -195,7 +243,7 @@ export function CurrencyPill(props: {
 			Size={new UDim2(0, props.width, 0, props.height)}
 			ZIndex={4}
 		>
-			<GlassLayers radius={RADIUS.round} tone={props.tone} rim={0.3} />
+			<GlassLayers radius={RADIUS.round} tone={props.tone} rim={0.3} art="pill_frame" />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 10, 0, 7)}
@@ -245,38 +293,49 @@ const TITLE_HEIGHT = 52;
  * the window's design pixels; the gems reach 79 pixels beyond each side of the plate.
  */
 export function WindowTitle(props: { text: string; centre: number; top: number; width: number; height?: number }) {
-	const height = props.height ?? TITLE_HEIGHT;
-	const half = props.width / 2;
+	const art = frameArt("title_plate") !== undefined;
+	// The painted plate is shown close to its own proportions, a little taller than the drawn one.
+	const height = art ? math.max(props.height ?? TITLE_HEIGHT, TITLE_HEIGHT) : (props.height ?? TITLE_HEIGHT);
+	const [pictureWidth, pictureHeight] = UI_FRAMES.title_plate.size;
+	const width = art ? math.max(props.width, math.floor((height * pictureWidth) / pictureHeight)) : props.width;
+	// The painted ends are wider than the drawn rim, so the text keeps further from them.
+	const inset = art ? math.floor(width * 0.23) : 14;
+	const half = width / 2;
 	const middle = props.top + height / 2;
 	return (
 		<>
 			<frame
 				BackgroundTransparency={1}
 				Position={new UDim2(0, props.centre - half, 0, props.top)}
-				Size={new UDim2(0, props.width, 0, height)}
+				Size={new UDim2(0, width, 0, height)}
 				ZIndex={3}
 			>
-				<GlassLayers rim={0.25} top={AMETHYST.cellTop} bottom={AMETHYST.panelBottom} />
+				<GlassLayers
+					rim={0.25}
+					top={AMETHYST.cellTop}
+					bottom={AMETHYST.panelBottom}
+					art={art ? "title_plate" : undefined}
+				/>
 			</frame>
-			{TITLE_GEMS.map(([away, size]) => (
+			{(art ? [] : TITLE_GEMS).map(([away, size]) => (
 				<React.Fragment key={`gems_${away}`}>
 					<Diamond x={props.centre - half - away} y={middle} size={size} />
 					<Diamond x={props.centre + half + away} y={middle} size={size} />
 				</React.Fragment>
 			))}
-			<Diamond x={props.centre} y={props.top} size={11} zIndex={5} />
-			<Diamond x={props.centre} y={props.top + height} size={9} zIndex={5} />
+			{!art && <Diamond x={props.centre} y={props.top} size={11} zIndex={5} />}
+			{!art && <Diamond x={props.centre} y={props.top + height} size={9} zIndex={5} />}
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, props.centre - half + 14, 0, props.top + 6)}
-				Size={new UDim2(0, props.width - 28, 0, height - 12)}
+				Position={new UDim2(0, props.centre - half + inset, 0, props.top + 6)}
+				Size={new UDim2(0, width - inset * 2, 0, height - 12)}
 				Font={FONTS.display}
 				Text={props.text}
 				TextColor3={COLORS.white}
 				TextScaled={true}
 				ZIndex={4}
 			>
-				<uitextsizeconstraint MaxTextSize={math.min(38, height - 14)} MinTextSize={14} />
+				<uitextsizeconstraint MaxTextSize={math.min(art ? 28 : 38, height - 14)} MinTextSize={14} />
 				<uistroke Color={COLORS.outline} Thickness={2.2} />
 				{/* Warm light from above. */}
 				<uigradient Rotation={90} Color={new ColorSequence(rgb(255, 252, 244), rgb(236, 206, 196))} />

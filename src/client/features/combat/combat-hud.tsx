@@ -1,8 +1,9 @@
 // The screen during a fight: four big buttons by the jump button, the wave banner, the boss bar, the style rank and
 // the blessing cards. Everything else of the HUD is hidden in the arena so the fight is seen.
-import React, { useEffect, useRef, useState } from "@rbxts/react";
-import { UserInputService } from "@rbxts/services";
-import { ARENA_MODIFIERS, BlessingId, StyleRank } from "shared/config/arena";
+import { UI_ART } from "shared/config/ui-art";
+import { StringKey } from "shared/config/i18n";
+import React from "@rbxts/react";
+import { BlessingId, StyleRank } from "shared/config/arena";
 import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
 import { formatCompact } from "shared/lib/format";
@@ -10,258 +11,14 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { Button, COLORS, FONTS, RADIUS, STROKE, SlabFace } from "client/lib/ui-kit";
-import { Wait, arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "./combat-controller";
-import { blessingName, blessingText, enemyName } from "./names";
-
-/** Re-renders a few times a second while something is counting down. */
-function useClock(): number {
-	const [now, setNow] = useState(os.clock());
-	useEffect(() => {
-		let running = true;
-		task.spawn(() => {
-			while (running) {
-				task.wait(0.1);
-				setNow(os.clock());
-			}
-		});
-		return () => {
-			running = false;
-		};
-	}, []);
-	return now;
-}
-
-interface AbilityButtonProps {
-	readonly icon: string;
-	readonly size: number;
-	/** Offset of the button's bottom-right corner from the screen's bottom-right corner. */
-	readonly right: number;
-	readonly bottom: number;
-	readonly accent: Color3;
-	/** The keyboard key, shown only on a computer. */
-	readonly keyName?: string;
-	readonly wait?: Wait;
-	readonly now: number;
-	readonly onDown: (input: InputObject) => void;
-}
-
-function AbilityButton(props: AbilityButtonProps) {
-	const left = props.wait === undefined ? 0 : math.max(0, props.wait.until - props.now);
-	const share = props.wait === undefined ? 0 : math.clamp(left / props.wait.total, 0, 1);
-	const keyboard = UserInputService.PreferredInput === Enum.PreferredInput.KeyboardAndMouse;
-	return (
-		<textbutton
-			AnchorPoint={new Vector2(1, 1)}
-			Position={new UDim2(1, -props.right, 1, -props.bottom)}
-			Size={new UDim2(0, props.size, 0, props.size)}
-			BackgroundTransparency={1}
-			AutoButtonColor={false}
-			Text=""
-			Event={{
-				// InputBegan fires the moment the finger touches: a fight cannot wait for the finger to lift.
-				InputBegan: (_, input) => {
-					if (
-						input.UserInputType === Enum.UserInputType.Touch ||
-						input.UserInputType === Enum.UserInputType.MouseButton1
-					) {
-						props.onDown(input);
-					}
-				},
-			}}
-		>
-			<SlabFace accent={props.accent} radius={RADIUS.xlarge} thickness={3} />
-			<textlabel
-				BackgroundTransparency={1}
-				Size={UDim2.fromScale(1, 1)}
-				Text={props.icon}
-				TextSize={props.size * 0.48}
-				ZIndex={2}
-			/>
-			{left > 0.05 && (
-				<frame
-					BackgroundColor3={COLORS.black}
-					BackgroundTransparency={0.3}
-					Size={UDim2.fromScale(1, 1)}
-					ZIndex={3}
-				>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					{/* The shade drains from the top as the cooldown runs out. */}
-					<uigradient
-						Rotation={90}
-						Transparency={
-							new NumberSequence([
-								new NumberSequenceKeypoint(0, share >= 0.99 ? 0 : 1),
-								new NumberSequenceKeypoint(
-									math.clamp(1 - share - 0.001, 0.001, 0.998),
-									share >= 0.99 ? 0 : 1,
-								),
-								new NumberSequenceKeypoint(math.clamp(1 - share, 0.002, 0.999), 0),
-								new NumberSequenceKeypoint(1, 0),
-							])
-						}
-					/>
-					<textlabel
-						BackgroundTransparency={1}
-						Size={UDim2.fromScale(1, 1)}
-						Font={FONTS.number}
-						Text={left >= 1 ? `${math.ceil(left)}` : ""}
-						TextSize={props.size * 0.4}
-						TextColor3={COLORS.white}
-					>
-						<uistroke Color={COLORS.outline} Thickness={2} />
-					</textlabel>
-				</frame>
-			)}
-			{keyboard && props.keyName !== undefined && (
-				<textlabel
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={new UDim2(0.5, 0, 1, 0)}
-					Size={new UDim2(0, 24, 0, 20)}
-					BackgroundColor3={COLORS.outline}
-					Font={FONTS.display}
-					Text={props.keyName}
-					TextSize={14}
-					TextColor3={COLORS.white}
-					ZIndex={4}
-				>
-					<uicorner CornerRadius={RADIUS.small} />
-					<uistroke Color={props.accent} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				</textlabel>
-			)}
-		</textbutton>
-	);
-}
-
-function Words(props: { text: string; size: number; color?: Color3; y: number; height?: number }) {
-	return (
-		<textlabel
-			BackgroundTransparency={1}
-			Position={new UDim2(0, 0, 0, props.y)}
-			Size={new UDim2(1, 0, 0, props.height ?? props.size + 6)}
-			Font={FONTS.display}
-			Text={props.text}
-			TextSize={props.size}
-			TextColor3={props.color ?? COLORS.white}
-		>
-			<uistroke Color={COLORS.outline} Thickness={2} />
-		</textlabel>
-	);
-}
-
-function Bar(props: { share: number; color: Color3; y: number; height: number; x?: number; width: UDim2 }) {
-	return (
-		<frame
-			Position={new UDim2(0, props.x ?? 0, 0, props.y)}
-			Size={props.width}
-			BackgroundColor3={COLORS.well}
-			BorderSizePixel={0}
-		>
-			<uicorner CornerRadius={RADIUS.small} />
-			<uistroke Color={COLORS.outline} Thickness={STROKE.thick} />
-			<frame
-				Size={new UDim2(math.clamp(props.share, 0, 1), 0, 1, 0)}
-				BackgroundColor3={props.color}
-				BorderSizePixel={0}
-			>
-				<uicorner CornerRadius={RADIUS.small} />
-			</frame>
-		</frame>
-	);
-}
-
-/** How much of the wave is left to beat: the most enemies seen this wave is the whole. */
-function useWaveShare(arena: ArenaView): number {
-	const seen = useRef({ wave: 0, most: 0 });
-	if (seen.current.wave !== arena.wave) {
-		seen.current = { wave: arena.wave, most: 0 };
-	}
-	if (arena.phase === "fight") {
-		seen.current.most = math.max(seen.current.most, arena.enemiesLeft);
-	}
-	const most = seen.current.most;
-	return most > 0 && arena.phase === "fight" ? 1 - arena.enemiesLeft / most : 0;
-}
-
-function Banner(props: { arena: ArenaView }) {
-	const { arena } = props;
-	const share = useWaveShare(arena);
-	const status =
-		arena.phase === "break"
-			? t("arena.nextIn", { seconds: arena.startsIn })
-			: t("arena.enemies", { count: arena.enemiesLeft });
-	const rule = ARENA_MODIFIERS.find((candidate) => candidate.id === arena.modifier)?.icon ?? "";
-	const boss = arena.boss;
-	const bossShare = boss === undefined ? 0 : math.clamp(boss.health / boss.maxHealth, 0, 1);
-	return (
-		<frame
-			AnchorPoint={new Vector2(0.5, 0)}
-			Position={new UDim2(0.5, 0, 0, 8)}
-			Size={new UDim2(0, 360, 0, 130)}
-			BackgroundTransparency={1}
-		>
-			<frame
-				AnchorPoint={new Vector2(0.5, 0)}
-				Position={new UDim2(0.5, 0, 0, 0)}
-				Size={new UDim2(0, 250, 0, 64)}
-				BackgroundTransparency={1}
-			>
-				<SlabFace />
-				<Words text={`${rule} ${t("arena.wave", { wave: arena.wave })}`} size={23} color={COLORS.gold} y={4} />
-				<Words text={status} size={14} y={31} />
-				<Bar share={share} color={COLORS.success} x={14} y={52} height={6} width={new UDim2(1, -28, 0, 6)} />
-			</frame>
-			{boss !== undefined && (
-				<frame Position={new UDim2(0, 0, 0, 76)} Size={new UDim2(1, 0, 0, 52)} BackgroundTransparency={1}>
-					<SlabFace accent={COLORS.danger} />
-					<textlabel
-						BackgroundTransparency={1}
-						Position={new UDim2(0, 8, 0, 0)}
-						Size={new UDim2(0, 40, 1, 0)}
-						Text="💀"
-						TextSize={30}
-						ZIndex={2}
-					/>
-					<textlabel
-						BackgroundTransparency={1}
-						Position={new UDim2(0, 56, 0, 5)}
-						Size={new UDim2(1, -120, 0, 20)}
-						Font={FONTS.display}
-						Text={enemyName(boss.id)}
-						TextSize={17}
-						TextColor3={COLORS.white}
-						TextXAlignment={Enum.TextXAlignment.Left}
-						ZIndex={2}
-					>
-						<uistroke Color={COLORS.outline} Thickness={2} />
-					</textlabel>
-					<textlabel
-						AnchorPoint={new Vector2(1, 0)}
-						BackgroundTransparency={1}
-						Position={new UDim2(1, -12, 0, 5)}
-						Size={new UDim2(0, 60, 0, 20)}
-						Font={FONTS.number}
-						Text={`${math.ceil(bossShare * 100)}%`}
-						TextSize={20}
-						TextColor3={COLORS.white}
-						TextXAlignment={Enum.TextXAlignment.Right}
-						ZIndex={2}
-					>
-						<uistroke Color={COLORS.outline} Thickness={2} />
-					</textlabel>
-					<Bar
-						share={bossShare}
-						color={COLORS.danger}
-						x={56}
-						y={30}
-						height={13}
-						width={new UDim2(1, -68, 0, 13)}
-					/>
-				</frame>
-			)}
-		</frame>
-	);
-}
+import { COLORS, FONTS, WINDOW_SPACE, useFromScreen, windowRoom } from "client/lib/ui-kit";
+import { AbilityButton } from "./ability-button";
+import { Banner } from "./arena-banner";
+import { EssencePill, ExitButton } from "./arena-corner";
+import { arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "./combat-controller";
+import { blessingText } from "./names";
+import { Words } from "./words";
+import { CLASS_ART, SKILL_ART } from "shared/config/icons";
 
 const RANK_COLORS: { readonly [K in StyleRank]: Color3 } = {
 	D: Color3.fromRGB(190, 190, 205),
@@ -284,46 +41,117 @@ function Combo(props: { arena: ArenaView }) {
 	);
 }
 
+/** The painted card keeps its own proportions; its metal sides take about this much. */
+const CARD = new Vector2(160, 243);
+const CARD_SIDE = 18;
+
 function BlessingCard(props: { id: BlessingId; owned: number; order: number }) {
 	return (
 		<textbutton
-			AutoButtonColor={true}
+			AutoButtonColor={false}
 			BackgroundTransparency={1}
-			Size={new UDim2(0, 150, 0, 150)}
+			Size={new UDim2(0, CARD.X, 0, CARD.Y)}
 			LayoutOrder={props.order}
 			Text=""
 			Event={{ Activated: () => sendToServer(ARENA_BLESSING_REMOTE, props.id) }}
 		>
-			<SlabFace accent={COLORS.gold} radius={RADIUS.large} thickness={3} />
-			<Words text={blessingName(props.id)} size={17} color={COLORS.gold} y={10} height={26} />
+			<imagelabel BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} Image={UI_ART.blessing_card_frame} />
+			<imagelabel
+				AnchorPoint={new Vector2(0.5, 0)}
+				BackgroundTransparency={1}
+				Position={new UDim2(0.5, 0, 0, 50)}
+				Size={new UDim2(0, 72, 0, 72)}
+				Image={UI_ART[`blessing_${props.id}`]}
+				ScaleType={Enum.ScaleType.Fit}
+				ZIndex={2}
+			/>
+			{/* The name without the emoji that the line of a taken blessing carries: the picture is above it. */}
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, 8, 0, 42)}
-				Size={new UDim2(1, -16, 0, 74)}
+				Position={new UDim2(0, CARD_SIDE, 0, 124)}
+				Size={new UDim2(1, -CARD_SIDE * 2, 0, 24)}
+				Font={FONTS.display}
+				Text={t(`blessing.${props.id}` as StringKey)}
+				TextColor3={COLORS.gold}
+				TextScaled={true}
+				ZIndex={2}
+			>
+				<uitextsizeconstraint MaxTextSize={18} MinTextSize={10} />
+				<uistroke Color={COLORS.outline} Thickness={1.8} />
+			</textlabel>
+			<textlabel
+				BackgroundTransparency={1}
+				Position={new UDim2(0, CARD_SIDE, 0, 150)}
+				Size={new UDim2(1, -CARD_SIDE * 2, 0, 50)}
 				Font={FONTS.body}
 				Text={blessingText(props.id)}
+				TextYAlignment={Enum.TextYAlignment.Top}
 				TextWrapped={true}
-				TextSize={16}
+				TextScaled={true}
 				TextColor3={COLORS.white}
-			/>
-			<Words text={props.owned > 0 ? t("arena.stack", { count: props.owned + 1 }) : ""} size={14} y={122} />
+				ZIndex={2}
+			>
+				<uitextsizeconstraint MaxTextSize={15} MinTextSize={10} />
+			</textlabel>
+			<Words text={props.owned > 0 ? t("arena.stack", { count: props.owned + 1 }) : ""} size={14} y={202} />
 		</textbutton>
 	);
 }
 
+/** The cards with the line above them. */
+const OFFER = new Vector2(500, CARD.Y + 36);
+/** Kept free above the bottom of the fight screen: the dodge button (24 up, 80 high) and a little air. */
+const BELOW_OFFER = 110;
+/** Kept free from the right edge: the dodge button, the farthest from it (302 in, 80 wide), and air. */
+const BESIDE_OFFER = 388;
+/** Kept free below the top: the wave banner. */
+const ABOVE_OFFER = 84;
+
+/**
+ * How much the centred cards are shrunk. They must clear the banner, and either end above the skill buttons or beside
+ * them.
+ */
+function offerScale(): number {
+	const room = windowRoom();
+	// Half of the whole fight screen: windowRoom keeps a margin of its own around a window.
+	const half = new Vector2(room.X + 24, room.Y + WINDOW_SPACE * 2).div(2);
+	const top = (half.Y - ABOVE_OFFER) / (OFFER.Y / 2);
+	const over = (half.Y - BELOW_OFFER) / (OFFER.Y / 2);
+	const beside = (half.X - BESIDE_OFFER) / (OFFER.X / 2);
+	return math.min(1, top, math.max(over, beside));
+}
+
+/** From the fight screen's bottom to the top of the health bar, with a little air. */
+const HEALTH_RESERVE = 168;
+
+/**
+ * The cards stand in the middle of the free space between the wave banner and the health bar, not of the whole screen,
+ * so they do not sit low. Only as far up as there is room above them.
+ */
+function offerLift(): number {
+	const room = windowRoom();
+	const half = new Vector2(room.X + 24, room.Y + WINDOW_SPACE * 2).div(2);
+	const scale = offerScale();
+	const spare = half.Y - ABOVE_OFFER - (OFFER.Y / 2) * scale;
+	return -math.clamp((HEALTH_RESERVE - ABOVE_OFFER) / 2, 0, math.max(0, spare));
+}
+
 function Blessings(props: { arena: ArenaView }) {
+	const scale = useFromScreen(offerScale);
+	const lift = useFromScreen(offerLift);
 	if (props.arena.offer.size() === 0) {
 		return undefined;
 	}
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0.5)}
-			Position={new UDim2(0.5, -60, 0.55, 0)}
-			Size={new UDim2(0, 470, 0, 190)}
+			Position={new UDim2(0.5, 0, 0.5, lift)}
+			Size={new UDim2(0, OFFER.X, 0, OFFER.Y)}
 			BackgroundTransparency={1}
 		>
+			<uiscale Scale={scale} />
 			<Words text={t("arena.pick")} size={22} y={0} />
-			<frame Position={new UDim2(0, 0, 0, 36)} Size={new UDim2(1, 0, 0, 150)} BackgroundTransparency={1}>
+			<frame Position={new UDim2(0, 0, 0, 36)} Size={new UDim2(1, 0, 0, CARD.Y)} BackgroundTransparency={1}>
 				<uilistlayout
 					FillDirection={Enum.FillDirection.Horizontal}
 					HorizontalAlignment={Enum.HorizontalAlignment.Center}
@@ -338,14 +166,13 @@ function Blessings(props: { arena: ArenaView }) {
 	);
 }
 
-/** Mounted only during a fight, so the countdown timer costs nothing the rest of the time. */
+/** Mounted only during a fight. */
 function CombatScreen(props: { arena: ArenaView }) {
 	const { arena } = props;
 	const view = useView();
 	const first = useStore(skillWaits[0]);
 	const second = useStore(skillWaits[1]);
 	const roll = useStore(dodgeWait);
-	const now = useClock();
 	if (view === undefined) {
 		return undefined;
 	}
@@ -356,49 +183,38 @@ function CombatScreen(props: { arena: ArenaView }) {
 			<Banner arena={arena} />
 			<Combo arena={arena} />
 			<Blessings arena={arena} />
-			<frame Position={new UDim2(0, 12, 0, 62)} Size={new UDim2(0, 130, 0, 90)} BackgroundTransparency={1}>
-				<Button
-					text={t("arena.leave")}
-					variant="danger"
-					height={44}
-					onClick={() => sendToServer(ARENA_LEAVE_REMOTE)}
-				/>
-				<Words
-					text={t("combat.essenceShort", { count: formatCompact(view.combat.essence) })}
-					size={17}
-					y={54}
-				/>
+			<frame Position={new UDim2(0, 12, 0, 62)} Size={new UDim2(0, 176, 0, 90)} BackgroundTransparency={1}>
+				<ExitButton onClick={() => sendToServer(ARENA_LEAVE_REMOTE)} />
+				<EssencePill text={t("combat.essenceShort", { count: formatCompact(view.combat.essence) })} y={58} />
 			</frame>
 			{/* Placed around the phone's jump button, which keeps the bottom-right corner. */}
 			<AbilityButton
-				icon={weaponClass.icon}
+				icon={CLASS_ART[weapon.class] ?? weaponClass.icon}
 				size={108}
 				right={180}
 				bottom={24}
 				accent={COLORS.gold}
-				now={now}
+				main={true}
 				onDown={holdAttack}
 			/>
 			<AbilityButton
-				icon={SKILLS[weaponClass.skills[0]].icon}
+				icon={SKILL_ART[weaponClass.skills[0]] ?? SKILLS[weaponClass.skills[0]].icon}
 				size={80}
 				right={170}
 				bottom={146}
 				accent={COLORS.glow}
 				keyName="Q"
 				wait={first}
-				now={now}
 				onDown={() => castSkill(0)}
 			/>
 			<AbilityButton
-				icon={SKILLS[weaponClass.skills[1]].icon}
+				icon={SKILL_ART[weaponClass.skills[1]] ?? SKILLS[weaponClass.skills[1]].icon}
 				size={80}
 				right={68}
 				bottom={176}
 				accent={COLORS.glow}
 				keyName="E"
 				wait={second}
-				now={now}
 				onDown={() => castSkill(1)}
 			/>
 			<AbilityButton
@@ -409,7 +225,6 @@ function CombatScreen(props: { arena: ArenaView }) {
 				accent={COLORS.glowBlue}
 				keyName="F"
 				wait={roll}
-				now={now}
 				onDown={dodge}
 			/>
 		</frame>

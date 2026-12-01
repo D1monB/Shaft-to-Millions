@@ -2,10 +2,12 @@
 // (registerShopCategory), so the window knows nothing about gear or weapons.
 import React, { useState } from "@rbxts/react";
 import { PlayerView } from "shared/features/profile";
+import { ART } from "shared/config/icons";
+import { formatCompact, formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { closePanel, openPanel } from "client/lib/panels";
-import { Label, ShopStrip, ShopWindow } from "client/lib/ui-kit";
+import { CurrencyPill, Label, ShopStrip, ShopWindow } from "client/lib/ui-kit";
 
 export interface ShopCategory {
 	readonly key: string;
@@ -41,6 +43,34 @@ function ShopScreen(props: { tab?: string }) {
 			selected={current?.key ?? ""}
 			onSelect={setChosen}
 			onClose={closePanel}
+			header={
+				view === undefined
+					? undefined
+					: (compact) => (
+							<>
+								<CurrencyPill
+									x={compact ? 12 : 26}
+									y={compact ? 8 : 26}
+									width={compact ? 150 : 172}
+									height={compact ? 48 : 56}
+									icon={ART.gem}
+									label={t("inventory.crystals")}
+									value={formatCompact(view.crystals)}
+									tone="cyan"
+								/>
+								<CurrencyPill
+									x={compact ? 170 : 208}
+									y={compact ? 8 : 26}
+									width={compact ? 150 : 172}
+									height={compact ? 48 : 56}
+									icon={ART.cash}
+									label={t("inventory.money")}
+									value={formatMoney(view.money)}
+									tone="gold"
+								/>
+							</>
+						)
+			}
 		>
 			{/* One strip per tab, so a new tab starts scrolled to the left. */}
 			<ShopStrip key={current?.key ?? "none"}>{cards}</ShopStrip>

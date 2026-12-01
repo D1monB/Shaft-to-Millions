@@ -19,7 +19,7 @@ import { useServerClock } from "client/lib/hooks";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { onServerMessage, sendToServer } from "client/lib/remotes";
-import { Button, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
 
 let top: RaidRow[] = [];
 
@@ -99,7 +99,7 @@ function RaidPanel() {
 						variant="primary"
 						shine={cooldown <= 0}
 						disabled={cooldown > 0}
-						height={52}
+						height={BUTTON_HEIGHT.primary}
 						onClick={() => sendToServer(START_RAID_REMOTE)}
 						order={3}
 					/>

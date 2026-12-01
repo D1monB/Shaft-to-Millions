@@ -35,6 +35,7 @@ import {
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
+import { UI_ART } from "shared/config/ui-art";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -52,8 +53,21 @@ const MUTED = rgb(212, 194, 226);
 const GREEN: ColorSequence = new ColorSequence(rgb(110, 232, 120), rgb(36, 168, 70));
 const BLUE: ColorSequence = new ColorSequence(rgb(203, 134, 255), rgb(162, 81, 224));
 
-/** A picture for each machine of the line, in order, until there is art. */
-const MACHINE_ART: ReadonlyArray<string> = ["💧", "🔨", "🧲", "🔥", "❄️", "🛞", "🗜️", "⚙️", "🔌", "🔩", "🧪", "⚛️"];
+/** A picture for each machine of the line, in order. */
+const MACHINE_ART: ReadonlyArray<string> = [
+	UI_ART.machine_M01,
+	UI_ART.machine_M02,
+	UI_ART.machine_M03,
+	UI_ART.machine_M04,
+	UI_ART.machine_M05,
+	UI_ART.machine_M06,
+	UI_ART.machine_M07,
+	UI_ART.machine_M08,
+	UI_ART.machine_M09,
+	UI_ART.machine_M10,
+	UI_ART.machine_M11,
+	UI_ART.machine_M12,
+];
 
 function artOf(index: number): string {
 	return MACHINE_ART[index] ?? "🏭";
@@ -354,9 +368,9 @@ const ROW = new Vector2(1000, 118);
 const BUY_WIDTH = 236;
 
 const TRACK_ART: { readonly [K in LineUpgradeTrack]: string } = {
-	speed: ART.speed,
-	duplicate: ART.coinStack,
-	quality: ART.stars,
+	speed: UI_ART.track_speed,
+	duplicate: UI_ART.track_duplicate,
+	quality: UI_ART.track_quality,
 };
 
 interface RowData {
@@ -441,8 +455,8 @@ function UpgradeLine(props: { row: RowData; money: number; order: number }) {
 			) : (
 				<frame
 					BackgroundTransparency={1}
-					Position={new UDim2(0, ROW.X - BUY_WIDTH - 18, 0, 28)}
-					Size={new UDim2(0, BUY_WIDTH, 0, 62)}
+					Position={new UDim2(0, ROW.X - BUY_WIDTH - 18, 0, 33)}
+					Size={new UDim2(0, BUY_WIDTH, 0, 56)}
 					ZIndex={4}
 				>
 					<BuyButton
@@ -450,8 +464,9 @@ function UpgradeLine(props: { row: RowData; money: number; order: number }) {
 						money={props.money}
 						verb={t("line.upgrade")}
 						variant="gold"
-						height={58}
-						textSize={20}
+						height={50}
+						textSize={19}
+						hitSlop={4}
 						onClick={row.buy}
 					/>
 				</frame>
@@ -472,21 +487,15 @@ function BackButton(props: { onClick: () => void }) {
 			ZIndex={5}
 			Event={{ Activated: props.onClick }}
 		>
-			<SlabFace radius={RADIUS.xlarge} transparency={0.1} />
-			{[-1, 1].map((half) => (
-				<frame
-					key={`half_${half}`}
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					BackgroundColor3={COLORS.white}
-					BorderSizePixel={0}
-					Position={new UDim2(0.5, 0, 0.5, half * 7)}
-					Rotation={half * 45}
-					Size={new UDim2(0, 22, 0, 6)}
-					ZIndex={6}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-				</frame>
-			))}
+			<imagelabel
+				BackgroundTransparency={1}
+				Size={UDim2.fromScale(1, 1)}
+				Image={UI_ART.btn_arrow}
+				ScaleType={Enum.ScaleType.Fit}
+				ImageRectOffset={new Vector2(256, 0)}
+				ImageRectSize={new Vector2(-256, 256)}
+				ZIndex={6}
+			/>
 		</textbutton>
 	);
 }

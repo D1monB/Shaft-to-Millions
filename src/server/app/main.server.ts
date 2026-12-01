@@ -26,6 +26,7 @@ import { startEventsService } from "server/features/events";
 import { startHealthService } from "server/features/health";
 import { startAdminService } from "server/features/admin";
 import { startPromoService } from "server/features/promo";
+import { startRaids } from "server/features/raids";
 import { startCreatures, startProgressService } from "server/features/progress";
 import { startSellingService } from "server/features/selling";
 import { startSettingsService } from "server/features/settings";
@@ -51,6 +52,7 @@ buildPlotPlaceholders();
 
 startMiningService();
 startCombatService();
+startRaids();
 startArmorService();
 startGiftsService();
 startUpgradesService();

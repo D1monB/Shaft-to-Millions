@@ -143,6 +143,14 @@ export const HOPPER_CAPACITY = 500;
 /** Seconds the belt needs per raw ore while no machine is bought (it rides straight to the SellStation). */
 export const BELT_SECONDS_PER_ITEM = 0.5;
 
+/**
+ * Machines are slower than the bare belt, so without this a bought machine would earn LESS than no machine when ore is
+ * plentiful. While the player is in the game, whatever waits above this share of the silo rides past the machines and
+ * sells raw at the bare belt's pace (decision 099). Below it nothing is lost: every item gets processed. The share is
+ * high so that staying in the game is hardly worse for a stock than leaving, where all of it gets processed.
+ */
+export const OVERFLOW_SILO_SHARE = 0.9;
+
 /** The line runs at this share of its speed while the player is offline. */
 export const OFFLINE_SPEED = 0.5;
 

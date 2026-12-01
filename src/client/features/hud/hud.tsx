@@ -7,13 +7,13 @@
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
 import { t } from "client/lib/i18n";
 import React from "@rbxts/react";
-import { ART } from "shared/config/icons";
+import { ART, MENU_ART } from "shared/config/icons";
 import { PlayerView } from "shared/features/profile";
 import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
 import { HOTBAR_COMPACT_TOP, hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
 import { Store, useStore } from "client/lib/store";
-import { Button, ButtonVariant, Label, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
+import { ButtonVariant, Label, ListRow, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
 import { LINE_MACHINES } from "shared/config/line";
 import { HudAction, hasHudBadge, hudAction, runHudAction } from "./actions";
 import {
@@ -130,11 +130,10 @@ function EntryList(props: { settings: boolean }) {
 			{buttons
 				.filter((button) => button.settings === props.settings && button.visible())
 				.map((button, index) => (
-					<Button
+					<ListRow
 						key={`entry_${index}`}
-						text={`${button.icon}  ${labelOf(button)}`}
-						variant={button.variant}
-						height={52}
+						icon={button.icon}
+						text={labelOf(button)}
 						onClick={() => {
 							closePanel();
 							button.onClick();
@@ -202,11 +201,20 @@ interface MainButton {
 	readonly run: () => void;
 }
 
+/** In the order of the reference. Each one opens a window the game really has. */
 const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
-	{ key: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
-	{ key: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
-	{ key: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
-	{ key: "inventory", icon: ART.inventory, label: () => t("inventory.title"), run: () => runHudAction("inventory") },
+	{ key: "profile", icon: MENU_ART.profile, label: () => t("menu.profile"), run: () => runHudAction("profile") },
+	{
+		key: "inventory",
+		icon: MENU_ART.inventory,
+		label: () => t("inventory.title"),
+		run: () => runHudAction("inventory"),
+	},
+	// The factory window is where upgrades are bought.
+	{ key: "upgrades", icon: MENU_ART.upgrades, label: () => t("menu.upgrades"), run: () => runHudAction("factory") },
+	{ key: "quests", icon: MENU_ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
+	{ key: "shop", icon: MENU_ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
+	{ key: "settings", icon: MENU_ART.settings, label: () => t("menu.settings"), run: openSettings },
 ];
 
 /** Space between Roblox's top bar and the profile card. */
@@ -221,11 +229,11 @@ interface NavSize {
 	readonly text: number;
 }
 
-/** Slim rows, and still tall enough for a finger. */
-const NAV: NavSize = { width: 164, height: 44, gap: 9, text: 17 };
+/** A column of tiles on a computer; on a phone slim rows, still tall enough for a finger. */
+const NAV: NavSize = { width: 104, height: 76, gap: 7, text: 16 };
 const COMPACT_NAV: NavSize = { width: 138, height: 42, gap: 7, text: 16 };
 
-/** One slim column under the profile card. */
+/** One column under the profile card. */
 function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) {
 	const compact = props.compact;
 	const size = compact ? COMPACT_NAV : NAV;
@@ -238,18 +246,21 @@ function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) 
 			BackgroundTransparency={1}
 		>
 			<uilistlayout Padding={new UDim(0, size.gap)} SortOrder={Enum.SortOrder.LayoutOrder} />
-			{MAIN_BUTTONS.map((button, index) => (
-				<NavButton
-					key={button.key}
-					icon={button.icon}
-					label={button.label()}
-					width={size.width}
-					height={size.height}
-					textSize={size.text}
-					onClick={button.run}
-					order={index}
-				/>
-			))}
+			{/* A phone keeps four, clear of the thumbstick: its profile card opens the profile, the factory is in "More". */}
+			{MAIN_BUTTONS.filter((button) => !compact || (button.key !== "profile" && button.key !== "upgrades")).map(
+				(button, index) => (
+					<NavButton
+						key={button.key}
+						icon={button.icon}
+						label={button.label()}
+						width={size.width}
+						height={size.height}
+						textSize={size.text}
+						onClick={button.run}
+						order={index}
+					/>
+				),
+			)}
 		</frame>
 	);
 }
@@ -257,8 +268,8 @@ function MainMenu(props: { compact: boolean; topClear: React.Binding<number> }) 
 // ---------------------------------------------------------------- top right
 
 const TILE_GAP = 8;
-/** The goal banner sits under the top bar (goals feature), the stat tiles under the goal; counted from the top of the group. */
-const STATS_BELOW_TOP = 126;
+/** The stat tiles sit under the top bar; counted from the top of the group. */
+const STATS_BELOW_TOP = 62;
 
 function TopBar(props: { view: PlayerView; compact: boolean }) {
 	const square = (name: HudAction, icon: string, order: number) => {
@@ -299,8 +310,7 @@ function TopBar(props: { view: PlayerView; compact: boolean }) {
 			{square("friends", "👥", 3)}
 			{square("gift", "🎁", 4)}
 			<SquareButton
-				icon=""
-				bars={true}
+				icon={MENU_ART.more}
 				order={5}
 				badge={props.compact && statNeedsAttention(props.view)}
 				onClick={openMenu}

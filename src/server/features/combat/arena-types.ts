@@ -1,8 +1,9 @@
 // The live state of the arena run on this server. Nothing here is saved.
 import type { BlessingId } from "shared/config/arena";
-import type { EnemyId, MutationId } from "shared/config/enemies";
+import type { BossPattern, EnemyId, MutationId } from "shared/config/enemies";
 import type { WeaponClassId } from "shared/config/weapons";
 import type { ActionState, ArenaPhase, BlessingStacks, StyleState } from "shared/features/combat";
+import type { ActiveRelic } from "shared/features/relics";
 import type { EnemyActor } from "./enemy-actor";
 
 export interface Fighter {
@@ -26,6 +27,10 @@ export interface Fighter {
 	/** Lifesteal healing in the current second, for the cap. */
 	healSecond: number;
 	healed: number;
+	/** The relic that works in this fight, as it was on entry. */
+	readonly relic?: ActiveRelic;
+	/** Landed attacks in the whole fight, for relics that act on every N-th. */
+	strikes: number;
 	readonly connections: RBXScriptConnection[];
 }
 
@@ -43,8 +48,21 @@ export interface Enemy {
 	slowedUntil: number;
 	nextAttackAt: number;
 	attacks: number;
+	/** Called by a boss: worth nothing when defeated, and gone when the boss falls. */
+	readonly summoned?: boolean;
+	/** When a summoning boss calls its next helpers. */
+	summonAt: number;
+	healedAt: number;
+	/** A raid boss takes these attacks in turn. */
+	readonly patterns?: ReadonlyArray<BossPattern>;
 	/** A marked attack that has not landed yet. */
-	strike?: { readonly at: number; readonly points: Vector3[]; readonly radius: number };
+	strike?: {
+		readonly at: number;
+		readonly points: Vector3[];
+		readonly radius: number;
+		/** Who was shown the warning: nobody else can be hit by it. */
+		readonly warned: Set<Player>;
+	};
 	burn?: { until: number; nextTick: number; readonly perTick: number; readonly by: Player };
 	/** Who hurt it, how much, and the weapon class they used last: they share essence and mastery. */
 	readonly helpers: Map<Player, { classId: WeaponClassId; damage: number }>;

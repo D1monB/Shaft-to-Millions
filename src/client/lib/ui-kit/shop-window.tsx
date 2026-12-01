@@ -1,14 +1,16 @@
 // The shop screen of the developer's mockup (docs/concept/shop.png): a dark navy window with a glowing purple-to-blue
 // border, a big title, category tabs on the left and tall cards with their own colour, a price and a button at the
 // bottom. Only the looks: the shops pass real items, prices and actions.
+import { UI_ART } from "shared/config/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
+import { frameArt } from "./frame-art";
 import React, { createContext, useContext, useEffect, useState } from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
 import { Glyph } from "./glyph";
 import { WINDOW_SPACE, useWorldBlur } from "./mockup-window";
 import { WindowTitle } from "./ornate";
 import { GlassSheen } from "./slab";
-import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
+import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -32,22 +34,22 @@ const FULL = {
 	window: new Vector2(954, 572),
 	title: { y: 20 },
 	close: { right: 40, y: 23, size: 60 },
-	tabs: { x: 26, y: 131, width: 194, height: 70, gap: 10, icon: 48, text: 26 },
+	tabs: { x: 26, y: 131, width: 194, height: 60, gap: 12, icon: 48, text: 23 },
 	well: { x: 236, y: 104, width: 709, height: 446 },
-	strip: { x: 16, y: 24, gap: 18 },
+	strip: { x: 14, y: 24, gap: 12 },
 	card: {
-		width: 212,
+		width: 166,
 		height: 400,
 		nameY: 10,
-		nameHeight: 64,
-		nameText: 30,
-		effectHeight: 36,
-		effectText: 15,
-		priceHeight: 38,
-		priceText: 30,
-		buttonHeight: 56,
-		buttonText: 31,
-		buttonSide: 17,
+		nameHeight: 50,
+		nameText: 21,
+		effectHeight: 38,
+		effectText: 14,
+		priceHeight: 34,
+		priceText: 24,
+		buttonHeight: 46,
+		buttonText: 21,
+		buttonSide: 16,
 		bottom: 14,
 	},
 };
@@ -124,6 +126,8 @@ export interface ShopWindowProps extends React.PropsWithChildren {
 	readonly selected: string;
 	readonly onSelect: (key: string) => void;
 	readonly onClose: () => void;
+	/** The player's currencies, shown left of the title; it gets the window's design width and height to fit in. */
+	readonly header?: (compact: boolean) => React.Element;
 }
 
 function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
@@ -134,29 +138,18 @@ function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
 			Position={new UDim2(1, -right, 0, y)}
 			Size={new UDim2(0, size, 0, size)}
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.white}
+			BackgroundTransparency={1}
 			Text=""
 			ZIndex={5}
 			Event={{ Activated: props.onClose }}
 		>
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			<uigradient Rotation={90} Color={new ColorSequence(rgb(222, 46, 76), rgb(160, 18, 50))} />
-			<uistroke Color={rgb(240, 104, 128)} Thickness={2.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-			{/* Two crossed bars: the font has no cross sign and drew an empty box. */}
-			{[45, -45].map((angle) => (
-				<frame
-					key={`bar_${angle}`}
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={UDim2.fromScale(0.5, 0.5)}
-					Size={new UDim2(0.62, 0, 0.13, 0)}
-					Rotation={angle}
-					BackgroundColor3={COLORS.white}
-					BorderSizePixel={0}
-					ZIndex={6}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-				</frame>
-			))}
+			<imagelabel
+				BackgroundTransparency={1}
+				Size={UDim2.fromScale(1, 1)}
+				Image={UI_ART.button_close}
+				ScaleType={Enum.ScaleType.Fit}
+				ZIndex={6}
+			/>
 		</textbutton>
 	);
 }
@@ -171,44 +164,21 @@ function TabButton(props: {
 }) {
 	const { text } = props.layout.tabs;
 	const height = props.height;
-	const icon = math.min(props.layout.tabs.icon, height - 12);
+	// The painted tab has a rim and a notch at its sides: the picture takes little over half of the height.
+	const icon = math.min(props.layout.tabs.icon, math.floor(height * 0.58));
 	return (
 		<textbutton
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.white}
-			BackgroundTransparency={props.chosen ? 0.06 : 0.3}
+			BackgroundTransparency={1}
 			Size={new UDim2(1, 0, 0, height)}
 			LayoutOrder={props.order}
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			<uigradient
-				Rotation={90}
-				Color={
-					props.chosen
-						? new ColorSequence(rgb(232, 164, 58), rgb(178, 106, 28))
-						: new ColorSequence(rgb(79, 51, 100), rgb(66, 42, 84))
-				}
-			/>
-			<GlassSheen radius={RADIUS.xlarge} zIndex={1} wash={props.chosen ? 0.8 : 0.9} />
-			{props.chosen && (
-				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					<uistroke Color={rgb(255, 178, 60)} Thickness={6} Transparency={0.78} />
-				</frame>
-			)}
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uistroke
-					Color={props.chosen ? rgb(255, 208, 112) : rgb(189, 138, 228)}
-					Thickness={props.chosen ? 2.5 : 1.5}
-					Transparency={props.chosen ? 0 : 0.35}
-				/>
-			</frame>
+			{frameArt(props.chosen ? "btn_tab_active" : "btn_tab_idle", 0, height)}
 			<Glyph
 				icon={props.tab.icon}
-				position={new UDim2(0, 12, 0.5, -icon / 2)}
+				position={new UDim2(0, 14, 0.5, -icon / 2)}
 				size={new UDim2(0, icon, 0, icon)}
 				textSize={icon - 8}
 				zIndex={2}
@@ -216,7 +186,7 @@ function TabButton(props: {
 			<textlabel
 				BackgroundTransparency={1}
 				Position={new UDim2(0, icon + 24, 0, 0)}
-				Size={new UDim2(1, -(icon + 30), 1, 0)}
+				Size={new UDim2(1, -(icon + 32), 1, 0)}
 				Font={FONTS.display}
 				Text={props.tab.label}
 				TextColor3={props.chosen ? rgb(255, 248, 232) : rgb(222, 202, 238)}
@@ -243,7 +213,6 @@ export function ShopWindow(props: ShopWindowProps) {
 	// Many categories get lower tabs, so the whole column stays inside the window.
 	const column = window.Y - tabs.y - 14;
 	const tabHeight = math.min(tabs.height, math.floor(column / math.max(1, props.tabs.size())) - tabs.gap);
-	const corner = new UDim(0, 28);
 	return (
 		<LayoutContext.Provider value={layout}>
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
@@ -262,47 +231,27 @@ export function ShopWindow(props: ShopWindowProps) {
 					BackgroundTransparency={1}
 				>
 					<uiscale Scale={pop.map((value) => value * fit)} />
-					{/* Two soft halos make the border glow without images. */}
-					{[18, 9].map((spread) => (
-						<frame
-							key={`halo_${spread}`}
-							AnchorPoint={new Vector2(0.5, 0.5)}
-							Position={UDim2.fromScale(0.5, 0.5)}
-							Size={new UDim2(1, spread, 1, spread)}
-							BackgroundColor3={rgb(199, 125, 255)}
-							BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
-							BorderSizePixel={0}
-						>
-							<uicorner CornerRadius={new UDim(0, 34)} />
-						</frame>
-					))}
 					{/* A button, so a tap on the window itself does not fall through to the backdrop. */}
 					<textbutton
 						Text=""
 						AutoButtonColor={false}
-						BackgroundColor3={COLORS.white}
-						BackgroundTransparency={WINDOW_TRANSPARENCY}
+						BackgroundTransparency={1}
 						Size={UDim2.fromScale(1, 1)}
+					/>
+					<frame
+						BackgroundTransparency={1}
+						Position={new UDim2(0, -20, 0, -20)}
+						Size={new UDim2(1, 40, 1, 40)}
 					>
-						<uicorner CornerRadius={corner} />
-						<uigradient Rotation={90} Color={fade(rgb(65, 40, 84), rgb(57, 35, 74), rgb(49, 30, 64))} />
-					</textbutton>
-					<GlassSheen radius={corner} wash={0.92} />
-					{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
-					<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-						<uicorner CornerRadius={corner} />
-						<uistroke Color={COLORS.white} Thickness={4}>
-							<uigradient
-								Rotation={35}
-								Color={fade(rgb(199, 130, 252), rgb(177, 119, 222), rgb(192, 114, 252))}
-							/>
-						</uistroke>
+						{frameArt("window_frame")}
 					</frame>
+					{props.header?.(layout.compact)}
 					<WindowTitle
 						text={props.title}
-						centre={window.X / 2}
+						// With the currencies on the left, the title moves over the cards.
+						centre={props.header === undefined ? window.X / 2 : window.X * 0.655}
 						top={title.y + (layout.compact ? 1 : 6)}
-						width={layout.compact ? 260 : 330}
+						width={props.header === undefined ? (layout.compact ? 260 : 330) : layout.compact ? 190 : 240}
 						height={layout.compact ? 48 : 56}
 					/>
 					<CloseButton layout={layout} onClose={props.onClose} />
@@ -353,29 +302,29 @@ interface ToneLook {
 
 const TONES: { readonly [K in ShopCardTone]: ToneLook } = {
 	grey: {
-		body: fade(rgb(72, 80, 122), rgb(54, 58, 98), rgb(30, 32, 62)),
-		glow: rgb(196, 212, 255),
-		border: rgb(128, 142, 196),
+		body: fade(rgb(58, 44, 80), rgb(36, 26, 54), rgb(18, 12, 30)),
+		glow: rgb(188, 178, 220),
+		border: rgb(132, 118, 168),
 	},
 	green: {
-		body: fade(rgb(10, 104, 70), rgb(8, 74, 54), rgb(6, 40, 38)),
-		glow: rgb(58, 255, 150),
-		border: rgb(42, 200, 122),
+		body: fade(rgb(38, 62, 70), rgb(32, 30, 56), rgb(18, 12, 30)),
+		glow: rgb(70, 230, 150),
+		border: rgb(52, 170, 118),
 	},
 	blue: {
-		body: fade(rgb(14, 66, 166), rgb(10, 44, 122), rgb(8, 22, 74)),
-		glow: rgb(48, 166, 255),
-		border: rgb(48, 128, 250),
+		body: fade(rgb(40, 54, 110), rgb(34, 30, 68), rgb(18, 12, 32)),
+		glow: rgb(70, 160, 255),
+		border: rgb(66, 128, 220),
 	},
 	purple: {
-		body: fade(rgb(88, 22, 146), rgb(60, 12, 110), rgb(34, 8, 70)),
-		glow: rgb(218, 70, 255),
-		border: rgb(168, 66, 250),
+		body: fade(rgb(84, 38, 124), rgb(48, 24, 76), rgb(20, 11, 34)),
+		glow: rgb(206, 96, 255),
+		border: rgb(164, 84, 226),
 	},
 	gold: {
-		body: fade(rgb(132, 70, 8), rgb(94, 46, 6), rgb(54, 24, 10)),
-		glow: rgb(255, 178, 30),
-		border: rgb(238, 156, 40),
+		body: fade(rgb(100, 68, 36), rgb(54, 34, 46), rgb(22, 13, 28)),
+		glow: rgb(255, 186, 60),
+		border: rgb(212, 154, 62),
 	},
 };
 
@@ -496,71 +445,24 @@ export interface ShopButtonSpec {
 	readonly onClick: () => void;
 }
 
-interface ButtonLook {
-	readonly top: Color3;
-	readonly bottom: Color3;
-	/** The darker edge under the face. */
-	readonly lip: Color3;
-	/** Light line along the top of the face. */
-	readonly rim: Color3;
-	/** Outline of the words. */
-	readonly text: Color3;
-}
-
-const GOLD_BUTTON: ButtonLook = {
-	top: rgb(255, 208, 56),
-	bottom: rgb(246, 152, 12),
-	lip: rgb(176, 96, 6),
-	rim: rgb(255, 236, 140),
-	text: rgb(140, 72, 0),
-};
-const GREEN_BUTTON: ButtonLook = {
-	top: rgb(102, 232, 78),
-	bottom: rgb(38, 178, 44),
-	lip: rgb(18, 112, 30),
-	rim: rgb(190, 255, 160),
-	text: rgb(10, 84, 22),
-};
-/** Nothing left to do on this card, e.g. the item is already worn. */
-const MUTED_BUTTON: ButtonLook = {
-	top: rgb(128, 100, 150),
-	bottom: rgb(101, 76, 120),
-	lip: rgb(68, 49, 82),
-	rim: rgb(173, 143, 196),
-	text: rgb(50, 35, 62),
-};
-
-function lookOf(button: ShopButtonSpec): ButtonLook {
-	if (button.disabled === true) {
-		return MUTED_BUTTON;
-	}
-	return button.variant === "success" ? GREEN_BUTTON : GOLD_BUTTON;
-}
-
 const LIP = 6;
 
 /** The mockup's button: a bright face standing on a darker lip, which it presses into. */
 function ShopButton(props: { button: ShopButtonSpec; height: number; textSize: number; order: number }) {
-	const look = lookOf(props.button);
 	const disabled = props.button.disabled === true;
+	// "✅ worn / owned" is done, any other disabled button is out of reach for now.
+	const done = disabled && props.button.text.sub(1, "✅".size()) === "✅";
+	const quiet = done ? "btn_claimed" : "btn_dark";
+	const bright = props.button.variant === "success" ? "btn_green" : "btn_gold";
 	const [press, pressMotion] = useMotion(0);
 	const [scale, scaleMotion] = useMotion(1);
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, props.height + LIP)} LayoutOrder={props.order}>
 			<uiscale Scale={scale} />
-			<frame
-				BackgroundColor3={look.lip}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, LIP)}
-				Size={new UDim2(1, 0, 0, props.height)}
-				ZIndex={5}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-			</frame>
 			<textbutton
 				AutoButtonColor={false}
 				Active={!disabled}
-				BackgroundColor3={COLORS.white}
+				BackgroundTransparency={1}
 				BorderSizePixel={0}
 				Position={press.map((p) => new UDim2(0, 0, 0, p * (LIP - 1)))}
 				Size={new UDim2(1, 0, 0, props.height)}
@@ -581,18 +483,7 @@ function ShopButton(props: { button: ShopButtonSpec; height: number; textSize: n
 					MouseButton1Up: () => pressMotion.spring(0, SPRINGS.snappy),
 				}}
 			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={new ColorSequence(look.top, look.bottom)} />
-				<frame
-					BackgroundTransparency={1}
-					Position={new UDim2(0, 2, 0, 2)}
-					Size={new UDim2(1, -4, 1, -4)}
-					ZIndex={6}
-				>
-					<uicorner CornerRadius={RADIUS.xlarge} />
-					<uistroke Color={look.rim} Thickness={2} Transparency={0.25} />
-				</frame>
-				<GlassSheen radius={RADIUS.xlarge} zIndex={6} wash={0.74} />
+				{frameArt(disabled ? quiet : bright, 6, props.height)}
 				<textlabel
 					BackgroundTransparency={1}
 					Position={new UDim2(0, 8, 0, 0)}
@@ -604,7 +495,7 @@ function ShopButton(props: { button: ShopButtonSpec; height: number; textSize: n
 					ZIndex={7}
 				>
 					<uitextsizeconstraint MaxTextSize={props.textSize} MinTextSize={11} />
-					<uistroke Color={look.text} Thickness={2} />
+					<uistroke Color={COLORS.outline} Thickness={2} />
 				</textlabel>
 			</textbutton>
 		</frame>
@@ -668,7 +559,7 @@ export function ShopCard(props: ShopCardProps) {
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uistroke
 					Color={props.active === true ? COLORS.success : look.border}
-					Thickness={props.active === true ? 4 : 2.5}
+					Thickness={props.active === true ? 3 : 1.5}
 				/>
 			</frame>
 			<textlabel
@@ -811,13 +702,7 @@ export function ShopCard(props: ShopCardProps) {
 }
 
 /** Sparks along the top of the card area, as in the mockup: x in the area's pixels, y above or on its top edge. */
-const TOP_SPARKS: ReadonlyArray<readonly [number, number, number]> = [
-	[80, 10, 24],
-	[114, 6, 13],
-	[216, 18, 14],
-	[250, -8, 20],
-	[438, 20, 18],
-];
+const TOP_SPARKS: ReadonlyArray<readonly [number, number, number]> = [];
 
 /** The cards side by side; they scroll left-right when they do not fit. */
 export function ShopStrip(props: React.PropsWithChildren) {

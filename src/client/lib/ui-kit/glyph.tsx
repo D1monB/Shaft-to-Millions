@@ -14,7 +14,9 @@ export interface GlyphProps {
 }
 
 export function isImageIcon(icon: string): boolean {
-	return icon.sub(1, 13) === "rbxassetid://" || icon.sub(1, 11) === "rbxasset://";
+	return (
+		icon.sub(1, 13) === "rbxassetid://" || icon.sub(1, 11) === "rbxasset://" || icon.sub(1, 11) === "rbxthumb://"
+	);
 }
 
 export function Glyph(props: GlyphProps) {

@@ -858,3 +858,159 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 ## 096. One dark amethyst look for the whole game (2026-12-01)
 
 - **Decision:** the developer asked for one look for the HUD and every window, replacing the one-screen-at-a-time order for this change. The navy and blue-violet colours of the UI were turned into amethyst (rarity colours, the shop's rarity cards, gold, green, red, crystal cyan and world effects kept). Every window has the same header (WindowTitle: title plate with gems) and the same red close button; slabs got a bottom shade; the chosen tab and the claim and upgrade buttons are brushed gold. Layouts, buttons, data and server code did not change. What the references show and the game does not have (a featured bundle, chat and friends buttons, new statistics and achievements) was not added.
+
+## 097. Profile after the reference, and a menu of tiles (2026-12-01)
+
+- **Decision:** the profile window follows the dark amethyst reference: the character on the pedestal with level, rank and health, damage, defense and speed; statistics with the experience bar; the six ranks (decision 083) as badges whose requirement shows on tap; the titles button. Only numbers the game counts are shown: the reference's boss and treasure counters do not exist. The side menu became tiles in the reference's order and gained Profile and Upgrades, which open the existing profile and factory windows; a phone keeps slim rows.
+
+## 098. Deeper glass after the first look in the game (2026-12-01)
+
+- **Decision:** from the developer's screenshots: windows are almost solid obsidian with a thin quiet rim (the sky showed through and washed them out); shop cards are dark, narrower, and carry rarity in the rim and light, with currencies in the header and no doubled tab pictures; the pedestal is smaller, soft and whole; a quest button that cannot be pressed is dark and says "in progress"; menu and settings entries are glass rows; the calendar is a board of day tiles with all thirty days; map places are framed cards; locked ranks keep their pictures. Pictures the font lacks were replaced. Drawn frames and icons still need image assets (docs/briefs/ui-art.md).
+
+## 099. A bought machine never lowers income (2026-12-01)
+
+- **Problem:** the bare belt moves 1.2 ore per second; machine 1 takes 0.4 and adds 30%, so the first purchase cut the
+  line's pace by more than half whenever ore was plentiful (a balance-analyst finding, confirmed in code).
+- **Decision:** while the player is in the game, what waits above 90% of the silo rides past the machines and sells raw
+  at the bare belt's pace. Below that nothing changes. Offline nothing changes, so the stock is kept for the machines.
+  Prices, machine times and multipliers are untouched.
+- **Trade-off:** a player who keeps the silo full sells its top tenth raw. The share started at half; the
+  exploit review showed that made quitting beat playing, since offline the whole stock is processed. A tuning number: `OVERFLOW_SILO_SHARE`.
+
+## 100. Treasure crates no longer outpace mining (2026-12-01)
+
+- **Problem:** a crate every 300 s paid 40 ore prices plus 1.5% of everything ever earned. At $1M earned that is about
+  $3,000 a minute, more than mining at the silver stage, and the share survives rebirth (balance-analyst estimate; the
+  formula checked in code).
+- **Decision:** the share is 0.3% (`TREASURE_LIFETIME_SHARE`). At $1M earned a crate adds about $600 a minute.
+  Needs a look in play; the number is one constant.
+
+## 101. One compass (2026-12-01)
+
+- **Problem:** two "what next" widgets showed at once with different rules (one hid shoes until the first machine, the
+  other offered them), and neither the guide nor the story sent anyone to the arena.
+- **Decision:** the guide card is the only one. Shoes are a target only with a machine. It suggests the first arena wave
+  while the line has 1-2 machines (not forever: fighting stays optional) and offers the forge when the next weapon's
+  parts are all there; tapping the card opens that panel. After the first cleared wave a second line shows what the next
+  weapon still needs: money, ore, essence, wave. While saving up, a bar shows the money.
+- **Removed:** the goal banner and its feature, with its drill and machine hints (the guide covers machines; drills have
+  no hint now). No save changes.
+
+## 102. Boss cores: fighting strengthens the plot (2026-12-01)
+
+- **Problem:** the arena gave the mine and the factory almost nothing back.
+- **Decision (a bonus, not a gate):** the first clear of each boss wave 5-30 lights a core for good. Cores take turns:
+  +4% line speed (online and offline), then +4% bag capacity; at most six, so +12% of each. Mining stays open to
+  everyone: nothing is locked behind fighting.
+- **No save change:** cores are read from `combat.bestWave`, which only the server writes and which rebirth keeps, so
+  older players get theirs at once.
+- **Shown:** a message when a core lights, and a line in the arena panel. A visible core on the plot needs a model.
+- **One rule for the bag:** `playerBagCapacity` is used by the server and every screen.
+
+## 103. The arena record grows one wave at a time (2026-12-01)
+
+- **Problem:** a wave paid up to five ahead of the record also set the record there. A strong friend could carry a new
+  account to six boss cores and every wave gate with about 18 swings, joining only for boss waves.
+- **Decision:** the record grows only when the paid wave is the next one. Money, essence, XP and drops follow the old
+  rule. A run from the checkpoint goes wave by wave, so playing alone loses nothing. A player who misses a wave in a
+  shared run keeps the rewards but raises the record in a later run.
+
+## 104. Developer's direction after trying the game (2026-12-01)
+
+- The mine map will be erased and built anew. Drills may or may not stay beside the "send up" button.
+- The arena is for farming and gets its own bosses. Raids: parties, also across servers, in a separate world on its own
+  server, with stronger enemies and rewards worth coming for; how often is open. Draft: `docs/briefs/raids-and-arena.md`.
+- Treasures and cave monsters will come later, in worlds that open one by one (so decision 100 tunes a feature that
+  will move).
+- Weapons and the forge are not designed yet (the present ones were added by AI in earlier prompts); weapons stay and
+  will be worked on. Do not build further systems on the present forge recipes.
+- The tutorial only teaches: it can be switched off and on, and past a certain progress it is gone. It is rewritten
+  last, for the new map. This applies to the compass card (101), including its weapon line.
+
+## 105. One look, with depth (2026-12-01)
+
+- **Developer:** new interfaces and list screens must look like the inventory and the profile, not cheap; keep the
+  colours. Also agreed: quick match before friend invites, boss cores stay with the arena, raids need no keys; relics
+  are left to Claude to propose (`docs/briefs/raids-and-arena.md`, section 7).
+- **Done:** depth from black shadows and edge light only (`DropShadow` in surfaces, slabs and windows; sunken empty
+  squares); list panels framed and titled like the inventory; fixed from the developer's screenshots: a square line
+  inside every round pill, the level mark over item pictures, the profile's level pill over the weapon, flat
+  statistics, a one-line item description.
+- **Not changed:** palette and buttons. Item pictures are still emoji and need image assets.
+
+## 106. A third arena boss: the ember colossus (2026-12-01)
+
+- **Why:** the arena is the farm and gets its own bosses (104). Each teaches one thing that raids can reuse.
+- **Boss:** from wave 15, then every third boss wave (golem, crystal tyrant, colossus). Its aimed attack covers the floor
+  around the target with up to 28 circles and leaves one safe place 14-17 studs away (toward the middle by a wall);
+  below half health the place is smaller. Warning time is 2.0 s. Standing still is always hit (tested, also in
+  corners).
+- **Code:** boss attacks are pure now (`shared/features/combat/boss-attacks.ts`); the two older bosses strike as
+  before. No new remote: the warning message already carried a list of circles. Placeholder body until a model
+  `ServerStorage/EnemyTemplates/ember_colossus` exists. Numbers are untested in play.
+
+## 107. Relic rules, not wired yet (2026-12-01)
+
+- Pure rules and data for the three fighting relics of `docs/briefs/raids-and-arena.md` section 7 (`config/relics.ts`,
+  `features/relics`): level-by-level purchase for raid tokens, one active, no switching in a fight, "second wind" once
+  per run, "thunder echo" every N-th hit, "party beacon" that does not stack. Nothing is saved, sold or shown yet:
+  that needs raids (tokens) and a save field. Prices and numbers are first guesses.
+
+## 108. One battle core for the arena and raids (2026-12-01) (draft, check)
+
+- **Why:** two copies of the fight code would drift apart, and every combat or safety fix would be needed twice.
+- **Decision:** both use `server/features/combat/battle.ts`; each keeps its own fighters, enemies and place. A marked
+  attack hits only those who saw the warning and expires if it cannot land.
+
+## 109. Raids R1 rules (2026-12-01) (draft, check)
+
+- **Run:** parties on one server, one raid floor. Two fight rooms (the old mining rooms depended on the map that will
+  be rebuilt), then the guardian.
+- **Pay:** raid tokens only, fixed, none for kills. A loss before the guardian pays 0, or losing fast would beat
+  winning. Win or loss, a player must have dealt at least 8% of the guardian's health, so a few token hits earn nothing.
+- **Sharing the floor:** the party that started rests 120 s, so it cannot hold the floor. Parties that found it busy
+  take turns; a free floor is held 30 s for the next one.
+- **Relics (supersedes "not wired" and the prices in 107):** saved and sold; they work in the arena and raids.
+  Prices are now 60/180/360 (second wind, thunder echo) and 60/150/300 (party beacon). `THUNDER_EVERY` is 8/6/4.
+  Numbers are untested in play.
+
+## 110. A weekly guardian goal (2026-12-01) (draft, check)
+
+- Three paid wins in one week (from Monday, UTC) give +40 raid tokens once. The server counts. The reward is fixed.
+
+## 111. A fourth arena boss: the brood mother (2026-12-01) (draft, check)
+
+- She calls helpers that heal her while they live, so they must be dealt with first. Bosses now rotate through four.
+- Helpers pay nothing, or keeping her alive would be an endless farm. Hits on helpers only keep a combo going and
+  cannot raise its rank. They leave when she is defeated.
+
+## 112. Content pictures by id; 9-slice waits (2026-12-01) (draft, check)
+
+- Gear, weapons, items and armor take pictures from `CONTENT_ICONS` by `kind:id`, because one emoji stands for many
+  things. An empty entry keeps the emoji.
+- 9-slice frame slots were added later the same day with the UI upgrade (`config/ui-frames.ts`): empty id = drawn
+  from code.
+
+## 113. Quick-match queue: pure and not wired (2026-12-01) (draft, check)
+
+- Matching rules and tests only (`shared/features/raids/queue.ts`). Stage R3 will connect them across servers; a
+  party is never split, and tickets come from servers, never from clients.
+
+## 114. Raid difficulty tiers (2026-12-01) (draft, check)
+
+- Normal, hard, heroic: stronger enemies, guardian health x1 / x2 / x3.5, tokens x1 / x1.75 / x2.5. A tier opens after
+  a paid win on the one before; every member of a party must have it open, so nobody is unlocked by a friend's record
+  alone. A new "ring" attack from hard up. The run ends with a summary and a personal best time.
+- Open: a player who deals 8% and falls still unlocks the next tier when the team wins.
+
+## 115. cross-spawn pinned to 7.1.x (2026-12-01) (draft, check)
+
+- GHSA-ghv9-86vm-4v8m (critical, a dev dependency through ESLint). `npm audit fix` kept 7.0.6, so `package.json`
+  overrides it with `^7.1.0`. Approved by the developer.
+
+## 116. The blessing break is longer and ends when everyone has chosen (2026-12-01) (draft, check)
+
+- The break after a wave that offers blessings is 20 s (was 10): three cards need reading. Once nobody has an open
+  offer any more, the wave starts after 1 s (`breakEndAfterPick`, tested); while someone still chooses, the clock runs
+  on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
+- Open: with several players, one slow chooser holds the others for up to 20 s.

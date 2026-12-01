@@ -1,5 +1,6 @@
 // The left column of the inventory: the character, four armor slots on its left, pickaxe, weapon and bag on its right,
 // and the live numbers below. A tap on a slot shows that thing in the backpack column.
+import { UI_ART } from "shared/config/ui-art";
 import React from "@rbxts/react";
 import { ARMOR_SLOTS, ArmorSlot } from "shared/config/armor";
 import { StringKey } from "shared/config/i18n";
@@ -12,8 +13,8 @@ import { PlayerView } from "shared/features/profile";
 import { formatCompact, formatPercent } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { KIND_ICONS } from "client/lib/item-display";
-import { AMETHYST, COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
-import { CharacterPreview } from "./character-preview";
+import { COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
+import { CharacterPreview } from "client/lib/character-preview";
 import { ItemFace } from "./item-face";
 import { ARMOR_ICONS, BASE_WALK_SPEED, Entry, GEAR_ICONS, Tab, entriesOf } from "./inventory-entries";
 
@@ -303,19 +304,16 @@ export function LoadoutPanel(props: {
 			Size={new UDim2(0, PANEL_WIDTH, 0, panelHeight)}
 			ZIndex={3}
 		>
-			<GlassLayers rim={0.2} />
+			<GlassLayers rim={0.2} art="panel_frame" />
 			{/* The alcove behind the character: a tall arch of darker stone with a thin rim. */}
-			<frame
-				BackgroundColor3={AMETHYST.shade}
-				BackgroundTransparency={0.35}
-				BorderSizePixel={0}
+			<imagelabel
+				BackgroundTransparency={1}
 				Position={new UDim2(0, previewX, 0, EDGE + 4)}
 				Size={new UDim2(0, PANEL_WIDTH - previewX * 2, 0, BOTTOM_ROW * pitch - 24)}
+				Image={UI_ART.alcove_arch}
+				ScaleType={Enum.ScaleType.Stretch}
 				ZIndex={2}
-			>
-				<uicorner CornerRadius={new UDim(0, (PANEL_WIDTH - previewX * 2) / 2)} />
-				<uistroke Color={AMETHYST.line} Thickness={3} Transparency={0.35} />
-			</frame>
+			/>
 			<CharacterPreview
 				signature={`${worn.pickaxe}|${worn.bag}|${worn.shoes}|${props.view.combat.equipped}`}
 				x={EDGE}

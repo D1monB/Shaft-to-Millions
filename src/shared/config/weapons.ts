@@ -66,7 +66,7 @@ function skill(
 export const SKILLS: { readonly [K in SkillId]: SkillDef } = {
 	whirl: skill("spin", "🌀", 11, 360, 8, 1.6, 7),
 	blade_wave: skill("wave", "🌊", 28, 40, 6, 2.2, 11),
-	cleave: skill("spin", "🪓", 14, 180, 8, 2.4, 8, 0.5),
+	cleave: skill("spin", "⚒️", 14, 180, 8, 2.4, 8, 0.5),
 	earthsplit: skill("wave", "⚡", 30, 30, 8, 3, 14, 1),
 	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6),
 	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5),
@@ -175,7 +175,7 @@ export const WEAPON_CLASSES: { readonly [K in WeaponClassId]: WeaponClassDef } =
 		critMultiplier: 2,
 		skills: ["orb_burst", "star_rain"],
 		ranged: true,
-		icon: "🪄",
+		icon: "✨",
 	},
 };
 

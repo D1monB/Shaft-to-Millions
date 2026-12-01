@@ -72,7 +72,8 @@ class GuideStepTests {
 	public withoutMoneyItSavesForTheCheapestThing() {
 		const step = guideStep(veteran(), true, false);
 		Assert.equal("save", step.kind);
-		Assert.equal(math.min(BAGS[1].price, SHOES[1].price, LINE_MACHINES[0].price), step.price);
+		// No machine yet, so shoes are not a target even though they are the cheapest.
+		Assert.equal(math.min(BAGS[1].price, LINE_MACHINES[0].price), step.price);
 	}
 
 	@Test

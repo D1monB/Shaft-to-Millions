@@ -15,6 +15,8 @@ export const DROP_CHANCE: { readonly [K in EnemyId]: number } = {
 	brute: 0.08,
 	golem: 1,
 	crystal_tyrant: 1,
+	ember_colossus: 1,
+	brood_mother: 1,
 };
 /** A mutated monster is tougher, so its drop chance is multiplied by this. */
 export const MUTATED_DROP_FACTOR = 2;

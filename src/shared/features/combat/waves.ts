@@ -1,6 +1,6 @@
 // What a wave contains, what it pays, and where a new run starts.
 import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
-import { ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
+import { ARENA_BOSSES, ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
 import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "./tuning";
 
 export interface EnemySpawn {
@@ -18,7 +18,20 @@ export function isBossWave(wave: number): boolean {
 	return wave % ARENA.bossEveryWaves === 0;
 }
 
-function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: MutationId): EnemySpawn {
+/** The boss of a boss wave: the arena's bosses come in turn. */
+function bossOfWave(wave: number): EnemyId {
+	return ARENA_BOSSES[(wave / ARENA.bossEveryWaves - 1) % ARENA_BOSSES.size()];
+}
+
+/** The first boss wave above this record, and who waits there; at the top it stays the last boss. */
+export function nextBossAfter(bestWave: number): { readonly wave: number; readonly boss: EnemyId } {
+	const best = bestWave === bestWave && bestWave !== math.huge && bestWave > 0 ? bestWave : 0;
+	const last = ARENA.maxWave - (ARENA.maxWave % ARENA.bossEveryWaves);
+	const wave = math.min((math.floor(best / ARENA.bossEveryWaves) + 1) * ARENA.bossEveryWaves, last);
+	return { wave, boss: bossOfWave(wave) };
+}
+
+export function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: MutationId): EnemySpawn {
 	const def = ENEMIES[enemy];
 	const tough = mutation === undefined ? 1 : MUTATIONS[mutation].health;
 	const health =
@@ -36,14 +49,14 @@ function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: Mutat
 
 /**
  * The enemies of a wave. The first waves are small and weak so a new player wins in seconds; brutes and spitters join
- * later, one at a time. Every boss wave alternates between the two bosses.
+ * later, one at a time. Boss waves take the arena's bosses in turn.
  */
 export function buildWave(rawWave: number, rawPlayers: number, roll: () => number, mutations = 1): EnemySpawn[] {
 	const wave = clampWave(rawWave);
 	const players = math.clamp(math.floor(rawPlayers), 1, ARENA.maxPlayers);
 	const spawns: EnemySpawn[] = [];
 	if (isBossWave(wave)) {
-		const boss: EnemyId = (wave / ARENA.bossEveryWaves) % 2 === 1 ? "golem" : "crystal_tyrant";
+		const boss = bossOfWave(wave);
 		spawns.push(spawnOf(boss, wave, players));
 		for (let i = 0; i < math.min(1 + players, 5); i++) {
 			spawns.push(spawnOf("crawler", wave, players));
@@ -85,6 +98,15 @@ export function modifierAt(unixSeconds: number): ArenaModifier {
  */
 export function canProgress(wave: number, bestWave: number): boolean {
 	return wave <= bestWave + ARENA.bossEveryWaves;
+}
+
+/**
+ * The record after being paid for `wave`. It only grows one wave at a time, so every boss on the way has to be fought:
+ * the record unlocks recipes, the armor market and the boss cores for good, and joining a strong friend only for the
+ * boss waves must not hand them out (decision 103). Money and essence still follow `canProgress`.
+ */
+export function recordAfter(wave: number, bestWave: number): number {
+	return wave === wave && wave <= bestWave + 1 ? math.max(bestWave, wave) : bestWave;
 }
 
 /** Took part in a wave: enough hits, or a real share of its health (a strong player may need only one swing). */

@@ -18,7 +18,7 @@ import { t } from "client/lib/i18n";
 import { ITEM_CARD_HEIGHT, ITEM_CARD_WIDTH, ItemCard } from "client/lib/item-card";
 import { sendToServer } from "client/lib/remotes";
 import { playSound } from "client/lib/sounds";
-import { Button, Card, CardStrip, Label, StripSlot, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, Card, CardStrip, Label, StripSlot, TEXT_SIZES } from "client/lib/ui-kit";
 import { equipNewest } from "client/features/equipment";
 import { lastResult, onResult } from "./reel-state";
 
@@ -83,7 +83,7 @@ function WearButton() {
 		<Button
 			text={`${t("equip.now")}: ${t(nameKeys.item(item))}`}
 			variant="success"
-			height={40}
+			height={BUTTON_HEIGHT.regular}
 			onClick={() => equipNewest(item)}
 			order={2}
 		/>
@@ -107,7 +107,7 @@ export function AuraPanel() {
 				variant="primary"
 				shine={state.spins > 0}
 				disabled={state.spins <= 0}
-				height={52}
+				height={BUTTON_HEIGHT.primary}
 				textSize={TEXT_SIZES.large}
 				onClick={() => sendToServer(SPIN_AURA_REMOTE, "free")}
 				order={2}
@@ -116,7 +116,7 @@ export function AuraPanel() {
 				text={t("aura.crystalSpin", { price: SPIN_CRYSTAL_PRICE })}
 				variant="success"
 				disabled={view.crystals < SPIN_CRYSTAL_PRICE}
-				height={46}
+				height={BUTTON_HEIGHT.regular}
 				onClick={() => sendToServer(SPIN_AURA_REMOTE, "crystals")}
 				order={3}
 			/>
@@ -150,7 +150,7 @@ export function AuraPanel() {
 			<Button
 				text={t("aura.sellDuplicates")}
 				variant="slate"
-				height={40}
+				height={BUTTON_HEIGHT.regular}
 				onClick={() => sendToServer(SELL_DUPLICATES_REMOTE)}
 				order={6}
 			/>

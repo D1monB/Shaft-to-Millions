@@ -1,6 +1,7 @@
 // The buttons of the backpack column: the category tabs on top, and sell, equip best and equip / unequip below.
 import React, { useEffect, useState } from "@rbxts/react";
 import { EQUIP_BEST_REMOTE } from "shared/features/equipment";
+import { UiFrameName } from "shared/config/ui-frames";
 import { formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
@@ -10,6 +11,10 @@ import type { Entry } from "./inventory-entries";
 /** Seconds the sell button waits for the second tap. */
 const CONFIRM_SECONDS = 3;
 const BUTTON_HEIGHT = 56;
+const TAB_HEIGHT = 52;
+/** The painted button is this much lower than its tap area, above and below: more air, the same target. */
+const FACE_INSET = 4;
+const TAB_INSET = 3;
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -21,6 +26,7 @@ interface Look {
 	readonly tone: OrnateTone;
 	readonly rim: number;
 	readonly text: Color3;
+	readonly art: UiFrameName;
 }
 
 const PLAIN: Look = {
@@ -29,6 +35,7 @@ const PLAIN: Look = {
 	tone: "violet",
 	rim: 0.3,
 	text: ORNATE.text,
+	art: "btn_purple",
 };
 const CHOSEN_TAB: Look = {
 	top: rgb(206, 162, 86),
@@ -36,6 +43,7 @@ const CHOSEN_TAB: Look = {
 	tone: "gold",
 	rim: 0,
 	text: COLORS.white,
+	art: "btn_tab_active",
 };
 const PRIMARY: Look = {
 	top: AMETHYST.actionTop,
@@ -43,15 +51,28 @@ const PRIMARY: Look = {
 	tone: "violet",
 	rim: 0,
 	text: COLORS.white,
+	art: "btn_purple",
 };
-const DANGER: Look = { top: rgb(236, 74, 100), bottom: rgb(142, 18, 50), tone: "violet", rim: 0.3, text: COLORS.white };
+const DANGER: Look = {
+	top: rgb(236, 74, 100),
+	bottom: rgb(142, 18, 50),
+	tone: "violet",
+	rim: 0.3,
+	text: COLORS.white,
+	art: "btn_red",
+};
 const OFF: Look = {
 	top: AMETHYST.offTop,
 	bottom: AMETHYST.offBottom,
 	tone: "violet",
 	rim: 0.6,
 	text: rgb(180, 164, 196),
+	art: "btn_dark",
 };
+/** The bin is a small square until it asks for the second tap. */
+const SQUARE: Look = { ...PLAIN, art: "btn_square" };
+/** A tab that is not chosen. */
+const IDLE_TAB: Look = { ...PLAIN, art: "btn_tab_idle" };
 
 function GlassButton(props: {
 	x: number;
@@ -65,6 +86,10 @@ function GlassButton(props: {
 	onClick: () => void;
 	children?: React.Element;
 }) {
+	const tab = props.look.art === "btn_tab_idle" || props.look.art === "btn_tab_active";
+	const inset = tab ? TAB_INSET : FACE_INSET;
+	// The square picture is stretched whole, so it keeps its shape.
+	const side = props.look.art === "btn_square" ? inset : 0;
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -82,20 +107,30 @@ function GlassButton(props: {
 				},
 			}}
 		>
-			<GlassLayers
-				radius={RADIUS.xlarge}
-				tone={props.look.tone}
-				top={props.look.top}
-				bottom={props.look.bottom}
-				rim={props.look.rim}
-				transparency={0}
-			/>
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, side, 0, inset)}
+				Size={new UDim2(1, -side * 2, 1, -inset * 2)}
+				ZIndex={0}
+			>
+				<GlassLayers
+					radius={RADIUS.xlarge}
+					tone={props.look.tone}
+					top={props.look.top}
+					bottom={props.look.bottom}
+					rim={props.look.rim}
+					transparency={0}
+					art={props.look.art}
+					artHeight={props.height - inset * 2}
+				/>
+			</frame>
 			{props.children}
 			{props.text !== undefined && (
 				<textlabel
 					BackgroundTransparency={1}
-					Position={new UDim2(0, 8, 0, 9)}
-					Size={new UDim2(1, -16, 1, -18)}
+					// Tabs have plain ends; the painted ends of the other buttons need more room.
+					Position={new UDim2(0, tab ? 8 : 20, 0, 9)}
+					Size={new UDim2(1, tab ? -16 : -40, 1, -18)}
 					Font={FONTS.display}
 					Text={props.text}
 					TextColor3={props.look.text}
@@ -123,10 +158,10 @@ export function TabButton(props: {
 			x={props.x}
 			y={props.y}
 			width={props.width}
-			height={52}
-			look={props.chosen ? CHOSEN_TAB : PLAIN}
+			height={TAB_HEIGHT}
+			look={props.chosen ? CHOSEN_TAB : IDLE_TAB}
 			text={props.label}
-			textSize={21}
+			textSize={20}
 			onClick={props.onClick}
 		/>
 	);
@@ -195,9 +230,9 @@ export function Footer(props: {
 				y={props.y}
 				width={sellWidth}
 				height={BUTTON_HEIGHT}
-				look={confirming ? DANGER : PLAIN}
+				look={confirming ? DANGER : SQUARE}
 				text={confirming && sale !== undefined ? `${formatMoney(sale.price)} ?` : undefined}
-				textSize={23}
+				textSize={21}
 				disabled={sale === undefined}
 				onClick={() => {
 					if (sale === undefined) {
@@ -218,7 +253,7 @@ export function Footer(props: {
 				<GlassButton
 					x={props.left + sellWidth + 8}
 					y={props.y}
-					width={confirming ? 130 : 170}
+					width={confirming ? 156 : 200}
 					height={BUTTON_HEIGHT}
 					look={props.canEquipBest ? PLAIN : OFF}
 					text={t("equip.best")}
@@ -237,7 +272,7 @@ export function Footer(props: {
 				text={
 					use !== undefined ? t(use.label) : t(entry?.equipped === true ? "inventory.worn" : "common.equip")
 				}
-				textSize={29}
+				textSize={24}
 				disabled={use === undefined}
 				onClick={() => use?.run()}
 			/>

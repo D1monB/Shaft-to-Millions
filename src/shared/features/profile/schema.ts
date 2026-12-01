@@ -14,6 +14,8 @@ import { GearState, createStarterGear } from "shared/features/upgrades";
 import { CombatData, newCombatData } from "shared/features/combat";
 import { GiftState, newGiftState } from "shared/features/gifts";
 import { ArmorState, newArmorState } from "shared/features/armor";
+import { RaidSave, newRaidSave } from "shared/features/raids";
+import { RelicState, newRelicState } from "shared/features/relics";
 
 /**
  * Bump this ONLY for changes that old saves cannot survive on their own
@@ -71,6 +73,8 @@ export interface ProfileData {
 	language: string;
 	/** False after the player switched the game's sounds off in the menu (decision 053). */
 	soundOn: boolean;
+	/** True after the player asked for fewer effects: a quieter picture for a weak phone. */
+	lessEffects: boolean;
 	/** Daily quests, the story chain and the login streak (decision 055). */
 	quests: QuestState;
 	/** The 30-day calendar, rebirths, the chosen title and the closed newcomer guide (decision 070). */
@@ -96,6 +100,10 @@ export interface ProfileData {
 	armor: ArmorState;
 	/** Today's playtime and taken playtime gifts (decision 077). */
 	gifts: GiftState;
+	/** Raid tokens and which raid runs were already paid (docs/briefs/raids-r1.md). */
+	guardian: RaidSave;
+	/** Bought raid relics and the one that works (decision 107). */
+	relics: RelicState;
 	/** Equipped item uids (from `inventory`). */
 	equipped: Equipped;
 }
@@ -122,6 +130,7 @@ export function createDefaultProfileData(): ProfileData {
 		lastSeen: 0,
 		language: "",
 		soundOn: true,
+		lessEffects: false,
 		quests: newQuestState(),
 		boosts: newBoostState(),
 		base: newBaseState(),
@@ -136,6 +145,8 @@ export function createDefaultProfileData(): ProfileData {
 		combat: newCombatData(),
 		gifts: newGiftState(),
 		armor: newArmorState(),
+		guardian: newRaidSave(),
+		relics: newRelicState(),
 	};
 }
 
@@ -178,6 +189,7 @@ const profileDataShape = t.interface({
 	lastSeen: t.number,
 	language: t.string,
 	soundOn: t.boolean,
+	lessEffects: t.boolean,
 	boosts: t.interface({ money: t.number, ore: t.number, line: t.number }),
 	devRole: t.boolean,
 	calendar: t.interface({ claimed: t.integer, lastDay: t.integer }),
@@ -197,6 +209,16 @@ const profileDataShape = t.interface({
 		marketRotation: t.integer,
 		marketBought: t.array(t.integer),
 	}),
+	guardian: t.interface({
+		cleared: t.integer,
+		best: t.interface({ normal: t.integer, hard: t.integer, heroic: t.integer }),
+		tokens: t.integer,
+		week: t.integer,
+		weekWins: t.integer,
+		paidRuns: t.array(t.string),
+		bonusDay: t.integer,
+	}),
+	relics: t.interface({ levels: t.table, active: t.optional(t.string) }),
 	combat: t.interface({
 		weapons: t.array(t.string),
 		equipped: t.string,

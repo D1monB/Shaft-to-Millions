@@ -1,5 +1,6 @@
 // The base panel (decision 063): a card per building with its bonus now and next, the build timer with a skip
 // button, or the buy button; builders on top. Buttons only send the intent; the server checks everything.
+import { UI_ART } from "shared/config/ui-art";
 import React from "@rbxts/react";
 import { BUILDINGS, BUILDING_IDS, BuildingId, MAIN_BUILDING } from "shared/config/base";
 import { StringKey } from "shared/config/i18n";
@@ -25,7 +26,7 @@ import { useView } from "client/features/profile";
 import { useServerClock } from "client/lib/hooks";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { BuyButton, Button, COLORS, Card, Label, RowCard, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, BuyButton, Button, COLORS, Card, Label, RowCard, TEXT_SIZES } from "client/lib/ui-kit";
 
 /** The building's bonus at `level` as the player reads it. */
 function bonusText(id: BuildingId, level: number): string {
@@ -42,7 +43,7 @@ function bonusText(id: BuildingId, level: number): string {
 
 const BUILDING_ART: { readonly [K in BuildingId]: string } = {
 	office: ART.house,
-	market: ART.shop,
+	market: UI_ART.shop_armor_market,
 	warehouse: ART.crate,
 	workshop: ART.upgrade,
 	lab: ART.potionGreen,
@@ -141,7 +142,7 @@ function Builders(props: { view: PlayerView }) {
 					text={t("base.hire", { count: price })}
 					variant="success"
 					disabled={props.view.crystals < price}
-					height={40}
+					height={BUTTON_HEIGHT.regular}
 					onClick={() => sendToServer(HIRE_BUILDER_REMOTE)}
 					order={3}
 				/>

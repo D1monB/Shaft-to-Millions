@@ -9,12 +9,14 @@ export { PanelHost, ToastHost } from "./hosts";
 export { Glyph } from "./glyph";
 export { AMETHYST, BRUSHED_GOLD, CurrencyPill, Diamond, GlassLayers, ORNATE, WindowTitle } from "./ornate";
 export type { GlassLayersProps, OrnateTone } from "./ornate";
+export { frameArt } from "./frame-art";
 export { Label } from "./label";
+export { ListRow } from "./list-row";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";
-export { GlassSheen, SlabFace } from "./slab";
-export { CloseSquare, MockupWindow, useFromScreen, windowRoom } from "./mockup-window";
+export { DropShadow, GlassSheen, SlabFace } from "./slab";
+export { CloseSquare, MockupWindow, WINDOW_SPACE, useFromScreen, windowRoom } from "./mockup-window";
 export { ShopCard, ShopStrip, ShopWindow } from "./shop-window";
 export type { ShopButtonSpec, ShopCardProps, ShopCardTone, ShopTab } from "./shop-window";
 export { ArtTile, ROW_CARD_HEIGHT, RowCard, SIDE_TABS_WIDTH, SideLayout, SideTabs } from "./showcase";
@@ -24,6 +26,7 @@ export { Tabs } from "./tabs";
 export type { TabItem } from "./tabs";
 export {
 	ACCENTS,
+	BUTTON_HEIGHT,
 	COLORS,
 	GLASS_TRANSPARENCY,
 	DEFAULT_PLAYER_COLOR,

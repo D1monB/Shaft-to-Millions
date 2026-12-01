@@ -1,7 +1,6 @@
 // The panel of the belt itself: the chain of machines, the silo and the three belt upgrades. The buttons only send the
 // intent; the server checks the owner, the distance and the price. A machine's own upgrades are in factory-window.
 import React from "@rbxts/react";
-import { ART } from "shared/config/icons";
 import { BELT_TRACKS, BeltTrack, LINE_MACHINES } from "shared/config/line";
 import { formatPercent } from "shared/lib/format";
 import { StringKey } from "shared/config/i18n";
@@ -29,13 +28,14 @@ import {
 	StripSlot,
 	TEXT_SIZES,
 } from "client/lib/ui-kit";
+import { UI_ART } from "shared/config/ui-art";
 
 const ACTION_WIDTH = 168;
 
 const BELT_ART: { readonly [K in BeltTrack]: string } = {
-	speed: ART.energy,
-	capacity: ART.crate,
-	polish: ART.star,
+	speed: UI_ART.track_speed,
+	capacity: UI_ART.track_storage,
+	polish: UI_ART.track_quality,
 };
 
 function MaxedButton() {

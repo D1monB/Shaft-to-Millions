@@ -2,29 +2,63 @@
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
-import { ARENA_ENTER_REMOTE, checkForge, modifierAt, nextWeapon } from "shared/features/combat";
-import { nameKeys } from "shared/features/i18n";
-import { registerGoalSource } from "client/features/goals";
-import { registerHudButton } from "client/features/hud";
+import { ARENA_ENTER_REMOTE, modifierAt, nextBossAfter } from "shared/features/combat";
+import { ENEMIES } from "shared/config/enemies";
+import { StringKey } from "shared/config/i18n";
+import { MAX_BOSS_CORES, coreBonuses, nextCoreWave } from "shared/features/progress";
+import { formatPercent } from "shared/lib/format";
+import { registerHudButton, setHudAction } from "client/features/hud";
+import { useView } from "client/features/profile";
 import { registerShopCategory } from "client/features/store";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { Button, Label } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, Label } from "client/lib/ui-kit";
 import { ArmoryPanel } from "./armory-panel";
 import { arenaStore, startCombatInput } from "./combat-controller";
 import { modifierName, modifierText } from "./names";
 import { weaponCards } from "./weapon-shop";
 
 export { CombatHud } from "./combat-hud";
+/** What the server says about this player's fight; for features that must not cover the fight buttons. */
+export { arenaStore } from "./combat-controller";
 
 /** True while the player is in the arena: the rest of the HUD steps aside. */
 export function useInArena(): boolean {
 	return useStore(arenaStore).inside;
 }
 
+/** Who waits at the next boss wave and what to watch for, so the fight can be prepared. */
+function bossPreview(bestWave: number): string {
+	const upcoming = nextBossAfter(bestWave);
+	const name = t(`enemy.${upcoming.boss}` as StringKey);
+	const def = ENEMIES[upcoming.boss];
+	const trick = t(
+		def.summons !== undefined
+			? "arena.trick.brood"
+			: def.pattern === "safeField"
+				? "arena.trick.safeField"
+				: "arena.trick.slam",
+	);
+	return `👑 ${t("arena.nextBoss", { wave: upcoming.wave, name })}\n${trick}`;
+}
+
+/** What the boss waves have lit on the plot so far, and the wave that lights the next core. */
+function coreStatus(bestWave: number): string {
+	const bonuses = coreBonuses(bestWave);
+	const upcoming = nextCoreWave(bestWave);
+	const lit = t("cores.status", {
+		n: bonuses.cores,
+		total: MAX_BOSS_CORES,
+		line: formatPercent(bonuses.lineSpeed - 1),
+		bag: formatPercent(bonuses.bagBonus),
+	});
+	return `💠 ${lit}\n${upcoming === undefined ? t("cores.all") : t("cores.next", { wave: upcoming })}`;
+}
+
 function ArenaPanel() {
+	const view = useView();
 	const rule = modifierAt(Workspace.GetServerTimeNow());
 	return (
 		<>
@@ -35,15 +69,23 @@ function ArenaPanel() {
 				order={0}
 			/>
 			<Label text={t("arena.info")} order={1} />
+			{view !== undefined && <Label text={bossPreview(view.combat.bestWave)} order={2} />}
+			{view !== undefined && <Label text={coreStatus(view.combat.bestWave)} tone="gold" order={3} />}
 			<Button
 				text={t("arena.enter")}
 				variant="primary"
-				height={56}
+				height={BUTTON_HEIGHT.primary}
 				shine={true}
 				onClick={() => sendToServer(ARENA_ENTER_REMOTE)}
-				order={2}
+				order={4}
 			/>
-			<Button text={t("arena.armory")} variant="crystal" height={48} onClick={openArmory} order={3} />
+			<Button
+				text={t("arena.armory")}
+				variant="crystal"
+				height={BUTTON_HEIGHT.regular}
+				onClick={openArmory}
+				order={5}
+			/>
 		</>
 	);
 }
@@ -57,37 +99,19 @@ export function startCombatController(): void {
 		cards: weaponCards,
 	});
 	startCombatInput();
-	// The "next weapon" goal, only for players who have tried the arena: new miners keep one simple goal.
-	registerGoalSource((view) => {
-		const weapon = view.combat.bestWave > 0 ? nextWeapon(view.combat) : undefined;
-		const recipe = weapon?.recipe;
-		if (weapon === undefined || recipe === undefined) {
-			return [];
-		}
-		const check = checkForge({ money: view.money, bag: view.bag, combat: view.combat }, weapon.id);
-		const missing =
-			check === "wave"
-				? "combat.goalWave"
-				: check === "essence"
-					? "combat.goalEssence"
-					: check === "ore"
-						? "combat.goalOre"
-						: undefined;
-		return [{ label: nameKeys.weapon(weapon.id), price: recipe.money, priority: 40, missing }];
+	// The compass opens these two when its step is a first fight or a weapon ready to forge.
+	setHudAction("arena", openArena);
+	setHudAction("armory", openArmory);
+	registerHudButton("⚔️", () => t("menu.arena"), openArena, 2, "primary");
+}
+
+function openArena(): void {
+	openPanel({
+		key: "arena",
+		title: t("arena.title"),
+		icon: "⚔️",
+		render: () => <ArenaPanel />,
 	});
-	registerHudButton(
-		"⚔️",
-		() => t("menu.arena"),
-		() =>
-			openPanel({
-				key: "arena",
-				title: t("arena.title"),
-				icon: "⚔️",
-				render: () => <ArenaPanel />,
-			}),
-		2,
-		"primary",
-	);
 }
 
 function openArmory(): void {

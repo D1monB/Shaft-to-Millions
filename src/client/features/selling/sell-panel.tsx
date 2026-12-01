@@ -1,6 +1,7 @@
 // Sell panel: every line of the bag, the bonus and the exact total BEFORE the player sells,
 // plus room for other features to add context (e.g. "worth more if processed in the factory").
-import { bagCapacity, bagTotal } from "shared/features/bag";
+import { bagTotal } from "shared/features/bag";
+import { playerBagCapacity } from "shared/features/progress";
 import { baseEffects } from "shared/features/base";
 import { boostMultiplier } from "shared/features/boosters";
 import { itemValue, lineIncome } from "shared/features/line";
@@ -16,7 +17,7 @@ import { useView } from "client/features/profile";
 import { openPanel } from "client/lib/panels";
 import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
-import { Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
 import { startCoinBurst } from "./coin-burst";
 import { Chip, OreStrip, TotalBanner } from "./sale-widgets";
 
@@ -70,7 +71,7 @@ function SellPanel() {
 	if (preview.itemCount === 0) {
 		return <EmptyBag />;
 	}
-	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const capacity = playerBagCapacity(view);
 	const used = bagTotal(view.bag);
 	const rows = preview.lines.map((line) => ({ id: line.id as OreId, count: line.count, subtotal: line.subtotal }));
 	const chips: Chip[] = [];
@@ -118,7 +119,7 @@ function SellPanel() {
 				text={t("sell.button", { money: formatMoney(preview.total) })}
 				onClick={() => sendToServer(SELL_BAG_REMOTE)}
 				order={4}
-				height={56}
+				height={BUTTON_HEIGHT.primary}
 				textSize={TEXT_SIZES.large}
 				shine={true}
 			/>

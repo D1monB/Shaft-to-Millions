@@ -1,29 +1,33 @@
 // The pieces of the main screen, after the developer's mockup (docs/concept/hud-main-menu.png): the level badge top
 // left, the big menu buttons, the currency pills and square buttons top right, the profile card bottom left and the
 // factory card bottom right. Sizes are the mockup's own pixels: it is drawn at the height our UI is designed for.
+import { UI_ART } from "shared/config/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { ART } from "shared/config/icons";
 import { LINE_MACHINES } from "shared/config/line";
-import { bagCapacity, bagTotal } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { bagTotal } from "shared/features/bag";
 import { PlayerView } from "shared/features/profile";
-import { levelOfXp } from "shared/features/progress";
+import { levelOfXp, playerBagCapacity } from "shared/features/progress";
 import { formatCompact, formatMoney } from "shared/lib/format";
 import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
 import {
-	ArtTile,
+	AMETHYST,
 	COLORS,
+	Diamond,
 	FONTS,
+	GlassLayers,
 	Glyph,
 	MIN_TOUCH,
+	ProgressBar,
 	RADIUS,
 	Ramp,
 	STROKE,
 	SlabFace,
 	rampSequence,
+	frameArt,
 } from "client/lib/ui-kit";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -41,12 +45,15 @@ function Words(props: {
 	color?: Color3;
 	align?: Enum.TextXAlignment;
 	zIndex?: number;
+	/** Shrink a long word to fit instead of cutting it. */
+	fit?: boolean;
 }) {
 	return (
 		<textlabel
 			BackgroundTransparency={1}
 			Position={props.position}
 			Size={props.frame}
+			TextScaled={props.fit === true}
 			Font={FONTS.display}
 			Text={props.text}
 			TextSize={props.size}
@@ -55,6 +62,7 @@ function Words(props: {
 			TextTruncate={Enum.TextTruncate.AtEnd}
 			ZIndex={props.zIndex ?? 3}
 		>
+			{props.fit === true && <uitextsizeconstraint MaxTextSize={props.size} MinTextSize={11} />}
 			<uistroke Color={COLORS.outline} Thickness={props.size >= 22 ? 2.5 : 1.8} />
 		</textlabel>
 	);
@@ -100,8 +108,8 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 const HEALTH_RAMP: Ramp = { top: rgb(255, 132, 214), mid: rgb(226, 70, 190), bottom: rgb(150, 52, 190) };
 const LOW_HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
 const XP_RAMP: Ramp = { top: rgb(255, 224, 82), mid: rgb(246, 186, 34), bottom: rgb(200, 128, 14) };
-const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(179, 100, 240), bottom: rgb(143, 69, 200) };
-const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
+const BAG_FILL = { from: rgb(170, 70, 230), to: rgb(120, 214, 255) };
+const BAG_FULL_FILL = { from: rgb(220, 100, 24), to: rgb(255, 190, 90) };
 
 // ---------------------------------------------------------------- top left: the profile card
 
@@ -238,7 +246,7 @@ export function ProfileCard(props: {
 export function BagCard(props: { view: PlayerView; position: UDim2; width: number; height: number }) {
 	const view = props.view;
 	const used = bagTotal(view.bag);
-	const capacity = bagCapacity(view.gear.equipped.bag, baseEffects(view.base).bagBonus);
+	const capacity = playerBagCapacity(view);
 	const full = used >= capacity;
 	const icon = props.height - 12;
 	return (
@@ -248,7 +256,7 @@ export function BagCard(props: { view: PlayerView; position: UDim2; width: numbe
 			Position={props.position}
 			Size={new UDim2(0, props.width, 0, props.height)}
 		>
-			<SlabFace radius={RADIUS.large} />
+			<GlassLayers radius={RADIUS.large} tone={full ? "gold" : "violet"} rim={full ? 0 : 0.2} lift={3} />
 			<Glyph
 				icon="🎒"
 				position={new UDim2(0, 8, 0, 6)}
@@ -256,13 +264,20 @@ export function BagCard(props: { view: PlayerView; position: UDim2; width: numbe
 				textSize={icon - 6}
 				zIndex={3}
 			/>
-			<Bar
-				share={capacity > 0 ? used / capacity : 0}
-				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
-				position={new UDim2(0, icon + 16, 0.5, -9)}
-				size={new UDim2(1, -(icon + 26), 0, 18)}
-				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
-			/>
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, icon + 16, 0.5, -9)}
+				Size={new UDim2(1, -(icon + 26), 0, 18)}
+				ZIndex={3}
+			>
+				<ProgressBar
+					progress={capacity > 0 ? used / capacity : 0}
+					color={full ? BAG_FULL_FILL.from : BAG_FILL.from}
+					colorTo={full ? BAG_FULL_FILL.to : BAG_FILL.to}
+					text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
+					height={18}
+				/>
+			</frame>
 		</frame>
 	);
 }
@@ -279,10 +294,13 @@ export interface NavButtonProps {
 	readonly order: number;
 }
 
-/** A slim slab like the profile card and the currency pills: the picture on the left, a short word beside it. */
+/** From this height a button is a tile, picture above the word; lower ones are slim rows with the picture beside. */
+const TILE_HEIGHT = 70;
+
 export function NavButton(props: NavButtonProps) {
 	const [scale, scaleMotion] = useMotion(1);
-	const icon = props.height - 14;
+	const tile = props.height >= TILE_HEIGHT;
+	const icon = tile ? props.height - 38 : props.height - 14;
 	const textLeft = 10 + icon + 9;
 	return (
 		<textbutton
@@ -300,10 +318,10 @@ export function NavButton(props: NavButtonProps) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<SlabFace radius={RADIUS.large} />
+			{frameArt("nav_tile") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 10, 0, 7)}
+				position={tile ? new UDim2(0.5, -icon / 2, 0, 8) : new UDim2(0, 10, 0, 7)}
 				size={new UDim2(0, icon, 0, icon)}
 				textSize={icon - 6}
 				textColor={COLORS.white}
@@ -311,9 +329,11 @@ export function NavButton(props: NavButtonProps) {
 			/>
 			<Words
 				text={props.label}
+				fit={true}
 				size={props.textSize}
-				position={new UDim2(0, textLeft, 0, 0)}
-				frame={new UDim2(1, -(textLeft + 6), 1, 0)}
+				position={tile ? new UDim2(0, 4, 1, -28) : new UDim2(0, textLeft, 0, 0)}
+				frame={tile ? new UDim2(1, -8, 0, 24) : new UDim2(1, -(textLeft + 6), 1, 0)}
+				align={tile ? Enum.TextXAlignment.Center : undefined}
 			/>
 		</textbutton>
 	);
@@ -337,8 +357,8 @@ export function CurrencyPill(props: {
 			<SlabFace radius={RADIUS.round} />
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 0, 0, -1)}
-				size={new UDim2(0, 44, 0, 42)}
+				position={new UDim2(0, 6, 0, 4)}
+				size={new UDim2(0, 32, 0, 32)}
 				textSize={28}
 				zIndex={2}
 			/>
@@ -373,14 +393,7 @@ export function CurrencyPill(props: {
 	);
 }
 
-export function SquareButton(props: {
-	icon: string;
-	order: number;
-	badge?: boolean;
-	/** Draws the three bars of a menu instead of an icon: the font showed an empty box for the menu sign. */
-	bars?: boolean;
-	onClick: () => void;
-}) {
+export function SquareButton(props: { icon: string; order: number; badge?: boolean; onClick: () => void }) {
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -390,44 +403,36 @@ export function SquareButton(props: {
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<SlabFace radius={RADIUS.large} />
+			{frameArt("btn_square") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 5, 0, 5)}
-				size={new UDim2(1, -10, 1, -10)}
+				position={new UDim2(0, 8, 0, 8)}
+				size={new UDim2(1, -16, 1, -16)}
 				textSize={28}
 				textColor={COLORS.white}
 				zIndex={2}
 			/>
-			{props.bars === true &&
-				[14, 22, 30].map((y) => (
-					<frame
-						key={`line_${y}`}
-						AnchorPoint={new Vector2(0.5, 0)}
-						Position={new UDim2(0.5, 0, 0, y)}
-						Size={new UDim2(0, 26, 0, 4)}
-						BackgroundColor3={COLORS.white}
-						BorderSizePixel={0}
-						ZIndex={3}
-					>
-						<uicorner CornerRadius={RADIUS.round} />
-					</frame>
-				))}
 			{props.badge === true && (
-				<textlabel
+				<imagelabel
 					AnchorPoint={new Vector2(0.5, 0.5)}
 					Position={new UDim2(1, -3, 0, 3)}
-					Size={new UDim2(0, 20, 0, 20)}
-					BackgroundColor3={rgb(232, 38, 56)}
-					Font={FONTS.display}
-					Text="!"
-					TextSize={15}
-					TextColor3={COLORS.white}
+					Size={new UDim2(0, 22, 0, 22)}
+					BackgroundTransparency={1}
+					Image={UI_ART.notify_dot}
 					ZIndex={4}
 				>
-					<uicorner CornerRadius={RADIUS.round} />
-					<uistroke Color={COLORS.white} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				</textlabel>
+					<textlabel
+						BackgroundTransparency={1}
+						Size={UDim2.fromScale(1, 1)}
+						Font={FONTS.display}
+						Text="!"
+						TextSize={15}
+						TextColor3={COLORS.white}
+						ZIndex={5}
+					>
+						<uistroke Color={COLORS.outline} Thickness={1.2} />
+					</textlabel>
+				</imagelabel>
 			)}
 		</textbutton>
 	);
@@ -460,7 +465,8 @@ function MiniWindow(
 			Text=""
 			Event={{ Activated: () => props.onClick?.() }}
 		>
-			<SlabFace radius={RADIUS.large} />
+			<GlassLayers radius={RADIUS.large} rim={0.2} lift={3} />
+			<Diamond x={props.width / 2} y={0} size={9} />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 8, 0, 6)}
@@ -536,6 +542,33 @@ export const FACTORY_HEIGHT = 98;
 const FACTORY_TILE = 48;
 const FACTORY_SHOWN = 4;
 
+/** A machine's socket: a built one is lit glass, a locked one a dark hollow with a lock. */
+function FactorySlot(props: { built: boolean; x: number }) {
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Position={new UDim2(0, props.x, 0, CARD_HEADER + 8)}
+			Size={new UDim2(0, FACTORY_TILE, 0, FACTORY_TILE)}
+			ZIndex={2}
+		>
+			<GlassLayers
+				radius={RADIUS.medium}
+				top={props.built ? rgb(179, 126, 220) : AMETHYST.boardBottom}
+				bottom={props.built ? rgb(87, 57, 110) : AMETHYST.boardTop}
+				rim={props.built ? 0 : 0.55}
+				lift={props.built ? 3 : 0}
+			/>
+			<Glyph
+				icon={props.built ? "🏭" : "🔒"}
+				position={UDim2.fromScale(0.14, 0.14)}
+				size={UDim2.fromScale(0.72, 0.72)}
+				textSize={30}
+				zIndex={2}
+			/>
+		</frame>
+	);
+}
+
 /** The next few machines of the line: built ones bright, the rest locked. A tap opens the factory window. */
 export function FactoryCard(props: { view: PlayerView; onClose: () => void; onClick?: () => void }) {
 	const built = props.view.line.machines.size();
@@ -556,18 +589,7 @@ export function FactoryCard(props: { view: PlayerView; onClose: () => void; onCl
 			onClick={props.onClick}
 		>
 			{slots.map((machine, index) => (
-				<ArtTile
-					key={`factory_${index}`}
-					icon={machine < built ? "🏭" : "🔒"}
-					ramp={
-						machine < built
-							? { top: rgb(179, 126, 220), mid: rgb(127, 84, 160), bottom: rgb(87, 57, 110) }
-							: undefined
-					}
-					position={new UDim2(0, 12 + index * (FACTORY_TILE + 14), 0, CARD_HEADER + 8)}
-					size={new UDim2(0, FACTORY_TILE, 0, FACTORY_TILE)}
-					zIndex={2}
-				/>
+				<FactorySlot key={`factory_${index}`} built={machine < built} x={12 + index * (FACTORY_TILE + 14)} />
 			))}
 		</MiniWindow>
 	);

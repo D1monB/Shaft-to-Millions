@@ -50,8 +50,8 @@ export function StatTile(props: StatTileProps) {
 				<SlabFace glow={open} />
 				<Glyph
 					icon={props.icon}
-					position={new UDim2(0, 0, 0, 2)}
-					size={new UDim2(1, 0, 0, 28)}
+					position={new UDim2(0, 0, 0, 4)}
+					size={new UDim2(1, 0, 0, 24)}
 					textSize={21}
 					zIndex={2}
 				/>

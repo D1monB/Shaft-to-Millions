@@ -18,6 +18,7 @@ import {
 	LineUpgradeTrack,
 	OFFLINE_MAX_SECONDS,
 	OFFLINE_SPEED,
+	OVERFLOW_SILO_SHARE,
 	STAGE_VALUE,
 	isLineUpgradeTrack,
 } from "shared/config/line";
@@ -327,6 +328,8 @@ export interface LineTickResult {
  * full stops (keeps its item), it never throws ore away. Before the machines, the intake feeds the first machine, or
  * with no machine the raw ore rides the belt to the SellStation.
  * @param moves optional list that receives what left where in this step (belt visuals)
+ * @param sellOverflow sell what waits above OVERFLOW_SILO_SHARE of the silo raw. Only for a player who is in the game:
+ * offline the stock stays for the machines.
  */
 export function advanceLine(
 	state: LineState,
@@ -334,11 +337,12 @@ export function advanceLine(
 	valueOf: OreValueOf,
 	random: RandomFn,
 	moves?: LineMove[],
+	sellOverflow = false,
 ): LineTickResult {
 	// The conveyor level speeds up everything on the line: the belt and every machine.
 	const dt = (isFiniteNumber(seconds) ? math.clamp(seconds, 0, LINE_MAX_STEP) : 0) * beltSpeed(state.beltLevel);
 	// The intake first: ore just dropped on the belt reaches the first machine in the same step.
-	const raw = feedFromIntake(state, dt, valueOf, moves);
+	const raw = feedFromIntake(state, dt, valueOf, sellOverflow, moves);
 	const last = state.machines.size() - 1;
 	let money = raw.money;
 	let sold = raw.sold;
@@ -386,27 +390,38 @@ export function advanceLine(
 	return { money, sold };
 }
 
-/** The intake: ore moves onto the first machine as far as its queue has room, or sells raw without machines. */
-function feedFromIntake(state: LineState, dt: number, valueOf: OreValueOf, moves?: LineMove[]): LineTickResult {
+/**
+ * The intake: ore moves onto the first machine as far as its queue has room. With no machine all of it rides the belt
+ * and sells raw; with machines only the overflow does, and only when `sellOverflow` is on.
+ */
+function feedFromIntake(
+	state: LineState,
+	dt: number,
+	valueOf: OreValueOf,
+	sellOverflow: boolean,
+	moves?: LineMove[],
+): LineTickResult {
 	const first = state.machines[0];
 	if (first !== undefined) {
-		state.beltProgress = 0;
 		const room = roomAt(state, 0);
 		for (let n = 0; n < room && state.intake.size() > 0; n++) {
 			const ore = state.intake.remove(0) as string;
 			report(moves, ore, -1);
 			first.queue.push(ore);
 		}
-		return { money: 0, sold: 0 };
 	}
-	if (state.intake.size() === 0) {
+	let keep = 0;
+	if (first !== undefined) {
+		keep = sellOverflow ? math.floor(hopperCapacity(state) * OVERFLOW_SILO_SHARE) : math.huge;
+	}
+	if (state.intake.size() <= keep) {
 		state.beltProgress = 0;
 		return { money: 0, sold: 0 };
 	}
 	let money = 0;
 	let sold = 0;
 	state.beltProgress += dt;
-	while (state.beltProgress >= BELT_SECONDS_PER_ITEM && state.intake.size() > 0) {
+	while (state.beltProgress >= BELT_SECONDS_PER_ITEM && state.intake.size() > keep) {
 		const ore = state.intake.remove(0) as string;
 		report(moves, ore, -1);
 		const value = itemValue(state, ore, -1, valueOf);
@@ -416,7 +431,7 @@ function feedFromIntake(state: LineState, dt: number, valueOf: OreValueOf, moves
 		}
 		state.beltProgress -= BELT_SECONDS_PER_ITEM;
 	}
-	if (state.intake.size() === 0) {
+	if (state.intake.size() <= keep) {
 		state.beltProgress = 0;
 	}
 	return { money, sold };

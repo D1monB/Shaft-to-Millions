@@ -37,7 +37,7 @@ export function OreStrip(props: { rows: ReadonlyArray<SaleRow>; order: number })
 						<RarityCard
 							ramp={RARITY_RAMPS[rarity]}
 							light={RARITY_LIGHT[rarity]}
-							icon="🪨"
+							icon="⛰️"
 							model={oreTemplate(row.id)}
 							name={t(nameKeys.ore(row.id))}
 							pill={`×${row.count}`}

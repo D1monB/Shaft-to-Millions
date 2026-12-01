@@ -1,3 +1,4 @@
+import type { RaidRoomKind } from "shared/config/raids";
 // Remote names and the shapes of what the server tells the client about a fight.
 import type { ArenaModifierId, BlessingId, StyleRank } from "shared/config/arena";
 import type { EnemyId } from "shared/config/enemies";
@@ -41,6 +42,8 @@ export interface ArenaView {
 	readonly blessings: { readonly [key: string]: number | undefined };
 	readonly combo: number;
 	readonly rank: StyleRank;
+	/** Set in a guardian raid: the room (none = the boss) and the seconds left for it. */
+	readonly raid?: { readonly room?: RaidRoomKind; readonly endsIn: number };
 }
 
 export const OUTSIDE_VIEW: ArenaView = {

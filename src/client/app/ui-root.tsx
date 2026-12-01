@@ -1,10 +1,9 @@
-// Mounts the React UI. Features register their HUD stats, buttons and goal sources in their start
+// Mounts the React UI. Features register their HUD stats and buttons in their start
 // functions, so this runs AFTER every controller has started.
 import { useViewport } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { createPortal, createRoot } from "@rbxts/react-roblox";
 import { Players } from "@rbxts/services";
-import { GoalBanner } from "client/features/goals";
 import { Hud } from "client/features/hud";
 import { PickaxeHotbar } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
@@ -59,7 +58,6 @@ function App() {
 			<frame BackgroundTransparency={1} Size={scale.map((value) => new UDim2(1 / value, 0, 1 / value, 0))}>
 				<uiscale Scale={scale} />
 				{playing && <Hud topClear={topClear} />}
-				{playing && <GoalBanner />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
 				{/* A window also dims the strip beside Roblox's buttons, so the HUD's top bar there cannot be tapped. */}
@@ -85,7 +83,7 @@ function App() {
 					{/* Outside a fight health lives in the profile card. */}
 					{fighting && !fullScreen && <HealthBar />}
 					<CombatHud />
-					<ToastHost />
+					<ToastHost fighting={fighting} />
 					<PanelHost />
 				</frame>
 			</frame>

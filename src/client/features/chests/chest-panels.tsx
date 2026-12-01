@@ -28,6 +28,7 @@ import { playSound } from "client/lib/sounds";
 import { equipNewest } from "client/features/equipment";
 import { toast } from "client/lib/toasts";
 import {
+	BUTTON_HEIGHT,
 	BuyButton,
 	Button,
 	ButtonRow,
@@ -165,7 +166,7 @@ function ChestFooter(props: { chestId: ChestId }) {
 				verb={t("common.open")}
 				icon="✨"
 				blocked={full}
-				height={52}
+				height={BUTTON_HEIGHT.primary}
 				textSize={TEXT_SIZES.large}
 				onClick={() => sendToServer(OPEN_CHEST_REMOTE, props.chestId)}
 				order={5}

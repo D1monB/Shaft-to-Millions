@@ -24,7 +24,6 @@ import { getPickaxe, hitsRequired } from "shared/features/mining";
 import { PlayerView } from "shared/features/profile";
 import { formatCount, formatMoney } from "shared/lib/format";
 import { deepCopy } from "shared/lib/tables";
-import { registerGoalSource } from "client/features/goals";
 import { registerHudStat } from "client/features/hud";
 import { useView } from "client/features/profile";
 import { useServerClock } from "client/lib/hooks";
@@ -199,18 +198,4 @@ export function startDrillController(): void {
 		short: `${view.deepestLayer}/${LAYER_COUNT}`,
 	}));
 	// No walk speed tile: it is in the shop and the items panel (HUD clean-up, 2026-11-26).
-
-	registerGoalSource((view) => {
-		for (let layer = 1; layer <= LAYER_COUNT; layer++) {
-			const def = DRILLS[layer];
-			if (
-				def !== undefined &&
-				isDrillUnlocked(layer, view.deepestLayer) &&
-				view.drills[drillKey(layer)] === undefined
-			) {
-				return [{ label: nameKeys.drill(layer), price: def.price, priority: 1 }];
-			}
-		}
-		return [];
-	});
 }

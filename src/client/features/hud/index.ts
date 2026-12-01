@@ -9,6 +9,6 @@ export {
 	registerHudStat,
 	setMenuGate,
 } from "./hud";
-export { setHudAction, setHudBadge } from "./actions";
+export { runHudAction, setHudAction, setHudBadge } from "./actions";
 export type { HudAction } from "./actions";
 export type { HudStat } from "./hud";

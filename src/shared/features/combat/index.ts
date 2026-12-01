@@ -6,6 +6,7 @@ export { selectTargets } from "./targeting";
 export type { Point, TargetCandidate } from "./targeting";
 export {
 	addStyleHit,
+	sustainStyle,
 	breakStyle,
 	isInvulnerable,
 	newActionState,
@@ -16,11 +17,17 @@ export {
 	trySkill,
 } from "./actions";
 export type { ActionState, StyleState } from "./actions";
+export { breakEndAfterPick } from "./break-end";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
+export { bossAttack } from "./boss-attacks";
+export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,
+	nextBossAfter,
+	spawnOf,
 	canProgress,
+	recordAfter,
 	checkpointWave,
 	isBossWave,
 	modifierAt,
@@ -75,3 +82,4 @@ export {
 	STORM_POWER,
 	STORM_RADIUS,
 } from "./tuning";
+export { summonCount, summonHeal } from "./summons";

@@ -1,5 +1,6 @@
 // What the inventory shows: every owned thing as one square, per tab. The buttons only send the intent; the server
 // checks ownership and works out every price.
+import { contentIcon, CLASS_ART } from "shared/config/icons";
 import { ART } from "shared/config/icons";
 import type { ArmorSlot } from "shared/config/armor";
 import { BAGS } from "shared/config/bags";
@@ -126,7 +127,7 @@ function gearEntries(view: PlayerView): Entry[] {
 				key: def.id,
 				name,
 				info: `${name}  ·  ${gearInfo(slot, index)}`,
-				icon: GEAR_ICONS[slot],
+				icon: contentIcon("gear", def.id, GEAR_ICONS[slot]),
 				model: pickaxe !== undefined ? pickaxeTemplate(pickaxe.tool) : undefined,
 				ramp: RARITY_RAMPS[look],
 				line: RARITY_LIGHT[look],
@@ -156,7 +157,7 @@ function weaponEntries(view: PlayerView): Entry[] {
 				key: weapon.id,
 				name,
 				info: `${name}  ·  ${t(`class.${weapon.class}` as StringKey)}  ·  ${t(nameKeys.rarity(weapon.rarity))}`,
-				icon: WEAPON_CLASSES[weapon.class].icon,
+				icon: contentIcon("weapon", weapon.id, CLASS_ART[weapon.class] ?? WEAPON_CLASSES[weapon.class].icon),
 				ramp: RARITY_RAMPS[look],
 				line: RARITY_LIGHT[look],
 				count: 1,
@@ -180,7 +181,7 @@ function itemEntry(group: ItemGroup): Entry {
 		key: `${group.item}_${group.equipped}`,
 		name: t(nameKeys.item(group.item)),
 		info: `${t(nameKeys.item(group.item))}  ·  ${t(nameKeys.rarity(def.rarity))}  ·  ${effectText(def.kind, def.bonus)}`,
-		icon: KIND_ICONS[def.kind],
+		icon: contentIcon("item", group.item, KIND_ICONS[def.kind]),
 		model: def.kind === "pet" ? petTemplate(group.item) : undefined,
 		ramp: RARITY_RAMPS[def.rarity],
 		line: RARITY_LIGHT[def.rarity],
@@ -244,7 +245,7 @@ function armorEntries(view: PlayerView): Entry[] {
 			key: uid,
 			name,
 			info: `${name}  ·  ${t(nameKeys.rarity(item.rarity))}  ·  ${effect}`,
-			icon: ARMOR_ICONS[piece.slot],
+			icon: contentIcon("armor", item.id, ARMOR_ICONS[piece.slot]),
 			ramp: RARITY_RAMPS[item.rarity],
 			line: RARITY_LIGHT[item.rarity],
 			count: 1,

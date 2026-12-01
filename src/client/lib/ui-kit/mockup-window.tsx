@@ -3,8 +3,10 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
-import { GlassSheen } from "./slab";
-import { COLORS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
+import { UI_ART } from "shared/config/ui-art";
+import { frameArt } from "./frame-art";
+import { DropShadow, GlassSheen } from "./slab";
+import { COLORS, MIN_TOUCH, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -53,7 +55,7 @@ export interface CloseSquareProps {
 	readonly onClose: () => void;
 }
 
-/** The red square close button. The tap area never goes under a finger's size, even when the window is shrunk. */
+/** The red square close button, our painted one. The tap area never goes under a finger's size, even when the window is shrunk. */
 export function CloseSquare(props: CloseSquareProps) {
 	const hit = math.max(props.size, MIN_TOUCH + 20);
 	const extra = (hit - props.size) / 2;
@@ -67,32 +69,15 @@ export function CloseSquare(props: CloseSquareProps) {
 			ZIndex={8}
 			Event={{ Activated: props.onClose }}
 		>
-			<frame
+			<imagelabel
 				AnchorPoint={new Vector2(0.5, 0.5)}
 				Position={UDim2.fromScale(0.5, 0.5)}
 				Size={new UDim2(0, props.size, 0, props.size)}
-				BackgroundColor3={COLORS.white}
+				BackgroundTransparency={1}
+				Image={UI_ART.button_close}
+				ScaleType={Enum.ScaleType.Fit}
 				ZIndex={8}
-			>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(222, 46, 76), rgb(160, 18, 50))} />
-				<uistroke Color={rgb(240, 104, 128)} Thickness={2.5} />
-				{/* Two crossed bars: the font has no cross sign and drew an empty box. */}
-				{[45, -45].map((angle) => (
-					<frame
-						key={`bar_${angle}`}
-						AnchorPoint={new Vector2(0.5, 0.5)}
-						Position={UDim2.fromScale(0.5, 0.5)}
-						Size={new UDim2(0.62, 0, 0.13, 0)}
-						Rotation={angle}
-						BackgroundColor3={COLORS.white}
-						BorderSizePixel={0}
-						ZIndex={9}
-					>
-						<uicorner CornerRadius={RADIUS.round} />
-					</frame>
-				))}
-			</frame>
+			/>
 		</textbutton>
 	);
 }
@@ -105,6 +90,9 @@ export interface MockupWindowProps extends React.PropsWithChildren {
 	readonly onClose: () => void;
 }
 
+/** How far the painted frame reaches outside the window, so its corner gems stay clear of what is inside. */
+const ART_OUTSET = 20;
+
 /** Backdrop and board. Everything inside is scaled together, so the mockup's proportions never drift. */
 export function MockupWindow(props: MockupWindowProps) {
 	const [pop, popMotion] = useMotion(0.9);
@@ -113,10 +101,11 @@ export function MockupWindow(props: MockupWindowProps) {
 	}, [popMotion]);
 	useWorldBlur();
 	const corner = new UDim(0, props.corner ?? 22);
+	const art = frameArt("window_frame");
 	const fade = new ColorSequence([
-		new ColorSequenceKeypoint(0, rgb(199, 130, 252)),
-		new ColorSequenceKeypoint(0.5, rgb(177, 119, 222)),
-		new ColorSequenceKeypoint(1, rgb(192, 114, 252)),
+		new ColorSequenceKeypoint(0, rgb(170, 136, 204)),
+		new ColorSequenceKeypoint(0.5, rgb(92, 66, 128)),
+		new ColorSequenceKeypoint(1, rgb(150, 116, 186)),
 	]);
 	return (
 		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
@@ -124,7 +113,7 @@ export function MockupWindow(props: MockupWindowProps) {
 				Text=""
 				AutoButtonColor={false}
 				BackgroundColor3={rgb(23, 13, 30)}
-				BackgroundTransparency={0.72}
+				BackgroundTransparency={0.5}
 				Size={UDim2.fromScale(1, 1)}
 				Event={{ Activated: props.onClose }}
 			/>
@@ -135,14 +124,15 @@ export function MockupWindow(props: MockupWindowProps) {
 				BackgroundTransparency={1}
 			>
 				<uiscale Scale={pop.map((value) => value * props.scale)} />
-				{[18, 9].map((spread) => (
+				{art === undefined && <DropShadow radius={corner} lift={12} />}
+				{(art === undefined ? [18, 9] : []).map((spread) => (
 					<frame
 						key={`halo_${spread}`}
 						AnchorPoint={new Vector2(0.5, 0.5)}
 						Position={UDim2.fromScale(0.5, 0.5)}
 						Size={new UDim2(1, spread, 1, spread)}
 						BackgroundColor3={rgb(140, 84, 200)}
-						BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
+						BackgroundTransparency={spread > 10 ? 0.95 : 0.88}
 						BorderSizePixel={0}
 					>
 						<uicorner CornerRadius={new UDim(0, corner.Offset + 6)} />
@@ -153,20 +143,41 @@ export function MockupWindow(props: MockupWindowProps) {
 					Text=""
 					AutoButtonColor={false}
 					BackgroundColor3={COLORS.white}
-					BackgroundTransparency={WINDOW_TRANSPARENCY}
+					BackgroundTransparency={art === undefined ? WINDOW_TRANSPARENCY : 1}
 					Size={UDim2.fromScale(1, 1)}
 				>
 					<uicorner CornerRadius={corner} />
-					<uigradient Rotation={90} Color={new ColorSequence(rgb(52, 30, 74), rgb(25, 14, 40))} />
+					<uigradient Rotation={90} Color={new ColorSequence(rgb(38, 23, 56), rgb(14, 9, 24))} />
 				</textbutton>
-				<GlassSheen radius={corner} wash={0.92} />
-				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
-				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-					<uicorner CornerRadius={corner} />
-					<uistroke Color={COLORS.white} Thickness={3.5}>
-						<uigradient Rotation={35} Color={fade} />
-					</uistroke>
-				</frame>
+				{art !== undefined && (
+					<frame
+						BackgroundTransparency={1}
+						Position={new UDim2(0, -ART_OUTSET, 0, -ART_OUTSET)}
+						Size={new UDim2(1, ART_OUTSET * 2, 1, ART_OUTSET * 2)}
+					>
+						{art}
+					</frame>
+				)}
+				{art === undefined && (
+					<>
+						<GlassSheen radius={corner} wash={0.92} />
+						{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
+						<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
+							<uicorner CornerRadius={corner} />
+							<uistroke Color={COLORS.white} Thickness={2.5}>
+								<uigradient Rotation={35} Color={fade} />
+							</uistroke>
+						</frame>
+						<frame
+							BackgroundTransparency={1}
+							Position={new UDim2(0, 6, 0, 6)}
+							Size={new UDim2(1, -12, 1, -12)}
+						>
+							<uicorner CornerRadius={new UDim(0, math.max(2, corner.Offset - 5))} />
+							<uistroke Color={rgb(150, 116, 186)} Thickness={1} Transparency={0.72} />
+						</frame>
+					</>
+				)}
 				{props.children}
 			</frame>
 		</frame>

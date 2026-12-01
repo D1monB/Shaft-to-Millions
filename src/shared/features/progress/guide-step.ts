@@ -3,15 +3,20 @@
 import { LAYER_COUNT } from "shared/config/layers";
 import { LINE_MACHINES } from "shared/config/line";
 import { ORES, ORE_IDS } from "shared/config/ores";
-import { bagCapacity, bagTotal } from "shared/features/bag";
-import { baseEffects } from "shared/features/base";
+import { checkForge, nextWeapon } from "shared/features/combat";
+import { bagTotal } from "shared/features/bag";
 import { getPickaxe } from "shared/features/mining";
 import type { ProfileData } from "shared/features/profile";
 import { GEAR_SLOTS, GearSlot, nextGearToBuy } from "shared/features/upgrades";
+import { playerBagCapacity } from "./boss-cores";
 import { TUTORIAL_ORE, tutorialStep } from "./tutorial";
 import { tutorialStatsOf } from "./stats";
 
-export type GuideKind = "plot" | "mine" | "silo" | "sell" | "gear" | "machine" | "descend" | "reward" | "save";
+export type GuideKind =
+	"plot" | "mine" | "silo" | "sell" | "gear" | "machine" | "forge" | "fight" | "descend" | "reward" | "save";
+
+/** The first arena wave is suggested while the line has this many machines: after the first lesson, and not forever. */
+export const FIRST_FIGHT_MACHINES: readonly [number, number] = [1, 2];
 
 export interface GuideStep {
 	readonly kind: GuideKind;
@@ -19,7 +24,7 @@ export interface GuideStep {
 	readonly layer?: number;
 	/** The shop to visit. */
 	readonly slot?: GearSlot;
-	/** The gear item or machine to buy, or to save up for. */
+	/** The gear item or machine to buy or to save up for, or the weapon to forge. */
 	readonly item?: string;
 	readonly price?: number;
 }
@@ -51,6 +56,11 @@ interface Wanted {
 function wishList(data: ProfileData): Wanted[] {
 	const list: Wanted[] = [];
 	for (const slot of GEAR_SLOTS) {
+		// Shoes only shorten trips. Before the first machine the cheapest-thing rule would make them a new player's first
+		// target instead of the bag and the pickaxe.
+		if (slot === "shoes" && data.line.machines.size() === 0) {
+			continue;
+		}
 		const tier = slot === "pickaxe" ? getPickaxe(data.gear.equipped.pickaxe).tier : undefined;
 		const upcoming = nextGearToBuy(slot, data.gear, tier);
 		if (upcoming !== undefined) {
@@ -74,7 +84,7 @@ export function guideStep(data: ProfileData, hasPlot: boolean, rewardReady: bool
 		return { kind: "mine", layer: 1 };
 	}
 	const used = bagTotal(data.bag);
-	const capacity = bagCapacity(data.gear.equipped.bag, baseEffects(data.base).bagBonus);
+	const capacity = playerBagCapacity(data);
 	if (used >= capacity) {
 		return { kind: data.line.machines.size() > 0 ? "silo" : "sell" };
 	}
@@ -88,6 +98,16 @@ export function guideStep(data: ProfileData, hasPlot: boolean, rewardReady: bool
 		return affordable.slot !== undefined
 			? { kind: "gear", slot: affordable.slot, item: affordable.item, price: affordable.price }
 			: { kind: "machine", item: affordable.item, price: affordable.price };
+	}
+	// Then the arena's side of the same goal: a weapon whose parts are all there, or the very first fight.
+	const weapon = data.combat.bestWave > 0 ? nextWeapon(data.combat) : undefined;
+	if (weapon !== undefined && checkForge(data, weapon.id) === "ok") {
+		return { kind: "forge", item: weapon.id, price: weapon.recipe?.money };
+	}
+	const [from, to] = FIRST_FIGHT_MACHINES;
+	const machines = data.line.machines.size();
+	if (!(data.combat.bestWave > 0) && machines >= from && machines <= to) {
+		return { kind: "fight" };
 	}
 	const tier = getPickaxe(data.gear.equipped.pickaxe).tier;
 	const deeper = data.deepestLayer + 1;

@@ -28,6 +28,17 @@
 Решта **[РІШЕННЯ]** у `docs/GAME_DESIGN_DOCUMENT.md`.
 
 ## Поточна задача
+**2026-12-01 (ніч):** стек локальних гілок (нічого не запушено): `feat/relics` → `feat/raids-r1` → `feat/raid-queue` →
+`feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` → `chore/audit-fix` → `feat/raid-tiers` → `feat/ui-frames` (вершина). Новий UI: власні рамки в `assets/ui` (розробник схвалив
+2026-12-01); далі 5 Image ID, спочатку лише інвентар. Рейди R1,
+Матка рою, оновлення UI. Чекає Play-тест: `docs/briefs/playtest-2026-12-01.md`; звіт `docs/REPORT-2026-12-01.md`.
+`cross-spawn` виправлено (override, рішення 115); audit чистий.
+
+**2026-12-01:** гілка `feat/plot-forge` (локальна, від `chore/night-run`, який стоїть на `feat/amethyst-screens`):
+«Кузня на ділянці», етапи 0–2 (рішення 099–103). План і чек-лист Play-тесту: `docs/briefs/plot-forge.md`.
+Чекає Play-тест. Етап 4 (скриня кузні) чекає рішення розробника. Нічний запуск: `docs/night/README.md`.
+Нижче старіший стан.
+
 Бої (074–077, PR #42) і непідключений пакет «Світи й таємниці» (078) злиті в `develop`. У Studio не перевірено.
 Чек-лист: `docs/REPORT-combat.md`; огляд усього: `docs/GAME_OVERVIEW.md`; бриф і каталог: `docs/briefs/`.
 Три останні дрібні виправлення арени й виправлення пакета повторно не рев'ювились.

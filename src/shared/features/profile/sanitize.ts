@@ -25,6 +25,8 @@ import { findDaily } from "shared/features/quests";
 import { repairCombat } from "shared/features/combat";
 import { repairGifts } from "shared/features/gifts";
 import { repairArmor } from "shared/features/armor";
+import { repairRaidSave } from "shared/features/raids";
+import { repairRelics } from "shared/features/relics";
 import { MAX_REMEMBERED_PURCHASES } from "shared/features/chests";
 import { GEAR_SLOTS, findGear, starterOf } from "shared/features/upgrades";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairNumber, repairTable } from "shared/lib/repair";
@@ -76,6 +78,10 @@ export function sanitize(data: PlainTable): string[] {
 		data.soundOn = true;
 		repairs.push("soundOn");
 	}
+	if (!typeIs(data.lessEffects, "boolean")) {
+		data.lessEffects = false;
+		repairs.push("lessEffects");
+	}
 	repairQuests(data, repairs);
 	repairBase(data, repairs);
 	// Anything but a real true is no developer role.
@@ -112,6 +118,11 @@ export function sanitize(data: PlainTable): string[] {
 	repairCombat(data, repairs);
 	repairGifts(data, repairs);
 	repairArmor(data, repairs);
+	repairRaidSave(data, "guardian", repairs);
+	if (!typeIs(data.relics, "table")) {
+		repairs.push("relics");
+	}
+	data.relics = repairRelics(data.relics) as unknown as PlainTable;
 
 	return repairs;
 }
