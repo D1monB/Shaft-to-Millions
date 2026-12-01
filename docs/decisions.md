@@ -948,3 +948,10 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 - **Code:** boss attacks are pure now (`shared/features/combat/boss-attacks.ts`); the two older bosses strike as
   before. No new remote: the warning message already carried a list of circles. Placeholder body until a model
   `ServerStorage/EnemyTemplates/ember_colossus` exists. Numbers are untested in play.
+
+## 107. Relic rules, not wired yet (2026-12-01)
+
+- Pure rules and data for the three fighting relics of `docs/briefs/raids-and-arena.md` section 7 (`config/relics.ts`,
+  `features/relics`): level-by-level purchase for raid tokens, one active, no switching in a fight, "second wind" once
+  per run, "thunder echo" every N-th hit, "party beacon" that does not stack. Nothing is saved, sold or shown yet:
+  that needs raids (tokens) and a save field. Prices and numbers are first guesses.
