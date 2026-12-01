@@ -93,6 +93,17 @@ export function stepRaid(run: RaidRun, now: number, signals: RaidSignals): RaidP
 	return run.phase;
 }
 
+/** Whether this much damage to the guardian counts as having fought it. */
+export function foughtGuardian(damage: number, bossHealth: number): boolean {
+	// Written so that NaN never counts.
+	return bossHealth > 0 && damage >= bossHealth * RAID_RULES.paidDamageShare && damage < math.huge;
+}
+
+/** Seconds a player still has to wait, 0 when free to start. `restUntil` is on the same clock as `now`. */
+export function restLeft(restUntil: number | undefined, now: number): number {
+	return restUntil === undefined ? 0 : math.max(0, math.ceil(restUntil - now));
+}
+
 export interface RaidPlayerRecord {
 	/** Ids of runs already paid, newest last. */
 	paidRuns: string[];

@@ -801,6 +801,7 @@ export const PL: Strings = {
 	"raid.serverBusy": "W rajdzie jest teraz inna drużyna. Poczekaj chwilę.",
 	"raid.startsIn": "Rajd zacznie się za {seconds} s",
 	"raid.skipped": "Nie udało ci się dołączyć do tego rajdu",
+	"raid.resting": "Drużyna odpoczywa: {seconds} s. Teraz kolej innych.",
 	"raid.won": "Rajd wygrany! Żetony rajdu: +{tokens}",
 	"raid.lost": "Tym razem wygrał strażnik. Żetony rajdu: +{tokens}",
 	"raid.noReward": "Rajd skończony. Żetony dostają ci, którzy walczyli z bossem.",

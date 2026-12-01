@@ -1,7 +1,17 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ARENA } from "shared/config/arena";
 import { RAIDS, RAID_ROOMS, RAID_RULES } from "shared/config/raids";
-import { RaidPlayerRecord, findRaid, newRaidRun, payRaid, pickRaidRooms, raidBossHealth, stepRaid } from "./raids";
+import {
+	RaidPlayerRecord,
+	findRaid,
+	foughtGuardian,
+	restLeft,
+	newRaidRun,
+	payRaid,
+	pickRaidRooms,
+	raidBossHealth,
+	stepRaid,
+} from "./raids";
 
 const NAN = 0 / 0;
 const DAY = 86_400;
@@ -108,6 +118,25 @@ class RaidTests {
 			Assert.true(room.wave >= 1 && room.wave <= ARENA.maxWave && room.wave % 1 === 0);
 			Assert.false(room.wave % ARENA.bossEveryWaves === 0);
 		}
+	}
+
+	@Test
+	public onlyRealDamageToTheGuardianCounts() {
+		const needed = 4_000 * RAID_RULES.paidDamageShare;
+		Assert.true(foughtGuardian(needed, 4_000));
+		Assert.false(foughtGuardian(needed - 1, 4_000));
+		for (const bad of [NAN, -1, 0, math.huge]) {
+			Assert.false(foughtGuardian(bad, 4_000), `damage ${bad}`);
+			Assert.false(foughtGuardian(100, bad === math.huge ? NAN : bad), `health ${bad}`);
+		}
+	}
+
+	@Test
+	public theRestRunsOutAndNeverGoesNegative() {
+		Assert.equal(0, restLeft(undefined, 10));
+		Assert.equal(0, restLeft(10, 500));
+		Assert.equal(RAID_RULES.restSeconds, restLeft(100 + RAID_RULES.restSeconds, 100));
+		Assert.equal(1, restLeft(100.2, 100));
 	}
 }
 

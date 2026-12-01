@@ -23,6 +23,10 @@ export const RAID_RULES = {
 	maxPlayers: 4,
 	/** An unanswered party invite disappears after this long. */
 	inviteSeconds: 30,
+	/** Pause before the same players may start again, so one party cannot hold the only raid floor. */
+	restSeconds: 120,
+	/** The share of the guardian's health a player must deal to be paid: a few token hits are not a fight. */
+	paidDamageShare: 0.08,
 	rooms: 2,
 	lobbySeconds: 20,
 	bossSeconds: 180,

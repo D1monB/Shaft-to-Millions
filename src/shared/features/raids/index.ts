@@ -11,7 +11,16 @@ export {
 	RELIC_CHOOSE_REMOTE,
 } from "./network";
 export type { PartyAction, RaidLobbyView } from "./network";
-export { findRaid, newRaidRun, payRaid, pickRaidRooms, raidBossHealth, stepRaid } from "./raids";
+export {
+	findRaid,
+	foughtGuardian,
+	restLeft,
+	newRaidRun,
+	payRaid,
+	pickRaidRooms,
+	raidBossHealth,
+	stepRaid,
+} from "./raids";
 export type { RaidPhase, RaidPlayerRecord, RaidRun, RaidSignals } from "./raids";
 export {
 	acceptInvite,

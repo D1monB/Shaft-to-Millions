@@ -801,6 +801,7 @@ export const EN = {
 	"raid.serverBusy": "Another party is in the raid. Wait a little.",
 	"raid.startsIn": "The raid starts in {seconds} s",
 	"raid.skipped": "You could not join this raid run",
+	"raid.resting": "Your party is resting: {seconds} s. Others get their turn.",
 	"raid.won": "Raid won! Raid tokens: +{tokens}",
 	"raid.lost": "The guardian won this time. Raid tokens: +{tokens}",
 	"raid.noReward": "The raid is over. Tokens go to those who fought the boss.",

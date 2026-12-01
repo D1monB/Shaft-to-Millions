@@ -3,7 +3,7 @@
 import { HttpService, Players } from "@rbxts/services";
 import { ARENA } from "shared/config/arena";
 import { RAIDS, RAID_RULES } from "shared/config/raids";
-import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, styleRank, tookPart } from "shared/features/combat";
+import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, styleRank } from "shared/features/combat";
 import { Text, text } from "shared/features/i18n";
 import {
 	PartyBook,
@@ -15,6 +15,8 @@ import {
 	declineInvite,
 	findParty,
 	forgetPlayer,
+	foughtGuardian,
+	restLeft,
 	invitePlayer,
 	invitesOf,
 	kickMember,
@@ -61,6 +63,8 @@ const fighters = new Map<Player, Fighter>();
 interface ActiveRaid {
 	readonly party: number;
 	readonly run: RaidRun;
+	/** User ids of the party at the start: they all rest afterwards. */
+	readonly roster: ReadonlyArray<number>;
 	/** Everyone who was moved in; they may be paid even after falling. */
 	readonly entered: Set<Player>;
 	/** Fighters who fell during the boss fight after taking part in it. */
@@ -70,6 +74,8 @@ interface ActiveRaid {
 /** One inviter can ping the same player this often at most, whatever happens to the invite or the party. */
 const INVITE_NOTICE_SECONDS = 60;
 const invitedAt = new Map<string, number>();
+/** UserId -> when this player may take part in a new start. It survives new parties and rejoining. */
+const restUntil = new Map<number, number>();
 
 let raid: ActiveRaid | undefined;
 /** Which phase and room have been set up on the floor. */
@@ -90,7 +96,7 @@ const battle: Battle = {
 };
 
 function tookPartInBoss(fighter: Fighter): boolean {
-	return tookPart(fighter.hitsThisWave, fighter.damageThisWave, battle.run.waveHealth);
+	return foughtGuardian(fighter.damageThisWave, battle.run.waveHealth);
 }
 
 /** `fell` keeps what they earned: only walking away gives it up. */
@@ -213,6 +219,9 @@ function finish(current: ActiveRaid): void {
 		removeRaider(player, true, true);
 	}
 	clearEnemies(battle);
+	for (const userId of current.roster) {
+		restUntil.set(userId, os.clock() + RAID_RULES.restSeconds);
+	}
 	const party = book.parties.get(current.party);
 	if (party !== undefined) {
 		party.locked = false;
@@ -380,9 +389,23 @@ export function startRaid(player: Player): void {
 		notify(player, text("raid.serverBusy"), "info");
 		return;
 	}
+	// Not from inside another fight: the start would be free and the floor would be taken for nothing.
+	if (battleOf(player) !== undefined) {
+		notify(player, text("raid.notInFight"), "info");
+		return;
+	}
+	let wait = 0;
+	for (const userId of party.members) {
+		wait = math.max(wait, restLeft(restUntil.get(userId), os.clock()));
+	}
+	if (wait > 0) {
+		notify(player, text("raid.resting", { seconds: wait }), "info");
+		return;
+	}
 	party.locked = true;
 	raid = {
 		party: party.id,
+		roster: [...party.members],
 		run: newRaidRun(HttpService.GenerateGUID(false), os.clock(), roll),
 		entered: new Set(),
 		earned: new Set(),
