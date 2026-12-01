@@ -3,6 +3,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
+import { frameArt } from "./frame-art";
 import { DropShadow, GlassSheen } from "./slab";
 import { COLORS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
@@ -172,6 +173,7 @@ export function MockupWindow(props: MockupWindowProps) {
 					<uicorner CornerRadius={new UDim(0, math.max(2, corner.Offset - 5))} />
 					<uistroke Color={rgb(150, 116, 186)} Thickness={1} Transparency={0.72} />
 				</frame>
+				{frameArt("window_frame")}
 				{props.children}
 			</frame>
 		</frame>

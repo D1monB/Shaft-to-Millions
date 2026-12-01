@@ -2,6 +2,8 @@
 // bottom, a gradient rim with a fine second line inside it, drawn diamonds and currency pills. Roblox has no image
 // assets here, so all of it is built from frames and gradients.
 import React from "@rbxts/react";
+import { UiFrameName } from "shared/config/ui-frames";
+import { frameArt } from "./frame-art";
 import { Glyph } from "./glyph";
 import { DropShadow } from "./slab";
 import { COLORS, FONTS, RADIUS } from "./theme";
@@ -63,6 +65,8 @@ export interface GlassLayersProps {
 	/** 0 = a solid bright rim; closer to 1 fades it away. */
 	readonly rim?: number;
 	readonly thickness?: number;
+	/** The painted frame that replaces all these layers once its picture is set. */
+	readonly art?: UiFrameName;
 }
 
 /** Put FIRST inside a frame or button: it fills the parent and never takes input. */
@@ -73,6 +77,10 @@ export function GlassLayers(props: GlassLayersProps) {
 	const rim = props.rim ?? 0.15;
 	// A see-through surface casts no shadow: the dark shape would show through it.
 	const lift = (props.transparency ?? 0) > 0.1 ? 0 : (props.lift ?? 4);
+	const painted = frameArt(props.art, zIndex);
+	if (painted !== undefined) {
+		return painted;
+	}
 	return (
 		<>
 			{lift > 0 && <DropShadow radius={radius} lift={lift} zIndex={zIndex} />}
@@ -116,6 +124,18 @@ export function GlassLayers(props: GlassLayersProps) {
 					}
 				/>
 			</frame>
+			{/* The glow inside the rim, as light caught in thick glass. Only on surfaces that stand up. */}
+			{lift > 0 && (
+				<frame
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 3, 0, 3)}
+					Size={new UDim2(1, -6, 1, -6)}
+					ZIndex={zIndex}
+				>
+					<uicorner CornerRadius={radius.Scale > 0 ? radius : new UDim(0, math.max(2, radius.Offset - 3))} />
+					<uistroke Color={from} Thickness={4} Transparency={0.88} />
+				</frame>
+			)}
 			{/* The lower edge in shade, as the underside of a slab that has thickness. */}
 			<frame
 				AnchorPoint={new Vector2(0.5, 1)}
@@ -221,7 +241,7 @@ export function CurrencyPill(props: {
 			Size={new UDim2(0, props.width, 0, props.height)}
 			ZIndex={4}
 		>
-			<GlassLayers radius={RADIUS.round} tone={props.tone} rim={0.3} />
+			<GlassLayers radius={RADIUS.round} tone={props.tone} rim={0.3} art="pill_frame" />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 10, 0, 7)}
@@ -282,7 +302,7 @@ export function WindowTitle(props: { text: string; centre: number; top: number; 
 				Size={new UDim2(0, props.width, 0, height)}
 				ZIndex={3}
 			>
-				<GlassLayers rim={0.25} top={AMETHYST.cellTop} bottom={AMETHYST.panelBottom} />
+				<GlassLayers rim={0.25} top={AMETHYST.cellTop} bottom={AMETHYST.panelBottom} art="title_plate" />
 			</frame>
 			{TITLE_GEMS.map(([away, size]) => (
 				<React.Fragment key={`gems_${away}`}>

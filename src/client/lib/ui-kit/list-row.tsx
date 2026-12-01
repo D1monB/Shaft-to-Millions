@@ -33,6 +33,7 @@ export function ListRow(props: { icon: string; text: string; onClick: () => void
 				thickness={1.5}
 				top={AMETHYST.cellTop}
 				bottom={AMETHYST.cellBottom}
+				art="row_frame"
 			/>
 			<frame
 				BackgroundColor3={AMETHYST.shade}

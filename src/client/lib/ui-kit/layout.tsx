@@ -1,4 +1,5 @@
 import React from "@rbxts/react";
+import { AMETHYST } from "./ornate";
 import { COLORS, RADIUS, STROKE } from "./theme";
 
 export interface StackProps extends React.PropsWithChildren {
@@ -49,26 +50,34 @@ export interface CardProps extends React.PropsWithChildren {
 	readonly gap?: number;
 }
 
-/** A dark inset well inside a panel that groups related lines. A coloured accent outlines it (rarity, "ready"). */
+/** A raised glass card inside a panel that groups related lines. A coloured accent outlines it (rarity, "ready"). */
 export function Card(props: CardProps) {
+	const auto = Enum.AutomaticSize.Y;
+	const full = new UDim2(1, 0, 0, 0);
 	return (
-		<frame
-			BackgroundColor3={COLORS.well}
-			BackgroundTransparency={0}
-			Size={new UDim2(1, 0, 0, 0)}
-			AutomaticSize={Enum.AutomaticSize.Y}
-			LayoutOrder={props.order ?? 0}
-		>
+		<frame BackgroundTransparency={1} Size={full} AutomaticSize={auto} LayoutOrder={props.order ?? 0}>
 			<uicorner CornerRadius={RADIUS.large} />
 			<uistroke Color={props.accent ?? COLORS.rowLine} Thickness={STROKE.thick} />
 			<uipadding
-				PaddingTop={new UDim(0, 12)}
-				PaddingBottom={new UDim(0, 14)}
-				PaddingLeft={new UDim(0, 14)}
-				PaddingRight={new UDim(0, 14)}
+				PaddingTop={new UDim(0, 3)}
+				PaddingBottom={new UDim(0, 3)}
+				PaddingLeft={new UDim(0, 3)}
+				PaddingRight={new UDim(0, 3)}
 			/>
-			<uilistlayout Padding={new UDim(0, props.gap ?? 8)} SortOrder={Enum.SortOrder.LayoutOrder} />
-			{props.children}
+			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={full} AutomaticSize={auto}>
+				<uicorner CornerRadius={RADIUS.medium} />
+				<uigradient Rotation={90} Color={new ColorSequence(AMETHYST.cellTop, AMETHYST.panelBottom)} />
+				<frame BackgroundTransparency={1} Size={full} AutomaticSize={auto}>
+					<uipadding
+						PaddingTop={new UDim(0, 10)}
+						PaddingBottom={new UDim(0, 12)}
+						PaddingLeft={new UDim(0, 12)}
+						PaddingRight={new UDim(0, 12)}
+					/>
+					<uilistlayout Padding={new UDim(0, props.gap ?? 8)} SortOrder={Enum.SortOrder.LayoutOrder} />
+					{props.children}
+				</frame>
+			</frame>
 		</frame>
 	);
 }
