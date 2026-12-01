@@ -25,15 +25,15 @@ export interface AbilityButtonProps {
  */
 function CooldownShade(props: { wait?: Wait; size: number }) {
 	const endsAt = props.wait?.until ?? 0;
-	const [now, setNow] = useState(os.clock());
+	const [, setTick] = useState(0);
 	useEffect(() => {
 		let running = true;
-		setNow(os.clock());
+		setTick(os.clock());
 		task.spawn(() => {
 			while (running && os.clock() < endsAt) {
 				task.wait(0.1);
 				if (running) {
-					setNow(os.clock());
+					setTick(os.clock());
 				}
 			}
 		});
@@ -41,7 +41,7 @@ function CooldownShade(props: { wait?: Wait; size: number }) {
 			running = false;
 		};
 	}, [endsAt]);
-	const left = math.max(0, endsAt - now);
+	const left = math.max(0, endsAt - os.clock());
 	if (left <= 0.05 || props.wait === undefined) {
 		return undefined;
 	}
