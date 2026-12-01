@@ -164,6 +164,8 @@ export const RU: Strings = {
 	"menu.home": "База",
 	"settings.soundOn": "Звук: вкл.",
 	"settings.soundOff": "Звук: выкл.",
+	"settings.lessEffectsOn": "Меньше эффектов: вкл.",
+	"settings.lessEffectsOff": "Меньше эффектов: выкл.",
 	"menu.quests": "Квесты",
 	"quests.title": "Квесты",
 	"quests.daily": "Ежедневные квесты (каждый день новые)",

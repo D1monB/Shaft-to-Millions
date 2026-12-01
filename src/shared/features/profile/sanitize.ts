@@ -78,6 +78,10 @@ export function sanitize(data: PlainTable): string[] {
 		data.soundOn = true;
 		repairs.push("soundOn");
 	}
+	if (!typeIs(data.lessEffects, "boolean")) {
+		data.lessEffects = false;
+		repairs.push("lessEffects");
+	}
 	repairQuests(data, repairs);
 	repairBase(data, repairs);
 	// Anything but a real true is no developer role.

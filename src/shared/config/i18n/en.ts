@@ -165,6 +165,8 @@ export const EN = {
 	"menu.home": "Base",
 	"settings.soundOn": "Sound: on",
 	"settings.soundOff": "Sound: off",
+	"settings.lessEffectsOn": "Fewer effects: on",
+	"settings.lessEffectsOff": "Fewer effects: off",
 	"menu.quests": "Quests",
 	"quests.title": "Quests",
 	"quests.daily": "Daily quests (new ones every day)",

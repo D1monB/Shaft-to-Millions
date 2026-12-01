@@ -112,6 +112,7 @@ const KEPT_ON_RESET: ReadonlyArray<string> = [
 	"calendar",
 	"language",
 	"soundOn",
+	"lessEffects",
 ];
 
 /**

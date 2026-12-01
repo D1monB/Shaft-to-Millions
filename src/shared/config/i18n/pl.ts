@@ -165,6 +165,8 @@ export const PL: Strings = {
 	"menu.home": "Baza",
 	"settings.soundOn": "Dźwięk: wł.",
 	"settings.soundOff": "Dźwięk: wył.",
+	"settings.lessEffectsOn": "Mniej efektów: wł.",
+	"settings.lessEffectsOff": "Mniej efektów: wył.",
 	"menu.quests": "Zadania",
 	"quests.title": "Zadania",
 	"quests.daily": "Zadania dzienne (codziennie nowe)",

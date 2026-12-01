@@ -73,6 +73,8 @@ export interface ProfileData {
 	language: string;
 	/** False after the player switched the game's sounds off in the menu (decision 053). */
 	soundOn: boolean;
+	/** True after the player asked for fewer effects: a quieter picture for a weak phone. */
+	lessEffects: boolean;
 	/** Daily quests, the story chain and the login streak (decision 055). */
 	quests: QuestState;
 	/** The 30-day calendar, rebirths, the chosen title and the closed newcomer guide (decision 070). */
@@ -128,6 +130,7 @@ export function createDefaultProfileData(): ProfileData {
 		lastSeen: 0,
 		language: "",
 		soundOn: true,
+		lessEffects: false,
 		quests: newQuestState(),
 		boosts: newBoostState(),
 		base: newBaseState(),
@@ -186,6 +189,7 @@ const profileDataShape = t.interface({
 	lastSeen: t.number,
 	language: t.string,
 	soundOn: t.boolean,
+	lessEffects: t.boolean,
 	boosts: t.interface({ money: t.number, ore: t.number, line: t.number }),
 	devRole: t.boolean,
 	calendar: t.interface({ claimed: t.integer, lastDay: t.integer }),

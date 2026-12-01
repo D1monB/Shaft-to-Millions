@@ -164,6 +164,8 @@ export const UK: Strings = {
 	"menu.home": "База",
 	"settings.soundOn": "Звук: увімк.",
 	"settings.soundOff": "Звук: вимк.",
+	"settings.lessEffectsOn": "Менше ефектів: увімк.",
+	"settings.lessEffectsOff": "Менше ефектів: вимк.",
 	"menu.quests": "Квести",
 	"quests.title": "Квести",
 	"quests.daily": "Щоденні квести (щодня нові)",
