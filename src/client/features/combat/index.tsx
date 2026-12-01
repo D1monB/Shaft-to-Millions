@@ -61,16 +61,16 @@ function ArenaPanel() {
 			/>
 			<Label text={t("arena.info")} order={1} />
 			{view !== undefined && <Label text={bossPreview(view.combat.bestWave)} order={2} />}
-			{view !== undefined && <Label text={coreStatus(view.combat.bestWave)} tone="gold" order={2} />}
+			{view !== undefined && <Label text={coreStatus(view.combat.bestWave)} tone="gold" order={3} />}
 			<Button
 				text={t("arena.enter")}
 				variant="primary"
 				height={56}
 				shine={true}
 				onClick={() => sendToServer(ARENA_ENTER_REMOTE)}
-				order={3}
+				order={4}
 			/>
-			<Button text={t("arena.armory")} variant="crystal" height={48} onClick={openArmory} order={4} />
+			<Button text={t("arena.armory")} variant="crystal" height={48} onClick={openArmory} order={5} />
 		</>
 	);
 }
