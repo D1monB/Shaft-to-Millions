@@ -29,17 +29,9 @@ import { setGearChangeGuard } from "server/features/upgrades";
 import { setArmorChangeGuard } from "server/features/armor";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
-import {
-	arenaPhase,
-	enterArena,
-	fighterOf,
-	leaveArena,
-	pickBlessing,
-	refreshWeapon,
-	skillStrike,
-	startArenaService,
-	strike,
-} from "./arena-service";
+import { enterArena, fighterOf, leaveArena, pickBlessing, refreshWeapon, startArenaService } from "./arena-service";
+import type { Fighter } from "./arena-types";
+import { Strike, battleOf, skillStrike, strike } from "./battle";
 
 /** True when the request carries exactly these many arguments. */
 function expect(player: Player, args: Array<unknown>, count: number, remote: string): boolean {
@@ -48,6 +40,14 @@ function expect(player: Player, args: Array<unknown>, count: number, remote: str
 		return false;
 	}
 	return true;
+}
+
+/** The attack lands in whichever battle the player is in. */
+function hit(player: Player, fighter: Fighter, move: Strike): void {
+	const battle = battleOf(player);
+	if (battle !== undefined) {
+		strike(battle, player, fighter, move);
+	}
 }
 
 function handleAttack(player: Player, args: Array<unknown>): void {
@@ -62,7 +62,7 @@ function handleAttack(player: Player, args: Array<unknown>): void {
 	if (step === undefined) {
 		return;
 	}
-	strike(player, fighter, {
+	hit(player, fighter, {
 		look: "swing",
 		shape: weaponClass.shape,
 		power: weaponClass.combo[step - 1],
@@ -84,7 +84,7 @@ function handleSkill(player: Player, args: Array<unknown>): void {
 	const index = slot === 1 ? 0 : 1;
 	const move = skillStrike(player, fighter, index);
 	if (move !== undefined && trySkill(fighter.actions, index, os.clock(), move.cooldown)) {
-		strike(player, fighter, move.skill);
+		hit(player, fighter, move.skill);
 	}
 }
 
@@ -97,7 +97,7 @@ function handleDodge(player: Player, args: Array<unknown>): void {
 
 /** The weapon and the gear can change outside the arena and between waves, never in the middle of one. */
 function canChangeLoadout(player: Player): boolean {
-	if (fighterOf(player) !== undefined && arenaPhase() === "fight") {
+	if (battleOf(player)?.run.phase === "fight") {
 		notify(player, text("combat.notInFight"), "info");
 		return false;
 	}
