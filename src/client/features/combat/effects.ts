@@ -9,6 +9,8 @@ const localPlayer = Players.LocalPlayer;
 
 /** More free parts than this are destroyed instead of kept. */
 const POOL_LIMIT = 60;
+/** Warnings with more circles than this burst only here and there. */
+const BURST_ALL_UP_TO = 8;
 const free: Part[] = [];
 
 function takePart(): Part {
@@ -282,7 +284,9 @@ export function drawAttack(fx: CombatFx): void {
 /** The red circle: an outline at full size and a disc that fills it exactly when the hit lands. */
 export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seconds: number): void {
 	const red = Color3.fromRGB(255, 50, 60);
-	for (const point of points) {
+	// A boss may mark thirty circles at once: then only every fourth one bursts, so a phone keeps its frame rate.
+	const burstEvery = points.size() > BURST_ALL_UP_TO ? 4 : 1;
+	points.forEach((point, index) => {
 		const floor = point.sub(new Vector3(0, 2.9, 0));
 		const full = new Vector3(0.1, radius * 2, radius * 2);
 		const edge = takePart();
@@ -305,7 +309,9 @@ export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seco
 		task.delay(seconds, () => {
 			give(edge);
 			give(fill);
-			spark(floor.add(new Vector3(0, 1.5, 0)), red, radius);
+			if (index % burstEvery === 0) {
+				spark(floor.add(new Vector3(0, 1.5, 0)), red, radius);
+			}
 		});
-	}
+	});
 }

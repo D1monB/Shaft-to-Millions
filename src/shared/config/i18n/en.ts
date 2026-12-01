@@ -757,6 +757,7 @@ export const EN = {
 	"enemy.brute": "Rock Brute",
 	"enemy.spitter": "Spitter",
 	"enemy.golem": "Cave Guardian",
+	"enemy.ember_colossus": "Ember Colossus",
 	"enemy.crystal_tyrant": "Crystal Tyrant",
 	"blessing.power": "Power",
 	"blessing.power.desc": "+20% damage",

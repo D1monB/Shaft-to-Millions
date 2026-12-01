@@ -757,6 +757,7 @@ export const PL: Strings = {
 	"enemy.brute": "Skalny osiłek",
 	"enemy.spitter": "Plujak",
 	"enemy.golem": "Strażnik jaskiń",
+	"enemy.ember_colossus": "Żarowy kolos",
 	"enemy.crystal_tyrant": "Kryształowy tyran",
 	"blessing.power": "Siła",
 	"blessing.power.desc": "+20% obrażeń",

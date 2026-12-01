@@ -756,6 +756,7 @@ export const RU: Strings = {
 	"enemy.brute": "Каменный громила",
 	"enemy.spitter": "Плевун",
 	"enemy.golem": "Страж пещер",
+	"enemy.ember_colossus": "Жаровой колосс",
 	"enemy.crystal_tyrant": "Хрустальный тиран",
 	"blessing.power": "Сила",
 	"blessing.power.desc": "+20% урона",

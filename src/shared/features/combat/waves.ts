@@ -1,6 +1,6 @@
 // What a wave contains, what it pays, and where a new run starts.
 import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
-import { ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
+import { ARENA_BOSSES, ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
 import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "./tuning";
 
 export interface EnemySpawn {
@@ -36,14 +36,14 @@ function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: Mutat
 
 /**
  * The enemies of a wave. The first waves are small and weak so a new player wins in seconds; brutes and spitters join
- * later, one at a time. Every boss wave alternates between the two bosses.
+ * later, one at a time. Boss waves take the arena's bosses in turn.
  */
 export function buildWave(rawWave: number, rawPlayers: number, roll: () => number, mutations = 1): EnemySpawn[] {
 	const wave = clampWave(rawWave);
 	const players = math.clamp(math.floor(rawPlayers), 1, ARENA.maxPlayers);
 	const spawns: EnemySpawn[] = [];
 	if (isBossWave(wave)) {
-		const boss: EnemyId = (wave / ARENA.bossEveryWaves) % 2 === 1 ? "golem" : "crystal_tyrant";
+		const boss = ARENA_BOSSES[(wave / ARENA.bossEveryWaves - 1) % ARENA_BOSSES.size()];
 		spawns.push(spawnOf(boss, wave, players));
 		for (let i = 0; i < math.min(1 + players, 5); i++) {
 			spawns.push(spawnOf("crawler", wave, players));

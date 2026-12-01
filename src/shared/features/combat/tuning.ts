@@ -34,3 +34,20 @@ export const MIN_HITS_FOR_REWARD = 3;
 export const MIN_DAMAGE_SHARE = 0.1;
 /** An enemy's essence and mastery go to those who dealt at least this share of its health. */
 export const HELPER_DAMAGE_SHARE = 0.05;
+
+// The ember colossus's safe-field attack (decision 106).
+/** How far around the victim the floor is covered. */
+export const SAFE_FIELD_RADIUS = 30;
+export const SAFE_FIELD_CIRCLE_RADIUS = 6;
+/** The most circles one attack marks: each is a message entry and an effect on every phone. */
+export const SAFE_FIELD_MAX_CIRCLES = 28;
+export const SAFE_SPOT_RADIUS = 7;
+/** Below half health. */
+export const SAFE_SPOT_ENRAGED_RADIUS = 5;
+/**
+ * The safe place is this far from the victim, near enough to walk to. The nearest must not be under the safe radius plus
+ * the circle radius, or the circle under the victim could not be drawn and standing still would be safe.
+ */
+export const SAFE_SPOT_MIN_AWAY = 14;
+export const SAFE_SPOT_MAX_AWAY = 17;
+export const SAFE_FIELD_EXTRA_WINDUP = 0.7;

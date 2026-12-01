@@ -1,7 +1,10 @@
 // Arena enemies and their mutations (decision 074). A new enemy is one entry here; the designer's model goes to
 // ServerStorage/EnemyTemplates/<id> (see docs/briefs/for-designer.md), until then a coloured placeholder is built.
 
-export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant";
+export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus";
+
+/** What a boss teaches: stepping out of a circle, or finding the one safe place. */
+export type BossPattern = "slam" | "safeField";
 
 /** melee: hits around itself. spit: marks the ground under the player. boss: both, in turns. */
 export type EnemyBehaviour = "melee" | "spit" | "boss";
@@ -27,7 +30,12 @@ export interface EnemyDef {
 	readonly size: number;
 	readonly color: readonly [number, number, number];
 	readonly boss: boolean;
+	/** How a boss attacks; undefined for other enemies. */
+	readonly pattern?: BossPattern;
 }
+
+/** The bosses of the arena in the order they come, then again from the start. */
+export const ARENA_BOSSES: ReadonlyArray<EnemyId> = ["golem", "crystal_tyrant", "ember_colossus"];
 
 export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 	crawler: {
@@ -89,6 +97,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		size: 10,
 		color: [90, 100, 130],
 		boss: true,
+		pattern: "slam",
 	},
 	crystal_tyrant: {
 		health: 1_300,
@@ -104,6 +113,23 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		size: 11,
 		color: [80, 220, 240],
 		boss: true,
+		pattern: "slam",
+	},
+	ember_colossus: {
+		health: 1_100,
+		speed: 5,
+		damage: 24,
+		behaviour: "boss",
+		attackRange: 32,
+		attackRadius: 12,
+		windupSeconds: 1.3,
+		cooldownSeconds: 2.6,
+		essence: 22,
+		xp: 260,
+		size: 10.5,
+		color: [235, 110, 40],
+		boss: true,
+		pattern: "safeField",
 	},
 };
 

@@ -18,6 +18,8 @@ export {
 export type { ActionState, StyleState } from "./actions";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
+export { bossAttack } from "./boss-attacks";
+export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,
 	canProgress,

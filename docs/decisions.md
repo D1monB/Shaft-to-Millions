@@ -937,3 +937,14 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   inside every round pill, the level mark over item pictures, the profile's level pill over the weapon, flat
   statistics, a one-line item description.
 - **Not changed:** palette and buttons. Item pictures are still emoji and need image assets.
+
+## 106. A third arena boss: the ember colossus (2026-12-01)
+
+- **Why:** the arena is the farm and gets its own bosses (104). Each teaches one thing that raids can reuse.
+- **Boss:** from wave 15, then every third boss wave (golem, crystal tyrant, colossus). Its aimed attack covers the floor
+  around the target with up to 28 circles and leaves one safe place 14-17 studs away (toward the middle by a wall);
+  below half health the place is smaller. Warning time is 2.0 s. Standing still is always hit (tested, also in
+  corners).
+- **Code:** boss attacks are pure now (`shared/features/combat/boss-attacks.ts`); the two older bosses strike as
+  before. No new remote: the warning message already carried a list of circles. Placeholder body until a model
+  `ServerStorage/EnemyTemplates/ember_colossus` exists. Numbers are untested in play.

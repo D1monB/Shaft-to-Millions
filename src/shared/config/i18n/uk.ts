@@ -756,6 +756,7 @@ export const UK: Strings = {
 	"enemy.brute": "Кам'яний здоровань",
 	"enemy.spitter": "Плювач",
 	"enemy.golem": "Вартовий печер",
+	"enemy.ember_colossus": "Жаровий колос",
 	"enemy.crystal_tyrant": "Кришталевий тиран",
 	"blessing.power": "Сила",
 	"blessing.power.desc": "+20% шкоди",

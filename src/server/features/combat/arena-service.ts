@@ -25,6 +25,8 @@ import {
 	addStyleHit,
 	bonusesOf,
 	breakStyle,
+	Spot,
+	bossAttack,
 	buildWave,
 	canProgress,
 	recordAfter,
@@ -567,32 +569,48 @@ function startStrike(enemy: Enemy, victim: Vector3, now: number): void {
 	const own = enemy.actor.position();
 	let points: Vector3[];
 	let radius = def.attackRadius;
-	if (def.behaviour === "spit") {
-		points = [onFloor(victim)];
-	} else if (def.behaviour === "boss" && enemy.attacks % 3 === 2) {
-		// Every third boss attack: small circles under every fighter and a few around.
-		radius = def.attackRadius * 0.55;
-		points = [];
-		for (const [player] of fighters) {
-			const body = bodyOf(player);
-			if (body !== undefined) {
-				points.push(onFloor(body.root.Position));
-			}
-		}
-		for (let i = 0; i < 4; i++) {
-			points.push(onFloor(victim.add(new Vector3(random.NextNumber(-20, 20), 0, random.NextNumber(-20, 20)))));
-		}
-	} else if (def.behaviour === "boss" && enemy.attacks % 3 === 1) {
-		points = [onFloor(victim)];
+	let windup = def.windupSeconds;
+	if (def.pattern !== undefined) {
+		const attack = bossAttack(
+			{
+				pattern: def.pattern,
+				attacks: enemy.attacks,
+				healthShare: enemy.health / enemy.maxHealth,
+				attackRadius: def.attackRadius,
+				own: spotOf(own),
+				victim: spotOf(victim),
+				fighters: fighterSpots(),
+				arena: { center: spotOf(arenaPlace().center), radius: arenaPlace().radius },
+			},
+			roll,
+		);
+		points = attack.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
+		radius = attack.radius;
+		windup += attack.extraWindup;
 	} else {
-		points = [onFloor(own)];
+		points = [onFloor(def.behaviour === "spit" ? victim : own)];
 	}
 	enemy.attacks += 1;
-	enemy.strike = { at: now + def.windupSeconds, points, radius };
-	enemy.nextAttackAt = now + def.windupSeconds + def.cooldownSeconds;
+	enemy.strike = { at: now + windup, points, radius };
+	enemy.nextAttackAt = now + windup + def.cooldownSeconds;
 	for (const [player] of fighters) {
-		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, def.windupSeconds);
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, windup);
 	}
+}
+
+function spotOf(at: Vector3): Spot {
+	return { x: at.X, z: at.Z };
+}
+
+function fighterSpots(): Spot[] {
+	const spots: Spot[] = [];
+	for (const [player] of fighters) {
+		const body = bodyOf(player);
+		if (body !== undefined) {
+			spots.push(spotOf(body.root.Position));
+		}
+	}
+	return spots;
 }
 
 function stepEnemy(enemy: Enemy, now: number): void {
