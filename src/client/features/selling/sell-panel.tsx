@@ -17,7 +17,7 @@ import { useView } from "client/features/profile";
 import { openPanel } from "client/lib/panels";
 import { onPromptForTag } from "client/lib/prompts";
 import { sendToServer } from "client/lib/remotes";
-import { Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
 import { startCoinBurst } from "./coin-burst";
 import { Chip, OreStrip, TotalBanner } from "./sale-widgets";
 
@@ -119,7 +119,7 @@ function SellPanel() {
 				text={t("sell.button", { money: formatMoney(preview.total) })}
 				onClick={() => sendToServer(SELL_BAG_REMOTE)}
 				order={4}
-				height={56}
+				height={BUTTON_HEIGHT.primary}
 				textSize={TEXT_SIZES.large}
 				shine={true}
 			/>

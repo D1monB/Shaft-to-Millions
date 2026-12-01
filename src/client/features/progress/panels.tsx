@@ -26,6 +26,7 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import {
+	BUTTON_HEIGHT,
 	AMETHYST,
 	Button,
 	COLORS,
@@ -78,7 +79,7 @@ export function CalendarPanel() {
 				variant="gold"
 				shine={open}
 				disabled={!open}
-				height={48}
+				height={BUTTON_HEIGHT.primary}
 				onClick={() => sendToServer(CLAIM_CALENDAR_REMOTE)}
 				order={2}
 			/>
@@ -199,7 +200,7 @@ export function RebirthPanel() {
 					text={armed ? t("admin.confirm") : t("rebirth.button")}
 					variant="danger"
 					disabled={view.money < price}
-					height={52}
+					height={BUTTON_HEIGHT.primary}
 					onClick={() => {
 						if (armed) {
 							sendToServer(REBIRTH_REMOTE);

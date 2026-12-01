@@ -1,6 +1,7 @@
 // The pieces of the main screen, after the developer's mockup (docs/concept/hud-main-menu.png): the level badge top
 // left, the big menu buttons, the currency pills and square buttons top right, the profile card bottom left and the
 // factory card bottom right. Sizes are the mockup's own pixels: it is drawn at the height our UI is designed for.
+import { UI_ART } from "shared/config/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
@@ -26,6 +27,7 @@ import {
 	STROKE,
 	SlabFace,
 	rampSequence,
+	frameArt,
 } from "client/lib/ui-kit";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -43,12 +45,15 @@ function Words(props: {
 	color?: Color3;
 	align?: Enum.TextXAlignment;
 	zIndex?: number;
+	/** Shrink a long word to fit instead of cutting it. */
+	fit?: boolean;
 }) {
 	return (
 		<textlabel
 			BackgroundTransparency={1}
 			Position={props.position}
 			Size={props.frame}
+			TextScaled={props.fit === true}
 			Font={FONTS.display}
 			Text={props.text}
 			TextSize={props.size}
@@ -57,6 +62,7 @@ function Words(props: {
 			TextTruncate={Enum.TextTruncate.AtEnd}
 			ZIndex={props.zIndex ?? 3}
 		>
+			{props.fit === true && <uitextsizeconstraint MaxTextSize={props.size} MinTextSize={11} />}
 			<uistroke Color={COLORS.outline} Thickness={props.size >= 22 ? 2.5 : 1.8} />
 		</textlabel>
 	);
@@ -294,7 +300,7 @@ const TILE_HEIGHT = 70;
 export function NavButton(props: NavButtonProps) {
 	const [scale, scaleMotion] = useMotion(1);
 	const tile = props.height >= TILE_HEIGHT;
-	const icon = tile ? props.height - 34 : props.height - 14;
+	const icon = tile ? props.height - 38 : props.height - 14;
 	const textLeft = 10 + icon + 9;
 	return (
 		<textbutton
@@ -312,10 +318,10 @@ export function NavButton(props: NavButtonProps) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<SlabFace radius={RADIUS.large} />
+			{frameArt("nav_tile") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}
-				position={tile ? new UDim2(0.5, -icon / 2, 0, 6) : new UDim2(0, 10, 0, 7)}
+				position={tile ? new UDim2(0.5, -icon / 2, 0, 8) : new UDim2(0, 10, 0, 7)}
 				size={new UDim2(0, icon, 0, icon)}
 				textSize={icon - 6}
 				textColor={COLORS.white}
@@ -323,6 +329,7 @@ export function NavButton(props: NavButtonProps) {
 			/>
 			<Words
 				text={props.label}
+				fit={true}
 				size={props.textSize}
 				position={tile ? new UDim2(0, 4, 1, -28) : new UDim2(0, textLeft, 0, 0)}
 				frame={tile ? new UDim2(1, -8, 0, 24) : new UDim2(1, -(textLeft + 6), 1, 0)}
@@ -350,8 +357,8 @@ export function CurrencyPill(props: {
 			<SlabFace radius={RADIUS.round} />
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 0, 0, -1)}
-				size={new UDim2(0, 44, 0, 42)}
+				position={new UDim2(0, 6, 0, 4)}
+				size={new UDim2(0, 32, 0, 32)}
 				textSize={28}
 				zIndex={2}
 			/>
@@ -386,14 +393,7 @@ export function CurrencyPill(props: {
 	);
 }
 
-export function SquareButton(props: {
-	icon: string;
-	order: number;
-	badge?: boolean;
-	/** Draws the three bars of a menu instead of an icon: the font showed an empty box for the menu sign. */
-	bars?: boolean;
-	onClick: () => void;
-}) {
+export function SquareButton(props: { icon: string; order: number; badge?: boolean; onClick: () => void }) {
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -403,44 +403,36 @@ export function SquareButton(props: {
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<SlabFace radius={RADIUS.large} />
+			{frameArt("btn_square") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 5, 0, 5)}
-				size={new UDim2(1, -10, 1, -10)}
+				position={new UDim2(0, 8, 0, 8)}
+				size={new UDim2(1, -16, 1, -16)}
 				textSize={28}
 				textColor={COLORS.white}
 				zIndex={2}
 			/>
-			{props.bars === true &&
-				[14, 22, 30].map((y) => (
-					<frame
-						key={`line_${y}`}
-						AnchorPoint={new Vector2(0.5, 0)}
-						Position={new UDim2(0.5, 0, 0, y)}
-						Size={new UDim2(0, 26, 0, 4)}
-						BackgroundColor3={COLORS.white}
-						BorderSizePixel={0}
-						ZIndex={3}
-					>
-						<uicorner CornerRadius={RADIUS.round} />
-					</frame>
-				))}
 			{props.badge === true && (
-				<textlabel
+				<imagelabel
 					AnchorPoint={new Vector2(0.5, 0.5)}
 					Position={new UDim2(1, -3, 0, 3)}
-					Size={new UDim2(0, 20, 0, 20)}
-					BackgroundColor3={rgb(232, 38, 56)}
-					Font={FONTS.display}
-					Text="!"
-					TextSize={15}
-					TextColor3={COLORS.white}
+					Size={new UDim2(0, 22, 0, 22)}
+					BackgroundTransparency={1}
+					Image={UI_ART.notify_dot}
 					ZIndex={4}
 				>
-					<uicorner CornerRadius={RADIUS.round} />
-					<uistroke Color={COLORS.white} Thickness={1.5} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
-				</textlabel>
+					<textlabel
+						BackgroundTransparency={1}
+						Size={UDim2.fromScale(1, 1)}
+						Font={FONTS.display}
+						Text="!"
+						TextSize={15}
+						TextColor3={COLORS.white}
+						ZIndex={5}
+					>
+						<uistroke Color={COLORS.outline} Thickness={1.2} />
+					</textlabel>
+				</imagelabel>
 			)}
 		</textbutton>
 	);

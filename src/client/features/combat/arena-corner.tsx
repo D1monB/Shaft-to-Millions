@@ -1,12 +1,17 @@
 // The top-left corner of the fight screen: the way out and how much essence the player has.
 import React, { useState } from "@rbxts/react";
 import { t } from "client/lib/i18n";
-import { AMETHYST, COLORS, Diamond, FONTS, GlassLayers, ORNATE, RADIUS } from "client/lib/ui-kit";
+import { AMETHYST, COLORS, Diamond, FONTS, GlassLayers, ORNATE, RADIUS, frameArt } from "client/lib/ui-kit";
 
-const WIDTH = 132;
+const WIDTH = 176;
 const HEIGHT = 48;
+/** The painted ends of the button, which the cross and the word stay inside of. */
+const END = 28;
+/** The cross, between the left end and the word. */
+const CROSS_X = END + 8;
+const TEXT_X = CROSS_X + 14;
 
-/** Dark glass with gold trim; the red socket with a cross keeps it unmistakably the way out. */
+/** The red button with a cross keeps it unmistakably the way out. */
 export function ExitButton(props: { onClick: () => void }) {
 	const [hovered, setHovered] = useState(false);
 	const [pressed, setPressed] = useState(false);
@@ -28,24 +33,7 @@ export function ExitButton(props: { onClick: () => void }) {
 			}}
 		>
 			<uiscale Scale={pressed ? 0.95 : hovered ? 1.03 : 1} />
-			<GlassLayers
-				tone="gold"
-				top={hovered ? AMETHYST.buttonTop : AMETHYST.cellTop}
-				bottom={AMETHYST.boardBottom}
-			/>
-			<frame
-				BackgroundColor3={COLORS.white}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 7, 0, 7)}
-				Size={new UDim2(0, HEIGHT - 14, 0, HEIGHT - 14)}
-				ZIndex={1}
-			>
-				<uicorner CornerRadius={RADIUS.medium} />
-				<uigradient
-					Rotation={90}
-					Color={new ColorSequence(COLORS.danger, COLORS.danger.Lerp(COLORS.black, 0.5))}
-				/>
-			</frame>
+			{frameArt("btn_red", 0, HEIGHT)}
 			{/* The cross is drawn, so it does not depend on a font having the sign. */}
 			{[45, -45].map((turn) => (
 				<frame
@@ -53,9 +41,9 @@ export function ExitButton(props: { onClick: () => void }) {
 					AnchorPoint={new Vector2(0.5, 0.5)}
 					BackgroundColor3={COLORS.white}
 					BorderSizePixel={0}
-					Position={new UDim2(0, HEIGHT / 2, 0, HEIGHT / 2)}
+					Position={new UDim2(0, CROSS_X, 0, HEIGHT / 2)}
 					Rotation={turn}
-					Size={new UDim2(0, 22, 0, 5)}
+					Size={new UDim2(0, 18, 0, 4)}
 					ZIndex={2}
 				>
 					<uicorner CornerRadius={RADIUS.round} />
@@ -63,8 +51,8 @@ export function ExitButton(props: { onClick: () => void }) {
 			))}
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, HEIGHT, 0, 8)}
-				Size={new UDim2(1, -(HEIGHT + 10), 1, -16)}
+				Position={new UDim2(0, TEXT_X, 0, 10)}
+				Size={new UDim2(1, -(TEXT_X + END), 1, -20)}
 				Font={FONTS.display}
 				Text={t("arena.leave")}
 				TextColor3={ORNATE.text}

@@ -145,8 +145,8 @@ export function IconSocket(props: { icon: string; color: Color3; size: number; p
 			</frame>
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 6, 0, 6)}
-				size={new UDim2(1, -12, 1, -12)}
+				position={new UDim2(0, 8, 0, 8)}
+				size={new UDim2(1, -16, 1, -16)}
 				textSize={math.floor(props.size * 0.55)}
 				textColor={ORNATE.text}
 				zIndex={3}

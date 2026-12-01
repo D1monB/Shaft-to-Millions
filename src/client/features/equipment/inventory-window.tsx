@@ -253,7 +253,7 @@ export function InventoryWindow() {
 					/>
 				</>
 			)}
-			<WindowTitle text={t("inventory.title")} centre={TITLE_CENTRE} top={20} width={248} />
+			<WindowTitle text={t("inventory.title")} centre={TITLE_CENTRE} top={14} width={334} height={60} />
 			<CloseSquare size={47} right={16} y={18} onClose={closePanel} />
 			{view !== undefined && (
 				<LoadoutPanel
@@ -283,7 +283,7 @@ export function InventoryWindow() {
 					Size={new UDim2(0, PANEL_WIDTH, 0, height - PANEL_TOP - PANEL_BOTTOM)}
 					ZIndex={1}
 				>
-					<GlassLayers rim={0.2} />
+					<GlassLayers rim={0.2} art="panel_frame" />
 				</frame>
 				{TABS.map((entry, index) => (
 					<TabButton

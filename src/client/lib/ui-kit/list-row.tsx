@@ -6,8 +6,8 @@ import { Glyph } from "./glyph";
 import { AMETHYST, GlassLayers, ORNATE } from "./ornate";
 import { COLORS, FONTS, RADIUS } from "./theme";
 
-const HEIGHT = 58;
-const SOCKET = 42;
+const HEIGHT = 52;
+const SOCKET = 38;
 
 export function ListRow(props: { icon: string; text: string; onClick: () => void; order: number }) {
 	const [scale, scaleMotion] = useMotion(1);
@@ -48,9 +48,9 @@ export function ListRow(props: { icon: string; text: string; onClick: () => void
 			</frame>
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 13, 0.5, -17)}
-				size={new UDim2(0, 34, 0, 34)}
-				textSize={25}
+				position={new UDim2(0, 13, 0.5, -15)}
+				size={new UDim2(0, 30, 0, 30)}
+				textSize={23}
 				zIndex={3}
 			/>
 			<textlabel

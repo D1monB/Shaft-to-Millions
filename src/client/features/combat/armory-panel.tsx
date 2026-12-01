@@ -1,7 +1,7 @@
 // The armory: every weapon, what it takes to forge it, and the "next weapon" goal. A hint only: the server checks
 // everything again when the player presses Forge.
 import React, { useState } from "@rbxts/react";
-import { contentIcon } from "shared/config/icons";
+import { contentIcon, CLASS_ART } from "shared/config/icons";
 import { ORES, ORE_IDS } from "shared/config/ores";
 import {
 	WEAPONS,
@@ -30,7 +30,7 @@ import { formatCompact, formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { Button, COLORS, Card, FONTS, Label, ORNATE, TEXT_SIZES } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, COLORS, Card, FONTS, Label, ORNATE, TEXT_SIZES } from "client/lib/ui-kit";
 import { ClassStrip, GoalCard, IconSocket, Plaque, RequirementRow, RequirementSpec, StatPills } from "./armory-parts";
 import { className, elementName, skillName, weaponName } from "./names";
 
@@ -84,7 +84,7 @@ function WeaponHeader(props: { weapon: WeaponDef; title: string; damage: number;
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 0, SOCKET_SIZE)} LayoutOrder={props.order}>
 			<IconSocket
-				icon={contentIcon("weapon", weapon.id, WEAPON_CLASSES[weapon.class].icon)}
+				icon={contentIcon("weapon", weapon.id, CLASS_ART[weapon.class] ?? WEAPON_CLASSES[weapon.class].icon)}
 				color={rarity}
 				size={SOCKET_SIZE}
 			/>
@@ -156,7 +156,7 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 				<Button
 					text={t("common.equip")}
 					variant="crystal"
-					height={44}
+					height={BUTTON_HEIGHT.regular}
 					onClick={() => sendToServer(EQUIP_WEAPON_REMOTE, weapon.id)}
 					order={20}
 				/>
@@ -164,7 +164,7 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 				<Button
 					text={t("combat.forge")}
 					variant={ready ? "gold" : "success"}
-					height={54}
+					height={BUTTON_HEIGHT.primary}
 					textSize={TEXT_SIZES.large}
 					shine={ready}
 					disabled={!ready}
@@ -180,7 +180,7 @@ function WeaponCard(props: { weapon: WeaponDef; view: PlayerView; order: number 
 						essence: formatCompact(price.essence),
 					})}
 					variant="primary"
-					height={48}
+					height={BUTTON_HEIGHT.regular}
 					disabled={checkTemper(wallet, weapon.id) !== "ok"}
 					onClick={() => sendToServer(TEMPER_WEAPON_REMOTE, weapon.id)}
 					order={21}
@@ -217,13 +217,13 @@ export function ArmoryPanel() {
 			/>
 			{goal !== undefined && (
 				<GoalCard
-					icon={contentIcon("weapon", goal.id, WEAPON_CLASSES[goal.class].icon)}
+					icon={contentIcon("weapon", goal.id, CLASS_ART[goal.class] ?? WEAPON_CLASSES[goal.class].icon)}
 					text={t("combat.nextWeapon", { weapon: weaponName(goal) })}
 					order={2}
 				/>
 			)}
 			<ClassStrip
-				tiles={WEAPON_CLASS_IDS.map((id) => ({ key: id, icon: WEAPON_CLASSES[id].icon }))}
+				tiles={WEAPON_CLASS_IDS.map((id) => ({ key: id, icon: CLASS_ART[id] ?? WEAPON_CLASSES[id].icon }))}
 				selected={selected}
 				onSelect={(key) => setChosen(key as WeaponClassId)}
 				order={3}

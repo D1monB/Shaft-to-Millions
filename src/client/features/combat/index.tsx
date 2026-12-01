@@ -14,7 +14,7 @@ import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { Button, Label } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, Label } from "client/lib/ui-kit";
 import { ArmoryPanel } from "./armory-panel";
 import { arenaStore, startCombatInput } from "./combat-controller";
 import { modifierName, modifierText } from "./names";
@@ -74,12 +74,18 @@ function ArenaPanel() {
 			<Button
 				text={t("arena.enter")}
 				variant="primary"
-				height={56}
+				height={BUTTON_HEIGHT.primary}
 				shine={true}
 				onClick={() => sendToServer(ARENA_ENTER_REMOTE)}
 				order={4}
 			/>
-			<Button text={t("arena.armory")} variant="crystal" height={48} onClick={openArmory} order={5} />
+			<Button
+				text={t("arena.armory")}
+				variant="crystal"
+				height={BUTTON_HEIGHT.regular}
+				onClick={openArmory}
+				order={5}
+			/>
 		</>
 	);
 }

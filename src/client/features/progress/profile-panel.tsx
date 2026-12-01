@@ -30,9 +30,9 @@ import { t } from "client/lib/i18n";
 import { closePanel } from "client/lib/panels";
 import {
 	AMETHYST,
-	BRUSHED_GOLD,
 	COLORS,
 	CloseSquare,
+	CurrencyPill,
 	Diamond,
 	FONTS,
 	GlassLayers,
@@ -43,7 +43,9 @@ import {
 	WindowTitle,
 	useFromScreen,
 	windowRoom,
+	frameArt,
 } from "client/lib/ui-kit";
+import { UI_ART } from "shared/config/ui-art";
 
 const SIZE = new Vector2(1000, 640);
 /** The window never covers the whole screen. */
@@ -60,14 +62,28 @@ const RIGHT_X = 402;
 const RIGHT_WIDTH = 580;
 
 const PREVIEW_HEIGHT = 360;
-const CARD = new Vector2(171, 54);
-const CARDS_TOP = 416;
+const CARD = new Vector2(166, 52);
+const CARDS_TOP = 408;
 
 const BADGE = new Vector2(86, 106);
 const BADGE_GAP = 8;
-const BADGE_TOP = 264;
+const BADGE_TOP = 256;
+/** The painted Titles button; its tap area is taller. */
+const TITLES_FACE = new Vector2(200, 48);
+const TITLES_HIT = new Vector2(214, 60);
+/** From the panel's right and bottom edges to the painted button: clear of the rim and the corner gem. */
+const CORNER_RIGHT = 28;
+const CORNER_BOTTOM = 24;
+const TITLES_PAD = TITLES_HIT.sub(TITLES_FACE).div(2);
 /** One picture for each rank, lowest first. */
-const BADGE_ICONS: ReadonlyArray<string> = ["⛏️", "🧭", "⚒️", "🛡️", "👑", "💎"];
+const BADGE_ICONS: ReadonlyArray<string> = [
+	UI_ART.rank_novice,
+	UI_ART.rank_seeker,
+	UI_ART.rank_tunneller,
+	UI_ART.rank_veteran,
+	UI_ART.rank_great_tunneller,
+	UI_ART.rank_deep_lord,
+];
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
@@ -112,7 +128,7 @@ function Panel(props: React.PropsWithChildren<{ x: number; width: number }>) {
 			Size={new UDim2(0, props.width, 0, PANEL_HEIGHT)}
 			ZIndex={2}
 		>
-			<GlassLayers rim={0.2} />
+			<GlassLayers rim={0.2} art="panel_frame" />
 			{props.children}
 		</frame>
 	);
@@ -120,7 +136,7 @@ function Panel(props: React.PropsWithChildren<{ x: number; width: number }>) {
 
 /** One of the four numbers under the character. */
 function StatCard(props: { index: number; icon: string; label: string; value: string }) {
-	const x = 10 + (props.index % 2) * (CARD.X + 10);
+	const x = 15 + (props.index % 2) * (CARD.X + 10);
 	const y = CARDS_TOP + math.floor(props.index / 2) * (CARD.Y + 8);
 	return (
 		<frame
@@ -155,18 +171,15 @@ function Hero(props: { view: PlayerView }) {
 	const worn = view.gear.equipped;
 	return (
 		<Panel x={LEFT_X} width={LEFT_WIDTH}>
-			{/* The alcove behind the character. */}
-			<frame
-				BackgroundColor3={AMETHYST.shade}
-				BackgroundTransparency={0.3}
-				BorderSizePixel={0}
+			{/* The arch behind the character, the same picture as in the inventory. */}
+			<imagelabel
+				BackgroundTransparency={1}
 				Position={new UDim2(0, 62, 0, 18)}
 				Size={new UDim2(0, LEFT_WIDTH - 124, 0, PREVIEW_HEIGHT - 40)}
+				Image={UI_ART.alcove_arch}
+				ScaleType={Enum.ScaleType.Stretch}
 				ZIndex={2}
-			>
-				<uicorner CornerRadius={new UDim(0, (LEFT_WIDTH - 124) / 2)} />
-				<uistroke Color={AMETHYST.line} Thickness={4} Transparency={0.25} />
-			</frame>
+			/>
 			<CharacterPreview
 				signature={`${worn.pickaxe}|${worn.bag}|${worn.shoes}|${view.combat.equipped}`}
 				x={10}
@@ -440,9 +453,9 @@ function BadgeDetail(props: { def: AchievementDef; stats: AchievementStats }) {
 	});
 	const wave = t("title.wave", { value: `${math.min(props.stats.wave, def.wave)} / ${def.wave}` });
 	const lines: ReadonlyArray<readonly [string, number, number, Color3]> = [
-		[t(`title.${def.id}` as StringKey), 382, 28, GOLD],
-		[t("title.goal", { ore: formatCompact(def.ore), wave: def.wave }), 413, 22, ORNATE.text],
-		[unlocked ? t("title.reached") : `${mined}   ${wave}`, 438, 21, unlocked ? COLORS.success : ORNATE.muted],
+		[t(`title.${def.id}` as StringKey), 370, 28, GOLD],
+		[t("title.goal", { ore: formatCompact(def.ore), wave: def.wave }), 400, 22, ORNATE.text],
+		[unlocked ? t("title.reached") : `${mined}   ${wave}`, 424, 21, unlocked ? COLORS.success : ORNATE.muted],
 	];
 	return (
 		<>
@@ -468,27 +481,34 @@ function TitlesButton(props: { onClick: () => void }) {
 		<textbutton
 			AutoButtonColor={false}
 			BackgroundTransparency={1}
-			Position={new UDim2(0, RIGHT_WIDTH - 232, 0, PANEL_HEIGHT - 68)}
-			Size={new UDim2(0, 214, 0, 56)}
+			Position={
+				new UDim2(
+					0,
+					RIGHT_WIDTH - CORNER_RIGHT - TITLES_FACE.X - TITLES_PAD.X,
+					0,
+					PANEL_HEIGHT - CORNER_BOTTOM - TITLES_FACE.Y - TITLES_PAD.Y,
+				)
+			}
+			Size={new UDim2(0, TITLES_HIT.X, 0, TITLES_HIT.Y)}
 			Text=""
 			ZIndex={5}
 			Event={{ Activated: props.onClick }}
 		>
-			<frame BackgroundColor3={COLORS.white} Size={UDim2.fromScale(1, 1)} ZIndex={1}>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uigradient Rotation={90} Color={BRUSHED_GOLD.face} />
-			</frame>
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
-				<uicorner CornerRadius={RADIUS.xlarge} />
-				<uistroke Color={BRUSHED_GOLD.rim} Thickness={2.5} />
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, TITLES_PAD.X, 0, TITLES_PAD.Y)}
+				Size={new UDim2(0, TITLES_FACE.X, 0, TITLES_FACE.Y)}
+				ZIndex={5}
+			>
+				{frameArt("btn_gold", 1, TITLES_FACE.Y)}
 			</frame>
 			<Words
 				text={t("menu.titles")}
-				x={12}
-				y={11}
-				width={190}
-				height={34}
-				size={28}
+				x={TITLES_PAD.X + 12}
+				y={TITLES_PAD.Y + 8}
+				width={TITLES_FACE.X - 24}
+				height={32}
+				size={24}
 				align={Enum.TextXAlignment.Center}
 			/>
 		</textbutton>
@@ -505,7 +525,7 @@ function Details(props: { view: PlayerView; onTitles: () => void }) {
 	return (
 		<Panel x={RIGHT_X} width={RIGHT_WIDTH}>
 			<Statistics view={props.view} />
-			<Heading text={t("profile.achievements")} y={222} />
+			<Heading text={t("profile.achievements")} y={218} />
 			{ACHIEVEMENTS.map((def, index) => (
 				<Badge
 					key={def.id}
@@ -519,8 +539,8 @@ function Details(props: { view: PlayerView; onTitles: () => void }) {
 			<BadgeDetail def={shown} stats={stats} />
 			<Words
 				text={`${unlocked} / ${ACHIEVEMENTS.size()}`}
-				x={24}
-				y={PANEL_HEIGHT - 54}
+				x={30}
+				y={PANEL_HEIGHT - CORNER_BOTTOM - TITLES_FACE.Y / 2 - 15}
 				width={140}
 				height={30}
 				size={26}
@@ -542,6 +562,30 @@ export function ProfilePanel(props: { onTitles: () => void }) {
 	const scale = useFromScreen(screenScale);
 	return (
 		<MockupWindow size={SIZE} scale={scale} onClose={closePanel}>
+			{view !== undefined && (
+				<>
+					<CurrencyPill
+						x={18}
+						y={18}
+						width={190}
+						height={56}
+						icon={ART.gem}
+						label={t("inventory.crystals")}
+						value={formatCompact(view.crystals)}
+						tone="cyan"
+					/>
+					<CurrencyPill
+						x={220}
+						y={18}
+						width={194}
+						height={56}
+						icon={ART.cash}
+						label={t("inventory.money")}
+						value={formatMoney(view.money)}
+						tone="gold"
+					/>
+				</>
+			)}
 			<WindowTitle text={t("profile.title")} centre={RIGHT_X + RIGHT_WIDTH / 2 - 14} top={20} width={280} />
 			<CloseSquare size={47} right={18} y={20} onClose={closePanel} />
 			{view === undefined ? (

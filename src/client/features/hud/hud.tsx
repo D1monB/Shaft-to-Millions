@@ -7,7 +7,7 @@
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
 import { t } from "client/lib/i18n";
 import React from "@rbxts/react";
-import { ART } from "shared/config/icons";
+import { ART, MENU_ART } from "shared/config/icons";
 import { PlayerView } from "shared/features/profile";
 import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
@@ -203,13 +203,18 @@ interface MainButton {
 
 /** In the order of the reference. Each one opens a window the game really has. */
 const MAIN_BUTTONS: ReadonlyArray<MainButton> = [
-	{ key: "profile", icon: "👤", label: () => t("menu.profile"), run: () => runHudAction("profile") },
-	{ key: "inventory", icon: ART.inventory, label: () => t("inventory.title"), run: () => runHudAction("inventory") },
+	{ key: "profile", icon: MENU_ART.profile, label: () => t("menu.profile"), run: () => runHudAction("profile") },
+	{
+		key: "inventory",
+		icon: MENU_ART.inventory,
+		label: () => t("inventory.title"),
+		run: () => runHudAction("inventory"),
+	},
 	// The factory window is where upgrades are bought.
-	{ key: "upgrades", icon: "⚙️", label: () => t("menu.upgrades"), run: () => runHudAction("factory") },
-	{ key: "quests", icon: ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
-	{ key: "shop", icon: ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
-	{ key: "settings", icon: ART.settings, label: () => t("menu.settings"), run: openSettings },
+	{ key: "upgrades", icon: MENU_ART.upgrades, label: () => t("menu.upgrades"), run: () => runHudAction("factory") },
+	{ key: "quests", icon: MENU_ART.quests, label: () => t("menu.quests"), run: () => runHudAction("quests") },
+	{ key: "shop", icon: MENU_ART.shop, label: () => t("menu.store"), run: () => runHudAction("shop") },
+	{ key: "settings", icon: MENU_ART.settings, label: () => t("menu.settings"), run: openSettings },
 ];
 
 /** Space between Roblox's top bar and the profile card. */
@@ -305,8 +310,7 @@ function TopBar(props: { view: PlayerView; compact: boolean }) {
 			{square("friends", "👥", 3)}
 			{square("gift", "🎁", 4)}
 			<SquareButton
-				icon=""
-				bars={true}
+				icon={MENU_ART.more}
 				order={5}
 				badge={props.compact && statNeedsAttention(props.view)}
 				onClick={openMenu}

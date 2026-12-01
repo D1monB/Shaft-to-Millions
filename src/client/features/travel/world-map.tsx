@@ -4,7 +4,6 @@
 // island is never open for a trip the server would refuse.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
-import { ART } from "shared/config/icons";
 import { LAYER_COUNT } from "shared/config/layers";
 import { nameKeys } from "shared/features/i18n";
 import { HOME, SHOP_DISTRICT, SURFACE, TRAVEL_REMOTE, travelDestinations } from "shared/features/travel";
@@ -25,6 +24,7 @@ import {
 	AMETHYST,
 	GlassLayers,
 } from "client/lib/ui-kit";
+import { UI_ART } from "shared/config/ui-art";
 
 const SIZE = new Vector2(950, 558);
 /** The window never covers the whole screen. */
@@ -53,22 +53,22 @@ function look(icon: string, ground: Color3, rock: Color3, glow: Color3, pill: Co
 
 /** In the colours of the mockup's islands. */
 const LAYER_LOOKS: ReadonlyArray<IslandLook> = [
-	look("⛏️", rgb(190, 132, 62), rgb(112, 72, 40), rgb(255, 170, 70), rgb(74, 42, 20)),
-	look("💎", rgb(150, 82, 224), rgb(107, 64, 140), rgb(190, 90, 255), rgb(62, 26, 112)),
-	look("🌋", rgb(128, 109, 142), rgb(66, 53, 76), rgb(214, 160, 255), rgb(55, 42, 66)),
-	look("👑", rgb(232, 180, 52), rgb(140, 100, 36), rgb(255, 206, 70), rgb(104, 70, 12)),
-	look("❄️", rgb(110, 206, 250), rgb(124, 66, 168), rgb(201, 130, 255), rgb(84, 40, 118)),
+	look(UI_ART.layer_1, rgb(190, 132, 62), rgb(112, 72, 40), rgb(255, 170, 70), rgb(74, 42, 20)),
+	look(UI_ART.layer_2, rgb(150, 82, 224), rgb(107, 64, 140), rgb(190, 90, 255), rgb(62, 26, 112)),
+	look(UI_ART.layer_3, rgb(128, 109, 142), rgb(66, 53, 76), rgb(214, 160, 255), rgb(55, 42, 66)),
+	look(UI_ART.layer_4, rgb(232, 180, 52), rgb(140, 100, 36), rgb(255, 206, 70), rgb(104, 70, 12)),
+	look(UI_ART.layer_5, rgb(110, 206, 250), rgb(124, 66, 168), rgb(201, 130, 255), rgb(84, 40, 118)),
 ];
 
 function lookOf(destination: number): IslandLook {
 	if (destination === HOME) {
-		return look(ART.house, rgb(92, 190, 92), rgb(84, 62, 44), rgb(110, 240, 130), rgb(18, 86, 44));
+		return look(UI_ART.map_home, rgb(92, 190, 92), rgb(84, 62, 44), rgb(110, 240, 130), rgb(18, 86, 44));
 	}
 	if (destination === SHOP_DISTRICT) {
-		return look(ART.shop, rgb(196, 96, 214), rgb(96, 42, 110), rgb(240, 120, 255), rgb(88, 24, 100));
+		return look(UI_ART.map_shops, rgb(196, 96, 214), rgb(96, 42, 110), rgb(240, 120, 255), rgb(88, 24, 100));
 	}
 	if (destination === SURFACE) {
-		return look("⛰️", rgb(104, 176, 116), rgb(92, 84, 74), rgb(217, 168, 255), rgb(88, 47, 120));
+		return look(UI_ART.map_surface, rgb(104, 176, 116), rgb(92, 84, 74), rgb(217, 168, 255), rgb(88, 47, 120));
 	}
 	return LAYER_LOOKS[math.clamp(destination - 1, 0, LAYER_LOOKS.size() - 1)];
 }
@@ -216,10 +216,9 @@ function Arrow(props: { x: number; direction: -1 | 1; onClick: () => void }) {
 		<textbutton
 			AutoButtonColor={false}
 			AnchorPoint={new Vector2(0.5, 0.5)}
-			BackgroundColor3={rgb(29, 17, 38)}
-			BackgroundTransparency={0.35}
+			BackgroundTransparency={1}
 			Position={new UDim2(0, props.x, 0, 280)}
-			Size={new UDim2(0, 52, 0, 78)}
+			Size={new UDim2(0, 64, 0, 64)}
 			Text=""
 			ZIndex={11}
 			Event={{
@@ -229,22 +228,15 @@ function Arrow(props: { x: number; direction: -1 | 1; onClick: () => void }) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<uicorner CornerRadius={RADIUS.xlarge} />
-			{/* Two bars drawn as one chevron: no font sign needed. */}
-			{[-1, 1].map((half) => (
-				<frame
-					key={`half_${half}`}
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					BackgroundColor3={rgb(255, 206, 62)}
-					BorderSizePixel={0}
-					Position={new UDim2(0.5, 0, 0.5, half * 10)}
-					Rotation={half * props.direction * -45}
-					Size={new UDim2(0, 31, 0, 11)}
-					ZIndex={12}
-				>
-					<uicorner CornerRadius={RADIUS.small} />
-				</frame>
-			))}
+			<imagelabel
+				BackgroundTransparency={1}
+				Size={UDim2.fromScale(1, 1)}
+				Image={UI_ART.btn_arrow}
+				ScaleType={Enum.ScaleType.Fit}
+				ImageRectOffset={new Vector2(props.direction < 0 ? 256 : 0, 0)}
+				ImageRectSize={new Vector2(props.direction < 0 ? -256 : 256, 256)}
+				ZIndex={12}
+			/>
 		</textbutton>
 	);
 }

@@ -1,20 +1,10 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
+import { UI_ART } from "shared/config/ui-art";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { useWorldBlur } from "./mockup-window";
 import { AMETHYST, Diamond, GlassLayers } from "./ornate";
 import { DropShadow, GlassSheen } from "./slab";
-import {
-	ACCENTS,
-	Accent,
-	COLORS,
-	FONTS,
-	MIN_TOUCH,
-	RADIUS,
-	SPRINGS,
-	STROKE,
-	TEXT_SIZES,
-	WINDOW_TRANSPARENCY,
-} from "./theme";
+import { ACCENTS, Accent, COLORS, FONTS, MIN_TOUCH, SPRINGS, TEXT_SIZES, WINDOW_TRANSPARENCY } from "./theme";
 
 export interface PanelProps extends React.PropsWithChildren {
 	readonly title: string;
@@ -256,7 +246,7 @@ function CloseButton(props: { onClose: () => void }) {
 			Position={new UDim2(1, 0, 0.5, -2)}
 			Size={new UDim2(0, size, 0, size)}
 			AutoButtonColor={false}
-			BackgroundColor3={Color3.fromRGB(196, 34, 66)}
+			BackgroundTransparency={1}
 			BorderSizePixel={0}
 			Text=""
 			Event={{
@@ -266,26 +256,7 @@ function CloseButton(props: { onClose: () => void }) {
 			}}
 		>
 			<uiscale Scale={scale} />
-			<uicorner CornerRadius={RADIUS.medium} />
-			<uistroke
-				Color={Color3.fromRGB(240, 104, 128)}
-				Thickness={STROKE.heavy}
-				ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-			/>
-			{/* The cross is drawn with two bars: BuilderSans has no "✕" glyph and showed an empty box. */}
-			{[45, -45].map((angle) => (
-				<frame
-					key={`bar_${angle}`}
-					AnchorPoint={new Vector2(0.5, 0.5)}
-					Position={new UDim2(0.5, 0, 0.5, 0)}
-					Size={new UDim2(0, 16, 0, 3)}
-					Rotation={angle}
-					BackgroundColor3={COLORS.text}
-					BorderSizePixel={0}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-				</frame>
-			))}
+			<imagelabel BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} Image={UI_ART.button_close} />
 		</textbutton>
 	);
 }

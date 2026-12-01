@@ -111,6 +111,16 @@ export const DEPTH = {
 /** Minimum touch target on phones (Apple / Google guidelines use 44 pt). */
 export const MIN_TOUCH = 44;
 
+/** Heights of a kit button by its role, so the same kind of button is the same size everywhere. */
+export const BUTTON_HEIGHT = {
+	/** Everything that is not the one main action. */
+	regular: MIN_TOUCH,
+	/** The main action of a panel: buy, open, start, claim. */
+	primary: 48,
+};
+/** A button with no width of its own fills its parent only up to here, and stands in the middle. */
+export const BUTTON_MAX_WIDTH = 420;
+
 export type Tone = "normal" | "muted" | "gold" | "success" | "danger" | "crystal" | "dark";
 
 export function toneColor(tone: Tone): Color3 {

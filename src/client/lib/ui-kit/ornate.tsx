@@ -2,7 +2,7 @@
 // bottom, a gradient rim with a fine second line inside it, drawn diamonds and currency pills. Roblox has no image
 // assets here, so all of it is built from frames and gradients.
 import React from "@rbxts/react";
-import { UiFrameName } from "shared/config/ui-frames";
+import { UI_FRAMES, UiFrameName } from "shared/config/ui-frames";
 import { frameArt } from "./frame-art";
 import { Glyph } from "./glyph";
 import { DropShadow } from "./slab";
@@ -67,6 +67,8 @@ export interface GlassLayersProps {
 	readonly thickness?: number;
 	/** The painted frame that replaces all these layers once its picture is set. */
 	readonly art?: UiFrameName;
+	/** The height it is shown at, for a picture whose ends scale with it (buttons). */
+	readonly artHeight?: number;
 }
 
 /** Put FIRST inside a frame or button: it fills the parent and never takes input. */
@@ -77,7 +79,7 @@ export function GlassLayers(props: GlassLayersProps) {
 	const rim = props.rim ?? 0.15;
 	// A see-through surface casts no shadow: the dark shape would show through it.
 	const lift = (props.transparency ?? 0) > 0.1 ? 0 : (props.lift ?? 4);
-	const painted = frameArt(props.art, zIndex);
+	const painted = frameArt(props.art, zIndex, props.artHeight);
 	if (painted !== undefined) {
 		return painted;
 	}
@@ -291,38 +293,49 @@ const TITLE_HEIGHT = 52;
  * the window's design pixels; the gems reach 79 pixels beyond each side of the plate.
  */
 export function WindowTitle(props: { text: string; centre: number; top: number; width: number; height?: number }) {
-	const height = props.height ?? TITLE_HEIGHT;
-	const half = props.width / 2;
+	const art = frameArt("title_plate") !== undefined;
+	// The painted plate is shown close to its own proportions, a little taller than the drawn one.
+	const height = art ? math.max(props.height ?? TITLE_HEIGHT, TITLE_HEIGHT) : (props.height ?? TITLE_HEIGHT);
+	const [pictureWidth, pictureHeight] = UI_FRAMES.title_plate.size;
+	const width = art ? math.max(props.width, math.floor((height * pictureWidth) / pictureHeight)) : props.width;
+	// The painted ends are wider than the drawn rim, so the text keeps further from them.
+	const inset = art ? math.floor(width * 0.23) : 14;
+	const half = width / 2;
 	const middle = props.top + height / 2;
 	return (
 		<>
 			<frame
 				BackgroundTransparency={1}
 				Position={new UDim2(0, props.centre - half, 0, props.top)}
-				Size={new UDim2(0, props.width, 0, height)}
+				Size={new UDim2(0, width, 0, height)}
 				ZIndex={3}
 			>
-				<GlassLayers rim={0.25} top={AMETHYST.cellTop} bottom={AMETHYST.panelBottom} art="title_plate" />
+				<GlassLayers
+					rim={0.25}
+					top={AMETHYST.cellTop}
+					bottom={AMETHYST.panelBottom}
+					art={art ? "title_plate" : undefined}
+				/>
 			</frame>
-			{TITLE_GEMS.map(([away, size]) => (
+			{(art ? [] : TITLE_GEMS).map(([away, size]) => (
 				<React.Fragment key={`gems_${away}`}>
 					<Diamond x={props.centre - half - away} y={middle} size={size} />
 					<Diamond x={props.centre + half + away} y={middle} size={size} />
 				</React.Fragment>
 			))}
-			<Diamond x={props.centre} y={props.top} size={11} zIndex={5} />
-			<Diamond x={props.centre} y={props.top + height} size={9} zIndex={5} />
+			{!art && <Diamond x={props.centre} y={props.top} size={11} zIndex={5} />}
+			{!art && <Diamond x={props.centre} y={props.top + height} size={9} zIndex={5} />}
 			<textlabel
 				BackgroundTransparency={1}
-				Position={new UDim2(0, props.centre - half + 14, 0, props.top + 6)}
-				Size={new UDim2(0, props.width - 28, 0, height - 12)}
+				Position={new UDim2(0, props.centre - half + inset, 0, props.top + 6)}
+				Size={new UDim2(0, width - inset * 2, 0, height - 12)}
 				Font={FONTS.display}
 				Text={props.text}
 				TextColor3={COLORS.white}
 				TextScaled={true}
 				ZIndex={4}
 			>
-				<uitextsizeconstraint MaxTextSize={math.min(38, height - 14)} MinTextSize={14} />
+				<uitextsizeconstraint MaxTextSize={math.min(art ? 28 : 38, height - 14)} MinTextSize={14} />
 				<uistroke Color={COLORS.outline} Thickness={2.2} />
 				{/* Warm light from above. */}
 				<uigradient Rotation={90} Color={new ColorSequence(rgb(255, 252, 244), rgb(236, 206, 196))} />

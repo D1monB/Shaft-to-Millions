@@ -21,7 +21,7 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { Button, ButtonRow, Card, Label, ListRow, rowItemWidth } from "client/lib/ui-kit";
+import { BUTTON_HEIGHT, Button, ButtonRow, Card, Label, ListRow, rowItemWidth } from "client/lib/ui-kit";
 import { nameOf } from "./names";
 import { lobbyStore } from "./raid-store";
 import { TierPicker } from "./tier-picker";
@@ -69,7 +69,7 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 			<Button
 				text={t("raid.create")}
 				variant="primary"
-				height={56}
+				height={BUTTON_HEIGHT.primary}
 				shine={true}
 				onClick={() => party("create")}
 				order={props.order}
@@ -132,7 +132,7 @@ export function RaidStartFooter() {
 		<Button
 			text={t("raid.start")}
 			variant="primary"
-			height={52}
+			height={BUTTON_HEIGHT.primary}
 			shine={true}
 			onClick={() => sendToServer(RAID_START_REMOTE)}
 		/>

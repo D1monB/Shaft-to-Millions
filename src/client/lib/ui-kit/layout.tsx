@@ -107,7 +107,7 @@ export function ButtonRow(props: ButtonRowProps) {
 	);
 }
 
-const ROW_GAP = 8;
+const ROW_GAP = 10;
 
 /** Width of one of `count` equal items in a ButtonRow. */
 export function rowItemWidth(count: number): UDim {

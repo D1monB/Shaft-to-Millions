@@ -1,6 +1,6 @@
 // What the inventory shows: every owned thing as one square, per tab. The buttons only send the intent; the server
 // checks ownership and works out every price.
-import { contentIcon } from "shared/config/icons";
+import { contentIcon, CLASS_ART } from "shared/config/icons";
 import { ART } from "shared/config/icons";
 import type { ArmorSlot } from "shared/config/armor";
 import { BAGS } from "shared/config/bags";
@@ -157,7 +157,7 @@ function weaponEntries(view: PlayerView): Entry[] {
 				key: weapon.id,
 				name,
 				info: `${name}  ·  ${t(`class.${weapon.class}` as StringKey)}  ·  ${t(nameKeys.rarity(weapon.rarity))}`,
-				icon: contentIcon("weapon", weapon.id, WEAPON_CLASSES[weapon.class].icon),
+				icon: contentIcon("weapon", weapon.id, CLASS_ART[weapon.class] ?? WEAPON_CLASSES[weapon.class].icon),
 				ramp: RARITY_RAMPS[look],
 				line: RARITY_LIGHT[look],
 				count: 1,

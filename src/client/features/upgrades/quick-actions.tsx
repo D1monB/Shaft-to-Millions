@@ -9,7 +9,7 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { AMETHYST, BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, ORNATE, RADIUS } from "client/lib/ui-kit";
+import { BRUSHED_GOLD, COLORS, Diamond, FONTS, ORNATE, RADIUS, frameArt } from "client/lib/ui-kit";
 import { autoMining, toggleAutoMining } from "./pickaxe-swing";
 
 const TILE_WIDTH = 78;
@@ -60,14 +60,7 @@ function Tile(
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<GlassLayers
-				radius={RADIUS.large}
-				tone={tone}
-				top={AMETHYST.cellTop}
-				bottom={AMETHYST.cellBottom}
-				rim={props.active ? 0 : 0.35}
-				thickness={props.active ? 3 : 2}
-			/>
+			{frameArt(props.active ? "btn_square_active" : "btn_square")}
 			<Diamond x={props.width / 2} y={0} size={9} tone={tone} />
 			{props.children}
 		</textbutton>

@@ -22,6 +22,8 @@ export interface BuyButtonProps {
 	readonly currency?: "money" | "crystals";
 	/** Default gold, the shop look. */
 	readonly variant?: ButtonVariant;
+	/** See Button.hitSlop. */
+	readonly hitSlop?: number;
 }
 
 function formatPrice(value: number, currency: "money" | "crystals" | undefined): string {
@@ -51,6 +53,7 @@ export function BuyButton(props: BuyButtonProps) {
 			width={props.width}
 			height={props.height}
 			textSize={props.textSize}
+			hitSlop={props.hitSlop}
 		/>
 	);
 }

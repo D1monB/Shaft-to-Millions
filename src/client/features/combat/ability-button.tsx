@@ -141,8 +141,8 @@ export function AbilityButton(props: AbilityButtonProps) {
 			</frame>
 			<Glyph
 				icon={props.icon}
-				position={UDim2.fromScale(0.12, 0.12)}
-				size={UDim2.fromScale(0.76, 0.76)}
+				position={UDim2.fromScale(0.15, 0.15)}
+				size={UDim2.fromScale(0.7, 0.7)}
 				textSize={props.size * 0.48}
 				zIndex={2}
 			/>

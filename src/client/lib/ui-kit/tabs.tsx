@@ -40,6 +40,7 @@ export function Tabs(props: TabsProps) {
 					key={item.key}
 					text={item.count !== undefined ? `${item.label} · ${item.count}` : item.label}
 					variant={item.key === props.selected ? "gold" : "slate"}
+					art={item.key === props.selected ? "btn_tab_active" : "btn_tab_idle"}
 					onClick={() => props.onSelect(item.key)}
 					width={rowItemWidth(count)}
 					textSize={TEXT_SIZES.small + 2}
