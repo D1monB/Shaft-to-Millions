@@ -15,6 +15,10 @@ import {
 	createParty,
 	declineInvite,
 	findParty,
+	floorHolder,
+	newFloorTurns,
+	takeFloor,
+	waitForFloor,
 	forgetPlayer,
 	foughtGuardian,
 	restLeft,
@@ -78,6 +82,8 @@ const INVITE_NOTICE_SECONDS = 60;
 const invitedAt = new Map<string, number>();
 /** UserId -> when this player may take part in a new start. It survives new parties and rejoining. */
 const restUntil = new Map<number, number>();
+
+const turns = newFloorTurns();
 
 let raid: ActiveRaid | undefined;
 /** Which phase and room have been set up on the floor. */
@@ -234,7 +240,16 @@ function finish(current: ActiveRaid): void {
 		party.locked = false;
 	}
 	raid = undefined;
+	const waiting = holder();
+	for (const member of waiting === undefined ? [] : memberPlayers(waiting)) {
+		notify(member, text("raid.yourTurn", { seconds: RAID_RULES.claimSeconds }), "info");
+	}
 	lobbyDirty = true;
+}
+
+/** The party the free floor is held for, if any. */
+function holder(): number | undefined {
+	return floorHolder(turns, os.clock(), (party) => book.parties.has(party));
 }
 
 function tickRaid(): void {
@@ -392,7 +407,10 @@ export function startRaid(player: Player): void {
 	if (party === undefined || party.leader !== player.UserId) {
 		return;
 	}
-	if (raid !== undefined) {
+	const held = raid === undefined ? holder() : undefined;
+	if (raid !== undefined || (held !== undefined && held !== party.id)) {
+		// In line: when the floor is free it is this party's turn before a newcomer's.
+		waitForFloor(turns, party.id);
 		notify(player, text("raid.serverBusy"), "info");
 		return;
 	}
@@ -410,6 +428,7 @@ export function startRaid(player: Player): void {
 		return;
 	}
 	party.locked = true;
+	takeFloor(turns, party.id);
 	raid = {
 		party: party.id,
 		roster: [...party.members],

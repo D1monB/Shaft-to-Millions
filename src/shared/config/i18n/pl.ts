@@ -808,6 +808,7 @@ export const PL: Strings = {
 	"raid.weekly": "Cel tygodnia: wygrane {wins}/{target}, +{tokens} żetonów",
 	"raid.weeklyClaimed": "Cel tygodnia wykonany. Nowy zacznie się w poniedziałek.",
 	"raid.weeklyDone": "Cel tygodnia wykonany! Żetony rajdu: +{tokens}",
+	"raid.yourTurn": "Rajd jest wolny: twoja drużyna ma {seconds} s, by zacząć jako pierwsza.",
 	"raid.won": "Rajd wygrany! Żetony rajdu: +{tokens}",
 	"raid.lost": "Tym razem wygrał strażnik. Żetony rajdu: +{tokens}",
 	"raid.noReward": "Rajd skończony. Żetony dostają ci, którzy walczyli z bossem.",

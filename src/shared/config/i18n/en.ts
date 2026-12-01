@@ -808,6 +808,7 @@ export const EN = {
 	"raid.weekly": "Weekly goal: {wins}/{target} wins, +{tokens} tokens",
 	"raid.weeklyClaimed": "Weekly goal done. A new one starts on Monday.",
 	"raid.weeklyDone": "Weekly goal done! Raid tokens: +{tokens}",
+	"raid.yourTurn": "The raid floor is free: your party has {seconds} s to start first.",
 	"raid.won": "Raid won! Raid tokens: +{tokens}",
 	"raid.lost": "The guardian won this time. Raid tokens: +{tokens}",
 	"raid.noReward": "The raid is over. Tokens go to those who fought the boss.",

@@ -99,7 +99,6 @@ function PartyCard(props: { lobby: RaidLobbyView; order: number }) {
 					variant="primary"
 					height={56}
 					shine={true}
-					disabled={lobby.busy}
 					onClick={() => sendToServer(RAID_START_REMOTE)}
 					order={4}
 				/>
