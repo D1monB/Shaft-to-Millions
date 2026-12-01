@@ -3,6 +3,7 @@ import { Players } from "@rbxts/services";
 import React, { useState } from "@rbxts/react";
 import { CALENDAR_DAYS } from "shared/config/retention";
 import { StringKey } from "shared/config/i18n";
+import { ART } from "shared/config/icons";
 import {
 	ACHIEVEMENTS,
 	CLAIM_CALENDAR_REMOTE,
@@ -29,8 +30,10 @@ import {
 	Button,
 	COLORS,
 	Card,
+	Diamond,
 	FONTS,
 	GlassLayers,
+	Glyph,
 	Label,
 	ORNATE,
 	ProgressBar,
@@ -212,16 +215,118 @@ export function RebirthPanel() {
 	);
 }
 
+/** A bar still filling runs violet to cyan; a met goal turns gold. */
+const BAR_GOING = { from: Color3.fromRGB(170, 70, 230), to: Color3.fromRGB(96, 232, 255) };
+const BAR_DONE = { from: Color3.fromRGB(240, 164, 40), to: Color3.fromRGB(255, 232, 130) };
+
 /** One of the two things a rank asks for, with how far the player is. */
 function Requirement(props: { label: StringKey; value: number; target: number; order: number }) {
 	const shown = math.min(props.value, props.target);
+	const colors = props.value >= props.target ? BAR_DONE : BAR_GOING;
 	return (
 		<ProgressBar
 			progress={props.target > 0 ? shown / props.target : 0}
+			color={colors.from}
+			colorTo={colors.to}
 			text={t(props.label, { value: `${formatCompact(shown)} / ${formatCompact(props.target)}` })}
 			height={18}
 			order={props.order}
 		/>
+	);
+}
+
+type RankState = "locked" | "reached" | "current";
+
+const SOCKET_ICONS: { readonly [K in RankState]: string } = { locked: ART.lock, reached: "🏅", current: ART.trophy };
+const SOCKET = 62;
+const ROW_LEFT = 12;
+const CONTENT_LEFT = ROW_LEFT + SOCKET + 14;
+const LOCKED_ROW = 108;
+const REACHED_ROW = 86;
+
+/** One line of a rank row; it shrinks to fit, so a long translation never leaves the card. */
+function RowText(props: { text: string; size: number; height: number; color: Color3; order: number }) {
+	return (
+		<textlabel
+			BackgroundTransparency={1}
+			Size={new UDim2(1, 0, 0, props.height)}
+			Font={FONTS.display}
+			Text={props.text}
+			TextColor3={props.color}
+			TextScaled={true}
+			TextXAlignment={Enum.TextXAlignment.Left}
+			LayoutOrder={props.order}
+		>
+			<uitextsizeconstraint MaxTextSize={props.size} MinTextSize={9} />
+			<uistroke Color={COLORS.outline} Thickness={1.4} />
+		</textlabel>
+	);
+}
+
+/** A glass card with the rank's socket (lock, medal or trophy) on the left and its texts and bars on the right. */
+function RankRow(props: React.PropsWithChildren<{ state: RankState; color: Color3; order: number }>) {
+	const unlocked = props.state !== "locked";
+	const current = props.state === "current";
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Size={new UDim2(1, 0, 0, unlocked ? REACHED_ROW : LOCKED_ROW)}
+			LayoutOrder={props.order}
+		>
+			<frame BackgroundTransparency={1} Position={new UDim2(0, 3, 0, 2)} Size={new UDim2(1, -6, 1, -8)}>
+				<GlassLayers
+					radius={RADIUS.large}
+					tone={current ? "gold" : "violet"}
+					top={AMETHYST.cellTop}
+					bottom={AMETHYST.panelBottom}
+					rim={unlocked ? 0 : 0.35}
+				/>
+				{/* A reached rank wears its own colour as a second line inside the rim. */}
+				{unlocked && (
+					<frame BackgroundTransparency={1} Position={new UDim2(0, 3, 0, 3)} Size={new UDim2(1, -6, 1, -6)}>
+						<uicorner CornerRadius={RADIUS.medium} />
+						<uistroke Color={props.color} Thickness={1.5} Transparency={0.2} />
+					</frame>
+				)}
+				<frame
+					AnchorPoint={new Vector2(0, 0.5)}
+					BackgroundTransparency={1}
+					Position={new UDim2(0, ROW_LEFT, 0.5, 0)}
+					Size={new UDim2(0, SOCKET, 0, SOCKET)}
+					ZIndex={2}
+				>
+					<GlassLayers
+						radius={RADIUS.medium}
+						tone={unlocked ? "gold" : "violet"}
+						top={AMETHYST.boardBottom}
+						bottom={unlocked ? AMETHYST.cellTop : AMETHYST.boardTop}
+						rim={unlocked ? 0 : 0.4}
+						lift={0}
+					/>
+					<Glyph
+						icon={SOCKET_ICONS[props.state]}
+						position={new UDim2(0, 9, 0, 9)}
+						size={new UDim2(1, -18, 1, -18)}
+						textSize={34}
+						zIndex={2}
+					/>
+					<Diamond x={SOCKET / 2} y={0} size={9} tone={unlocked ? "gold" : "violet"} />
+				</frame>
+				<frame
+					BackgroundTransparency={1}
+					Position={new UDim2(0, CONTENT_LEFT, 0, 0)}
+					Size={new UDim2(1, -(CONTENT_LEFT + 14), 1, 0)}
+					ZIndex={2}
+				>
+					<uilistlayout
+						Padding={new UDim(0, 5)}
+						SortOrder={Enum.SortOrder.LayoutOrder}
+						VerticalAlignment={Enum.VerticalAlignment.Center}
+					/>
+					{props.children}
+				</frame>
+			</frame>
+		</frame>
 	);
 }
 
@@ -250,24 +355,32 @@ export function TitlesPanel() {
 				const unlocked = isUnlocked(def, stats);
 				const color = Color3.fromRGB(def.color[0], def.color[1], def.color[2]);
 				return (
-					<Card key={def.id} order={2 + index} accent={unlocked ? color : undefined} gap={4}>
-						<Label
+					<RankRow
+						key={def.id}
+						order={2 + index}
+						color={color}
+						state={!unlocked ? "locked" : current?.id === def.id ? "current" : "reached"}
+					>
+						<RowText
 							text={t(`title.${def.id}` as StringKey)}
-							display={true}
-							color={unlocked ? color : undefined}
+							size={19}
+							height={20}
+							color={unlocked ? color : ORNATE.text}
 							order={1}
 						/>
-						<Label
+						<RowText
 							text={t("title.goal", { ore: formatCompact(def.ore), wave: def.wave })}
-							tone="muted"
 							size={TEXT_SIZES.small}
+							height={16}
+							color={ORNATE.muted}
 							order={2}
 						/>
 						{unlocked ? (
-							<Label
+							<RowText
 								text={current?.id === def.id ? t("title.current") : t("title.reached")}
-								tone="success"
 								size={TEXT_SIZES.small}
+								height={16}
+								color={COLORS.success}
 								order={3}
 							/>
 						) : (
@@ -276,7 +389,7 @@ export function TitlesPanel() {
 								<Requirement label="title.wave" value={stats.wave} target={def.wave} order={4} />
 							</>
 						)}
-					</Card>
+					</RankRow>
 				);
 			})}
 		</>

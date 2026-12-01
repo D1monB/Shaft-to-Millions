@@ -9,7 +9,7 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { COLORS, FONTS, GLASS_TRANSPARENCY, GlassSheen, RADIUS, STROKE } from "client/lib/ui-kit";
+import { AMETHYST, BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, ORNATE, RADIUS } from "client/lib/ui-kit";
 import { autoMining, toggleAutoMining } from "./pickaxe-swing";
 
 const TILE_WIDTH = 78;
@@ -19,7 +19,6 @@ function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
 }
 
-const NAVY = new ColorSequence(rgb(82, 54, 104), rgb(58, 36, 74));
 const VIOLET_LINE = rgb(183, 130, 224);
 const ON_COLOR = rgb(110, 240, 110);
 const OFF_COLOR = rgb(255, 118, 92);
@@ -41,38 +40,35 @@ function useHasPlot(): boolean {
 	return has;
 }
 
-/** The look every tile shares: a navy pill with a thin line and a soft glow in the line's colour. */
+/** The look every tile shares: raised amethyst glass; an active tile gets a gold rim and gem. */
 function Tile(
 	props: React.PropsWithChildren<{
-		line: Color3;
+		active: boolean;
 		width: number;
 		height: number;
 		order: number;
 		onClick: () => void;
 	}>,
 ) {
+	const tone = props.active ? "gold" : "violet";
 	return (
 		<textbutton
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.white}
-			BackgroundTransparency={GLASS_TRANSPARENCY}
+			BackgroundTransparency={1}
 			Size={new UDim2(0, props.width, 0, props.height)}
 			LayoutOrder={props.order}
 			Text=""
 			Event={{ Activated: props.onClick }}
 		>
-			<uicorner CornerRadius={RADIUS.large} />
-			<uigradient Rotation={90} Color={NAVY} />
-			<GlassSheen radius={RADIUS.large} zIndex={1} />
-			{/* The outline sits on its own frame: the button's gradient would also tint a stroke drawn on it. */}
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-				<uicorner CornerRadius={RADIUS.large} />
-				<uistroke Color={props.line} Thickness={STROKE.thick} />
-			</frame>
-			<frame BackgroundTransparency={1} Position={new UDim2(0, 3, 0, 3)} Size={new UDim2(1, -6, 1, -6)}>
-				<uicorner CornerRadius={RADIUS.large} />
-				<uistroke Color={props.line} Thickness={2} Transparency={0.78} />
-			</frame>
+			<GlassLayers
+				radius={RADIUS.large}
+				tone={tone}
+				top={AMETHYST.cellTop}
+				bottom={AMETHYST.cellBottom}
+				rim={props.active ? 0 : 0.35}
+				thickness={props.active ? 3 : 2}
+			/>
+			<Diamond x={props.width / 2} y={0} size={9} tone={tone} />
 			{props.children}
 		</textbutton>
 	);
@@ -97,27 +93,35 @@ function Words(props: { text: string; y: number; height: number; size: number; c
 	);
 }
 
-/** A small switch: the knob sits right on a green track when on, left on a dark one when off. */
+/** A small switch: the knob sits right on a gold track when on, left on a dark one when off. */
 function Switch(props: { on: boolean }) {
 	return (
 		<frame
 			AnchorPoint={new Vector2(0.5, 0.5)}
 			Position={UDim2.fromScale(0.5, 0.5)}
 			Size={new UDim2(0, 36, 0, 16)}
-			BackgroundColor3={props.on ? rgb(40, 150, 62) : rgb(33, 20, 44)}
+			BackgroundColor3={rgb(33, 20, 44)}
 			ZIndex={2}
 		>
 			<uicorner CornerRadius={RADIUS.round} />
-			<uistroke Color={props.on ? ON_COLOR : VIOLET_LINE} Thickness={1.5} />
+			<uistroke Color={props.on ? BRUSHED_GOLD.rim : VIOLET_LINE} Thickness={1.5} />
+			{/* The gold sits on its own frame: a gradient on the track would also tint its outline. */}
+			{props.on && (
+				<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
+					<uicorner CornerRadius={RADIUS.round} />
+					<uigradient Rotation={90} Color={BRUSHED_GOLD.face} />
+				</frame>
+			)}
 			<frame
 				AnchorPoint={new Vector2(props.on ? 1 : 0, 0.5)}
 				Position={new UDim2(props.on ? 1 : 0, props.on ? -2 : 2, 0.5, 0)}
 				Size={new UDim2(0, 12, 0, 12)}
-				BackgroundColor3={props.on ? COLORS.white : rgb(179, 156, 196)}
+				BackgroundColor3={props.on ? rgb(255, 248, 220) : rgb(179, 156, 196)}
 				BorderSizePixel={0}
 				ZIndex={3}
 			>
 				<uicorner CornerRadius={RADIUS.round} />
+				{props.on && <uistroke Color={ORNATE.gold} Thickness={3} Transparency={0.55} />}
 			</frame>
 		</frame>
 	);
@@ -136,13 +140,7 @@ export function QuickActions(props: { height: number; compact: boolean }) {
 	const full = used >= playerBagCapacity(view);
 	return (
 		<>
-			<Tile
-				line={auto ? ON_COLOR : VIOLET_LINE}
-				width={width}
-				height={props.height}
-				order={1}
-				onClick={toggleAutoMining}
-			>
+			<Tile active={auto} width={width} height={props.height} order={1} onClick={toggleAutoMining}>
 				<Words text={t("hud.auto")} y={0.08} height={0.24} size={14} />
 				<Switch on={auto} />
 				<Words
@@ -155,7 +153,7 @@ export function QuickActions(props: { height: number; compact: boolean }) {
 			</Tile>
 			{hasPlot && used > 0 && (
 				<Tile
-					line={full ? ON_COLOR : VIOLET_LINE}
+					active={full}
 					width={width}
 					height={props.height}
 					order={2}

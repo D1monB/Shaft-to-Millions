@@ -4,7 +4,7 @@ import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { Store, useStore } from "client/lib/store";
-import { COLORS, FONTS, RADIUS, STROKE } from "client/lib/ui-kit";
+import { AMETHYST, COLORS, Diamond, FONTS, GlassLayers, RADIUS } from "client/lib/ui-kit";
 
 interface Health {
 	readonly now: number;
@@ -50,6 +50,10 @@ function colorFor(ratio: number): Color3 {
 /** Pixels from the bottom edge: just above the pickaxe tray. */
 const BOTTOM = 128;
 const LOW = 0.3;
+const WIDTH = 260;
+const HEIGHT = 26;
+const SOCKET = 38;
+const TICKS: readonly number[] = [0.2, 0.4, 0.6, 0.8];
 
 export function HealthBar() {
 	const health = useStore(healthStore);
@@ -90,16 +94,29 @@ export function HealthBar() {
 		<frame
 			AnchorPoint={new Vector2(0.5, 1)}
 			Position={new UDim2(0.5, 0, 1, -BOTTOM)}
-			Size={new UDim2(0, 260, 0, 26)}
-			BackgroundColor3={Color3.fromRGB(20, 14, 18)}
+			Size={new UDim2(0, WIDTH, 0, HEIGHT)}
+			BackgroundTransparency={1}
 		>
-			<uicorner CornerRadius={RADIUS.round} />
-			<uistroke Color={pulse ? RED : COLORS.outline} Thickness={pulse ? 3 : STROKE.thick} />
+			<GlassLayers
+				radius={RADIUS.round}
+				tone="gold"
+				top={AMETHYST.boardBottom}
+				bottom={AMETHYST.panelTop}
+				lift={3}
+			/>
+			{/* Red around the whole bar while health is low. */}
+			{pulse && (
+				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={1}>
+					<uicorner CornerRadius={RADIUS.round} />
+					<uistroke Color={RED} Thickness={4} />
+				</frame>
+			)}
 			<frame
-				Position={new UDim2(0, 3, 0, 3)}
-				Size={new UDim2(1, -6, 1, -6)}
+				Position={new UDim2(0, 4, 0, 4)}
+				Size={new UDim2(1, -8, 1, -8)}
 				BackgroundTransparency={1}
 				ClipsDescendants={true}
+				ZIndex={2}
 			>
 				<frame
 					BackgroundColor3={Color3.fromRGB(255, 236, 200)}
@@ -117,28 +134,59 @@ export function HealthBar() {
 					<uicorner CornerRadius={RADIUS.round} />
 					<uigradient
 						Rotation={90}
-						Color={new ColorSequence(Color3.fromRGB(255, 255, 255), Color3.fromRGB(180, 180, 180))}
+						Color={new ColorSequence(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 150, 150))}
 					/>
+				</frame>
+				{/* Cuts and a line of light make the fill read as a segmented glass tube. */}
+				{TICKS.map((at) => (
+					<frame
+						key={`tick_${at}`}
+						BackgroundColor3={COLORS.black}
+						BackgroundTransparency={0.65}
+						BorderSizePixel={0}
+						Position={UDim2.fromScale(at, 0)}
+						Size={new UDim2(0, 2, 1, 0)}
+						ZIndex={3}
+					/>
+				))}
+				<frame
+					BackgroundColor3={COLORS.white}
+					BackgroundTransparency={0.72}
+					BorderSizePixel={0}
+					Position={new UDim2(0, 6, 0, 2)}
+					Size={new UDim2(1, -12, 0, 4)}
+					ZIndex={3}
+				>
+					<uicorner CornerRadius={RADIUS.round} />
 				</frame>
 				<frame
 					BackgroundColor3={RED}
 					BackgroundTransparency={flash}
 					BorderSizePixel={0}
 					Size={UDim2.fromScale(1, 1)}
-					ZIndex={3}
+					ZIndex={4}
 				>
 					<uicorner CornerRadius={RADIUS.round} />
 				</frame>
 			</frame>
-			<textlabel
+			<Diamond x={WIDTH} y={HEIGHT / 2} size={13} />
+			{/* The socket the heart sits in. */}
+			<frame
 				AnchorPoint={new Vector2(0.5, 0.5)}
 				Position={new UDim2(0, 4, 0.5, 0)}
-				Size={new UDim2(0, 40, 0, 40)}
+				Size={new UDim2(0, SOCKET, 0, SOCKET)}
 				BackgroundTransparency={1}
-				Text="❤️"
-				TextSize={pulse ? 34 : 28}
 				ZIndex={5}
-			/>
+			>
+				<GlassLayers radius={RADIUS.round} tone="gold" top={AMETHYST.cellTop} lift={3} thickness={2.5} />
+				<textlabel
+					BackgroundTransparency={1}
+					Size={UDim2.fromScale(1, 1)}
+					Text="❤️"
+					TextSize={pulse ? 28 : 23}
+					ZIndex={2}
+				/>
+			</frame>
 			<textlabel
 				BackgroundTransparency={1}
 				Size={UDim2.fromScale(1, 1)}

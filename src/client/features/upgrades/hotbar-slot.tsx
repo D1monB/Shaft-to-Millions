@@ -3,7 +3,7 @@
 import React from "@rbxts/react";
 import { PickaxeDef } from "shared/config/pickaxes";
 import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
-import { COLORS, FONTS, RADIUS, TEXT_SIZES } from "client/lib/ui-kit";
+import { BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, RADIUS, TEXT_SIZES } from "client/lib/ui-kit";
 
 /** Tier 1..5: brown, green, blue, purple, gold. */
 const TIER_COLORS: ReadonlyArray<Color3> = [
@@ -13,7 +13,6 @@ const TIER_COLORS: ReadonlyArray<Color3> = [
 	Color3.fromRGB(160, 90, 230),
 	Color3.fromRGB(235, 170, 40),
 ];
-const GOLD = Color3.fromRGB(255, 214, 90);
 /** How far the chosen card rises above the others. */
 export const CHOSEN_LIFT = 8;
 
@@ -37,24 +36,29 @@ export function HotbarSlot(props: HotbarSlotProps) {
 				AutoButtonColor={false}
 				Position={UDim2.fromOffset(0, props.chosen ? 0 : CHOSEN_LIFT)}
 				Size={UDim2.fromOffset(size, size)}
-				BackgroundColor3={COLORS.white}
-				BorderSizePixel={0}
+				BackgroundTransparency={1}
 				Event={{ Activated: props.onClick }}
 			>
-				<uicorner CornerRadius={RADIUS.medium} />
-				<uigradient
-					Rotation={90}
-					Color={new ColorSequence(tier, tier.Lerp(Color3.fromRGB(19, 16, 22), 0.75))}
+				<GlassLayers
+					radius={RADIUS.medium}
+					tone={props.chosen ? "gold" : "violet"}
+					top={tier}
+					bottom={tier.Lerp(Color3.fromRGB(19, 16, 22), 0.75)}
+					transparency={0}
+					rim={props.chosen ? 0 : 0.4}
+					thickness={props.chosen ? 3.5 : 2}
 				/>
-				<uistroke
-					Color={props.chosen ? GOLD : COLORS.outline}
-					Thickness={props.chosen ? 3.5 : 2}
-					ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
-				/>
+				{props.chosen && <Diamond x={size / 2} y={0} size={10} tone="gold" />}
 				{template !== undefined ? (
 					<ModelIcon template={template} size={new UDim2(1, -6, 1, -6)} position={UDim2.fromOffset(3, 3)} />
 				) : (
-					<textlabel BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} Text="⛏" TextScaled={true} />
+					<textlabel
+						BackgroundTransparency={1}
+						Size={UDim2.fromScale(1, 1)}
+						Text="⛏"
+						TextScaled={true}
+						ZIndex={2}
+					/>
 				)}
 				{props.keyLabel !== undefined && (
 					<textlabel
@@ -65,8 +69,8 @@ export function HotbarSlot(props: HotbarSlotProps) {
 						Font={FONTS.display}
 						Text={props.keyLabel}
 						TextSize={TEXT_SIZES.small - 1}
-						TextColor3={props.chosen ? GOLD : COLORS.white}
-						ZIndex={3}
+						TextColor3={props.chosen ? BRUSHED_GOLD.rim : COLORS.white}
+						ZIndex={5}
 					>
 						<uicorner CornerRadius={RADIUS.small} />
 					</textlabel>

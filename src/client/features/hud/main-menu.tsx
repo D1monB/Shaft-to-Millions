@@ -13,11 +13,14 @@ import { formatCompact, formatMoney } from "shared/lib/format";
 import { useHealth } from "client/features/health";
 import { t } from "client/lib/i18n";
 import {
-	ArtTile,
+	AMETHYST,
 	COLORS,
+	Diamond,
 	FONTS,
+	GlassLayers,
 	Glyph,
 	MIN_TOUCH,
+	ProgressBar,
 	RADIUS,
 	Ramp,
 	STROKE,
@@ -99,8 +102,8 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 const HEALTH_RAMP: Ramp = { top: rgb(255, 132, 214), mid: rgb(226, 70, 190), bottom: rgb(150, 52, 190) };
 const LOW_HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
 const XP_RAMP: Ramp = { top: rgb(255, 224, 82), mid: rgb(246, 186, 34), bottom: rgb(200, 128, 14) };
-const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(179, 100, 240), bottom: rgb(143, 69, 200) };
-const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
+const BAG_FILL = { from: rgb(170, 70, 230), to: rgb(120, 214, 255) };
+const BAG_FULL_FILL = { from: rgb(220, 100, 24), to: rgb(255, 190, 90) };
 
 // ---------------------------------------------------------------- top left: the profile card
 
@@ -247,7 +250,7 @@ export function BagCard(props: { view: PlayerView; position: UDim2; width: numbe
 			Position={props.position}
 			Size={new UDim2(0, props.width, 0, props.height)}
 		>
-			<SlabFace radius={RADIUS.large} />
+			<GlassLayers radius={RADIUS.large} tone={full ? "gold" : "violet"} rim={full ? 0 : 0.2} lift={3} />
 			<Glyph
 				icon="🎒"
 				position={new UDim2(0, 8, 0, 6)}
@@ -255,13 +258,20 @@ export function BagCard(props: { view: PlayerView; position: UDim2; width: numbe
 				textSize={icon - 6}
 				zIndex={3}
 			/>
-			<Bar
-				share={capacity > 0 ? used / capacity : 0}
-				ramp={full ? BAG_FULL_RAMP : BAG_RAMP}
-				position={new UDim2(0, icon + 16, 0.5, -9)}
-				size={new UDim2(1, -(icon + 26), 0, 18)}
-				text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
-			/>
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, icon + 16, 0.5, -9)}
+				Size={new UDim2(1, -(icon + 26), 0, 18)}
+				ZIndex={3}
+			>
+				<ProgressBar
+					progress={capacity > 0 ? used / capacity : 0}
+					color={full ? BAG_FULL_FILL.from : BAG_FILL.from}
+					colorTo={full ? BAG_FULL_FILL.to : BAG_FILL.to}
+					text={full ? t("hud.bagFull") : `${used} / ${capacity}`}
+					height={18}
+				/>
+			</frame>
 		</frame>
 	);
 }
@@ -463,7 +473,8 @@ function MiniWindow(
 			Text=""
 			Event={{ Activated: () => props.onClick?.() }}
 		>
-			<SlabFace radius={RADIUS.large} />
+			<GlassLayers radius={RADIUS.large} rim={0.2} lift={3} />
+			<Diamond x={props.width / 2} y={0} size={9} />
 			<Glyph
 				icon={props.icon}
 				position={new UDim2(0, 8, 0, 6)}
@@ -539,6 +550,33 @@ export const FACTORY_HEIGHT = 98;
 const FACTORY_TILE = 48;
 const FACTORY_SHOWN = 4;
 
+/** A machine's socket: a built one is lit glass, a locked one a dark hollow with a lock. */
+function FactorySlot(props: { built: boolean; x: number }) {
+	return (
+		<frame
+			BackgroundTransparency={1}
+			Position={new UDim2(0, props.x, 0, CARD_HEADER + 8)}
+			Size={new UDim2(0, FACTORY_TILE, 0, FACTORY_TILE)}
+			ZIndex={2}
+		>
+			<GlassLayers
+				radius={RADIUS.medium}
+				top={props.built ? rgb(179, 126, 220) : AMETHYST.boardBottom}
+				bottom={props.built ? rgb(87, 57, 110) : AMETHYST.boardTop}
+				rim={props.built ? 0 : 0.55}
+				lift={props.built ? 3 : 0}
+			/>
+			<Glyph
+				icon={props.built ? "🏭" : "🔒"}
+				position={UDim2.fromScale(0.14, 0.14)}
+				size={UDim2.fromScale(0.72, 0.72)}
+				textSize={30}
+				zIndex={2}
+			/>
+		</frame>
+	);
+}
+
 /** The next few machines of the line: built ones bright, the rest locked. A tap opens the factory window. */
 export function FactoryCard(props: { view: PlayerView; onClose: () => void; onClick?: () => void }) {
 	const built = props.view.line.machines.size();
@@ -559,18 +597,7 @@ export function FactoryCard(props: { view: PlayerView; onClose: () => void; onCl
 			onClick={props.onClick}
 		>
 			{slots.map((machine, index) => (
-				<ArtTile
-					key={`factory_${index}`}
-					icon={machine < built ? "🏭" : "🔒"}
-					ramp={
-						machine < built
-							? { top: rgb(179, 126, 220), mid: rgb(127, 84, 160), bottom: rgb(87, 57, 110) }
-							: undefined
-					}
-					position={new UDim2(0, 12 + index * (FACTORY_TILE + 14), 0, CARD_HEADER + 8)}
-					size={new UDim2(0, FACTORY_TILE, 0, FACTORY_TILE)}
-					zIndex={2}
-				/>
+				<FactorySlot key={`factory_${index}`} built={machine < built} x={12 + index * (FACTORY_TILE + 14)} />
 			))}
 		</MiniWindow>
 	);
