@@ -280,8 +280,8 @@ function MockupButton(props: { text: string; ready: boolean; claimed: boolean; o
 	const face = props.ready
 		? BRUSHED_GOLD.face
 		: props.claimed
-			? new ColorSequence(Color3.fromRGB(92, 66, 112), Color3.fromRGB(68, 48, 84))
-			: new ColorSequence(Color3.fromRGB(131, 76, 172), Color3.fromRGB(95, 52, 128));
+			? new ColorSequence(Color3.fromRGB(38, 62, 56), Color3.fromRGB(22, 38, 36))
+			: new ColorSequence(Color3.fromRGB(44, 34, 58), Color3.fromRGB(26, 19, 38));
 	const hover = (value: number) => {
 		if (props.ready) {
 			scaleMotion.spring(value, { tension: 400, friction: 18 });
@@ -394,7 +394,9 @@ function QuestRow(props: RowProps) {
 			)}
 			<RewardBox lines={props.reward} />
 			<MockupButton
-				text={props.button.claimed ? t("quests.claimedLabel") : props.button.text}
+				text={
+					props.button.claimed ? t("quests.claimedLabel") : ready ? props.button.text : t("quests.inProgress")
+				}
 				ready={ready}
 				claimed={props.button.claimed}
 				onClick={props.button.onClick}

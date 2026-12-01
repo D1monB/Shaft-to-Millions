@@ -65,7 +65,7 @@ function useTurning() {
 	return { stage, turn, press };
 }
 
-const PEDESTAL_RADIUS = 2.9;
+const PEDESTAL_RADIUS = 2.3;
 const RUNES = 14;
 
 /** A round stone with a glowing ring and rune marks, its top at `top`. It is built from parts: no assets needed. */
@@ -82,9 +82,9 @@ function buildPedestal(top: Vector3): Model {
 		part.Anchored = true;
 		part.Parent = pedestal;
 	};
-	const stone = Color3.fromRGB(88, 78, 104);
-	const light = Color3.fromRGB(150, 196, 255);
-	disc(PEDESTAL_RADIUS, 0.22, 0, Color3.fromRGB(126, 112, 142), Enum.Material.Slate);
+	const stone = Color3.fromRGB(56, 46, 74);
+	const light = Color3.fromRGB(104, 132, 236);
+	disc(PEDESTAL_RADIUS, 0.22, 0, Color3.fromRGB(86, 72, 108), Enum.Material.Slate);
 	// Rune marks lying on the top, pointing outwards.
 	for (let index = 0; index < RUNES; index++) {
 		const mark = new Instance("Part");
@@ -93,13 +93,13 @@ function buildPedestal(top: Vector3): Model {
 			.mul(CFrame.Angles(0, (index / RUNES) * math.pi * 2, 0))
 			.mul(new CFrame(0, 0, PEDESTAL_RADIUS - 0.45));
 		mark.Color = light;
-		mark.Material = Enum.Material.Neon;
+		mark.Material = Enum.Material.SmoothPlastic;
 		mark.Anchored = true;
 		mark.Parent = pedestal;
 	}
-	disc(PEDESTAL_RADIUS + 0.06, 0.08, 0.22, light, Enum.Material.Neon);
+	disc(PEDESTAL_RADIUS + 0.06, 0.07, 0.22, light, Enum.Material.SmoothPlastic);
 	disc(PEDESTAL_RADIUS + 0.25, 0.55, 0.3, stone, Enum.Material.Slate);
-	disc(PEDESTAL_RADIUS + 0.31, 0.08, 0.85, light, Enum.Material.Neon);
+	disc(PEDESTAL_RADIUS + 0.31, 0.07, 0.85, light, Enum.Material.SmoothPlastic);
 	for (let index = 0; index < RUNES; index++) {
 		const angle = (index / RUNES) * math.pi * 2;
 		const rune = new Instance("Part");
@@ -109,7 +109,7 @@ function buildPedestal(top: Vector3): Model {
 			.mul(new CFrame(0, 0, PEDESTAL_RADIUS + 0.25))
 			.mul(CFrame.Angles(0, 0, index % 3 === 0 ? 0.5 : 0));
 		rune.Color = light;
-		rune.Material = Enum.Material.Neon;
+		rune.Material = Enum.Material.SmoothPlastic;
 		rune.Anchored = true;
 		rune.Parent = pedestal;
 	}
@@ -189,12 +189,13 @@ export function CharacterPreview(props: CharacterPreviewProps) {
 			const shownStage: Stage = {
 				camera,
 				// Around the character's own axis, and a little lower, so the pedestal is in the picture.
-				centre: new Vector3(root.Position.X, box.Position.Y - 0.35, root.Position.Z),
+				centre: new Vector3(root.Position.X, box.Position.Y - 0.75, root.Position.Z),
 				facing: new Vector3(look.X, 0, look.Z).Unit,
 				// The widest side counts too, so a long tool is not cut off while turning.
-				distance: math.max(size.Y + 1.2, size.X, size.Z, 6) * 2.15,
+				// Room for the whole character and the pedestal below, with a little air.
+				distance: math.max(size.Y + 2.8, 7) * 2.1,
 				// Looking a little from above shows the top of the pedestal.
-				lift: size.Y * 0.3,
+				lift: size.Y * 0.26,
 			};
 			stage.current = shownStage;
 			aim(shownStage, turn.current);

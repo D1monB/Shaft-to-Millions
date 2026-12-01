@@ -1,66 +1,81 @@
-// The player profile (docs/concept/profile.png is where it started; decision 089 is the current layout): the player's
-// card on top, the six stats bottom left, the two counters and the titles button bottom right, all on glass cards.
-// Read-only: every number comes from the player's own view, and nothing here is shown that the game does not have.
-import { useMotion } from "@rbxts/pretty-react-hooks";
-import React from "@rbxts/react";
+// The player profile after the developer's dark amethyst reference (decision 097): the character on its pedestal with
+// the level, the rank and four live numbers on the left; on the right the statistics and the six ranks as badges.
+// Read-only apart from the button to the titles: every number comes from the player's own view, and nothing is shown
+// that the game does not count.
+import React, { useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
 import { ART } from "shared/config/icons";
 import { ITEMS } from "shared/config/items";
 import { WEAPON_CLASSES } from "shared/config/weapons";
+import { armorStats, maxHealthFor } from "shared/features/armor";
 import { CRYSTAL_CRIT_BONUS, equippedWeapon, plainHitDamage } from "shared/features/combat";
 import { computeBonuses } from "shared/features/equipment";
 import { getPickaxe } from "shared/features/mining";
 import { walkSpeedFor } from "shared/features/movement";
-import { ACHIEVEMENTS, isUnlocked, levelOfXp, rankOf, statsOfProfile } from "shared/features/progress";
+import {
+	ACHIEVEMENTS,
+	AchievementDef,
+	AchievementStats,
+	isUnlocked,
+	levelOfXp,
+	rankOf,
+	statsOfProfile,
+} from "shared/features/progress";
 import { PlayerView } from "shared/features/profile";
-import { formatPercent } from "shared/lib/format";
-import { useHealth } from "client/features/health";
+import { formatCompact, formatMoney, formatPercent } from "shared/lib/format";
+import { CharacterPreview } from "client/lib/character-preview";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { closePanel } from "client/lib/panels";
 import {
+	AMETHYST,
+	BRUSHED_GOLD,
 	COLORS,
 	CloseSquare,
+	Diamond,
 	FONTS,
-	GlassSheen,
+	GlassLayers,
 	Glyph,
 	MockupWindow,
+	ORNATE,
 	RADIUS,
 	WindowTitle,
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
 
-const SIZE = new Vector2(824, 612);
+const SIZE = new Vector2(1000, 640);
 /** The window never covers the whole screen. */
 const MAX_SCALE = 0.92;
 const ROOM_SHARE = 0.96;
 const BASE_WALK_SPEED = 16;
 
+/** Both columns, in the window's design pixels. */
+const PANEL_TOP = 88;
+const PANEL_HEIGHT = 536;
+const LEFT_X = 18;
+const LEFT_WIDTH = 372;
+const RIGHT_X = 402;
+const RIGHT_WIDTH = 580;
+
+const PREVIEW_HEIGHT = 360;
+const CARD = new Vector2(171, 54);
+const CARDS_TOP = 416;
+
+const BADGE = new Vector2(86, 106);
+const BADGE_GAP = 8;
+const BADGE_TOP = 264;
+/** One picture for each rank, lowest first. */
+const BADGE_ICONS: ReadonlyArray<string> = ["⛏️", "🧭", "⚒️", "🛡️", "👑", "💎"];
+
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
 }
 
-const GOLD = rgb(255, 204, 64);
-const ORANGE = rgb(252, 168, 72);
-const LINE = rgb(191, 138, 232);
-const CARD_FILL = new ColorSequence(rgb(104, 68, 132), rgb(51, 32, 66));
-const CARD_CORNER = new UDim(0, 18);
+const GOLD = rgb(255, 214, 128);
 
-/** Where the blocks stand, in the window's own pixels. */
-const MARGIN = 24;
-const HERO = { y: 90, height: 176 };
-const LOWER_Y = HERO.y + HERO.height + 18;
-const LOWER_HEIGHT = 304;
-const STATS_WIDTH = 468;
-const SIDE_X = MARGIN + STATS_WIDTH + 18;
-const SIDE_WIDTH = SIZE.X - SIDE_X - MARGIN;
-const COUNTER_HEIGHT = 104;
-const COUNTER_GAP = 14;
-const TITLES_HEIGHT = 62;
-
-/** A line of text placed in the mockup's pixels. Long translations shrink instead of being cut. */
+/** A line of text placed in design pixels. Long translations shrink instead of being cut. */
 function Words(props: {
 	text: string;
 	x: number;
@@ -78,410 +93,430 @@ function Words(props: {
 			Size={new UDim2(0, props.width, 0, props.height)}
 			Font={FONTS.display}
 			Text={props.text}
-			TextColor3={props.color ?? COLORS.white}
+			TextColor3={props.color ?? ORNATE.text}
 			TextScaled={true}
 			TextXAlignment={props.align ?? Enum.TextXAlignment.Left}
-			ZIndex={4}
+			ZIndex={6}
 		>
 			<uitextsizeconstraint MaxTextSize={props.size} MinTextSize={10} />
-			<uistroke Color={COLORS.outline} Thickness={1.6} />
+			<uistroke Color={COLORS.outline} Thickness={1.5} />
 		</textlabel>
 	);
 }
 
-function Picture(props: { icon: string; x: number; y: number; size: number }) {
-	return (
-		<Glyph
-			icon={props.icon}
-			position={new UDim2(0, props.x, 0, props.y)}
-			size={new UDim2(0, props.size, 0, props.size)}
-			textSize={props.size * 0.76}
-			zIndex={4}
-		/>
-	);
-}
-
-/** A layer of glass: a see-through navy-purple fill, light along the top, a thin line with a faint glow outside it. */
-function GlassCard(props: { x: number; y: number; width: number; height: number }) {
+function Panel(props: React.PropsWithChildren<{ x: number; width: number }>) {
 	return (
 		<frame
 			BackgroundTransparency={1}
-			Position={new UDim2(0, props.x, 0, props.y)}
-			Size={new UDim2(0, props.width, 0, props.height)}
+			Position={new UDim2(0, props.x, 0, PANEL_TOP)}
+			Size={new UDim2(0, props.width, 0, PANEL_HEIGHT)}
 			ZIndex={2}
 		>
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
-				<uicorner CornerRadius={CARD_CORNER} />
-				<uistroke Color={LINE} Thickness={5} Transparency={0.86} />
-			</frame>
-			<frame BackgroundColor3={COLORS.white} BackgroundTransparency={0.38} Size={UDim2.fromScale(1, 1)}>
-				<uicorner CornerRadius={CARD_CORNER} />
-				<uigradient Rotation={90} Color={CARD_FILL} />
-			</frame>
-			<GlassSheen radius={CARD_CORNER} zIndex={2} wash={0.92} />
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
-				<uicorner CornerRadius={CARD_CORNER} />
-				<uistroke Color={LINE} Thickness={1.5} Transparency={0.35} />
-			</frame>
+			<GlassLayers rim={0.2} />
+			{props.children}
 		</frame>
 	);
 }
 
-const AVATAR_SIZE = 144;
-const AVATAR_CORNER = new UDim(0, 24);
-
-function Avatar() {
-	const inset = (HERO.height - AVATAR_SIZE) / 2;
+/** One of the four numbers under the character. */
+function StatCard(props: { index: number; icon: string; label: string; value: string }) {
+	const x = 10 + (props.index % 2) * (CARD.X + 10);
+	const y = CARDS_TOP + math.floor(props.index / 2) * (CARD.Y + 8);
 	return (
 		<frame
 			BackgroundTransparency={1}
-			Position={new UDim2(0, MARGIN + inset, 0, HERO.y + inset)}
-			Size={new UDim2(0, AVATAR_SIZE, 0, AVATAR_SIZE)}
-			ZIndex={3}
+			Position={new UDim2(0, x, 0, y)}
+			Size={new UDim2(0, CARD.X, 0, CARD.Y)}
+			ZIndex={5}
 		>
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
-				<uicorner CornerRadius={AVATAR_CORNER} />
-				<uistroke Color={rgb(176, 96, 255)} Thickness={9} Transparency={0.78} />
-			</frame>
-			<frame BackgroundColor3={COLORS.white} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
-				<uicorner CornerRadius={AVATAR_CORNER} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(150, 64, 240), rgb(88, 46, 120))} />
-			</frame>
-			{/* rbxthumb:// loads the avatar picture without a yielding call. */}
-			<imagelabel
-				BackgroundTransparency={1}
-				Size={UDim2.fromScale(1, 1)}
-				Image={`rbxthumb://type=AvatarBust&id=${Players.LocalPlayer.UserId}&w=420&h=420`}
-				ZIndex={4}
-			>
-				<uicorner CornerRadius={AVATAR_CORNER} />
-			</imagelabel>
-			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={5}>
-				<uicorner CornerRadius={AVATAR_CORNER} />
-				<uistroke Color={rgb(206, 150, 255)} Thickness={2.5} />
-			</frame>
-		</frame>
-	);
-}
-
-/** The highest reached rank, in a small pill as wide as its words. */
-function TitleBadge(props: { text: string; x: number; y: number }) {
-	return (
-		<frame
-			BackgroundColor3={rgb(92, 56, 20)}
-			BackgroundTransparency={0.45}
-			Position={new UDim2(0, props.x, 0, props.y)}
-			Size={new UDim2(0, 0, 0, 34)}
-			AutomaticSize={Enum.AutomaticSize.X}
-			ZIndex={4}
-		>
-			<uicorner CornerRadius={RADIUS.round} />
-			<uistroke Color={ORANGE} Thickness={1.5} Transparency={0.3} />
-			<uipadding PaddingLeft={new UDim(0, 10)} PaddingRight={new UDim(0, 16)} />
-			<uilistlayout
-				FillDirection={Enum.FillDirection.Horizontal}
-				VerticalAlignment={Enum.VerticalAlignment.Center}
-				Padding={new UDim(0, 6)}
-				SortOrder={Enum.SortOrder.LayoutOrder}
+			<GlassLayers radius={RADIUS.large} rim={0.35} top={AMETHYST.cellTop} bottom={AMETHYST.cellBottom} />
+			<Glyph
+				icon={props.icon}
+				position={new UDim2(0, 10, 0, 9)}
+				size={new UDim2(0, 36, 0, 36)}
+				textSize={28}
+				zIndex={6}
 			/>
-			<Glyph icon="🏅" size={new UDim2(0, 24, 0, 24)} textSize={19} zIndex={4} />
-			<textlabel
-				BackgroundTransparency={1}
-				Size={new UDim2(0, 0, 1, 0)}
-				AutomaticSize={Enum.AutomaticSize.X}
-				Font={FONTS.display}
-				Text={props.text}
-				TextColor3={ORANGE}
-				TextSize={21}
-				LayoutOrder={2}
-				ZIndex={4}
-			>
-				<uistroke Color={COLORS.outline} Thickness={1.4} />
-			</textlabel>
+			<Words text={props.label} x={56} y={6} width={106} height={20} size={17} color={ORNATE.muted} />
+			<Words text={props.value} x={56} y={25} width={106} height={25} size={23} />
 		</frame>
 	);
 }
 
-/** Name, title, level and the experience toward the next one (decision 088). */
-function Identity(props: { view: PlayerView }) {
-	const player = Players.LocalPlayer;
+function Hero(props: { view: PlayerView }) {
 	const view = props.view;
 	const level = levelOfXp(view.xp);
-	const share = level.need !== undefined ? math.clamp(level.into / level.need, 0, 1) : 1;
-	const progress = level.need !== undefined ? `⭐ ${level.into} / ${level.need}` : t("line.maxed");
-	// The highest reached rank. Hiding the title over the head does not hide it here: this window is the player's own.
-	const title = rankOf(statsOfProfile(view));
+	const rank = rankOf(statsOfProfile(view));
+	const bonuses = computeBonuses(view.inventory, view.equipped);
+	const speed = walkSpeedFor(view.gear.equipped.shoes, bonuses.speedBonus) / BASE_WALK_SPEED;
+	const player = Players.LocalPlayer;
 	// U+E000 is the verified badge in Roblox's fonts; shown only to players Roblox has really verified.
 	const name = player.HasVerifiedBadge ? `${player.DisplayName} ${utf8.char(0xe000)}` : player.DisplayName;
-	const x = MARGIN + HERO.height + 8;
-	const width = SIZE.X - MARGIN - 24 - x;
+	const worn = view.gear.equipped;
+	const middle = LEFT_WIDTH / 2;
 	return (
-		<>
-			<Words text={name} x={x} y={HERO.y + 16} width={width} height={42} size={36} />
-			{title !== undefined && <TitleBadge text={t(`title.${title.id}` as StringKey)} x={x} y={HERO.y + 62} />}
-			<Words
-				text={t("hud.level", { level: level.level })}
-				x={x}
-				y={HERO.y + 104}
-				width={220}
-				height={34}
-				size={30}
-				color={GOLD}
+		<Panel x={LEFT_X} width={LEFT_WIDTH}>
+			{/* The alcove behind the character. */}
+			<frame
+				BackgroundColor3={AMETHYST.shade}
+				BackgroundTransparency={0.3}
+				BorderSizePixel={0}
+				Position={new UDim2(0, 62, 0, 18)}
+				Size={new UDim2(0, LEFT_WIDTH - 124, 0, PREVIEW_HEIGHT - 40)}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={new UDim(0, (LEFT_WIDTH - 124) / 2)} />
+				<uistroke Color={AMETHYST.line} Thickness={4} Transparency={0.25} />
+			</frame>
+			<CharacterPreview
+				signature={`${worn.pickaxe}|${worn.bag}|${worn.shoes}|${view.combat.equipped}`}
+				x={10}
+				y={10}
+				width={LEFT_WIDTH - 20}
+				height={PREVIEW_HEIGHT}
+				turnInset={0}
 			/>
-			<Words
-				text={progress}
-				x={x + width - 240}
-				y={HERO.y + 110}
-				width={240}
-				height={24}
-				size={19}
-				color={rgb(243, 227, 255)}
-				align={Enum.TextXAlignment.Right}
-			/>
 			<frame
-				BackgroundColor3={rgb(24, 14, 32)}
-				BackgroundTransparency={0.25}
-				Position={new UDim2(0, x, 0, HERO.y + 142)}
-				Size={new UDim2(0, width, 0, 18)}
-				ZIndex={3}
+				BackgroundTransparency={1}
+				Position={new UDim2(0, middle - 66, 0, 14)}
+				Size={new UDim2(0, 132, 0, 40)}
+				ZIndex={6}
 			>
-				<uicorner CornerRadius={RADIUS.round} />
-				<uistroke Color={LINE} Thickness={1.5} Transparency={0.3} />
-				<frame
-					BackgroundColor3={COLORS.white}
-					Position={new UDim2(0, 2, 0, 2)}
-					Size={new UDim2(0, math.floor((width - 4) * share), 1, -4)}
-					Visible={share > 0}
-					ZIndex={3}
-				>
-					<uicorner CornerRadius={RADIUS.round} />
-					<uigradient Rotation={90} Color={new ColorSequence(rgb(255, 224, 82), rgb(238, 160, 20))} />
-				</frame>
-			</frame>
-		</>
-	);
-}
-
-const STAT_PADDING = 11;
-const STAT_PITCH = (LOWER_HEIGHT - STAT_PADDING * 2) / 6;
-
-function Stats(props: { view: PlayerView }) {
-	const view = props.view;
-	const health = useHealth();
-	const bonuses = computeBonuses(view.inventory, view.equipped);
-	const weapon = equippedWeapon(view.combat);
-	const weaponClass = WEAPON_CLASSES[weapon.class];
-	const damage = plainHitDamage(view.combat);
-	const crit = weaponClass.critChance + (weapon.element === "crystal" ? CRYSTAL_CRIT_BONUS : 0);
-	const speed = walkSpeedFor(view.gear.equipped.shoes, bonuses.speedBonus) / BASE_WALK_SPEED;
-	const rows: ReadonlyArray<{ icon: string; label: StringKey; value: string }> = [
-		{ icon: ART.health, label: "profile.health", value: `${math.ceil(health.max)}` },
-		{ icon: "⚔️", label: "profile.damage", value: `${damage}` },
-		{ icon: "⛏️", label: "profile.power", value: `${getPickaxe(view.gear.equipped.pickaxe).power}` },
-		{ icon: ART.stars, label: "profile.crit", value: formatPercent(crit) },
-		{ icon: ART.speed, label: "profile.speed", value: formatPercent(speed) },
-		{ icon: ART.cashBag, label: "profile.sell", value: `x${string.format("%.2f", bonuses.sellMultiplier)}` },
-	];
-	return (
-		<>
-			<GlassCard x={MARGIN} y={LOWER_Y} width={STATS_WIDTH} height={LOWER_HEIGHT} />
-			{rows.map((row, index) => (
-				<frame
-					key={row.label}
-					BackgroundTransparency={1}
-					Position={new UDim2(0, MARGIN, 0, LOWER_Y + STAT_PADDING + index * STAT_PITCH)}
-					Size={new UDim2(0, STATS_WIDTH, 0, STAT_PITCH)}
-					ZIndex={3}
-				>
-					<Picture icon={row.icon} x={18} y={6} size={36} />
-					<Words text={t(row.label)} x={70} y={10} width={250} height={28} size={23} />
-					<Words
-						text={row.value}
-						x={STATS_WIDTH - 142}
-						y={10}
-						width={118}
-						height={28}
-						size={24}
-						color={rgb(255, 236, 190)}
-						align={Enum.TextXAlignment.Right}
-					/>
-					{index < rows.size() - 1 && (
-						<frame
-							BackgroundColor3={LINE}
-							BackgroundTransparency={0.72}
-							BorderSizePixel={0}
-							Position={new UDim2(0, 70, 1, -1)}
-							Size={new UDim2(0, STATS_WIDTH - 94, 0, 1)}
-							ZIndex={3}
-						/>
-					)}
-				</frame>
-			))}
-		</>
-	);
-}
-
-const BUTTON_CORNER = new UDim(0, 14);
-
-/** The purple button of the mockup: a dark lip under it, a gold-to-violet border and light along the top. */
-function TitlesButton(props: { onClick: () => void }) {
-	const [scale, scaleMotion] = useMotion(1);
-	const border = new ColorSequence([
-		new ColorSequenceKeypoint(0, rgb(255, 226, 130)),
-		new ColorSequenceKeypoint(0.35, rgb(206, 140, 255)),
-		new ColorSequenceKeypoint(0.7, rgb(170, 100, 255)),
-		new ColorSequenceKeypoint(1, rgb(255, 196, 84)),
-	]);
-	return (
-		<frame
-			BackgroundTransparency={1}
-			Position={new UDim2(0, SIDE_X, 0, LOWER_Y + LOWER_HEIGHT - TITLES_HEIGHT - 4)}
-			Size={new UDim2(0, SIDE_WIDTH, 0, TITLES_HEIGHT)}
-			ZIndex={4}
-		>
-			<uiscale Scale={scale} />
-			{/* A soft violet halo around the button. */}
-			<frame
-				AnchorPoint={new Vector2(0.5, 0.5)}
-				Position={UDim2.fromScale(0.5, 0.5)}
-				Size={new UDim2(1, 10, 1, 10)}
-				BackgroundColor3={rgb(176, 96, 255)}
-				BackgroundTransparency={0.76}
-				BorderSizePixel={0}
-				ZIndex={3}
-			>
-				<uicorner CornerRadius={new UDim(0, 18)} />
-			</frame>
-			<frame
-				BackgroundColor3={rgb(74, 36, 104)}
-				BorderSizePixel={0}
-				Position={new UDim2(0, 0, 0, 4)}
-				Size={UDim2.fromScale(1, 1)}
-				ZIndex={3}
-			>
-				<uicorner CornerRadius={BUTTON_CORNER} />
-			</frame>
-			<textbutton
-				AutoButtonColor={false}
-				BackgroundColor3={COLORS.white}
-				BorderSizePixel={0}
-				Size={UDim2.fromScale(1, 1)}
-				Text=""
-				ZIndex={4}
-				Event={{
-					Activated: props.onClick,
-					MouseEnter: () => scaleMotion.spring(1.03, { tension: 400, friction: 18 }),
-					MouseLeave: () => scaleMotion.spring(1, { tension: 400, friction: 18 }),
-					MouseButton1Down: () => scaleMotion.spring(0.97, { tension: 500, friction: 26 }),
-					MouseButton1Up: () => scaleMotion.spring(1.03, { tension: 400, friction: 18 }),
-				}}
-			>
-				<uicorner CornerRadius={BUTTON_CORNER} />
-				<uigradient
-					Rotation={90}
-					Color={
-						new ColorSequence([
-							new ColorSequenceKeypoint(0, rgb(158, 82, 255)),
-							new ColorSequenceKeypoint(0.55, rgb(116, 44, 216)),
-							new ColorSequenceKeypoint(1, rgb(122, 59, 170)),
-						])
-					}
-				/>
-				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
-				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={4}>
-					<uicorner CornerRadius={BUTTON_CORNER} />
-					<uistroke Color={COLORS.white} Thickness={3}>
-						<uigradient Rotation={25} Color={border} />
-					</uistroke>
-				</frame>
-				<frame
-					BackgroundColor3={COLORS.white}
-					BorderSizePixel={0}
-					Position={new UDim2(0, 8, 0, 5)}
-					Size={new UDim2(1, -16, 0.4, 0)}
-					ZIndex={4}
-				>
-					<uicorner CornerRadius={new UDim(0, 10)} />
-					<uigradient
-						Rotation={90}
-						Transparency={
-							new NumberSequence([
-								new NumberSequenceKeypoint(0, 0.74),
-								new NumberSequenceKeypoint(1, 0.98),
-							])
-						}
-					/>
-				</frame>
-				<Picture icon="👑" x={36} y={8} size={46} />
+				<GlassLayers radius={RADIUS.round} rim={0.2} />
 				<Words
-					text={t("menu.titles")}
-					x={90}
-					y={12}
-					width={160}
-					height={38}
-					size={31}
+					text={t("hud.level", { level: level.level })}
+					x={8}
+					y={5}
+					width={116}
+					height={30}
+					size={27}
 					align={Enum.TextXAlignment.Center}
 				/>
-			</textbutton>
-		</frame>
+			</frame>
+			<Diamond x={middle - 70} y={34} size={11} zIndex={7} />
+			<Diamond x={middle + 70} y={34} size={11} zIndex={7} />
+			{rank !== undefined && (
+				<Words
+					text={t(`title.${rank.id}` as StringKey)}
+					x={40}
+					y={57}
+					width={LEFT_WIDTH - 80}
+					height={24}
+					size={20}
+					color={GOLD}
+					align={Enum.TextXAlignment.Center}
+				/>
+			)}
+			<Words
+				text={name}
+				x={20}
+				y={PREVIEW_HEIGHT + 14}
+				width={LEFT_WIDTH - 40}
+				height={34}
+				size={30}
+				align={Enum.TextXAlignment.Center}
+			/>
+			<StatCard
+				index={0}
+				icon={ART.health}
+				label={t("inventory.stat.health")}
+				value={formatCompact(maxHealthFor(view.armor))}
+			/>
+			<StatCard
+				index={1}
+				icon="⚔️"
+				label={t("inventory.stat.damage")}
+				value={formatCompact(plainHitDamage(view.combat))}
+			/>
+			<StatCard
+				index={2}
+				icon="🛡️"
+				label={t("inventory.stat.defense")}
+				value={formatPercent(armorStats(view.armor).defense)}
+			/>
+			<StatCard index={3} icon={ART.speed} label={t("inventory.stat.speed")} value={formatPercent(speed)} />
+		</Panel>
 	);
 }
 
-/** One counter: a picture, what it counts and the number. Words only, nothing to tap. */
-function Counter(props: { y: number; icon: string; label: string; value: string; rich?: boolean }) {
-	const textX = SIDE_X + 92;
-	const textWidth = SIDE_WIDTH - 104;
+/** A section's name between two thin lines with gems. */
+function Heading(props: { text: string; y: number }) {
+	const middle = RIGHT_WIDTH / 2;
 	return (
 		<>
-			<GlassCard x={SIDE_X} y={props.y} width={SIDE_WIDTH} height={COUNTER_HEIGHT} />
-			<Picture icon={props.icon} x={SIDE_X + 16} y={props.y + 20} size={64} />
-			<Words text={props.label} x={textX} y={props.y + 18} width={textWidth} height={28} size={22} />
-			<textlabel
-				BackgroundTransparency={1}
-				Position={new UDim2(0, textX, 0, props.y + 50)}
-				Size={new UDim2(0, textWidth, 0, 36)}
-				Font={FONTS.display}
-				RichText={props.rich === true}
-				Text={props.value}
-				TextColor3={COLORS.white}
-				TextSize={30}
-				TextXAlignment={Enum.TextXAlignment.Left}
-				ZIndex={4}
-			>
-				<uistroke Color={COLORS.outline} Thickness={1.6} />
-			</textlabel>
+			{[-1, 1].map((side) => (
+				<React.Fragment key={`side_${side}`}>
+					<frame
+						AnchorPoint={new Vector2(0.5, 0.5)}
+						BackgroundColor3={AMETHYST.line}
+						BorderSizePixel={0}
+						Position={new UDim2(0, middle + side * 196, 0, props.y + 15)}
+						Size={new UDim2(0, 128, 0, 2)}
+						ZIndex={4}
+					/>
+					<Diamond x={middle + side * 124} y={props.y + 15} size={10} zIndex={5} />
+				</React.Fragment>
+			))}
+			<Words
+				text={props.text}
+				x={middle - 112}
+				y={props.y}
+				width={224}
+				height={30}
+				size={27}
+				color={GOLD}
+				align={Enum.TextXAlignment.Center}
+			/>
 		</>
 	);
 }
 
-/** Achievements and collection counters, and the button to the titles. */
-function Counters(props: { view: PlayerView; onTitles: () => void }) {
-	const view = props.view;
-	const stats = statsOfProfile(view);
-	const unlocked = ACHIEVEMENTS.filter((def) => isUnlocked(def, stats)).size();
+function collectionShare(view: PlayerView): number {
 	const kinds = new Set<string>();
 	view.inventory.forEach((entry) => kinds.add(entry.item));
 	let total = 0;
 	for (const [,] of pairs(ITEMS)) {
 		total += 1;
 	}
+	return total > 0 ? kinds.size() / total : 0;
+}
+
+function Statistics(props: { view: PlayerView }) {
+	const view = props.view;
+	const level = levelOfXp(view.xp);
+	const share = level.need !== undefined ? math.clamp(level.into / level.need, 0, 1) : 1;
+	const progress = level.need !== undefined ? `${level.into} / ${level.need}` : t("line.maxed");
+	const weapon = equippedWeapon(view.combat);
+	const crit = WEAPON_CLASSES[weapon.class].critChance + (weapon.element === "crystal" ? CRYSTAL_CRIT_BONUS : 0);
+	const bonuses = computeBonuses(view.inventory, view.equipped);
+	const rows: ReadonlyArray<readonly [StringKey, string]> = [
+		["profile.mined", formatCompact(view.stats.oresMined)],
+		["profile.power", `${getPickaxe(view.gear.equipped.pickaxe).power}`],
+		["profile.bestWave", `${view.combat.bestWave}`],
+		["profile.crit", formatPercent(crit)],
+		["profile.earned", formatMoney(view.stats.totalEarned)],
+		["profile.sell", `x${string.format("%.2f", bonuses.sellMultiplier)}`],
+		["profile.collection", formatPercent(collectionShare(view))],
+	];
 	return (
 		<>
-			<Counter
-				y={LOWER_Y}
-				icon={ART.trophy}
-				label={t("profile.achievements")}
-				value={`<font color="#FFCC40">${unlocked}</font> / ${ACHIEVEMENTS.size()}`}
-				rich={true}
+			<Heading text={t("profile.statistics")} y={12} />
+			<Words text={t("profile.xp")} x={22} y={52} width={150} height={26} size={22} />
+			<frame
+				BackgroundColor3={AMETHYST.shade}
+				Position={new UDim2(0, 182, 0, 51)}
+				Size={new UDim2(0, RIGHT_WIDTH - 204, 0, 28)}
+				ZIndex={4}
+			>
+				<uicorner CornerRadius={RADIUS.round} />
+				<uistroke Color={AMETHYST.line} Thickness={1.5} />
+				<frame
+					BackgroundColor3={COLORS.white}
+					BorderSizePixel={0}
+					Position={new UDim2(0, 3, 0, 3)}
+					Size={new UDim2(share, -6 * share, 1, -6)}
+					Visible={share > 0}
+					ZIndex={4}
+				>
+					<uicorner CornerRadius={RADIUS.round} />
+					<uigradient Color={new ColorSequence(rgb(150, 92, 210), rgb(214, 150, 250))} />
+				</frame>
+			</frame>
+			<Words
+				text={progress}
+				x={182}
+				y={55}
+				width={RIGHT_WIDTH - 204}
+				height={20}
+				size={18}
+				align={Enum.TextXAlignment.Center}
 			/>
-			<Counter
-				y={LOWER_Y + COUNTER_HEIGHT + COUNTER_GAP}
-				icon={ART.star}
-				label={t("profile.collection")}
-				value={formatPercent(total > 0 ? kinds.size() / total : 0)}
+			{rows.map(([label, value], index) => {
+				const x = 22 + (index % 2) * 276;
+				const y = 92 + math.floor(index / 2) * 31;
+				return (
+					<React.Fragment key={label}>
+						<Words text={t(label)} x={x} y={y} width={164} height={24} size={19} color={ORNATE.muted} />
+						<Words
+							text={value}
+							x={x + 168}
+							y={y}
+							width={86}
+							height={24}
+							size={21}
+							align={Enum.TextXAlignment.Right}
+						/>
+					</React.Fragment>
+				);
+			})}
+		</>
+	);
+}
+
+function Badge(props: { def: AchievementDef; index: number; unlocked: boolean; chosen: boolean; onClick: () => void }) {
+	const x = (RIGHT_WIDTH - (6 * BADGE.X + 5 * BADGE_GAP)) / 2 + props.index * (BADGE.X + BADGE_GAP);
+	return (
+		<textbutton
+			AutoButtonColor={false}
+			BackgroundTransparency={1}
+			Position={new UDim2(0, x, 0, BADGE_TOP)}
+			Size={new UDim2(0, BADGE.X, 0, BADGE.Y)}
+			Text=""
+			ZIndex={5}
+			Event={{ Activated: props.onClick }}
+		>
+			<GlassLayers
+				radius={RADIUS.large}
+				tone={props.chosen ? "gold" : "violet"}
+				top={AMETHYST.cellTop}
+				bottom={AMETHYST.cellBottom}
+				rim={props.chosen ? 0 : 0.4}
+				thickness={props.chosen ? 3 : 1.5}
+			/>
+			<Glyph
+				icon={BADGE_ICONS[props.index] ?? "⭐"}
+				position={new UDim2(0, 15, 0, 10)}
+				size={new UDim2(0, 56, 0, 56)}
+				textSize={42}
+				zIndex={3}
+			/>
+			{!props.unlocked && (
+				<>
+					{/* A shade over the picture and a small lock: the rank is still recognisable. */}
+					<frame
+						BackgroundColor3={AMETHYST.cellBottom}
+						BackgroundTransparency={0.38}
+						BorderSizePixel={0}
+						Position={new UDim2(0, 10, 0, 8)}
+						Size={new UDim2(0, 66, 0, 60)}
+						ZIndex={4}
+					>
+						<uicorner CornerRadius={RADIUS.large} />
+					</frame>
+					<Glyph
+						icon="🔒"
+						position={new UDim2(1, -32, 0, 44)}
+						size={new UDim2(0, 26, 0, 26)}
+						textSize={20}
+						zIndex={5}
+					/>
+				</>
+			)}
+			<textlabel
+				BackgroundTransparency={1}
+				Position={new UDim2(0, 5, 0, 70)}
+				Size={new UDim2(1, -10, 0, 30)}
+				Font={FONTS.display}
+				Text={t(`title.${props.def.id}` as StringKey)}
+				TextColor3={props.unlocked ? ORNATE.text : ORNATE.muted}
+				TextScaled={true}
+				TextWrapped={true}
+				ZIndex={3}
+			>
+				<uitextsizeconstraint MaxTextSize={15} MinTextSize={8} />
+				<uistroke Color={COLORS.outline} Thickness={1.3} />
+			</textlabel>
+		</textbutton>
+	);
+}
+
+/** What the chosen rank asks for, and how far the player is. */
+function BadgeDetail(props: { def: AchievementDef; stats: AchievementStats }) {
+	const def = props.def;
+	const unlocked = isUnlocked(def, props.stats);
+	const mined = t("title.ore", {
+		value: `${formatCompact(math.min(props.stats.ore, def.ore))} / ${formatCompact(def.ore)}`,
+	});
+	const wave = t("title.wave", { value: `${math.min(props.stats.wave, def.wave)} / ${def.wave}` });
+	const lines: ReadonlyArray<readonly [string, number, number, Color3]> = [
+		[t(`title.${def.id}` as StringKey), 382, 28, GOLD],
+		[t("title.goal", { ore: formatCompact(def.ore), wave: def.wave }), 413, 22, ORNATE.text],
+		[unlocked ? t("title.reached") : `${mined}   ${wave}`, 438, 21, unlocked ? COLORS.success : ORNATE.muted],
+	];
+	return (
+		<>
+			{lines.map(([text, y, height, color], index) => (
+				<Words
+					key={`detail_${index}`}
+					text={text}
+					x={24}
+					y={y}
+					width={RIGHT_WIDTH - 48}
+					height={height}
+					size={height - 3}
+					color={color}
+					align={Enum.TextXAlignment.Center}
+				/>
+			))}
+		</>
+	);
+}
+
+function TitlesButton(props: { onClick: () => void }) {
+	return (
+		<textbutton
+			AutoButtonColor={false}
+			BackgroundTransparency={1}
+			Position={new UDim2(0, RIGHT_WIDTH - 232, 0, PANEL_HEIGHT - 68)}
+			Size={new UDim2(0, 214, 0, 56)}
+			Text=""
+			ZIndex={5}
+			Event={{ Activated: props.onClick }}
+		>
+			<frame BackgroundColor3={COLORS.white} Size={UDim2.fromScale(1, 1)} ZIndex={1}>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uigradient Rotation={90} Color={BRUSHED_GOLD.face} />
+			</frame>
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
+				<uicorner CornerRadius={RADIUS.xlarge} />
+				<uistroke Color={BRUSHED_GOLD.rim} Thickness={2.5} />
+			</frame>
+			<Words
+				text={t("menu.titles")}
+				x={12}
+				y={11}
+				width={190}
+				height={34}
+				size={28}
+				align={Enum.TextXAlignment.Center}
+			/>
+		</textbutton>
+	);
+}
+
+function Details(props: { view: PlayerView; onTitles: () => void }) {
+	const stats = statsOfProfile(props.view);
+	const rank = rankOf(stats);
+	const [chosen, setChosen] = useState<string | undefined>(undefined);
+	// Until the player taps one: the rank they hold, or the first they can reach.
+	const shown = ACHIEVEMENTS.find((def) => def.id === chosen) ?? rank ?? ACHIEVEMENTS[0];
+	const unlocked = ACHIEVEMENTS.filter((def) => isUnlocked(def, stats)).size();
+	return (
+		<Panel x={RIGHT_X} width={RIGHT_WIDTH}>
+			<Statistics view={props.view} />
+			<Heading text={t("profile.achievements")} y={222} />
+			{ACHIEVEMENTS.map((def, index) => (
+				<Badge
+					key={def.id}
+					def={def}
+					index={index}
+					unlocked={isUnlocked(def, stats)}
+					chosen={def.id === shown.id}
+					onClick={() => setChosen(def.id)}
+				/>
+			))}
+			<BadgeDetail def={shown} stats={stats} />
+			<Words
+				text={`${unlocked} / ${ACHIEVEMENTS.size()}`}
+				x={24}
+				y={PANEL_HEIGHT - 54}
+				width={140}
+				height={30}
+				size={26}
+				color={GOLD}
 			/>
 			<TitlesButton onClick={props.onTitles} />
-		</>
+		</Panel>
 	);
 }
 
@@ -496,18 +531,14 @@ export function ProfilePanel(props: { onTitles: () => void }) {
 	const scale = useFromScreen(screenScale);
 	return (
 		<MockupWindow size={SIZE} scale={scale} onClose={closePanel}>
-			<Picture icon="👑" x={MARGIN} y={18} size={52} />
-			<WindowTitle text={t("profile.title")} centre={SIZE.X / 2} top={19} width={280} />
-			<CloseSquare size={47} right={MARGIN} y={21} onClose={closePanel} />
+			<WindowTitle text={t("profile.title")} centre={RIGHT_X + RIGHT_WIDTH / 2 - 14} top={20} width={280} />
+			<CloseSquare size={47} right={18} y={20} onClose={closePanel} />
 			{view === undefined ? (
 				<Words text={t("common.loading")} x={22} y={120} width={500} height={30} size={22} />
 			) : (
 				<>
-					<GlassCard x={MARGIN} y={HERO.y} width={SIZE.X - MARGIN * 2} height={HERO.height} />
-					<Avatar />
-					<Identity view={view} />
-					<Stats view={view} />
-					<Counters view={view} onTitles={props.onTitles} />
+					<Hero view={view} />
+					<Details view={view} onTitles={props.onTitles} />
 				</>
 			)}
 		</MockupWindow>

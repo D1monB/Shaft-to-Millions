@@ -13,28 +13,28 @@ export type OrnateTone = "violet" | "gold" | "cyan";
 
 /** The two ends of a rim and of the fine line inside it. */
 const RIMS: { readonly [K in OrnateTone]: readonly [Color3, Color3] } = {
-	violet: [rgb(214, 178, 240), rgb(112, 74, 160)],
+	violet: [rgb(186, 150, 216), rgb(84, 56, 122)],
 	gold: [rgb(255, 232, 176), rgb(188, 140, 74)],
 	cyan: [rgb(176, 214, 255), rgb(128, 92, 190)],
 };
 
 /** The fills of the dark amethyst design, top and bottom of each surface. */
 export const AMETHYST = {
-	boardTop: rgb(50, 30, 70),
-	boardBottom: rgb(24, 14, 38),
-	panelTop: rgb(54, 34, 76),
-	panelBottom: rgb(25, 15, 40),
-	cellTop: rgb(82, 54, 112),
-	cellBottom: rgb(40, 25, 62),
-	buttonTop: rgb(112, 76, 150),
-	buttonBottom: rgb(58, 36, 88),
+	boardTop: rgb(38, 23, 56),
+	boardBottom: rgb(15, 9, 25),
+	panelTop: rgb(38, 24, 57),
+	panelBottom: rgb(16, 10, 28),
+	cellTop: rgb(60, 40, 86),
+	cellBottom: rgb(27, 17, 44),
+	buttonTop: rgb(88, 60, 120),
+	buttonBottom: rgb(42, 26, 64),
 	/** The one button that does something now. */
-	actionTop: rgb(190, 144, 230),
-	actionBottom: rgb(108, 68, 158),
-	offTop: rgb(72, 56, 92),
-	offBottom: rgb(40, 30, 56),
-	shade: rgb(18, 10, 30),
-	line: rgb(124, 92, 162),
+	actionTop: rgb(178, 130, 220),
+	actionBottom: rgb(96, 60, 146),
+	offTop: rgb(54, 42, 70),
+	offBottom: rgb(30, 22, 42),
+	shade: rgb(11, 6, 20),
+	line: rgb(106, 78, 142),
 };
 
 export const ORNATE = {
@@ -90,8 +90,8 @@ export function GlassLayers(props: GlassLayersProps) {
 					Rotation={90}
 					Transparency={
 						new NumberSequence([
-							new NumberSequenceKeypoint(0, 0.9),
-							new NumberSequenceKeypoint(0.32, 0.985),
+							new NumberSequenceKeypoint(0, 0.93),
+							new NumberSequenceKeypoint(0.28, 0.99),
 							new NumberSequenceKeypoint(1, 1),
 						])
 					}

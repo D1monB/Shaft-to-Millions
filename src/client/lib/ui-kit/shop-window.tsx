@@ -34,20 +34,20 @@ const FULL = {
 	close: { right: 40, y: 23, size: 60 },
 	tabs: { x: 26, y: 131, width: 194, height: 70, gap: 10, icon: 48, text: 26 },
 	well: { x: 236, y: 104, width: 709, height: 446 },
-	strip: { x: 16, y: 24, gap: 18 },
+	strip: { x: 14, y: 24, gap: 12 },
 	card: {
-		width: 212,
+		width: 166,
 		height: 400,
 		nameY: 10,
-		nameHeight: 64,
-		nameText: 30,
-		effectHeight: 36,
-		effectText: 15,
-		priceHeight: 38,
-		priceText: 30,
-		buttonHeight: 56,
-		buttonText: 31,
-		buttonSide: 17,
+		nameHeight: 50,
+		nameText: 21,
+		effectHeight: 38,
+		effectText: 14,
+		priceHeight: 34,
+		priceText: 24,
+		buttonHeight: 52,
+		buttonText: 23,
+		buttonSide: 11,
 		bottom: 14,
 	},
 };
@@ -124,6 +124,8 @@ export interface ShopWindowProps extends React.PropsWithChildren {
 	readonly selected: string;
 	readonly onSelect: (key: string) => void;
 	readonly onClose: () => void;
+	/** The player's currencies, shown left of the title; it gets the window's design width and height to fit in. */
+	readonly header?: (compact: boolean) => React.Element;
 }
 
 function CloseButton(props: { layout: ShopLayout; onClose: () => void }) {
@@ -298,11 +300,13 @@ export function ShopWindow(props: ShopWindowProps) {
 							/>
 						</uistroke>
 					</frame>
+					{props.header?.(layout.compact)}
 					<WindowTitle
 						text={props.title}
-						centre={window.X / 2}
+						// With the currencies on the left, the title moves over the cards.
+						centre={props.header === undefined ? window.X / 2 : window.X * 0.655}
 						top={title.y + (layout.compact ? 1 : 6)}
-						width={layout.compact ? 260 : 330}
+						width={props.header === undefined ? (layout.compact ? 260 : 330) : layout.compact ? 190 : 240}
 						height={layout.compact ? 48 : 56}
 					/>
 					<CloseButton layout={layout} onClose={props.onClose} />
@@ -353,29 +357,29 @@ interface ToneLook {
 
 const TONES: { readonly [K in ShopCardTone]: ToneLook } = {
 	grey: {
-		body: fade(rgb(72, 80, 122), rgb(54, 58, 98), rgb(30, 32, 62)),
-		glow: rgb(196, 212, 255),
-		border: rgb(128, 142, 196),
+		body: fade(rgb(58, 44, 80), rgb(36, 26, 54), rgb(18, 12, 30)),
+		glow: rgb(188, 178, 220),
+		border: rgb(132, 118, 168),
 	},
 	green: {
-		body: fade(rgb(10, 104, 70), rgb(8, 74, 54), rgb(6, 40, 38)),
-		glow: rgb(58, 255, 150),
-		border: rgb(42, 200, 122),
+		body: fade(rgb(38, 62, 70), rgb(32, 30, 56), rgb(18, 12, 30)),
+		glow: rgb(70, 230, 150),
+		border: rgb(52, 170, 118),
 	},
 	blue: {
-		body: fade(rgb(14, 66, 166), rgb(10, 44, 122), rgb(8, 22, 74)),
-		glow: rgb(48, 166, 255),
-		border: rgb(48, 128, 250),
+		body: fade(rgb(40, 54, 110), rgb(34, 30, 68), rgb(18, 12, 32)),
+		glow: rgb(70, 160, 255),
+		border: rgb(66, 128, 220),
 	},
 	purple: {
-		body: fade(rgb(88, 22, 146), rgb(60, 12, 110), rgb(34, 8, 70)),
-		glow: rgb(218, 70, 255),
-		border: rgb(168, 66, 250),
+		body: fade(rgb(84, 38, 124), rgb(48, 24, 76), rgb(20, 11, 34)),
+		glow: rgb(206, 96, 255),
+		border: rgb(164, 84, 226),
 	},
 	gold: {
-		body: fade(rgb(132, 70, 8), rgb(94, 46, 6), rgb(54, 24, 10)),
-		glow: rgb(255, 178, 30),
-		border: rgb(238, 156, 40),
+		body: fade(rgb(100, 68, 36), rgb(54, 34, 46), rgb(22, 13, 28)),
+		glow: rgb(255, 186, 60),
+		border: rgb(212, 154, 62),
 	},
 };
 
@@ -668,7 +672,7 @@ export function ShopCard(props: ShopCardProps) {
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uistroke
 					Color={props.active === true ? COLORS.success : look.border}
-					Thickness={props.active === true ? 4 : 2.5}
+					Thickness={props.active === true ? 3 : 1.5}
 				/>
 			</frame>
 			<textlabel
@@ -811,13 +815,7 @@ export function ShopCard(props: ShopCardProps) {
 }
 
 /** Sparks along the top of the card area, as in the mockup: x in the area's pixels, y above or on its top edge. */
-const TOP_SPARKS: ReadonlyArray<readonly [number, number, number]> = [
-	[80, 10, 24],
-	[114, 6, 13],
-	[216, 18, 14],
-	[250, -8, 20],
-	[438, 20, 18],
-];
+const TOP_SPARKS: ReadonlyArray<readonly [number, number, number]> = [];
 
 /** The cards side by side; they scroll left-right when they do not fit. */
 export function ShopStrip(props: React.PropsWithChildren) {

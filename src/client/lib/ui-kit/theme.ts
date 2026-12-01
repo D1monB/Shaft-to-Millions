@@ -21,7 +21,7 @@ export const COLORS = {
 	/** The neon outline of every slab, and the blue it fades into. */
 	glow: rgb(193, 136, 236),
 	/** The lavender frame of every panel and pill in the mockup, and the line around rows inside panels. */
-	frame: rgb(184, 129, 226),
+	frame: rgb(134, 102, 170),
 	rowLine: rgb(112, 75, 140),
 	glowBlue: rgb(197, 120, 255),
 
@@ -58,9 +58,9 @@ export const ACCENTS = {
 export type Accent = keyof typeof ACCENTS;
 
 /** How see-through panels are: the game shows softly behind them, text stays readable. */
-export const GLASS_TRANSPARENCY = 0.18;
+export const GLASS_TRANSPARENCY = 0.06;
 /** Big windows sit over a blurred world and carry a lot of text, so they let a little less through. */
-export const WINDOW_TRANSPARENCY = 0.15;
+export const WINDOW_TRANSPARENCY = 0.02;
 
 /** The player's own colour (plot border, accents). Until plots exist everyone is gold. */
 export const DEFAULT_PLAYER_COLOR = COLORS.gold;
@@ -153,8 +153,8 @@ export function rampSequence(ramp: Ramp, lighten = 0): ColorSequence {
 }
 
 export const RAMPS = {
-	panel: { top: rgb(84, 55, 106), mid: rgb(68, 43, 86), bottom: rgb(52, 33, 66) },
-	ribbon: { top: rgb(172, 112, 255), mid: rgb(181, 110, 236), bottom: rgb(133, 73, 178) },
+	panel: { top: rgb(54, 35, 76), mid: rgb(37, 23, 54), bottom: rgb(23, 14, 36) },
+	ribbon: { top: rgb(122, 84, 164), mid: rgb(94, 62, 130), bottom: rgb(64, 42, 92) },
 	close: { top: rgb(255, 120, 120), mid: rgb(236, 72, 72), bottom: rgb(180, 36, 48) },
 	/** Stat tiles and quiet buttons: a lighter slate fading to a dark one. */
 	plank: { top: rgb(81, 57, 100), mid: rgb(55, 38, 68), bottom: rgb(37, 25, 46) },
@@ -173,9 +173,9 @@ export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
 	secondary: RAMPS.ribbon,
 	success: { top: rgb(52, 211, 153), mid: rgb(34, 197, 94), bottom: rgb(21, 128, 61) },
 	danger: RAMPS.close,
-	crystal: { top: rgb(56, 189, 248), mid: rgb(184, 104, 246), bottom: rgb(170, 85, 235) },
+	crystal: { top: rgb(146, 102, 194), mid: rgb(112, 74, 158), bottom: rgb(80, 50, 118) },
 	/** Quiet tools (Dev). */
-	slate: { top: rgb(113, 78, 140), mid: rgb(88, 60, 110), bottom: rgb(70, 46, 88) },
+	slate: { top: rgb(78, 58, 100), mid: rgb(58, 42, 78), bottom: rgb(40, 28, 56) },
 	/** Buy buttons in the shop. */
 	gold: { top: rgb(255, 218, 96), mid: rgb(250, 178, 40), bottom: rgb(212, 126, 16) },
 	/** Quests, selected shop category: the orange of the mockup. */

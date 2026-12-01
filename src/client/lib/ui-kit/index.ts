@@ -10,6 +10,7 @@ export { Glyph } from "./glyph";
 export { AMETHYST, BRUSHED_GOLD, CurrencyPill, Diamond, GlassLayers, ORNATE, WindowTitle } from "./ornate";
 export type { GlassLayersProps, OrnateTone } from "./ornate";
 export { Label } from "./label";
+export { ListRow } from "./list-row";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";
 export { ProgressBar } from "./progress-bar";

@@ -17,7 +17,7 @@ export interface GlassSheenProps {
 export function GlassSheen(props: GlassSheenProps) {
 	const radius = props.radius ?? RADIUS.medium;
 	const zIndex = props.zIndex ?? 0;
-	const wash = props.wash ?? 0.88;
+	const wash = props.wash ?? 0.93;
 	return (
 		<>
 			<frame BackgroundColor3={COLORS.white} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={zIndex}>

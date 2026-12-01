@@ -279,10 +279,13 @@ export interface NavButtonProps {
 	readonly order: number;
 }
 
-/** A slim slab like the profile card and the currency pills: the picture on the left, a short word beside it. */
+/** From this height a button is a tile, picture above the word; lower ones are slim rows with the picture beside. */
+const TILE_HEIGHT = 70;
+
 export function NavButton(props: NavButtonProps) {
 	const [scale, scaleMotion] = useMotion(1);
-	const icon = props.height - 14;
+	const tile = props.height >= TILE_HEIGHT;
+	const icon = tile ? props.height - 34 : props.height - 14;
 	const textLeft = 10 + icon + 9;
 	return (
 		<textbutton
@@ -303,7 +306,7 @@ export function NavButton(props: NavButtonProps) {
 			<SlabFace radius={RADIUS.large} />
 			<Glyph
 				icon={props.icon}
-				position={new UDim2(0, 10, 0, 7)}
+				position={tile ? new UDim2(0.5, -icon / 2, 0, 6) : new UDim2(0, 10, 0, 7)}
 				size={new UDim2(0, icon, 0, icon)}
 				textSize={icon - 6}
 				textColor={COLORS.white}
@@ -312,8 +315,9 @@ export function NavButton(props: NavButtonProps) {
 			<Words
 				text={props.label}
 				size={props.textSize}
-				position={new UDim2(0, textLeft, 0, 0)}
-				frame={new UDim2(1, -(textLeft + 6), 1, 0)}
+				position={tile ? new UDim2(0, 4, 1, -28) : new UDim2(0, textLeft, 0, 0)}
+				frame={tile ? new UDim2(1, -8, 0, 24) : new UDim2(1, -(textLeft + 6), 1, 0)}
+				align={tile ? Enum.TextXAlignment.Center : undefined}
 			/>
 		</textbutton>
 	);

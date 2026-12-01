@@ -858,3 +858,11 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 ## 096. One dark amethyst look for the whole game (2026-12-01)
 
 - **Decision:** the developer asked for one look for the HUD and every window, replacing the one-screen-at-a-time order for this change. The navy and blue-violet colours of the UI were turned into amethyst (rarity colours, the shop's rarity cards, gold, green, red, crystal cyan and world effects kept). Every window has the same header (WindowTitle: title plate with gems) and the same red close button; slabs got a bottom shade; the chosen tab and the claim and upgrade buttons are brushed gold. Layouts, buttons, data and server code did not change. What the references show and the game does not have (a featured bundle, chat and friends buttons, new statistics and achievements) was not added.
+
+## 097. Profile after the reference, and a menu of tiles (2026-12-01)
+
+- **Decision:** the profile window follows the dark amethyst reference: the character on the pedestal with level, rank and health, damage, defense and speed; statistics with the experience bar; the six ranks (decision 083) as badges whose requirement shows on tap; the titles button. Only numbers the game counts are shown: the reference's boss and treasure counters do not exist. The side menu became tiles in the reference's order and gained Profile and Upgrades, which open the existing profile and factory windows; a phone keeps slim rows.
+
+## 098. Deeper glass after the first look in the game (2026-12-01)
+
+- **Decision:** from the developer's screenshots: windows are almost solid obsidian with a thin quiet rim (the sky showed through and washed them out); shop cards are dark, narrower, and carry rarity in the rim and light, with currencies in the header and no doubled tab pictures; the pedestal is smaller, soft and whole; a quest button that cannot be pressed is dark and says "in progress"; menu and settings entries are glass rows; the calendar is a board of day tiles with all thirty days; map places are framed cards; locked ranks keep their pictures. Pictures the font lacks were replaced. Drawn frames and icons still need image assets (docs/briefs/ui-art.md).

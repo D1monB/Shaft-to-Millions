@@ -24,7 +24,19 @@ import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
-import { Button, COLORS, Card, Label, ProgressBar, TEXT_SIZES } from "client/lib/ui-kit";
+import {
+	AMETHYST,
+	Button,
+	COLORS,
+	Card,
+	FONTS,
+	GlassLayers,
+	Label,
+	ORNATE,
+	ProgressBar,
+	RADIUS,
+	TEXT_SIZES,
+} from "client/lib/ui-kit";
 
 function rewardLine(day: number, layer: number): string {
 	const reward = calendarReward(day, layer);
@@ -46,41 +58,93 @@ export function CalendarPanel() {
 	const open = canClaimCalendar(view.calendar, dayOf(os.time()));
 	const nextDay = view.calendar.claimed + 1;
 	const days: number[] = [];
-	for (let day = nextDay; day <= math.min(nextDay + 6, CALENDAR_DAYS); day++) {
+	for (let day = 1; day <= CALENDAR_DAYS; day++) {
 		days.push(day);
-	}
-	if (!days.includes(CALENDAR_DAYS)) {
-		days.push(CALENDAR_DAYS);
 	}
 	return (
 		<>
-			<ProgressBar
-				progress={view.calendar.claimed / CALENDAR_DAYS}
+			<Label
 				text={`${view.calendar.claimed} / ${CALENDAR_DAYS}`}
-				height={22}
+				display={true}
+				tone="gold"
+				align="center"
 				order={1}
 			/>
 			<Button
 				text={open ? t("calendar.claim", { day: nextDay }) : t("calendar.tomorrow")}
-				variant="primary"
+				variant="gold"
 				shine={open}
 				disabled={!open}
-				height={52}
+				height={48}
 				onClick={() => sendToServer(CLAIM_CALENDAR_REMOTE)}
 				order={2}
 			/>
-			{days.map((day, index) => (
-				<Card key={day} order={3 + index} accent={day === nextDay ? COLORS.gold : undefined} gap={2}>
-					<Label text={t("calendar.day", { day })} display={true} order={1} />
-					<Label
-						text={rewardLine(day, view.deepestLayer)}
-						tone={day === CALENDAR_DAYS ? "gold" : "muted"}
-						size={TEXT_SIZES.small}
-						order={2}
+			<frame
+				BackgroundTransparency={1}
+				Size={new UDim2(1, -4, 0, 0)}
+				AutomaticSize={Enum.AutomaticSize.Y}
+				LayoutOrder={3}
+			>
+				<uigridlayout
+					CellSize={new UDim2(0.2, -8, 0, 92)}
+					CellPadding={new UDim2(0, 8, 0, 8)}
+					SortOrder={Enum.SortOrder.LayoutOrder}
+				/>
+				<uipadding PaddingTop={new UDim(0, 3)} PaddingLeft={new UDim(0, 3)} PaddingBottom={new UDim(0, 3)} />
+				{days.map((day) => (
+					<DayTile
+						key={`day_${day}`}
+						day={day}
+						reward={rewardLine(day, view.deepestLayer)}
+						state={day <= view.calendar.claimed ? "taken" : day === nextDay ? "next" : "later"}
 					/>
-				</Card>
-			))}
+				))}
+			</frame>
 		</>
+	);
+}
+
+/** One day of the calendar: taken (green, ticked), the next one (gold) or still ahead. */
+function DayTile(props: { day: number; reward: string; state: "taken" | "next" | "later" }) {
+	const upNext = props.state === "next";
+	const taken = props.state === "taken";
+	return (
+		<frame BackgroundTransparency={1} LayoutOrder={props.day}>
+			<GlassLayers
+				radius={RADIUS.large}
+				tone={upNext ? "gold" : "violet"}
+				top={taken ? Color3.fromRGB(34, 70, 62) : AMETHYST.cellTop}
+				bottom={taken ? Color3.fromRGB(16, 34, 34) : AMETHYST.cellBottom}
+				rim={upNext ? 0 : 0.45}
+				thickness={upNext ? 2.5 : 1.5}
+			/>
+			<textlabel
+				BackgroundTransparency={1}
+				Position={new UDim2(0, 6, 0, 8)}
+				Size={new UDim2(1, -12, 0, 24)}
+				Font={FONTS.display}
+				Text={t("calendar.day", { day: props.day })}
+				TextColor3={upNext ? ORNATE.gold : ORNATE.text}
+				TextScaled={true}
+				ZIndex={3}
+			>
+				<uitextsizeconstraint MaxTextSize={18} MinTextSize={9} />
+				<uistroke Color={COLORS.outline} Thickness={1.4} />
+			</textlabel>
+			<textlabel
+				BackgroundTransparency={1}
+				Position={new UDim2(0, 5, 0, 36)}
+				Size={new UDim2(1, -10, 1, -42)}
+				Font={FONTS.body}
+				Text={taken ? "✅" : props.reward}
+				TextColor3={ORNATE.muted}
+				TextScaled={true}
+				TextWrapped={true}
+				ZIndex={3}
+			>
+				<uitextsizeconstraint MaxTextSize={taken ? 30 : 15} MinTextSize={9} />
+			</textlabel>
+		</frame>
 	);
 }
 

@@ -22,6 +22,8 @@ import {
 	WindowTitle,
 	useFromScreen,
 	windowRoom,
+	AMETHYST,
+	GlassLayers,
 } from "client/lib/ui-kit";
 
 const SIZE = new Vector2(950, 558);
@@ -53,7 +55,7 @@ function look(icon: string, ground: Color3, rock: Color3, glow: Color3, pill: Co
 const LAYER_LOOKS: ReadonlyArray<IslandLook> = [
 	look("⛏️", rgb(190, 132, 62), rgb(112, 72, 40), rgb(255, 170, 70), rgb(74, 42, 20)),
 	look("💎", rgb(150, 82, 224), rgb(107, 64, 140), rgb(190, 90, 255), rgb(62, 26, 112)),
-	look("🪨", rgb(128, 109, 142), rgb(66, 53, 76), rgb(214, 160, 255), rgb(55, 42, 66)),
+	look("🌋", rgb(128, 109, 142), rgb(66, 53, 76), rgb(214, 160, 255), rgb(55, 42, 66)),
 	look("👑", rgb(232, 180, 52), rgb(140, 100, 36), rgb(255, 206, 70), rgb(104, 70, 12)),
 	look("❄️", rgb(110, 206, 250), rgb(124, 66, 168), rgb(201, 130, 255), rgb(84, 40, 118)),
 ];
@@ -82,16 +84,8 @@ function nameOf(destination: number): string {
 	return destination === SHOP_DISTRICT ? t("travel.shops") : t("travel.surface");
 }
 
-const ISLAND = new Vector2(240, 208);
+const ISLAND = new Vector2(240, 198);
 const LOCKED_GREY = rgb(85, 75, 92);
-
-/** The rock under an island: slabs that get narrower toward the bottom, each a little darker. */
-const ROCK: ReadonlyArray<readonly [number, number, number]> = [
-	[168, 112, 30],
-	[132, 136, 24],
-	[96, 156, 22],
-	[56, 174, 20],
-];
 
 /** One floating island with its number (camps only) and name. `x` is its centre, `y` its top. */
 function Island(props: { destination: number; number?: number; locked: boolean; x: number; y: number }) {
@@ -127,58 +121,48 @@ function Island(props: { destination: number; number?: number; locked: boolean; 
 			}}
 		>
 			<uiscale Scale={scale} />
-			{/* Soft light behind: rings one inside another. */}
-			{!props.locked &&
-				[176, 138, 100].map((width) => (
-					<frame
-						key={`glow_${width}`}
-						AnchorPoint={new Vector2(0.5, 0.5)}
-						BackgroundColor3={island.glow}
-						BackgroundTransparency={0.9}
-						BorderSizePixel={0}
-						Position={new UDim2(0.5, 0, 0, 90)}
-						Size={new UDim2(0, width, 0, width)}
-						ZIndex={1}
-					>
-						<uicorner CornerRadius={RADIUS.round} />
-					</frame>
-				))}
-			{ROCK.map(([width, y, height], index) => (
-				<frame
-					key={`rock_${width}`}
-					AnchorPoint={new Vector2(0.5, 0)}
-					BackgroundColor3={shade(island.rock).Lerp(COLORS.black, index * 0.14)}
-					BorderSizePixel={0}
-					Position={new UDim2(0.5, 0, 0, y)}
-					Size={new UDim2(0, width, 0, height)}
-					ZIndex={5 - index}
-				>
-					<uicorner CornerRadius={new UDim(0, 10)} />
-				</frame>
-			))}
+			{/* A glass card for the place, its picture in a medallion ringed with the place's own colour. */}
+			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
+				<GlassLayers
+					zIndex={1}
+					top={props.locked ? AMETHYST.offTop : AMETHYST.cellTop}
+					bottom={props.locked ? AMETHYST.offBottom : AMETHYST.cellBottom}
+					rim={props.locked ? 0.65 : 0.25}
+				/>
+			</frame>
 			<frame
 				AnchorPoint={new Vector2(0.5, 0)}
-				BackgroundColor3={shade(island.ground)}
+				BackgroundColor3={AMETHYST.shade}
 				BorderSizePixel={0}
-				Position={new UDim2(0.5, 0, 0, 96)}
-				Size={new UDim2(0, 188, 0, 26)}
+				Position={new UDim2(0.5, 0, 0, 16)}
+				Size={new UDim2(0, 120, 0, 120)}
+				ZIndex={5}
+			>
+				<uicorner CornerRadius={RADIUS.round} />
+				<uigradient Rotation={90} Color={new ColorSequence(shade(island.ground), shade(island.rock))} />
+			</frame>
+			<frame
+				AnchorPoint={new Vector2(0.5, 0)}
+				BackgroundTransparency={1}
+				Position={new UDim2(0.5, 0, 0, 16)}
+				Size={new UDim2(0, 120, 0, 120)}
 				ZIndex={6}
 			>
-				<uicorner CornerRadius={new UDim(0, 12)} />
-				<uistroke Color={shade(island.glow)} Thickness={2} Transparency={0.25} />
+				<uicorner CornerRadius={RADIUS.round} />
+				<uistroke Color={shade(island.glow)} Thickness={3} />
 			</frame>
 			<Glyph
 				icon={island.icon}
-				position={new UDim2(0.5, -52, 0, 8)}
-				size={new UDim2(0, 104, 0, 100)}
-				textSize={82}
+				position={new UDim2(0.5, -40, 0, 36)}
+				size={new UDim2(0, 80, 0, 80)}
+				textSize={62}
 				zIndex={7}
 			/>
 			{props.number !== undefined && (
 				<textlabel
 					AnchorPoint={new Vector2(0.5, 0)}
 					BackgroundColor3={rgb(33, 23, 40)}
-					Position={new UDim2(0.5, 0, 0, 114)}
+					Position={new UDim2(0.5, 0, 0, 116)}
 					Size={new UDim2(0, 40, 0, 40)}
 					Font={FONTS.number}
 					Text={tostring(props.number)}
@@ -194,8 +178,8 @@ function Island(props: { destination: number; number?: number; locked: boolean; 
 				AnchorPoint={new Vector2(0.5, 0)}
 				BackgroundColor3={shade(island.pill)}
 				BackgroundTransparency={0.08}
-				Position={new UDim2(0.5, 0, 0, 158)}
-				Size={new UDim2(0, 186, 0, 38)}
+				Position={new UDim2(0.5, 0, 0, 160)}
+				Size={new UDim2(1, -16, 0, 36)}
 				Font={FONTS.display}
 				Text={nameOf(props.destination)}
 				TextColor3={props.locked ? rgb(201, 191, 208) : COLORS.white}
@@ -215,9 +199,9 @@ function Island(props: { destination: number; number?: number; locked: boolean; 
 			{props.locked && (
 				<Glyph
 					icon="🔒"
-					position={new UDim2(0.5, -26, 0, 40)}
-					size={new UDim2(0, 52, 0, 52)}
-					textSize={40}
+					position={new UDim2(1, -46, 0, 10)}
+					size={new UDim2(0, 36, 0, 36)}
+					textSize={28}
 					zIndex={10}
 				/>
 			)}

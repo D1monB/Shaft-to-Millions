@@ -53,7 +53,7 @@ const GREEN: ColorSequence = new ColorSequence(rgb(110, 232, 120), rgb(36, 168, 
 const BLUE: ColorSequence = new ColorSequence(rgb(203, 134, 255), rgb(162, 81, 224));
 
 /** A picture for each machine of the line, in order, until there is art. */
-const MACHINE_ART: ReadonlyArray<string> = ["💧", "🔨", "🧲", "🔥", "❄️", "🛞", "🗜️", "⚙️", "🔌", "🔩", "🧪", "⚛️"];
+const MACHINE_ART: ReadonlyArray<string> = ["💧", "🔨", "🧲", "🔥", "❄️", "🛢️", "🗜️", "⚙️", "🔌", "🔩", "🧪", "⚛️"];
 
 function artOf(index: number): string {
 	return MACHINE_ART[index] ?? "🏭";

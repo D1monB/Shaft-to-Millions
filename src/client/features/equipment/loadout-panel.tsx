@@ -13,7 +13,7 @@ import { formatCompact, formatPercent } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { KIND_ICONS } from "client/lib/item-display";
 import { AMETHYST, COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
-import { CharacterPreview } from "./character-preview";
+import { CharacterPreview } from "client/lib/character-preview";
 import { ItemFace } from "./item-face";
 import { ARMOR_ICONS, BASE_WALK_SPEED, Entry, GEAR_ICONS, Tab, entriesOf } from "./inventory-entries";
 

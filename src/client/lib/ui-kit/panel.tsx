@@ -226,7 +226,7 @@ function CloseButton(props: { onClose: () => void }) {
 			Position={new UDim2(1, 0, 0.5, -2)}
 			Size={new UDim2(0, size, 0, size)}
 			AutoButtonColor={false}
-			BackgroundColor3={COLORS.danger}
+			BackgroundColor3={Color3.fromRGB(196, 34, 66)}
 			BorderSizePixel={0}
 			Text=""
 			Event={{
@@ -237,7 +237,11 @@ function CloseButton(props: { onClose: () => void }) {
 		>
 			<uiscale Scale={scale} />
 			<uicorner CornerRadius={RADIUS.medium} />
-			<uistroke Color={COLORS.outline} Thickness={STROKE.thick} ApplyStrokeMode={Enum.ApplyStrokeMode.Border} />
+			<uistroke
+				Color={Color3.fromRGB(240, 104, 128)}
+				Thickness={STROKE.heavy}
+				ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
+			/>
 			{/* The cross is drawn with two bars: BuilderSans has no "✕" glyph and showed an empty box. */}
 			{[45, -45].map((angle) => (
 				<frame

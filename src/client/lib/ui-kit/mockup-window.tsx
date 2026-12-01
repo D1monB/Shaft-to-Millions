@@ -114,9 +114,9 @@ export function MockupWindow(props: MockupWindowProps) {
 	useWorldBlur();
 	const corner = new UDim(0, props.corner ?? 22);
 	const fade = new ColorSequence([
-		new ColorSequenceKeypoint(0, rgb(199, 130, 252)),
-		new ColorSequenceKeypoint(0.5, rgb(177, 119, 222)),
-		new ColorSequenceKeypoint(1, rgb(192, 114, 252)),
+		new ColorSequenceKeypoint(0, rgb(170, 136, 204)),
+		new ColorSequenceKeypoint(0.5, rgb(92, 66, 128)),
+		new ColorSequenceKeypoint(1, rgb(150, 116, 186)),
 	]);
 	return (
 		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
@@ -124,7 +124,7 @@ export function MockupWindow(props: MockupWindowProps) {
 				Text=""
 				AutoButtonColor={false}
 				BackgroundColor3={rgb(23, 13, 30)}
-				BackgroundTransparency={0.72}
+				BackgroundTransparency={0.5}
 				Size={UDim2.fromScale(1, 1)}
 				Event={{ Activated: props.onClose }}
 			/>
@@ -142,7 +142,7 @@ export function MockupWindow(props: MockupWindowProps) {
 						Position={UDim2.fromScale(0.5, 0.5)}
 						Size={new UDim2(1, spread, 1, spread)}
 						BackgroundColor3={rgb(140, 84, 200)}
-						BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
+						BackgroundTransparency={spread > 10 ? 0.95 : 0.88}
 						BorderSizePixel={0}
 					>
 						<uicorner CornerRadius={new UDim(0, corner.Offset + 6)} />
@@ -157,15 +157,19 @@ export function MockupWindow(props: MockupWindowProps) {
 					Size={UDim2.fromScale(1, 1)}
 				>
 					<uicorner CornerRadius={corner} />
-					<uigradient Rotation={90} Color={new ColorSequence(rgb(52, 30, 74), rgb(25, 14, 40))} />
+					<uigradient Rotation={90} Color={new ColorSequence(rgb(38, 23, 56), rgb(14, 9, 24))} />
 				</textbutton>
 				<GlassSheen radius={corner} wash={0.92} />
 				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
 				<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
 					<uicorner CornerRadius={corner} />
-					<uistroke Color={COLORS.white} Thickness={3.5}>
+					<uistroke Color={COLORS.white} Thickness={2.5}>
 						<uigradient Rotation={35} Color={fade} />
 					</uistroke>
+				</frame>
+				<frame BackgroundTransparency={1} Position={new UDim2(0, 6, 0, 6)} Size={new UDim2(1, -12, 1, -12)}>
+					<uicorner CornerRadius={new UDim(0, math.max(2, corner.Offset - 5))} />
+					<uistroke Color={rgb(150, 116, 186)} Thickness={1} Transparency={0.72} />
 				</frame>
 				{props.children}
 			</frame>
