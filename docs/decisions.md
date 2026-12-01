@@ -824,3 +824,14 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - **Decision:** fast travel is a window of its own after the World Map mockup. Every island is a real destination: page one has the camps of layers 1 to 5 (closed ones grey with a lock), page two the base, the shops and the surface; the side arrows turn the pages. Islands are drawn in code until there is art. The seven worlds of the content pack are not shown, they cannot be visited. The pause note left the window: the server already says it when a trip comes too soon. Travel rules and the remote are unchanged.
 - **Why:** the developer chose two pages and code-drawn islands; only real actions may be on screen.
+
+## 091. Factory windows; the queue upgrade is gone (2026-12-01)
+
+- **Decision:** the machine upgrade "queue" is removed. Every machine has the same buffer of 80 waiting items (the old top level), so no waiting ore is lost and nobody gets less room; the silo upgrade of the belt stays. Schema 10: what was paid for queue levels returns as money (frozen price table in the migration, capped at the money cap). The queue bar above machines is gone. New factory window after the mockup (grid of the 12 machines; the HUD factory card and a menu entry open it) and a machine window with one row per real upgrade plus the conveyor, opened from the grid or from the prompt at the machine. Machine upgrades are bought from anywhere (no distance check; owner, price, level and rate limit are checked as before). Buying a new machine and conveyor upgrades still need the plot: from the grid the conveyor row says so instead of showing a button. This replaces the queue parts of earlier decisions.
+- **Why:** the developer asked to remove the queue and to upgrade machines from a factory window. The mockup's "?" button has nothing behind it and was left out.
+
+## 092. Quests window (2026-12-01)
+
+- **Decision:** quests are a window of their own after the Quests mockup: tabs, then rows with a picture, the quest, a progress bar, a reward box and a button. The tabs are the three real ones: main (the story chain, renamed from "story"), daily and rewards; the mockup's weekly and event tabs and its "Track" button have nothing behind them and were left out, the claim button stands where "Track" is. The main tab shows the one active quest with the existing skip button. Rules, remotes and rewards are unchanged.
+- **Why:** the mockup order of the UI rework; only real actions may be on screen.
+- **Update, same day:** the window follows a sharper picture of the mockup (row sizes, blue buttons: bright when ready, darker while the quest runs). The "what next" hint no longer reaches into the play area: a slim line at the top edge on a computer, under the goal banner in the top right corner on a compact screen.
