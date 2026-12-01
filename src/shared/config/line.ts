@@ -33,14 +33,20 @@ export const LINE_MACHINES: ReadonlyArray<LineMachineDef> = [
  */
 export const STAGE_VALUE: ReadonlyArray<number> = [1, 1.3, 1.6, 2, 2.4, 2.9, 3.5, 4.2, 5, 6, 7.2, 8.6, 10];
 
-export type LineUpgradeTrack = "speed" | "duplicate" | "quality" | "capacity";
+export type LineUpgradeTrack = "speed" | "duplicate" | "quality";
 
-export const LINE_UPGRADE_TRACKS: ReadonlyArray<LineUpgradeTrack> = ["speed", "duplicate", "quality", "capacity"];
+export const LINE_UPGRADE_TRACKS: ReadonlyArray<LineUpgradeTrack> = ["speed", "duplicate", "quality"];
+
+/**
+ * Items that may wait at each machine: the same for all and not upgradable (decision 091). A machine works on one item
+ * at a time, so the next ones need somewhere to wait; without a limit the silo would empty into machine 1 at once.
+ */
+export const MACHINE_BUFFER = 80;
 
 /**
  * One level of a machine upgrade. `value` meaning per track: speed = times faster, duplicate = chance of 2 outputs
  * (0..1), quality = bonus ADDED to the item's value share (decision 056: bonuses of all machines add up, they do not
- * multiply), capacity = items that may wait in its queue.
+ * multiply).
  * `priceFactor` x machine price = cost of buying this level; level 1 is the base and is free.
  */
 export interface LineUpgradeLevel {
@@ -69,13 +75,6 @@ export const LINE_UPGRADES: { readonly [K in LineUpgradeTrack]: ReadonlyArray<Li
 		{ priceFactor: 3, value: 0.05 },
 		{ priceFactor: 9, value: 0.09 },
 		{ priceFactor: 25, value: 0.14 },
-	],
-	capacity: [
-		{ priceFactor: 0, value: 10 },
-		{ priceFactor: 0.4, value: 20 },
-		{ priceFactor: 1.5, value: 35 },
-		{ priceFactor: 5, value: 50 },
-		{ priceFactor: 15, value: 80 },
 	],
 };
 
@@ -154,5 +153,5 @@ export const OFFLINE_MAX_SECONDS = 8 * 60 * 60;
 export const LINE_MAX_STEP = 5;
 
 export function isLineUpgradeTrack(value: unknown): value is LineUpgradeTrack {
-	return value === "speed" || value === "duplicate" || value === "quality" || value === "capacity";
+	return value === "speed" || value === "duplicate" || value === "quality";
 }

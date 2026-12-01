@@ -8,6 +8,7 @@ import {
 	LINE_UPGRADE_TRACKS,
 	OFFLINE_MAX_SECONDS,
 	STAGE_VALUE,
+	MACHINE_BUFFER,
 } from "shared/config/line";
 import {
 	LineMove,
@@ -26,7 +27,6 @@ import {
 	newLineState,
 	nextLineMachine,
 	nextLineUpgrade,
-	queueLimit,
 	tryBuyLineMachine,
 	tryLineUpgrade,
 	upgradeValue,
@@ -195,10 +195,10 @@ class LineTests {
 	@Test
 	public intakeFeedsTheFirstMachineOnlyAsFarAsItHasRoom() {
 		const state = lineWith(1);
-		depositOre(state, { copper: 40 }, ["copper"]);
+		depositOre(state, { copper: MACHINE_BUFFER + 30 }, ["copper"]);
 		advanceLine(state, 0, valueOf, never);
-		Assert.equal(queueLimit(state, 0), state.machines[0].queue.size());
-		Assert.equal(40 - queueLimit(state, 0), state.intake.size());
+		Assert.equal(MACHINE_BUFFER, state.machines[0].queue.size());
+		Assert.equal(30, state.intake.size());
 	}
 
 	@Test
@@ -260,7 +260,7 @@ class LineTests {
 	@Test
 	public fullNextQueueStallsWithoutLosingOre() {
 		const state = lineWith(3);
-		const limit = queueLimit(state, 2);
+		const limit = MACHINE_BUFFER;
 		for (let i = 0; i < limit; i++) {
 			state.machines[2].queue.push("copper");
 		}

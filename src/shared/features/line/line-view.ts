@@ -1,8 +1,14 @@
 // What the UI shows about a bought machine: its upgrade tracks and the progress bar above it. Pure and read-only:
 // nothing here changes the line, the server stays the only one that does.
-import { LINE_MACHINES, LINE_UPGRADES, LINE_UPGRADE_TRACKS, LineUpgradeTrack } from "shared/config/line";
+import {
+	LINE_MACHINES,
+	LINE_UPGRADES,
+	LINE_UPGRADE_TRACKS,
+	LineUpgradeTrack,
+	MACHINE_BUFFER,
+} from "shared/config/line";
 import { formatPercent } from "shared/lib/format";
-import { LineState, NextLineUpgrade, nextLineUpgrade, queueLimit, upgradeValue } from "./line";
+import { LineState, NextLineUpgrade, nextLineUpgrade, upgradeValue } from "./line";
 
 export interface UpgradeRow {
 	readonly track: LineUpgradeTrack;
@@ -29,7 +35,18 @@ export function upgradeRows(state: LineState, index: number): UpgradeRow[] {
 	}));
 }
 
-/** A track value as the player reads it: "×1.25" for speed, "+5%" for quality, "5%" for double output, "20" for capacity. */
+/** One level for a whole bought machine: 1 when new, plus one for every upgrade bought on any track. */
+export function machineLevel(state: LineState, index: number): { readonly level: number; readonly max: number } {
+	let level = 1;
+	let max = 1;
+	for (const row of upgradeRows(state, index)) {
+		level += row.level - 1;
+		max += row.maxLevel - 1;
+	}
+	return { level, max };
+}
+
+/** A track value as the player reads it: "×1.25" for speed, "+5%" for quality, "5%" for double output. */
 export function formatUpgradeValue(track: LineUpgradeTrack, value: number): string {
 	if (track === "duplicate") {
 		return formatPercent(value);
@@ -37,7 +54,7 @@ export function formatUpgradeValue(track: LineUpgradeTrack, value: number): stri
 	if (track === "quality") {
 		return `+${formatPercent(value)}`;
 	}
-	return track === "capacity" ? `${value}` : `×${value}`;
+	return `×${value}`;
 }
 
 export type GaugeStatus = "idle" | "working" | "stalled";
@@ -46,13 +63,11 @@ export interface MachineGauge {
 	readonly status: GaugeStatus;
 	/** 0..1 of the item being processed. */
 	readonly fraction: number;
-	readonly queued: number;
-	readonly limit: number;
 }
 
 /**
  * The bar above machine `index`. `elapsed` is the time since the state arrived from the server: the bar keeps moving
- * between updates, but never past a finished item. "stalled" = finished, and the next machine's queue is full.
+ * between updates, but never past a finished item. "stalled" = finished, and there is no room at the next machine.
  */
 export function machineGauge(state: LineState, index: number, elapsed: number): MachineGauge | undefined {
 	const machine = state.machines[index];
@@ -60,18 +75,14 @@ export function machineGauge(state: LineState, index: number, elapsed: number): 
 	if (machine === undefined || def === undefined) {
 		return undefined;
 	}
-	const queued = machine.queue.size();
-	const limit = queueLimit(state, index);
-	if (queued === 0) {
-		return { status: "idle", fraction: 0, queued, limit };
+	if (machine.queue.size() === 0) {
+		return { status: "idle", fraction: 0 };
 	}
-	const nextFull =
-		state.machines[index + 1] !== undefined &&
-		state.machines[index + 1].queue.size() >= queueLimit(state, index + 1);
-	if (nextFull && machine.progress >= def.seconds) {
-		return { status: "stalled", fraction: 1, queued, limit };
+	const nextMachine = state.machines[index + 1];
+	if (nextMachine !== undefined && nextMachine.queue.size() >= MACHINE_BUFFER && machine.progress >= def.seconds) {
+		return { status: "stalled", fraction: 1 };
 	}
 	const since = elapsed === elapsed ? math.max(elapsed, 0) : 0; // NaN counts as no time
 	const done = machine.progress + since * upgradeValue("speed", machine.speed);
-	return { status: "working", fraction: math.clamp(done / def.seconds, 0, 1), queued, limit };
+	return { status: "working", fraction: math.clamp(done / def.seconds, 0, 1) };
 }
