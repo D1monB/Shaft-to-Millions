@@ -277,16 +277,33 @@ function finish(current: ActiveRaid): void {
 		party.locked = false;
 	}
 	raid = undefined;
-	const waiting = holder();
-	for (const member of waiting === undefined ? [] : memberPlayers(waiting)) {
-		notify(member, text("raid.yourTurn", { seconds: RAID_RULES.claimSeconds }), "info");
-	}
 	lobbyDirty = true;
+}
+
+/** Whether this party could start now: a turn is not held for one that is still resting. */
+function canStart(partyId: number): boolean {
+	const party = book.parties.get(partyId);
+	return party !== undefined && party.members.every((userId) => restLeft(restUntil.get(userId), os.clock()) === 0);
 }
 
 /** The party the free floor is held for, if any. */
 function holder(): number | undefined {
-	return floorHolder(turns, os.clock(), (party) => book.parties.has(party));
+	return floorHolder(turns, os.clock(), canStart);
+}
+
+/** The party last told that the floor is theirs. */
+let announced: number | undefined;
+
+/** Turns pass on by the server's clock, and every party hears when its own begins: none expires unheard. */
+function announceTurn(): void {
+	const held = raid === undefined ? holder() : undefined;
+	if (held === announced) {
+		return;
+	}
+	announced = held;
+	for (const member of held === undefined ? [] : memberPlayers(held)) {
+		notify(member, text("raid.yourTurn", { seconds: RAID_RULES.claimSeconds }), "info");
+	}
 }
 
 function tickRaid(): void {
@@ -527,7 +544,10 @@ export function startRaidService(): void {
 		let nextState = 0;
 		for (;;) {
 			task.wait(TICK);
-			const [ok, err] = pcall(tickRaid);
+			const [ok, err] = pcall(() => {
+				tickRaid();
+				announceTurn();
+			});
 			if (!ok) {
 				warn(`[raid] tick failed: ${err}`);
 			}
