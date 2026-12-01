@@ -11,9 +11,11 @@ import {
 	RELIC_BUY_REMOTE,
 	RELIC_CHOOSE_REMOTE,
 	RaidLobbyView,
+	weeklyWins,
 } from "shared/features/raids";
 import { activeRelic, nextRelicPrice, relicLevel } from "shared/features/relics";
 import { PlayerView } from "shared/features/profile";
+import { weekOf } from "shared/features/events";
 import { formatPercent } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
@@ -226,12 +228,21 @@ function RelicCard(props: { view: PlayerView; id: RelicId; locked: boolean; orde
 	);
 }
 
+/** How far the weekly goal is. The server counts; the device clock only picks which week to show. */
+function weeklyGoal(view: PlayerView): string {
+	const wins = weeklyWins(view.guardian, weekOf(os.time()));
+	return wins >= RAID_RULES.weeklyWins
+		? `🏆 ${t("raid.weeklyClaimed")}`
+		: `🏆 ${t("raid.weekly", { wins, target: RAID_RULES.weeklyWins, tokens: RAID_RULES.weeklyBonus })}`;
+}
+
 export function RaidPanel() {
 	const lobby = useStore(lobbyStore);
 	const view = useView();
 	return (
 		<>
 			<Label text={t("raid.info")} order={1} />
+			{view !== undefined && <Label text={weeklyGoal(view)} tone="gold" order={2} />}
 			<Invites lobby={lobby} order={10} />
 			<PartyCard lobby={lobby} order={20} />
 			<InviteList lobby={lobby} order={30} />

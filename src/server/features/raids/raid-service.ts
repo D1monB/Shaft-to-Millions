@@ -11,6 +11,7 @@ import {
 	RaidLobbyView,
 	RaidRun,
 	acceptInvite,
+	countWin,
 	createParty,
 	declineInvite,
 	findParty,
@@ -27,6 +28,7 @@ import {
 	raidBossHealth,
 	stepRaid,
 } from "shared/features/raids";
+import { weekOf } from "shared/features/events";
 import { MAX_COUNTER } from "shared/lib/repair";
 import {
 	Battle,
@@ -207,9 +209,14 @@ function finish(current: ActiveRaid): void {
 		if (tokens === undefined) {
 			continue;
 		}
-		data.guardian.tokens = math.min(data.guardian.tokens + tokens, MAX_COUNTER);
+		// Counted in the same step as the pay, so a run can count once at most.
+		const bonus = won ? countWin(data.guardian, weekOf(os.time())) : 0;
+		data.guardian.tokens = math.min(data.guardian.tokens + tokens + bonus, MAX_COUNTER);
 		markDirty(player);
 		notify(player, payMessage(tokens, won), tokens > 0 ? "success" : "info");
+		if (bonus > 0) {
+			notify(player, text("raid.weeklyDone", { tokens: bonus }), "success");
+		}
 	}
 	const stayed: Player[] = [];
 	for (const [player] of fighters) {

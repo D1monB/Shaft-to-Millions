@@ -205,7 +205,13 @@ const profileDataShape = t.interface({
 		marketRotation: t.integer,
 		marketBought: t.array(t.integer),
 	}),
-	guardian: t.interface({ tokens: t.integer, paidRuns: t.array(t.string), bonusDay: t.integer }),
+	guardian: t.interface({
+		tokens: t.integer,
+		week: t.integer,
+		weekWins: t.integer,
+		paidRuns: t.array(t.string),
+		bonusDay: t.integer,
+	}),
 	relics: t.interface({ levels: t.table, active: t.optional(t.string) }),
 	combat: t.interface({
 		weapons: t.array(t.string),

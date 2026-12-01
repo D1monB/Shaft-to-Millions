@@ -36,6 +36,10 @@ export const RAID_RULES = {
 	lossShare: 0.35,
 	/** Extra share for the first win of a UTC day. */
 	firstWinBonus: 1,
+	/** The weekly goal: this many paid wins in one week (it starts on Monday, UTC) ... */
+	weeklyWins: 3,
+	/** ... bring this many extra tokens, once. */
+	weeklyBonus: 40,
 } as const;
 
 export interface RaidDef {
