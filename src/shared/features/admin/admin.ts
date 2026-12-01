@@ -9,6 +9,9 @@ export type AdminRole = "owner" | "dev";
 
 export const MAX_GIVE_MONEY = 1_000_000_000_000;
 export const MAX_GIVE_CRYSTALS = 1_000_000;
+/** A developer's gift per call is smaller than the owner's; only the owner hands out huge sums. */
+export const DEV_MAX_GIVE_MONEY = 1_000_000_000;
+export const DEV_MAX_GIVE_CRYSTALS = 10_000;
 export const MAX_USER_ID = 1_000_000_000_000_000;
 
 export const ADMIN_ACTIONS = [
@@ -76,6 +79,12 @@ export function isAllowed(role: AdminRole | undefined, actorId: number, request:
 		return false;
 	}
 	const ownerTarget = request.targetId === OWNER_USER_ID;
+	if (role === "dev" && request.action === "money" && request.amount > DEV_MAX_GIVE_MONEY) {
+		return false;
+	}
+	if (role === "dev" && request.action === "crystals" && request.amount > DEV_MAX_GIVE_CRYSTALS) {
+		return false;
+	}
 	if (OWNER_ONLY.includes(request.action)) {
 		// The owner may reset their own progress; nobody changes the owner's role.
 		return role === "owner" && (request.action === "reset" || !ownerTarget);

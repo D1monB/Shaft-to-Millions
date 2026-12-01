@@ -1014,3 +1014,16 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   offer any more, the wave starts after 1 s (`breakEndAfterPick`, tested); while someone still chooses, the clock runs
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
+
+## 117. Audit 2026-12-01: small hardening (2026-12-01) (draft, check)
+
+- The full read-only audit found no way to duplicate items or mint money. Fixed: a raid invite notice is limited per
+  target (not per inviter) and forgotten when the target leaves; selling an item is clamped like every other payout;
+  the client stops waiting for the server's remotes after 15 s and warns; Shine and Sunburst update at most 30 times a
+  second and Shine writes nothing during its pause; the UI picture preload rests 0.2 s between batches; `pickBlessing`
+  refuses a pick outside a break; a developer gives at most 1e9 money or 10 000 crystals per call (the owner keeps the
+  old limits).
+- Skipping a story quest stays free on purpose (decision 070): money and gifts can buy far more than a quest pays, so
+  the skip cannot unbalance anything. A test shows the chain ends and nothing is paid.
+- `lessEffects` is a new profile field without a version bump: old saves get the default (test in
+  sanitize-effects.test.ts). An exception to "every change has a migration", the same as `soundOn`.

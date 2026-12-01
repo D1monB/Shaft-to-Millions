@@ -21,6 +21,7 @@ import {
 	recordEvent,
 	rollOver,
 	scaledDaily,
+	skipChain,
 	streakReward,
 } from "./quests";
 
@@ -278,6 +279,20 @@ class QuestsTests {
 				Assert.true(quest.target <= BELT_LEVELS.size());
 			}
 		}
+	}
+
+	@Test
+	public skippingStopsAtTheEndOfTheChain() {
+		const state = newQuestState();
+		let skips = 0;
+		let more = skipChain(state);
+		while (more && skips < 1000) {
+			skips++;
+			more = skipChain(state);
+		}
+		// The chain is finite: skipping runs out, never throws and never pays anything.
+		Assert.equal(CHAIN_QUESTS.size(), skips);
+		Assert.false(skipChain(state));
 	}
 }
 

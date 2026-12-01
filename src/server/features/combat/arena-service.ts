@@ -397,20 +397,19 @@ export function enterArena(player: Player): void {
 export function pickBlessing(player: Player, id: string): void {
 	const fighter = fighters.get(player);
 	const picked = fighter?.offer.find((candidate) => candidate === id);
-	if (fighter === undefined || picked === undefined) {
+	// An offer exists only during a break; refuse a pick at any other time.
+	if (fighter === undefined || picked === undefined || run.phase !== "break") {
 		return;
 	}
 	addBlessing(fighter.blessings, picked);
 	fighter.offer = [];
 	arena.stateDirty = true;
 	// When the last open offer is taken the wave need not wait for the clock.
-	if (run.phase === "break") {
-		let offersLeft = false;
-		for (const [, other] of fighters) {
-			offersLeft = offersLeft || other.offer.size() > 0;
-		}
-		run.breakEndsAt = breakEndAfterPick(run.breakEndsAt, os.clock(), offersLeft, ARENA.afterPickSeconds);
+	let offersLeft = false;
+	for (const [, other] of fighters) {
+		offersLeft = offersLeft || other.offer.size() > 0;
 	}
+	run.breakEndsAt = breakEndAfterPick(run.breakEndsAt, os.clock(), offersLeft, ARENA.afterPickSeconds);
 }
 
 function tick(): void {

@@ -91,9 +91,10 @@ interface ActiveRaid {
 	readonly earned: Set<Player>;
 }
 
-/** One inviter can ping the same player this often at most, whatever happens to the invite or the party. */
+/** A player gets at most one invite notice in this time, from anyone: many inviters cannot flood one target. */
 const INVITE_NOTICE_SECONDS = 60;
-const invitedAt = new Map<string, number>();
+/** UserId of the invited player -> when they were last told. Forgotten when they leave. */
+const invitedAt = new Map<number, number>();
 /** UserId -> when this player may take part in a new start. It survives new parties and rejoining. */
 const restUntil = new Map<number, number>();
 
@@ -444,9 +445,9 @@ export function changeParty(player: Player, action: string, value: number | unde
 		const result = invitePlayer(book, user, value, now);
 		if (result !== "ok") {
 			notify(player, text(REFUSALS[result]), "info");
-		} else if (now - (invitedAt.get(`${user}:${value}`) ?? -math.huge) >= INVITE_NOTICE_SECONDS) {
+		} else if (now - (invitedAt.get(value) ?? -math.huge) >= INVITE_NOTICE_SECONDS) {
 			// Declining and being asked again, or a new party, does not bring the message back at once.
-			invitedAt.set(`${user}:${value}`, now);
+			invitedAt.set(value, now);
 			notify(target, text("raid.invited", { name: player.DisplayName }), "info");
 		}
 	} else if (action === "accept") {
@@ -538,6 +539,7 @@ export function startRaidService(): void {
 	Players.PlayerRemoving.Connect((player) => {
 		removeRaider(player, false, false);
 		forgetPlayer(book, player.UserId);
+		invitedAt.delete(player.UserId);
 		lobbyDirty = true;
 	});
 	task.spawn(() => {
