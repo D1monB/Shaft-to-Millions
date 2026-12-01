@@ -14,10 +14,10 @@ export interface UiFrame {
 }
 
 export const UI_FRAMES: { readonly [K in UiFrameName]: UiFrame } = {
-	window_frame: { image: "", size: [1024, 1024], border: [160, 160], scale: 0.35 },
+	window_frame: { image: "", size: [1024, 1024], border: [160, 160], scale: 0.5 },
 	panel_frame: { image: "", size: [512, 512], border: [64, 64], scale: 0.4 },
 	// Three-slice: only the middle stretches sideways, so the height keeps its ornament.
-	title_plate: { image: "", size: [1024, 192], border: [180, 95], scale: 0.28 },
+	title_plate: { image: "", size: [1024, 192], border: [180, 95], scale: 0.4 },
 	row_frame: { image: "", size: [768, 128], border: [40, 40], scale: 0.5 },
 	pill_frame: { image: "", size: [512, 128], border: [64, 63], scale: 0.35 },
 };
