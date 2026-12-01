@@ -158,14 +158,14 @@ export function PickaxeHotbar() {
 					SortOrder={Enum.SortOrder.LayoutOrder}
 				/>
 				<frame
-					BackgroundColor3={Color3.fromRGB(26, 22, 66)}
+					BackgroundColor3={Color3.fromRGB(52, 33, 66)}
 					BackgroundTransparency={0.24}
 					Size={UDim2.fromOffset(0, trayHeight)}
 					AutomaticSize={Enum.AutomaticSize.X}
 					LayoutOrder={0}
 				>
 					<uicorner CornerRadius={RADIUS.large} />
-					<uistroke Color={Color3.fromRGB(118, 100, 224)} Thickness={STROKE.thick} />
+					<uistroke Color={Color3.fromRGB(183, 130, 224)} Thickness={STROKE.thick} />
 					<uipadding PaddingLeft={new UDim(0, 8)} PaddingRight={new UDim(0, 8)} PaddingTop={new UDim(0, 4)} />
 					<uilistlayout
 						FillDirection={Enum.FillDirection.Horizontal}

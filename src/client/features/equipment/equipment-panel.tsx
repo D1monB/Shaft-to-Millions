@@ -8,6 +8,8 @@ import { formatPercent } from "shared/lib/format";
 import { registerHudStat, setHudAction } from "client/features/hud";
 import { setClientSellMultiplier } from "client/features/selling";
 import { openPanel } from "client/lib/panels";
+import { registerShopCategory } from "client/features/store";
+import { MarketCards } from "./market-cards";
 import { InventoryWindow } from "./inventory-window";
 
 function bonusesOf(view: PlayerView) {
@@ -25,6 +27,14 @@ export function startEquipmentController(): void {
 			render: () => <InventoryWindow />,
 		}),
 	);
+	// The armor market is a tab of the shop, after the other gear.
+	registerShopCategory({
+		key: "armor",
+		order: 45,
+		icon: "🛡️",
+		label: () => t("market.tab"),
+		cards: (view) => [<MarketCards key="market" view={view} />],
+	});
 	registerHudStat(60, (view) => {
 		const bonuses = bonusesOf(view);
 		if (bonuses.sellMultiplier === 1 && bonuses.speedBonus === 0 && bonuses.yieldBonus === 0) {

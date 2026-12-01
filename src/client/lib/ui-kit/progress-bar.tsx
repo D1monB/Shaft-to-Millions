@@ -14,7 +14,7 @@ export interface ProgressBarProps {
 }
 
 /** The empty part of every bar. */
-const TRACK = Color3.fromRGB(8, 7, 20);
+const TRACK = Color3.fromRGB(16, 10, 20);
 
 /** A bar that slides smoothly to the new value instead of jumping. */
 export function ProgressBar(props: ProgressBarProps) {

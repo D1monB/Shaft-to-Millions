@@ -28,6 +28,7 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { closePanel } from "client/lib/panels";
 import {
+	BRUSHED_GOLD,
 	Button,
 	COLORS,
 	CloseSquare,
@@ -37,6 +38,7 @@ import {
 	RADIUS,
 	SlabFace,
 	TEXT_SIZES,
+	WindowTitle,
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
@@ -124,10 +126,10 @@ const BUTTON_X = 602;
 const BUTTON_WIDTH = 138;
 const BAR_WIDTH = 354;
 
-const LINE_COLOR = Color3.fromRGB(124, 108, 232);
-const MUTED = Color3.fromRGB(188, 184, 226);
+const LINE_COLOR = Color3.fromRGB(191, 138, 232);
+const MUTED = Color3.fromRGB(212, 194, 226);
 const GREEN = new ColorSequence(Color3.fromRGB(90, 234, 168), Color3.fromRGB(24, 160, 110));
-const BLUE = new ColorSequence(Color3.fromRGB(96, 206, 255), Color3.fromRGB(34, 124, 224));
+const BLUE = new ColorSequence(Color3.fromRGB(96, 206, 255), Color3.fromRGB(161, 80, 224));
 
 /** A line of text placed in the window's pixels; long translations shrink instead of being cut. */
 function Words(props: {
@@ -164,7 +166,7 @@ function ProgressLine(props: { share: number; text: string; done: boolean }) {
 	const share = math.clamp(props.share, 0, 1);
 	return (
 		<frame
-			BackgroundColor3={Color3.fromRGB(10, 8, 32)}
+			BackgroundColor3={Color3.fromRGB(24, 14, 32)}
 			Position={new UDim2(0, 96, 0, 84)}
 			Size={new UDim2(0, BAR_WIDTH, 0, 26)}
 			ZIndex={4}
@@ -203,7 +205,7 @@ function RewardBox(props: { lines: ReadonlyArray<RewardLine> }) {
 	const height = count === 1 ? 92 : 46;
 	return (
 		<frame
-			BackgroundColor3={Color3.fromRGB(16, 12, 48)}
+			BackgroundColor3={Color3.fromRGB(36, 21, 48)}
 			BackgroundTransparency={0.2}
 			Position={new UDim2(0, REWARD_X, 0, 17)}
 			Size={new UDim2(0, REWARD_WIDTH, 0, count <= 2 ? 92 : 46 * count)}
@@ -276,10 +278,10 @@ interface RowProps {
 function MockupButton(props: { text: string; ready: boolean; claimed: boolean; onClick: () => void }) {
 	const [scale, scaleMotion] = useMotion(1);
 	const face = props.ready
-		? new ColorSequence(Color3.fromRGB(72, 170, 255), Color3.fromRGB(26, 96, 222))
+		? BRUSHED_GOLD.face
 		: props.claimed
-			? new ColorSequence(Color3.fromRGB(58, 52, 112), Color3.fromRGB(40, 36, 84))
-			: new ColorSequence(Color3.fromRGB(46, 92, 172), Color3.fromRGB(28, 58, 128));
+			? new ColorSequence(Color3.fromRGB(92, 66, 112), Color3.fromRGB(68, 48, 84))
+			: new ColorSequence(Color3.fromRGB(131, 76, 172), Color3.fromRGB(95, 52, 128));
 	const hover = (value: number) => {
 		if (props.ready) {
 			scaleMotion.spring(value, { tension: 400, friction: 18 });
@@ -294,7 +296,7 @@ function MockupButton(props: { text: string; ready: boolean; claimed: boolean; o
 		>
 			<uiscale Scale={scale} />
 			<frame
-				BackgroundColor3={Color3.fromRGB(14, 18, 62)}
+				BackgroundColor3={Color3.fromRGB(46, 26, 62)}
 				BorderSizePixel={0}
 				Position={new UDim2(0, 0, 0, 5)}
 				Size={UDim2.fromScale(1, 1)}
@@ -332,7 +334,7 @@ function MockupButton(props: { text: string; ready: boolean; claimed: boolean; o
 				>
 					<uicorner CornerRadius={RADIUS.xlarge} />
 					<uistroke
-						Color={props.ready ? Color3.fromRGB(150, 214, 255) : LINE_COLOR}
+						Color={props.ready ? BRUSHED_GOLD.rim : LINE_COLOR}
 						Thickness={2}
 						Transparency={props.ready ? 0.1 : 0.45}
 					/>
@@ -596,15 +598,15 @@ function TabBar(props: { selected: QuestTab; onSelect: (tab: QuestTab) => void }
 								Rotation={90}
 								Color={
 									chosen
-										? new ColorSequence(Color3.fromRGB(92, 150, 255), Color3.fromRGB(48, 90, 220))
-										: new ColorSequence(Color3.fromRGB(52, 44, 118), Color3.fromRGB(34, 28, 84))
+										? BRUSHED_GOLD.face
+										: new ColorSequence(Color3.fromRGB(94, 62, 118), Color3.fromRGB(66, 41, 84))
 								}
 							/>
 						</frame>
 						<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={2}>
 							<uicorner CornerRadius={RADIUS.xlarge} />
 							<uistroke
-								Color={chosen ? Color3.fromRGB(150, 200, 255) : LINE_COLOR}
+								Color={chosen ? BRUSHED_GOLD.rim : LINE_COLOR}
 								Thickness={chosen ? 2.5 : 1.5}
 								Transparency={chosen ? 0 : 0.4}
 							/>
@@ -644,7 +646,7 @@ export function QuestsWindow(props: { tab: QuestTab }) {
 				textSize={44}
 				zIndex={4}
 			/>
-			<Words text={t("quests.title")} x={98} y={20} width={600} height={50} size={40} />
+			<WindowTitle text={t("quests.title")} centre={SIZE.X / 2} top={20} width={300} />
 			<CloseSquare size={50} right={22} y={19} onClose={closePanel} />
 			<TabBar selected={tab} onSelect={setTab} />
 			{view === undefined ? (

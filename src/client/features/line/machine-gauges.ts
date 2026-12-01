@@ -79,7 +79,7 @@ function bar(parent: Instance, y: number, height: number): Bar {
 	const track = make("Frame", parent, {
 		Position: new UDim2(0, 8, 0, y),
 		Size: new UDim2(1, -16, 0, height),
-		BackgroundColor3: Color3.fromRGB(12, 12, 18),
+		BackgroundColor3: Color3.fromRGB(16, 13, 18),
 		BorderSizePixel: 0,
 	});
 	round(track, new UDim(0, 6));
@@ -107,7 +107,7 @@ function createGauge(anchor: BasePart): Gauge {
 
 	const card = make("Frame", gui, {
 		Size: new UDim2(1, 0, 1, 0),
-		BackgroundColor3: Color3.fromRGB(24, 22, 32),
+		BackgroundColor3: Color3.fromRGB(29, 24, 32),
 		BackgroundTransparency: 0.12,
 		BorderSizePixel: 0,
 	});

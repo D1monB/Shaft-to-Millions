@@ -34,7 +34,7 @@ import { className, elementName, skillName, weaponName } from "./names";
 
 const RARITY: { readonly [K in WeaponRarity]: Color3 } = {
 	common: Color3.fromRGB(190, 196, 210),
-	rare: Color3.fromRGB(96, 170, 255),
+	rare: Color3.fromRGB(203, 134, 255),
 	epic: Color3.fromRGB(196, 120, 255),
 	legendary: Color3.fromRGB(255, 190, 60),
 	mythic: Color3.fromRGB(255, 96, 150),

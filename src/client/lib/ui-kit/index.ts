@@ -7,6 +7,8 @@ export { CapsuleBadge, STAT_TILE_SIZE, StatTile } from "./badges";
 export { CurrencyLabel } from "./currency-label";
 export { PanelHost, ToastHost } from "./hosts";
 export { Glyph } from "./glyph";
+export { AMETHYST, BRUSHED_GOLD, CurrencyPill, Diamond, GlassLayers, ORNATE, WindowTitle } from "./ornate";
+export type { GlassLayersProps, OrnateTone } from "./ornate";
 export { Label } from "./label";
 export { ButtonRow, Card, CardStrip, Stack, StripSlot, rowItemWidth } from "./layout";
 export { Panel } from "./panel";

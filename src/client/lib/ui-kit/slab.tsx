@@ -93,6 +93,20 @@ export function SlabFace(props: SlabFaceProps) {
 				<uigradient Rotation={90} Color={rampSequence(RAMPS.panel)} />
 			</frame>
 			<GlassSheen radius={radius} />
+			{/* Shade toward the bottom gives the glass its depth. */}
+			<frame BackgroundColor3={COLORS.black} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
+				<uicorner CornerRadius={radius} />
+				<uigradient
+					Rotation={90}
+					Transparency={
+						new NumberSequence([
+							new NumberSequenceKeypoint(0, 1),
+							new NumberSequenceKeypoint(0.6, 0.96),
+							new NumberSequenceKeypoint(1, 0.8),
+						])
+					}
+				/>
+			</frame>
 			{/* The outline sits on its own frame: a UIGradient would also tint a sibling UIStroke. */}
 			<frame BackgroundTransparency={1} BorderSizePixel={0} Size={UDim2.fromScale(1, 1)} ZIndex={0}>
 				<uicorner CornerRadius={radius} />

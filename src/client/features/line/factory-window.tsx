@@ -31,6 +31,7 @@ import {
 	MockupWindow,
 	RADIUS,
 	SlabFace,
+	WindowTitle,
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
@@ -45,11 +46,11 @@ const MACHINE_SIZE = new Vector2(1064, 652);
 const MAX_SCALE = 0.92;
 const ROOM_SHARE = 0.96;
 
-const LINE_COLOR = rgb(124, 108, 232);
+const LINE_COLOR = rgb(191, 138, 232);
 const GOLD = rgb(255, 224, 160);
-const MUTED = rgb(188, 184, 226);
+const MUTED = rgb(212, 194, 226);
 const GREEN: ColorSequence = new ColorSequence(rgb(110, 232, 120), rgb(36, 168, 70));
-const BLUE: ColorSequence = new ColorSequence(rgb(96, 196, 255), rgb(36, 118, 224));
+const BLUE: ColorSequence = new ColorSequence(rgb(203, 134, 255), rgb(162, 81, 224));
 
 /** A picture for each machine of the line, in order, until there is art. */
 const MACHINE_ART: ReadonlyArray<string> = ["💧", "🔨", "🧲", "🔥", "❄️", "🛞", "🗜️", "⚙️", "🔌", "🔩", "🧪", "⚛️"];
@@ -103,7 +104,7 @@ function Bar(props: {
 	const share = math.clamp(props.share, 0, 1);
 	return (
 		<frame
-			BackgroundColor3={rgb(10, 8, 32)}
+			BackgroundColor3={rgb(24, 14, 32)}
 			Position={new UDim2(0, props.x, 0, props.y)}
 			Size={new UDim2(0, props.width, 0, props.height)}
 			ZIndex={3}
@@ -169,7 +170,7 @@ const CARD_GAP = 14;
 function PriceTag(props: { price: number; next: boolean }) {
 	return (
 		<frame
-			BackgroundColor3={props.next ? rgb(74, 54, 18) : rgb(26, 22, 62)}
+			BackgroundColor3={props.next ? rgb(74, 54, 18) : rgb(49, 32, 62)}
 			BackgroundTransparency={0.2}
 			Position={new UDim2(0, 10, 1, -48)}
 			Size={new UDim2(1, -20, 0, 38)}
@@ -293,34 +294,12 @@ function MachineCard(props: {
 	);
 }
 
-function Header(props: { icon: string; title: string; x: number; size: number; textSize: number }) {
-	return (
-		<>
-			<Glyph
-				icon={props.icon}
-				position={new UDim2(0, props.x, 0, 16)}
-				size={new UDim2(0, props.size, 0, props.size)}
-				textSize={props.size * 0.76}
-				zIndex={4}
-			/>
-			<Words
-				text={props.title}
-				x={props.x + props.size + 18}
-				y={20}
-				width={560}
-				height={48}
-				size={props.textSize}
-			/>
-		</>
-	);
-}
-
 function FactoryWindow() {
 	const view = useView();
 	const scale = useFromScreen(gridScale);
 	return (
 		<MockupWindow size={GRID_SIZE} scale={scale} onClose={closePanel}>
-			<Header icon="👑" title={t("hud.factory")} x={26} size={56} textSize={42} />
+			<WindowTitle text={t("hud.factory")} centre={GRID_SIZE.X / 2} top={18} width={300} />
 			<CloseSquare size={50} right={22} y={19} onClose={closePanel} />
 			{view === undefined ? (
 				<Words text={t("common.loading")} x={30} y={110} width={500} height={30} size={22} />
@@ -398,7 +377,7 @@ interface RowData {
 function Note(props: { text: string }) {
 	return (
 		<frame
-			BackgroundColor3={rgb(40, 34, 96)}
+			BackgroundColor3={rgb(76, 49, 96)}
 			BackgroundTransparency={0.25}
 			Position={new UDim2(0, ROW.X - BUY_WIDTH - 18, 0, 30)}
 			Size={new UDim2(0, BUY_WIDTH, 0, 58)}
@@ -428,7 +407,7 @@ function UpgradeLine(props: { row: RowData; money: number; order: number }) {
 		<frame BackgroundTransparency={1} Size={new UDim2(0, ROW.X, 0, ROW.Y)} LayoutOrder={props.order} ZIndex={3}>
 			<SlabFace radius={RADIUS.xlarge} transparency={0.25} />
 			<frame
-				BackgroundColor3={rgb(18, 14, 52)}
+				BackgroundColor3={rgb(39, 23, 52)}
 				BackgroundTransparency={0.15}
 				Position={new UDim2(0, 14, 0, 13)}
 				Size={new UDim2(0, 92, 0, 92)}
@@ -470,7 +449,7 @@ function UpgradeLine(props: { row: RowData; money: number; order: number }) {
 						price={row.price}
 						money={props.money}
 						verb={t("line.upgrade")}
-						variant="primary"
+						variant="gold"
 						height={58}
 						textSize={20}
 						onClick={row.buy}
@@ -551,17 +530,15 @@ function MachineWindow(props: { index: number; fromGrid: boolean }) {
 		});
 	}
 	const total = view !== undefined ? machineLevel(view.line, props.index) : { level: 1, max: 1 };
-	const titleX = props.fromGrid ? 96 : 26;
 
 	return (
 		<MockupWindow size={MACHINE_SIZE} scale={scale} onClose={closePanel}>
 			{props.fromGrid && <BackButton onClick={openFactory} />}
-			<Header
-				icon={artOf(props.index)}
-				title={def !== undefined ? t(nameKeys.machine(def.id)) : t("hud.factory")}
-				x={titleX}
-				size={60}
-				textSize={42}
+			<WindowTitle
+				text={def !== undefined ? t(nameKeys.machine(def.id)) : t("hud.factory")}
+				centre={MACHINE_SIZE.X / 2}
+				top={18}
+				width={440}
 			/>
 			<CloseSquare size={52} right={22} y={18} onClose={closePanel} />
 			{!ready ? (
