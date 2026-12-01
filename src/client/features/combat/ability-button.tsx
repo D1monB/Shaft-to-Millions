@@ -24,13 +24,13 @@ export interface AbilityButtonProps {
  * buttons themselves are many layers and must not be rebuilt ten times a second.
  */
 function CooldownShade(props: { wait?: Wait; size: number }) {
-	const until = props.wait?.until ?? 0;
+	const endsAt = props.wait?.until ?? 0;
 	const [now, setNow] = useState(os.clock());
 	useEffect(() => {
 		let running = true;
 		setNow(os.clock());
 		task.spawn(() => {
-			while (running && os.clock() < until) {
+			while (running && os.clock() < endsAt) {
 				task.wait(0.1);
 				if (running) {
 					setNow(os.clock());
@@ -40,8 +40,8 @@ function CooldownShade(props: { wait?: Wait; size: number }) {
 		return () => {
 			running = false;
 		};
-	}, [until]);
-	const left = math.max(0, until - now);
+	}, [endsAt]);
+	const left = math.max(0, endsAt - now);
 	if (left <= 0.05 || props.wait === undefined) {
 		return undefined;
 	}
