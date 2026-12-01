@@ -1,4 +1,4 @@
-// Rules of raid relics. Pure: the server will own the state and call these; nothing here is wired or saved yet.
+// Rules of raid relics. Pure: the server owns the state and calls these.
 import {
 	BEACON_REDUCTION,
 	MAX_RELIC_LEVEL,

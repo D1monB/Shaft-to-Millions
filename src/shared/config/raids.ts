@@ -1,5 +1,5 @@
-// CONTENT PACK, not wired yet (decision 078). One co-op raid per world: two rooms picked from a pool, then the boss.
-// Rewards are FIXED (tokens and materials spent in a token shop with set prices), so nothing is a paid random item.
+// Guardian raids (decision 078, wired as stage R1: docs/briefs/raids-r1.md). R1 uses the first raid only. Rewards are
+// FIXED tokens spent at set prices, so nothing is a paid random item.
 import { WORLDS, WorldId } from "./worlds";
 
 // Rooms are fights (docs/briefs/raids-r1.md): the old mining rooms depended on the map that will be rebuilt.

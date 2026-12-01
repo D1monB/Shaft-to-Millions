@@ -1,4 +1,4 @@
-// CONTENT PACK, not wired yet (decision 107). Raid relics (docs/briefs/raids-and-arena.md, section 7): bought for raid
+// Raid relics (decision 107, wired with raids R1). Raid relics (docs/briefs/raids-and-arena.md, section 7): bought for raid
 // tokens at fixed prices, never random and never for Robux or money. Only one is active at a time. These three work in
 // fights; the ones that depend on the new map and the factory come later.
 

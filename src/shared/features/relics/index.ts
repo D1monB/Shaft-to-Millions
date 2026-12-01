@@ -1,4 +1,4 @@
-// relics feature (shared): raid relics (decision 107). Pure logic, not wired yet.
+// relics feature (shared): raid relics (decision 107). Pure logic.
 // Public API of this feature. Other code imports only from this file.
 export {
 	activeRelic,

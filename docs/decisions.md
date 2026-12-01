@@ -988,7 +988,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - Gear, weapons, items and armor take pictures from `CONTENT_ICONS` by `kind:id`, because one emoji stands for many
   things. An empty entry keeps the emoji.
-- 9-slice in `ui-kit` is postponed until a frame image exists.
+- 9-slice frame slots were added later the same day with the UI upgrade (`config/ui-frames.ts`): empty id = drawn
+  from code.
 
 ## 113. Quick-match queue: pure and not wired (2026-12-01) (draft, check)
 
