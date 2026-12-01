@@ -23,6 +23,7 @@ export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-atta
 export {
 	buildWave,
 	nextBossAfter,
+	spawnOf,
 	canProgress,
 	recordAfter,
 	checkpointWave,
@@ -79,3 +80,4 @@ export {
 	STORM_POWER,
 	STORM_RADIUS,
 } from "./tuning";
+export { summonCount, summonHeal } from "./summons";

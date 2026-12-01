@@ -31,7 +31,7 @@ export function nextBossAfter(bestWave: number): { readonly wave: number; readon
 	return { wave, boss: bossOfWave(wave) };
 }
 
-function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: MutationId): EnemySpawn {
+export function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?: MutationId): EnemySpawn {
 	const def = ENEMIES[enemy];
 	const tough = mutation === undefined ? 1 : MUTATIONS[mutation].health;
 	const health =

@@ -31,7 +31,14 @@ export function useInArena(): boolean {
 function bossPreview(bestWave: number): string {
 	const upcoming = nextBossAfter(bestWave);
 	const name = t(`enemy.${upcoming.boss}` as StringKey);
-	const trick = t(ENEMIES[upcoming.boss].pattern === "safeField" ? "arena.trick.safeField" : "arena.trick.slam");
+	const def = ENEMIES[upcoming.boss];
+	const trick = t(
+		def.summons !== undefined
+			? "arena.trick.brood"
+			: def.pattern === "safeField"
+				? "arena.trick.safeField"
+				: "arena.trick.slam",
+	);
 	return `👑 ${t("arena.nextBoss", { wave: upcoming.wave, name })}\n${trick}`;
 }
 

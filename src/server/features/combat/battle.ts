@@ -1,7 +1,7 @@
 // The fighting itself, shared by the arena and the guardian raids: spawning, hits both ways and enemy behaviour.
 // A battle owns its fighters, enemies and place; its rules (waves, rewards) stay with whoever created it.
 import { Workspace } from "@rbxts/services";
-import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId } from "shared/config/enemies";
+import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, SummonDef } from "shared/config/enemies";
 import { BEACON_REACH, THUNDER_REACH } from "shared/config/relics";
 import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/weapons";
 import {
@@ -29,6 +29,9 @@ import {
 	masteryLevel,
 	rollDamage,
 	selectTargets,
+	spawnOf,
+	summonCount,
+	summonHeal,
 	temperOf,
 } from "shared/features/combat";
 import type { ProfileData } from "shared/features/profile";
@@ -233,6 +236,8 @@ export interface Spawn {
 	readonly mutation?: MutationId;
 	readonly health: number;
 	readonly damage: number;
+	/** Called by a boss during the wave. */
+	readonly summoned?: boolean;
 	/** A boss that takes these attacks in turn instead of its own one. */
 	readonly patterns?: ReadonlyArray<BossPattern>;
 }
@@ -247,7 +252,8 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 		const height = ENEMIES[spawn.enemy].size * 0.4 + 0.5;
 		const position = center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
 		const actor = spawnEnemyActor(spawn.enemy, spawn.mutation, position);
-		run.waveHealth += spawn.health;
+		// Helpers do not raise the share of the wave a player needs for the reward.
+		run.waveHealth += spawn.summoned === true ? 0 : spawn.health;
 		run.enemies.add({
 			kind: spawn.enemy,
 			mutation: spawn.mutation,
@@ -255,6 +261,9 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 			health: spawn.health,
 			damage: spawn.damage,
 			patterns: spawn.patterns,
+			summoned: spawn.summoned,
+			summonAt: os.clock() + (ENEMIES[spawn.enemy].summons?.everySeconds ?? 0) / 2,
+			healedAt: os.clock(),
 			actor,
 			angle,
 			dead: false,
@@ -290,6 +299,45 @@ export function stealHealth(battle: Battle, player: Player, fighter: Fighter, am
 	}
 }
 
+/** The helpers leave with their boss: nobody has to hunt the last one, and they pay nothing. */
+function dismissSummoned(battle: Battle): void {
+	for (const enemy of battle.run.enemies) {
+		if (enemy.summoned === true) {
+			enemy.dead = true;
+			battle.run.enemies.delete(enemy);
+			enemy.actor.destroy();
+		}
+	}
+}
+
+/** Heals a summoning boss for its living helpers and calls new ones when their time comes. */
+function tendSummons(battle: Battle, boss: Enemy, def: SummonDef, now: number): void {
+	let alive = 0;
+	for (const enemy of battle.run.enemies) {
+		alive += enemy.summoned === true ? 1 : 0;
+	}
+	const healed = summonHeal(def, boss.health, boss.maxHealth, alive, now - boss.healedAt);
+	boss.healedAt = now;
+	if (healed !== boss.health) {
+		boss.health = healed;
+		boss.actor.showHealth(healed / boss.maxHealth);
+		battle.stateDirty = true;
+	}
+	const count = summonCount(def, boss.summonAt, now, alive);
+	if (now >= boss.summonAt) {
+		boss.summonAt = now + def.everySeconds;
+	}
+	if (count > 0) {
+		const usual = spawnOf(def.enemy, battle.run.wave, math.max(1, battle.fighters.size()));
+		const helper = { ...usual, health: math.floor(usual.health * def.healthShare), summoned: true };
+		const helpers: Spawn[] = [];
+		for (let i = 0; i < count; i++) {
+			helpers.push(helper);
+		}
+		spawnEnemies(battle, helpers);
+	}
+}
+
 function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 	if (enemy.dead) {
 		return;
@@ -301,6 +349,9 @@ function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 		battle.run.enemies.delete(enemy);
 		enemy.actor.destroy();
 		battle.stateDirty = true;
+		if (ENEMIES[enemy.kind].summons !== undefined) {
+			dismissSummoned(battle);
+		}
 		battle.onDefeat(enemy);
 	} else {
 		enemy.actor.showHealth(enemy.health / enemy.maxHealth);
@@ -615,6 +666,9 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		}
 	}
 	const def = ENEMIES[enemy.kind];
+	if (def.summons !== undefined) {
+		tendSummons(battle, enemy, def.summons, now);
+	}
 	const own = enemy.actor.position();
 	const victim = nearestFighter(battle, own);
 	if (enemy.strike !== undefined && now > enemy.strike.at + STRIKE_EXPIRES_AFTER) {

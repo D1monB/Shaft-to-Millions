@@ -1,13 +1,24 @@
 // Arena enemies and their mutations (decision 074). A new enemy is one entry here; the designer's model goes to
 // ServerStorage/EnemyTemplates/<id> (see docs/briefs/for-designer.md), until then a coloured placeholder is built.
 
-export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus";
+export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus" | "brood_mother";
 
 /** What a boss teaches: stepping out of a circle, or finding the one safe place. */
 export type BossPattern = "slam" | "safeField";
 
 /** melee: hits around itself. spit: marks the ground under the player. boss: both, in turns. */
 export type EnemyBehaviour = "melee" | "spit" | "boss";
+
+export interface SummonDef {
+	readonly enemy: EnemyId;
+	readonly count: number;
+	readonly everySeconds: number;
+	readonly maxAlive: number;
+	/** Share of the usual health of that enemy on the same wave. */
+	readonly healthShare: number;
+	/** Share of the caller's full health each living helper gives back per second. */
+	readonly healPerSecond: number;
+}
 
 export interface EnemyDef {
 	readonly health: number;
@@ -30,12 +41,14 @@ export interface EnemyDef {
 	readonly size: number;
 	readonly color: readonly [number, number, number];
 	readonly boss: boolean;
+	/** A boss that calls helpers which heal it while they live: they have to be dealt with first. */
+	readonly summons?: SummonDef;
 	/** How a boss attacks; undefined for other enemies. */
 	readonly pattern?: BossPattern;
 }
 
 /** The bosses of the arena in the order they come, then again from the start. */
-export const ARENA_BOSSES: ReadonlyArray<EnemyId> = ["golem", "crystal_tyrant", "ember_colossus"];
+export const ARENA_BOSSES: ReadonlyArray<EnemyId> = ["golem", "crystal_tyrant", "ember_colossus", "brood_mother"];
 
 export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 	crawler: {
@@ -130,6 +143,31 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		color: [235, 110, 40],
 		boss: true,
 		pattern: "safeField",
+	},
+	brood_mother: {
+		health: 900,
+		speed: 6,
+		damage: 22,
+		behaviour: "boss",
+		attackRange: 30,
+		attackRadius: 11,
+		windupSeconds: 1.3,
+		cooldownSeconds: 3,
+		essence: 24,
+		xp: 280,
+		size: 10,
+		color: [120, 200, 80],
+		boss: true,
+		pattern: "slam",
+		summons: {
+			enemy: "crawler",
+			count: 2,
+			everySeconds: 14,
+			maxAlive: 4,
+			healthShare: 0.5,
+			// Four alive give back 0.8% a second: about what one player deals, so ignoring them stalls the fight.
+			healPerSecond: 0.002,
+		},
 	},
 };
 

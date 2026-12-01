@@ -167,9 +167,14 @@ function startWave(): void {
 	run.waveHealth = 0;
 	const spawns = buildWave(run.wave, fighters.size(), roll, today().mutations);
 	// A boss with a trick of its own says what it is, so the first defeat is not a puzzle.
-	if (spawns.some((spawn) => ENEMIES[spawn.enemy].pattern === "safeField")) {
+	const hint = spawns.some((spawn) => ENEMIES[spawn.enemy].pattern === "safeField")
+		? "arena.safeHint"
+		: spawns.some((spawn) => ENEMIES[spawn.enemy].summons !== undefined)
+			? "arena.broodHint"
+			: undefined;
+	if (hint !== undefined) {
 		for (const [player] of fighters) {
-			notify(player, text("arena.safeHint"), "info");
+			notify(player, text(hint), "info");
 		}
 	}
 	spawnEnemies(arena, spawns);
@@ -256,6 +261,10 @@ function waveCleared(): void {
 // ---------------------------------------------------------------- rewards for one enemy
 
 function payKill(enemy: Enemy): void {
+	// A boss's helpers pay nothing, or letting it live would be an endless farm.
+	if (enemy.summoned === true) {
+		return;
+	}
 	const change = enemy.mutation === undefined ? undefined : MUTATIONS[enemy.mutation];
 	run.mutationBonus += change?.moneyBonus ?? 0;
 	const essence = math.floor(ENEMIES[enemy.kind].essence * (change?.essence ?? 1) * today().essence + 0.5);

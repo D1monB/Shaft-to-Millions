@@ -48,6 +48,11 @@ export interface Enemy {
 	slowedUntil: number;
 	nextAttackAt: number;
 	attacks: number;
+	/** Called by a boss: worth nothing when defeated, and gone when the boss falls. */
+	readonly summoned?: boolean;
+	/** When a summoning boss calls its next helpers. */
+	summonAt: number;
+	healedAt: number;
 	/** A raid boss takes these attacks in turn. */
 	readonly patterns?: ReadonlyArray<BossPattern>;
 	/** A marked attack that has not landed yet. */
