@@ -29,9 +29,9 @@
 
 ## Поточна задача
 **2026-12-01 (ніч):** стек локальних гілок (нічого не запушено): `feat/relics` → `feat/raids-r1` → `feat/raid-queue` →
-`feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` (вершина). Рейди R1,
+`feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` → `chore/audit-fix` → `feat/raid-tiers` (вершина). Рейди R1,
 Матка рою, оновлення UI. Чекає Play-тест: `docs/briefs/playtest-2026-12-01.md`; звіт `docs/REPORT-2026-12-01.md`.
-`npm audit`: 1 критична вразливість `cross-spawn` (залежності не мінялись; оновлення потребує згоди).
+`cross-spawn` виправлено (override, рішення 115); audit чистий.
 
 **2026-12-01:** гілка `feat/plot-forge` (локальна, від `chore/night-run`, який стоїть на `feat/amethyst-screens`):
 «Кузня на ділянці», етапи 0–2 (рішення 099–103). План і чек-лист Play-тесту: `docs/briefs/plot-forge.md`.

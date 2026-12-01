@@ -995,3 +995,15 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - Matching rules and tests only (`shared/features/raids/queue.ts`). Stage R3 will connect them across servers; a
   party is never split, and tickets come from servers, never from clients.
+
+## 114. Raid difficulty tiers (2026-12-01) (draft, check)
+
+- Normal, hard, heroic: stronger enemies, guardian health x1 / x2 / x3.5, tokens x1 / x1.75 / x2.5. A tier opens after
+  a paid win on the one before; every member of a party must have it open, so nobody is unlocked by a friend's record
+  alone. A new "ring" attack from hard up. The run ends with a summary and a personal best time.
+- Open: a player who deals 8% and falls still unlocks the next tier when the team wins.
+
+## 115. cross-spawn pinned to 7.1.x (2026-12-01) (draft, check)
+
+- GHSA-ghv9-86vm-4v8m (critical, a dev dependency through ESLint). `npm audit fix` kept 7.0.6, so `package.json`
+  overrides it with `^7.1.0`. Approved by the developer.
