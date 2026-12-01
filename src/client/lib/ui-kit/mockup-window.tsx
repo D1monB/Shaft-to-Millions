@@ -114,16 +114,16 @@ export function MockupWindow(props: MockupWindowProps) {
 	useWorldBlur();
 	const corner = new UDim(0, props.corner ?? 22);
 	const fade = new ColorSequence([
-		new ColorSequenceKeypoint(0, rgb(158, 92, 252)),
-		new ColorSequenceKeypoint(0.5, rgb(100, 86, 222)),
-		new ColorSequenceKeypoint(1, rgb(70, 140, 252)),
+		new ColorSequenceKeypoint(0, rgb(199, 130, 252)),
+		new ColorSequenceKeypoint(0.5, rgb(177, 119, 222)),
+		new ColorSequenceKeypoint(1, rgb(192, 114, 252)),
 	]);
 	return (
 		<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} ZIndex={10}>
 			<textbutton
 				Text=""
 				AutoButtonColor={false}
-				BackgroundColor3={rgb(12, 8, 30)}
+				BackgroundColor3={rgb(23, 13, 30)}
 				BackgroundTransparency={0.72}
 				Size={UDim2.fromScale(1, 1)}
 				Event={{ Activated: props.onClose }}
@@ -141,7 +141,7 @@ export function MockupWindow(props: MockupWindowProps) {
 						AnchorPoint={new Vector2(0.5, 0.5)}
 						Position={UDim2.fromScale(0.5, 0.5)}
 						Size={new UDim2(1, spread, 1, spread)}
-						BackgroundColor3={rgb(128, 84, 255)}
+						BackgroundColor3={rgb(140, 84, 200)}
 						BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
 						BorderSizePixel={0}
 					>
@@ -157,7 +157,7 @@ export function MockupWindow(props: MockupWindowProps) {
 					Size={UDim2.fromScale(1, 1)}
 				>
 					<uicorner CornerRadius={corner} />
-					<uigradient Rotation={90} Color={new ColorSequence(rgb(32, 26, 84), rgb(23, 19, 62))} />
+					<uigradient Rotation={90} Color={new ColorSequence(rgb(52, 30, 74), rgb(25, 14, 40))} />
 				</textbutton>
 				<GlassSheen radius={corner} wash={0.92} />
 				{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}

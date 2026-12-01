@@ -48,6 +48,7 @@ import { addXp, xpForEnemy } from "shared/features/progress";
 import { formatMoney } from "shared/lib/format";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { lastHonestPosition, teleportCharacter } from "server/features/movement";
+import { armorHit, grantArmorDrop } from "server/features/armor";
 import { trackQuest } from "server/features/quests";
 import { getProfileData, markDirty } from "server/features/profile";
 import { notify } from "server/lib/notify";
@@ -335,6 +336,7 @@ function defeat(enemy: Enemy): void {
 		if (masteryLevel(before + 1) > masteryLevel(before)) {
 			notify(player, text("combat.masteryUp", { level: masteryLevel(before + 1) }), "success");
 		}
+		grantArmorDrop(player, data, enemy.kind, enemy.mutation !== undefined, run.wave);
 		markDirty(player);
 		trackQuest(player, "slay", 1);
 		stealHealth(player, fighter, bonusesOf(fighter.blessings).leech);
@@ -532,7 +534,7 @@ function landStrike(enemy: Enemy, points: Vector3[], radius: number, now: number
 		const at = body.root.Position;
 		const hit = points.some((point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= radius);
 		if (hit) {
-			body.humanoid.TakeDamage(enemy.damage * (1 - bonusesOf(fighter.blessings).guard));
+			body.humanoid.TakeDamage(armorHit(player, enemy.damage * (1 - bonusesOf(fighter.blessings).guard)));
 			breakStyle(fighter.style);
 			stateDirty = true;
 		}

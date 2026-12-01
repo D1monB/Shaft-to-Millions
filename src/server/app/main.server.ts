@@ -2,6 +2,7 @@
 // 1. Studio placeholders (so tagged objects exist before services look for them),
 // 2. feature services (they register remotes and "profile loaded" listeners),
 // 3. profile last, so every listener is in place before the first player's data loads.
+import { startArmorService } from "server/features/armor";
 import { setupChestTerminals, startChestsService } from "server/features/chests";
 import { startCombatService } from "server/features/combat";
 import { startGiftsService } from "server/features/gifts";
@@ -50,6 +51,7 @@ buildPlotPlaceholders();
 
 startMiningService();
 startCombatService();
+startArmorService();
 startGiftsService();
 startUpgradesService();
 startSellingService();

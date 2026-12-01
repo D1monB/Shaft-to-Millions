@@ -26,6 +26,7 @@ import {
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { getProfileData, markDirty } from "server/features/profile";
 import { setGearChangeGuard } from "server/features/upgrades";
+import { setArmorChangeGuard } from "server/features/armor";
 import { notify } from "server/lib/notify";
 import { logAbuse, onClientRequest } from "server/lib/remotes";
 import {
@@ -172,6 +173,7 @@ function handleEquip(player: Player, args: Array<unknown>): void {
 
 export function startCombatService(): void {
 	setGearChangeGuard(canChangeLoadout);
+	setArmorChangeGuard(canChangeLoadout);
 	startArenaService();
 	// Generous enough for the fastest weapon with the haste blessing; the real limit is the cooldown.
 	onClientRequest(ATTACK_REMOTE, new RateLimiter(10, 8), handleAttack);

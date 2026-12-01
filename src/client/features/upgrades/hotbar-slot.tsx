@@ -9,7 +9,7 @@ import { COLORS, FONTS, RADIUS, TEXT_SIZES } from "client/lib/ui-kit";
 const TIER_COLORS: ReadonlyArray<Color3> = [
 	Color3.fromRGB(150, 105, 70),
 	Color3.fromRGB(70, 170, 90),
-	Color3.fromRGB(70, 130, 230),
+	Color3.fromRGB(177, 108, 230),
 	Color3.fromRGB(160, 90, 230),
 	Color3.fromRGB(235, 170, 40),
 ];
@@ -44,7 +44,7 @@ export function HotbarSlot(props: HotbarSlotProps) {
 				<uicorner CornerRadius={RADIUS.medium} />
 				<uigradient
 					Rotation={90}
-					Color={new ColorSequence(tier, tier.Lerp(Color3.fromRGB(16, 14, 22), 0.75))}
+					Color={new ColorSequence(tier, tier.Lerp(Color3.fromRGB(19, 16, 22), 0.75))}
 				/>
 				<uistroke
 					Color={props.chosen ? GOLD : COLORS.outline}

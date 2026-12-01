@@ -6,6 +6,7 @@ import React, { createContext, useContext, useEffect, useState } from "@rbxts/re
 import { Workspace } from "@rbxts/services";
 import { Glyph } from "./glyph";
 import { WINDOW_SPACE, useWorldBlur } from "./mockup-window";
+import { WindowTitle } from "./ornate";
 import { GlassSheen } from "./slab";
 import { ButtonVariant, COLORS, FONTS, MIN_TOUCH, RADIUS, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";
 
@@ -29,8 +30,7 @@ function fade(top: Color3, middle: Color3, bottom: Color3): ColorSequence {
 const FULL = {
 	compact: false,
 	window: new Vector2(954, 572),
-	crown: { x: 32, y: 22, size: 62 },
-	title: { x: 114, y: 20, height: 66, text: 50 },
+	title: { y: 20 },
 	close: { right: 40, y: 23, size: 60 },
 	tabs: { x: 26, y: 131, width: 194, height: 70, gap: 10, icon: 48, text: 26 },
 	well: { x: 236, y: 104, width: 709, height: 446 },
@@ -57,8 +57,7 @@ type ShopLayout = typeof FULL;
 const COMPACT: ShopLayout = {
 	compact: true,
 	window: new Vector2(900, 440),
-	crown: { x: 18, y: 8, size: 46 },
-	title: { x: 74, y: 6, height: 52, text: 30 },
+	title: { y: 6 },
 	close: { right: 14, y: 8, size: MIN_TOUCH + 2 },
 	tabs: { x: 12, y: 72, width: 150, height: MIN_TOUCH + 4, gap: 6, icon: 32, text: 18 },
 	well: { x: 174, y: 66, width: 714, height: 362 },
@@ -189,7 +188,7 @@ function TabButton(props: {
 				Color={
 					props.chosen
 						? new ColorSequence(rgb(232, 164, 58), rgb(178, 106, 28))
-						: new ColorSequence(rgb(40, 36, 100), rgb(33, 29, 84))
+						: new ColorSequence(rgb(79, 51, 100), rgb(66, 42, 84))
 				}
 			/>
 			<GlassSheen radius={RADIUS.xlarge} zIndex={1} wash={props.chosen ? 0.8 : 0.9} />
@@ -202,7 +201,7 @@ function TabButton(props: {
 			<frame BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)}>
 				<uicorner CornerRadius={RADIUS.xlarge} />
 				<uistroke
-					Color={props.chosen ? rgb(255, 208, 112) : rgb(124, 110, 228)}
+					Color={props.chosen ? rgb(255, 208, 112) : rgb(189, 138, 228)}
 					Thickness={props.chosen ? 2.5 : 1.5}
 					Transparency={props.chosen ? 0 : 0.35}
 				/>
@@ -220,7 +219,7 @@ function TabButton(props: {
 				Size={new UDim2(1, -(icon + 30), 1, 0)}
 				Font={FONTS.display}
 				Text={props.tab.label}
-				TextColor3={props.chosen ? rgb(255, 248, 232) : rgb(190, 194, 238)}
+				TextColor3={props.chosen ? rgb(255, 248, 232) : rgb(222, 202, 238)}
 				TextScaled={true}
 				TextXAlignment={Enum.TextXAlignment.Left}
 				ZIndex={2}
@@ -240,7 +239,7 @@ export function ShopWindow(props: ShopWindowProps) {
 		popMotion.spring(1, SPRINGS.snappy);
 	}, [popMotion]);
 	useWorldBlur();
-	const { window, crown, title, tabs, well } = layout;
+	const { window, title, tabs, well } = layout;
 	// Many categories get lower tabs, so the whole column stays inside the window.
 	const column = window.Y - tabs.y - 14;
 	const tabHeight = math.min(tabs.height, math.floor(column / math.max(1, props.tabs.size())) - tabs.gap);
@@ -251,7 +250,7 @@ export function ShopWindow(props: ShopWindowProps) {
 				<textbutton
 					Text=""
 					AutoButtonColor={false}
-					BackgroundColor3={rgb(12, 8, 30)}
+					BackgroundColor3={rgb(23, 13, 30)}
 					BackgroundTransparency={0.72}
 					Size={UDim2.fromScale(1, 1)}
 					Event={{ Activated: props.onClose }}
@@ -270,7 +269,7 @@ export function ShopWindow(props: ShopWindowProps) {
 							AnchorPoint={new Vector2(0.5, 0.5)}
 							Position={UDim2.fromScale(0.5, 0.5)}
 							Size={new UDim2(1, spread, 1, spread)}
-							BackgroundColor3={rgb(128, 84, 255)}
+							BackgroundColor3={rgb(199, 125, 255)}
 							BackgroundTransparency={spread > 10 ? 0.9 : 0.76}
 							BorderSizePixel={0}
 						>
@@ -286,7 +285,7 @@ export function ShopWindow(props: ShopWindowProps) {
 						Size={UDim2.fromScale(1, 1)}
 					>
 						<uicorner CornerRadius={corner} />
-						<uigradient Rotation={90} Color={fade(rgb(32, 26, 84), rgb(28, 23, 74), rgb(24, 19, 64))} />
+						<uigradient Rotation={90} Color={fade(rgb(65, 40, 84), rgb(57, 35, 74), rgb(49, 30, 64))} />
 					</textbutton>
 					<GlassSheen radius={corner} wash={0.92} />
 					{/* The border on its own frame: a UIGradient would also tint a sibling UIStroke. */}
@@ -295,31 +294,17 @@ export function ShopWindow(props: ShopWindowProps) {
 						<uistroke Color={COLORS.white} Thickness={4}>
 							<uigradient
 								Rotation={35}
-								Color={fade(rgb(158, 92, 252), rgb(100, 86, 222), rgb(70, 140, 252))}
+								Color={fade(rgb(199, 130, 252), rgb(177, 119, 222), rgb(192, 114, 252))}
 							/>
 						</uistroke>
 					</frame>
-					<Glyph
-						icon="👑"
-						position={new UDim2(0, crown.x, 0, crown.y)}
-						size={new UDim2(0, crown.size, 0, crown.size)}
-						textSize={crown.size - 12}
-						zIndex={2}
+					<WindowTitle
+						text={props.title}
+						centre={window.X / 2}
+						top={title.y + (layout.compact ? 1 : 6)}
+						width={layout.compact ? 260 : 330}
+						height={layout.compact ? 48 : 56}
 					/>
-					<textlabel
-						BackgroundTransparency={1}
-						Position={new UDim2(0, title.x, 0, title.y)}
-						Size={new UDim2(1, -(title.x + 120), 0, title.height)}
-						Font={FONTS.display}
-						Text={props.title}
-						TextColor3={rgb(238, 240, 255)}
-						TextSize={title.text}
-						TextXAlignment={Enum.TextXAlignment.Left}
-						TextTruncate={Enum.TextTruncate.AtEnd}
-						ZIndex={2}
-					>
-						<uistroke Color={rgb(62, 66, 176)} Thickness={3} />
-					</textlabel>
 					<CloseButton layout={layout} onClose={props.onClose} />
 					<frame
 						BackgroundTransparency={1}
@@ -341,14 +326,14 @@ export function ShopWindow(props: ShopWindowProps) {
 						))}
 					</frame>
 					<frame
-						BackgroundColor3={rgb(40, 34, 104)}
+						BackgroundColor3={rgb(81, 51, 104)}
 						BackgroundTransparency={0.62}
 						Position={new UDim2(0, well.x, 0, well.y)}
 						Size={new UDim2(0, well.width, 0, well.height)}
 						ZIndex={2}
 					>
 						<uicorner CornerRadius={new UDim(0, 22)} />
-						<uistroke Color={rgb(124, 108, 232)} Thickness={1.5} Transparency={0.5} />
+						<uistroke Color={rgb(191, 138, 232)} Thickness={1.5} Transparency={0.5} />
 						<GlassSheen radius={new UDim(0, 22)} wash={0.94} />
 						{props.children}
 					</frame>
@@ -538,11 +523,11 @@ const GREEN_BUTTON: ButtonLook = {
 };
 /** Nothing left to do on this card, e.g. the item is already worn. */
 const MUTED_BUTTON: ButtonLook = {
-	top: rgb(88, 84, 150),
-	bottom: rgb(66, 62, 120),
-	lip: rgb(40, 38, 82),
-	rim: rgb(130, 126, 196),
-	text: rgb(28, 26, 62),
+	top: rgb(128, 100, 150),
+	bottom: rgb(101, 76, 120),
+	lip: rgb(68, 49, 82),
+	rim: rgb(173, 143, 196),
+	text: rgb(50, 35, 62),
 };
 
 function lookOf(button: ShopButtonSpec): ButtonLook {
@@ -756,7 +741,7 @@ export function ShopCard(props: ShopCardProps) {
 					Size={new UDim2(1, -20, 0, card.effectHeight)}
 					Font={FONTS.body}
 					Text={props.effect}
-					TextColor3={rgb(214, 214, 240)}
+					TextColor3={rgb(231, 220, 240)}
 					TextSize={card.effectText}
 					TextWrapped={true}
 					ZIndex={4}
@@ -858,7 +843,7 @@ export function ShopStrip(props: React.PropsWithChildren) {
 				AutomaticCanvasSize={Enum.AutomaticSize.X}
 				ScrollingDirection={Enum.ScrollingDirection.X}
 				ScrollBarThickness={6}
-				ScrollBarImageColor3={rgb(122, 110, 230)}
+				ScrollBarImageColor3={rgb(190, 139, 230)}
 				ZIndex={3}
 			>
 				{/* Room for the outlines, which are drawn outside the cards. */}

@@ -20,11 +20,11 @@ function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);
 }
 
-const NAVY = new ColorSequence(rgb(44, 38, 104), rgb(28, 24, 74));
-const VIOLET_LINE = rgb(118, 100, 224);
+const NAVY = new ColorSequence(rgb(82, 54, 104), rgb(58, 36, 74));
+const VIOLET_LINE = rgb(183, 130, 224);
 const ON_COLOR = rgb(110, 240, 110);
 const OFF_COLOR = rgb(255, 118, 92);
-const UP_COLOR = rgb(140, 210, 255);
+const UP_COLOR = rgb(217, 168, 255);
 
 /** True once the player has claimed a factory plot (the server publishes its place for the guide). */
 function plotClaimed(): boolean {
@@ -105,7 +105,7 @@ function Switch(props: { on: boolean }) {
 			AnchorPoint={new Vector2(0.5, 0.5)}
 			Position={UDim2.fromScale(0.5, 0.5)}
 			Size={new UDim2(0, 36, 0, 16)}
-			BackgroundColor3={props.on ? rgb(40, 150, 62) : rgb(16, 12, 44)}
+			BackgroundColor3={props.on ? rgb(40, 150, 62) : rgb(33, 20, 44)}
 			ZIndex={2}
 		>
 			<uicorner CornerRadius={RADIUS.round} />
@@ -114,7 +114,7 @@ function Switch(props: { on: boolean }) {
 				AnchorPoint={new Vector2(props.on ? 1 : 0, 0.5)}
 				Position={new UDim2(props.on ? 1 : 0, props.on ? -2 : 2, 0.5, 0)}
 				Size={new UDim2(0, 12, 0, 12)}
-				BackgroundColor3={props.on ? COLORS.white : rgb(150, 144, 196)}
+				BackgroundColor3={props.on ? COLORS.white : rgb(179, 156, 196)}
 				BorderSizePixel={0}
 				ZIndex={3}
 			>

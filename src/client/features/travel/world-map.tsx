@@ -12,7 +12,17 @@ import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { closePanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
-import { COLORS, CloseSquare, FONTS, Glyph, MockupWindow, RADIUS, useFromScreen, windowRoom } from "client/lib/ui-kit";
+import {
+	COLORS,
+	CloseSquare,
+	FONTS,
+	Glyph,
+	MockupWindow,
+	RADIUS,
+	WindowTitle,
+	useFromScreen,
+	windowRoom,
+} from "client/lib/ui-kit";
 
 const SIZE = new Vector2(950, 558);
 /** The window never covers the whole screen. */
@@ -42,10 +52,10 @@ function look(icon: string, ground: Color3, rock: Color3, glow: Color3, pill: Co
 /** In the colours of the mockup's islands. */
 const LAYER_LOOKS: ReadonlyArray<IslandLook> = [
 	look("⛏️", rgb(190, 132, 62), rgb(112, 72, 40), rgb(255, 170, 70), rgb(74, 42, 20)),
-	look("💎", rgb(150, 82, 224), rgb(78, 40, 140), rgb(190, 90, 255), rgb(62, 26, 112)),
-	look("🪨", rgb(98, 108, 142), rgb(46, 50, 76), rgb(130, 160, 255), rgb(34, 38, 66)),
+	look("💎", rgb(150, 82, 224), rgb(107, 64, 140), rgb(190, 90, 255), rgb(62, 26, 112)),
+	look("🪨", rgb(128, 109, 142), rgb(66, 53, 76), rgb(214, 160, 255), rgb(55, 42, 66)),
 	look("👑", rgb(232, 180, 52), rgb(140, 100, 36), rgb(255, 206, 70), rgb(104, 70, 12)),
-	look("❄️", rgb(110, 206, 250), rgb(34, 96, 168), rgb(90, 200, 255), rgb(16, 62, 118)),
+	look("❄️", rgb(110, 206, 250), rgb(124, 66, 168), rgb(201, 130, 255), rgb(84, 40, 118)),
 ];
 
 function lookOf(destination: number): IslandLook {
@@ -56,7 +66,7 @@ function lookOf(destination: number): IslandLook {
 		return look(ART.shop, rgb(196, 96, 214), rgb(96, 42, 110), rgb(240, 120, 255), rgb(88, 24, 100));
 	}
 	if (destination === SURFACE) {
-		return look("⛰️", rgb(104, 176, 116), rgb(92, 84, 74), rgb(140, 200, 255), rgb(24, 64, 120));
+		return look("⛰️", rgb(104, 176, 116), rgb(92, 84, 74), rgb(217, 168, 255), rgb(88, 47, 120));
 	}
 	return LAYER_LOOKS[math.clamp(destination - 1, 0, LAYER_LOOKS.size() - 1)];
 }
@@ -73,7 +83,7 @@ function nameOf(destination: number): string {
 }
 
 const ISLAND = new Vector2(240, 208);
-const LOCKED_GREY = rgb(70, 70, 92);
+const LOCKED_GREY = rgb(85, 75, 92);
 
 /** The rock under an island: slabs that get narrower toward the bottom, each a little darker. */
 const ROCK: ReadonlyArray<readonly [number, number, number]> = [
@@ -167,7 +177,7 @@ function Island(props: { destination: number; number?: number; locked: boolean; 
 			{props.number !== undefined && (
 				<textlabel
 					AnchorPoint={new Vector2(0.5, 0)}
-					BackgroundColor3={rgb(24, 18, 40)}
+					BackgroundColor3={rgb(33, 23, 40)}
 					Position={new UDim2(0.5, 0, 0, 114)}
 					Size={new UDim2(0, 40, 0, 40)}
 					Font={FONTS.number}
@@ -188,7 +198,7 @@ function Island(props: { destination: number; number?: number; locked: boolean; 
 				Size={new UDim2(0, 186, 0, 38)}
 				Font={FONTS.display}
 				Text={nameOf(props.destination)}
-				TextColor3={props.locked ? rgb(186, 186, 208) : COLORS.white}
+				TextColor3={props.locked ? rgb(201, 191, 208) : COLORS.white}
 				TextScaled={true}
 				ZIndex={9}
 			>
@@ -222,7 +232,7 @@ function Arrow(props: { x: number; direction: -1 | 1; onClick: () => void }) {
 		<textbutton
 			AutoButtonColor={false}
 			AnchorPoint={new Vector2(0.5, 0.5)}
-			BackgroundColor3={rgb(14, 10, 38)}
+			BackgroundColor3={rgb(29, 17, 38)}
 			BackgroundTransparency={0.35}
 			Position={new UDim2(0, props.x, 0, 280)}
 			Size={new UDim2(0, 52, 0, 78)}
@@ -258,7 +268,7 @@ function Arrow(props: { x: number; direction: -1 | 1; onClick: () => void }) {
 function LockBar() {
 	return (
 		<frame
-			BackgroundColor3={rgb(48, 38, 62)}
+			BackgroundColor3={rgb(54, 44, 62)}
 			BackgroundTransparency={0.25}
 			Position={new UDim2(0, 30, 0, 492)}
 			Size={new UDim2(0, SIZE.X - 60, 0, 54)}
@@ -273,7 +283,7 @@ function LockBar() {
 				zIndex={4}
 			/>
 			<textlabel
-				BackgroundColor3={rgb(22, 16, 36)}
+				BackgroundColor3={rgb(29, 21, 36)}
 				BackgroundTransparency={0.15}
 				Position={new UDim2(0, 286, 0, 8)}
 				Size={new UDim2(0, 380, 0, 38)}
@@ -333,29 +343,10 @@ export function WorldMap() {
 	const spots = page === 0 ? CAMP_SPOTS : PLACE_SPOTS;
 	return (
 		<MockupWindow size={SIZE} scale={scale} onClose={closePanel}>
-			<Glyph
-				icon={ART.trophy}
-				position={new UDim2(0, 34, 0, 12)}
-				size={new UDim2(0, 58, 0, 54)}
-				textSize={44}
-				zIndex={3}
-			/>
-			<textlabel
-				BackgroundTransparency={1}
-				Position={new UDim2(0, 118, 0, 14)}
-				Size={new UDim2(0, 640, 0, 46)}
-				Font={FONTS.display}
-				Text={t("travel.title")}
-				TextColor3={rgb(238, 240, 255)}
-				TextSize={36}
-				TextXAlignment={Enum.TextXAlignment.Left}
-				ZIndex={3}
-			>
-				<uistroke Color={COLORS.outline} Thickness={2} />
-			</textlabel>
+			<WindowTitle text={t("travel.title")} centre={SIZE.X / 2} top={12} width={320} />
 			<CloseSquare size={48} right={22} y={14} onClose={closePanel} />
 			<frame
-				BackgroundColor3={rgb(124, 108, 232)}
+				BackgroundColor3={rgb(191, 138, 232)}
 				BackgroundTransparency={0.5}
 				BorderSizePixel={0}
 				Position={new UDim2(0, 14, 0, 70)}

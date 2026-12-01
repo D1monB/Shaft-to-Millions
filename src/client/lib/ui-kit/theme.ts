@@ -10,20 +10,20 @@ function rgb(r: number, g: number, b: number): Color3 {
 
 export const COLORS = {
 	// Graphite glass: panels are dark slate; cards inside them are darker wells.
-	woodDark: rgb(16, 13, 34),
-	wood: rgb(30, 25, 60),
-	woodLight: rgb(54, 45, 104),
+	woodDark: rgb(27, 18, 34),
+	wood: rgb(48, 33, 60),
+	woodLight: rgb(85, 59, 104),
 	/** Inset wells inside panels (lists, card grids). */
-	well: rgb(24, 20, 60),
+	well: rgb(47, 30, 60),
 	/** Every outline and every small "3D" shadow block uses this one colour. */
-	outline: rgb(6, 5, 16),
+	outline: rgb(12, 8, 16),
 
 	/** The neon outline of every slab, and the blue it fades into. */
-	glow: rgb(124, 104, 236),
+	glow: rgb(193, 136, 236),
 	/** The lavender frame of every panel and pill in the mockup, and the line around rows inside panels. */
-	frame: rgb(112, 98, 226),
-	rowLine: rgb(62, 54, 140),
-	glowBlue: rgb(78, 156, 255),
+	frame: rgb(184, 129, 226),
+	rowLine: rgb(112, 75, 140),
+	glowBlue: rgb(197, 120, 255),
 
 	gold: rgb(255, 200, 58),
 	goldDark: rgb(196, 132, 15),
@@ -33,12 +33,12 @@ export const COLORS = {
 	crystalDark: rgb(24, 140, 170),
 	success: rgb(63, 212, 90),
 	successDark: rgb(31, 143, 51),
-	stone: rgb(150, 156, 172),
-	stoneDark: rgb(90, 96, 112),
+	stone: rgb(165, 155, 172),
+	stoneDark: rgb(105, 95, 112),
 
 	text: rgb(244, 246, 252),
-	textMuted: rgb(184, 180, 217),
-	textDark: rgb(20, 22, 30),
+	textMuted: rgb(205, 189, 217),
+	textDark: rgb(27, 22, 30),
 	danger: rgb(255, 96, 96),
 	white: rgb(255, 255, 255),
 	black: rgb(0, 0, 0),
@@ -47,12 +47,12 @@ export const COLORS = {
 /** Neon accent per section, taken from the friend's terminals. Panels glow in their section's colour. */
 export const ACCENTS = {
 	/** Default: shops, factory, everything without its own colour. */
-	orange: rgb(112, 98, 226),
+	orange: rgb(184, 129, 226),
 	pets: rgb(255, 92, 190),
 	pickaxeAura: rgb(176, 104, 255),
 	speedAura: rgb(40, 226, 210),
 	money: rgb(255, 200, 70),
-	travel: rgb(96, 170, 255),
+	travel: rgb(203, 134, 255),
 };
 
 export type Accent = keyof typeof ACCENTS;
@@ -153,13 +153,13 @@ export function rampSequence(ramp: Ramp, lighten = 0): ColorSequence {
 }
 
 export const RAMPS = {
-	panel: { top: rgb(46, 39, 106), mid: rgb(36, 30, 86), bottom: rgb(27, 22, 66) },
-	ribbon: { top: rgb(172, 112, 255), mid: rgb(130, 70, 236), bottom: rgb(86, 40, 178) },
+	panel: { top: rgb(84, 55, 106), mid: rgb(68, 43, 86), bottom: rgb(52, 33, 66) },
+	ribbon: { top: rgb(172, 112, 255), mid: rgb(181, 110, 236), bottom: rgb(133, 73, 178) },
 	close: { top: rgb(255, 120, 120), mid: rgb(236, 72, 72), bottom: rgb(180, 36, 48) },
 	/** Stat tiles and quiet buttons: a lighter slate fading to a dark one. */
-	plank: { top: rgb(52, 43, 100), mid: rgb(34, 28, 68), bottom: rgb(22, 18, 46) },
+	plank: { top: rgb(81, 57, 100), mid: rgb(55, 38, 68), bottom: rgb(37, 25, 46) },
 	/** HUD capsules (money, bag, goal): darker than tiles so the coloured badges pop. */
-	capsule: { top: rgb(30, 25, 60), mid: rgb(19, 15, 40), bottom: rgb(12, 10, 28) },
+	capsule: { top: rgb(48, 33, 60), mid: rgb(32, 21, 40), bottom: rgb(22, 14, 28) },
 	coin: { top: rgb(253, 224, 71), mid: rgb(251, 191, 36), bottom: rgb(249, 115, 22) },
 	/** Crystals, the second currency (decision 043). */
 	gem: { top: rgb(165, 243, 252), mid: rgb(80, 220, 235), bottom: rgb(24, 140, 170) },
@@ -173,16 +173,16 @@ export const BUTTON_RAMPS: { [K in ButtonVariant]: Ramp } = {
 	secondary: RAMPS.ribbon,
 	success: { top: rgb(52, 211, 153), mid: rgb(34, 197, 94), bottom: rgb(21, 128, 61) },
 	danger: RAMPS.close,
-	crystal: { top: rgb(56, 189, 248), mid: rgb(59, 130, 246), bottom: rgb(37, 99, 235) },
+	crystal: { top: rgb(56, 189, 248), mid: rgb(184, 104, 246), bottom: rgb(170, 85, 235) },
 	/** Quiet tools (Dev). */
-	slate: { top: rgb(66, 59, 140), mid: rgb(50, 44, 110), bottom: rgb(38, 33, 88) },
+	slate: { top: rgb(113, 78, 140), mid: rgb(88, 60, 110), bottom: rgb(70, 46, 88) },
 	/** Buy buttons in the shop. */
 	gold: { top: rgb(255, 218, 96), mid: rgb(250, 178, 40), bottom: rgb(212, 126, 16) },
 	/** Quests, selected shop category: the orange of the mockup. */
 	orange: { top: rgb(255, 176, 72), mid: rgb(244, 128, 36), bottom: rgb(196, 82, 18) },
 };
 
-export const DISABLED_RAMP: Ramp = { top: rgb(100, 116, 139), mid: rgb(71, 85, 105), bottom: rgb(51, 65, 85) };
+export const DISABLED_RAMP: Ramp = { top: rgb(126, 109, 139), mid: rgb(94, 79, 105), bottom: rgb(74, 59, 85) };
 export const DISABLED_TEXT = rgb(203, 213, 225);
 
 /** Spring presets for ripple motions. */

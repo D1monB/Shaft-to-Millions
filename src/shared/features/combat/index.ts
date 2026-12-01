@@ -34,6 +34,7 @@ export {
 	equipWeapon,
 	equippedWeapon,
 	findWeapon,
+	plainHitDamage,
 	forgeWeapon,
 	newCombatData,
 	nextWeapon,

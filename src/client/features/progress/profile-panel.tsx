@@ -8,14 +8,7 @@ import { StringKey } from "shared/config/i18n";
 import { ART } from "shared/config/icons";
 import { ITEMS } from "shared/config/items";
 import { WEAPON_CLASSES } from "shared/config/weapons";
-import {
-	CRYSTAL_CRIT_BONUS,
-	bonusesOf,
-	equippedWeapon,
-	masteryLevel,
-	rollDamage,
-	temperOf,
-} from "shared/features/combat";
+import { CRYSTAL_CRIT_BONUS, equippedWeapon, plainHitDamage } from "shared/features/combat";
 import { computeBonuses } from "shared/features/equipment";
 import { getPickaxe } from "shared/features/mining";
 import { walkSpeedFor } from "shared/features/movement";
@@ -34,6 +27,7 @@ import {
 	Glyph,
 	MockupWindow,
 	RADIUS,
+	WindowTitle,
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
@@ -50,8 +44,8 @@ function rgb(r: number, g: number, b: number): Color3 {
 
 const GOLD = rgb(255, 204, 64);
 const ORANGE = rgb(252, 168, 72);
-const LINE = rgb(124, 108, 232);
-const CARD_FILL = new ColorSequence(rgb(58, 48, 132), rgb(26, 21, 66));
+const LINE = rgb(191, 138, 232);
+const CARD_FILL = new ColorSequence(rgb(104, 68, 132), rgb(51, 32, 66));
 const CARD_CORNER = new UDim(0, 18);
 
 /** Where the blocks stand, in the window's own pixels. */
@@ -151,7 +145,7 @@ function Avatar() {
 			</frame>
 			<frame BackgroundColor3={COLORS.white} Size={UDim2.fromScale(1, 1)} ZIndex={3}>
 				<uicorner CornerRadius={AVATAR_CORNER} />
-				<uigradient Rotation={90} Color={new ColorSequence(rgb(150, 64, 240), rgb(52, 22, 120))} />
+				<uigradient Rotation={90} Color={new ColorSequence(rgb(150, 64, 240), rgb(88, 46, 120))} />
 			</frame>
 			{/* rbxthumb:// loads the avatar picture without a yielding call. */}
 			<imagelabel
@@ -241,11 +235,11 @@ function Identity(props: { view: PlayerView }) {
 				width={240}
 				height={24}
 				size={19}
-				color={rgb(222, 218, 255)}
+				color={rgb(243, 227, 255)}
 				align={Enum.TextXAlignment.Right}
 			/>
 			<frame
-				BackgroundColor3={rgb(10, 8, 32)}
+				BackgroundColor3={rgb(24, 14, 32)}
 				BackgroundTransparency={0.25}
 				Position={new UDim2(0, x, 0, HERO.y + 142)}
 				Size={new UDim2(0, width, 0, 18)}
@@ -277,16 +271,7 @@ function Stats(props: { view: PlayerView }) {
 	const bonuses = computeBonuses(view.inventory, view.equipped);
 	const weapon = equippedWeapon(view.combat);
 	const weaponClass = WEAPON_CLASSES[weapon.class];
-	// One plain hit with the held weapon: no combo, no blessings, and a roll of 1 can never be a critical hit.
-	const damage = rollDamage(
-		weapon,
-		weaponClass,
-		1,
-		masteryLevel(view.combat.mastery[weapon.class] ?? 0),
-		bonusesOf({}),
-		1,
-		temperOf(view.combat, weapon.id),
-	).amount;
+	const damage = plainHitDamage(view.combat);
 	const crit = weaponClass.critChance + (weapon.element === "crystal" ? CRYSTAL_CRIT_BONUS : 0);
 	const speed = walkSpeedFor(view.gear.equipped.shoes, bonuses.speedBonus) / BASE_WALK_SPEED;
 	const rows: ReadonlyArray<{ icon: string; label: StringKey; value: string }> = [
@@ -368,7 +353,7 @@ function TitlesButton(props: { onClick: () => void }) {
 				<uicorner CornerRadius={new UDim(0, 18)} />
 			</frame>
 			<frame
-				BackgroundColor3={rgb(46, 14, 104)}
+				BackgroundColor3={rgb(74, 36, 104)}
 				BorderSizePixel={0}
 				Position={new UDim2(0, 0, 0, 4)}
 				Size={UDim2.fromScale(1, 1)}
@@ -398,7 +383,7 @@ function TitlesButton(props: { onClick: () => void }) {
 						new ColorSequence([
 							new ColorSequenceKeypoint(0, rgb(158, 82, 255)),
 							new ColorSequenceKeypoint(0.55, rgb(116, 44, 216)),
-							new ColorSequenceKeypoint(1, rgb(82, 24, 170)),
+							new ColorSequenceKeypoint(1, rgb(122, 59, 170)),
 						])
 					}
 				/>
@@ -512,7 +497,7 @@ export function ProfilePanel(props: { onTitles: () => void }) {
 	return (
 		<MockupWindow size={SIZE} scale={scale} onClose={closePanel}>
 			<Picture icon="👑" x={MARGIN} y={18} size={52} />
-			<Words text={t("profile.title")} x={92} y={20} width={600} height={48} size={36} />
+			<WindowTitle text={t("profile.title")} centre={SIZE.X / 2} top={19} width={280} />
 			<CloseSquare size={47} right={MARGIN} y={21} onClose={closePanel} />
 			{view === undefined ? (
 				<Words text={t("common.loading")} x={22} y={120} width={500} height={30} size={22} />

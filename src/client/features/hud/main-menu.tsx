@@ -65,7 +65,7 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 	const share = math.clamp(props.share, 0, 1);
 	return (
 		<frame
-			BackgroundColor3={rgb(16, 12, 40)}
+			BackgroundColor3={rgb(31, 19, 40)}
 			BorderSizePixel={0}
 			Position={props.position}
 			Size={props.size}
@@ -100,7 +100,7 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 const HEALTH_RAMP: Ramp = { top: rgb(255, 132, 214), mid: rgb(226, 70, 190), bottom: rgb(150, 52, 190) };
 const LOW_HEALTH_RAMP: Ramp = { top: rgb(255, 110, 110), mid: rgb(232, 52, 60), bottom: rgb(176, 24, 36) };
 const XP_RAMP: Ramp = { top: rgb(255, 224, 82), mid: rgb(246, 186, 34), bottom: rgb(200, 128, 14) };
-const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(56, 160, 240), bottom: rgb(28, 108, 200) };
+const BAG_RAMP: Ramp = { top: rgb(120, 214, 255), mid: rgb(179, 100, 240), bottom: rgb(143, 69, 200) };
 const BAG_FULL_RAMP: Ramp = { top: rgb(255, 180, 90), mid: rgb(244, 124, 36), bottom: rgb(190, 78, 14) };
 
 // ---------------------------------------------------------------- top left: the profile card
@@ -197,7 +197,7 @@ export function ProfileCard(props: {
 				zIndex={2}
 			/>
 			<imagelabel
-				BackgroundColor3={rgb(92, 44, 170)}
+				BackgroundColor3={rgb(129, 74, 170)}
 				Position={new UDim2(0, compact ? 9 : 10, 0, compact ? 9 : PROFILE_HEADER + 6)}
 				Size={new UDim2(0, avatar, 0, avatar)}
 				Image={AVATAR_IMAGE()}
@@ -561,7 +561,7 @@ export function FactoryCard(props: { view: PlayerView; onClose: () => void; onCl
 					icon={machine < built ? "🏭" : "🔒"}
 					ramp={
 						machine < built
-							? { top: rgb(96, 120, 220), mid: rgb(60, 72, 160), bottom: rgb(40, 44, 110) }
+							? { top: rgb(179, 126, 220), mid: rgb(127, 84, 160), bottom: rgb(87, 57, 110) }
 							: undefined
 					}
 					position={new UDim2(0, 12 + index * (FACTORY_TILE + 14), 0, CARD_HEADER + 8)}

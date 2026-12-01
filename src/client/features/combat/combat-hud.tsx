@@ -266,7 +266,7 @@ function Banner(props: { arena: ArenaView }) {
 const RANK_COLORS: { readonly [K in StyleRank]: Color3 } = {
 	D: Color3.fromRGB(190, 190, 205),
 	C: Color3.fromRGB(110, 220, 120),
-	B: Color3.fromRGB(90, 200, 255),
+	B: Color3.fromRGB(201, 130, 255),
 	A: Color3.fromRGB(200, 120, 255),
 	S: Color3.fromRGB(255, 200, 58),
 };
