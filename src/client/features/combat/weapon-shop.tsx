@@ -1,6 +1,7 @@
 // The shop's weapon category. A weapon is forged for money, monster essence and ore, after its arena wave: nothing is
 // random. The buttons send the same requests as the armory; the server checks the whole recipe again. Tempering and
 // class skills stay in the armory.
+import { contentIcon } from "shared/config/icons";
 import React from "@rbxts/react";
 import { ORE_IDS } from "shared/config/ores";
 import { WEAPONS, WEAPON_CLASSES, WeaponDef, WeaponRarity } from "shared/config/weapons";
@@ -103,7 +104,7 @@ export function weaponCards(view: PlayerView): React.Element[] {
 				key={weapon.id}
 				tone={TONES[weapon.rarity]}
 				name={temper > 0 ? `${weaponName(weapon)} +${temper}` : weaponName(weapon)}
-				icon={WEAPON_CLASSES[weapon.class].icon}
+				icon={contentIcon("weapon", weapon.id, WEAPON_CLASSES[weapon.class].icon)}
 				effect={
 					owned
 						? `${t(nameKeys.rarity(weapon.rarity))} · ${t(`class.${weapon.class}` as StringKey)}`

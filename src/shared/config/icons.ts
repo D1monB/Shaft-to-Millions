@@ -83,6 +83,20 @@ export const ART = {
 	settings: "rbxassetid://17368089841",
 } as const;
 
+/**
+ * Pictures of single things (docs/briefs/ui-art.md, part A). The key is `<kind>:<id>` with the id from the config,
+ * e.g. "weapon:wooden_sword": "rbxassetid://123". One emoji stands for many things, so these cannot go by emoji.
+ * A missing or empty entry keeps the emoji the screen shows now.
+ */
+export const CONTENT_ICONS: { readonly [key: string]: string | undefined } = {};
+
+export type ContentKind = "gear" | "weapon" | "item" | "armor";
+
+export function contentIcon(kind: ContentKind, id: string, fallback: string): string {
+	const image = CONTENT_ICONS[`${kind}:${id}`];
+	return image !== undefined && image !== "" ? image : fallback;
+}
+
 /** The image for this emoji, or undefined to keep the emoji. */
 export function iconImage(emoji: string): string | undefined {
 	const image = ICON_IMAGES[emoji];
