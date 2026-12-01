@@ -3,7 +3,17 @@
 import { PlayerView } from "shared/features/profile";
 
 export type HudAction =
-	"shop" | "quests" | "inventory" | "money" | "crystals" | "friends" | "gift" | "profile" | "factory";
+	| "shop"
+	| "quests"
+	| "inventory"
+	| "money"
+	| "crystals"
+	| "friends"
+	| "gift"
+	| "profile"
+	| "factory"
+	| "arena"
+	| "armory";
 
 const actions = new Map<HudAction, () => void>();
 const conditions = new Map<HudAction, () => boolean>();

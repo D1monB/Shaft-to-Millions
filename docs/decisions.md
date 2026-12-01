@@ -883,3 +883,14 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   formula checked in code).
 - **Decision:** the share is 0.3% (`TREASURE_LIFETIME_SHARE`). At $1M earned a crate adds about $600 a minute.
   Needs a look in play; the number is one constant.
+
+## 101. One compass (2026-12-01)
+
+- **Problem:** two "what next" widgets showed at once with different rules (one hid shoes until the first machine, the
+  other offered them), and neither the guide nor the story sent anyone to the arena.
+- **Decision:** the guide card is the only one. Shoes are a target only with a machine. It suggests the first arena wave
+  while the line has 1-2 machines (not forever: fighting stays optional) and offers the forge when the next weapon's
+  parts are all there; tapping the card opens that panel. After the first cleared wave a second line shows what the next
+  weapon still needs: money, ore, essence, wave. While saving up, a bar shows the money.
+- **Removed:** the goal banner and its feature, with its drill and machine hints (the guide covers machines; drills have
+  no hint now). No save changes.

@@ -4,7 +4,6 @@ import { useViewport } from "@rbxts/pretty-react-hooks";
 import React from "@rbxts/react";
 import { createPortal, createRoot } from "@rbxts/react-roblox";
 import { Players } from "@rbxts/services";
-import { GoalBanner } from "client/features/goals";
 import { Hud } from "client/features/hud";
 import { PickaxeHotbar } from "client/features/upgrades";
 import { GuideCard } from "client/features/progress";
@@ -59,7 +58,6 @@ function App() {
 			<frame BackgroundTransparency={1} Size={scale.map((value) => new UDim2(1 / value, 0, 1 / value, 0))}>
 				<uiscale Scale={scale} />
 				{playing && <Hud topClear={topClear} />}
-				{playing && <GoalBanner />}
 				{playing && <GuideCard />}
 				{playing && <PickaxeHotbar />}
 				{/* A window also dims the strip beside Roblox's buttons, so the HUD's top bar there cannot be tapped. */}

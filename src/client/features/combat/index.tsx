@@ -2,10 +2,8 @@
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
-import { ARENA_ENTER_REMOTE, checkForge, modifierAt, nextWeapon } from "shared/features/combat";
-import { nameKeys } from "shared/features/i18n";
-import { registerGoalSource } from "client/features/goals";
-import { registerHudButton } from "client/features/hud";
+import { ARENA_ENTER_REMOTE, modifierAt } from "shared/features/combat";
+import { registerHudButton, setHudAction } from "client/features/hud";
 import { registerShopCategory } from "client/features/store";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
@@ -57,37 +55,19 @@ export function startCombatController(): void {
 		cards: weaponCards,
 	});
 	startCombatInput();
-	// The "next weapon" goal, only for players who have tried the arena: new miners keep one simple goal.
-	registerGoalSource((view) => {
-		const weapon = view.combat.bestWave > 0 ? nextWeapon(view.combat) : undefined;
-		const recipe = weapon?.recipe;
-		if (weapon === undefined || recipe === undefined) {
-			return [];
-		}
-		const check = checkForge({ money: view.money, bag: view.bag, combat: view.combat }, weapon.id);
-		const missing =
-			check === "wave"
-				? "combat.goalWave"
-				: check === "essence"
-					? "combat.goalEssence"
-					: check === "ore"
-						? "combat.goalOre"
-						: undefined;
-		return [{ label: nameKeys.weapon(weapon.id), price: recipe.money, priority: 40, missing }];
+	// The compass opens these two when its step is a first fight or a weapon ready to forge.
+	setHudAction("arena", openArena);
+	setHudAction("armory", openArmory);
+	registerHudButton("⚔️", () => t("menu.arena"), openArena, 2, "primary");
+}
+
+function openArena(): void {
+	openPanel({
+		key: "arena",
+		title: t("arena.title"),
+		icon: "⚔️",
+		render: () => <ArenaPanel />,
 	});
-	registerHudButton(
-		"⚔️",
-		() => t("menu.arena"),
-		() =>
-			openPanel({
-				key: "arena",
-				title: t("arena.title"),
-				icon: "⚔️",
-				render: () => <ArenaPanel />,
-			}),
-		2,
-		"primary",
-	);
 }
 
 function openArmory(): void {

@@ -15,7 +15,9 @@ export type { TameCheck } from "./taming";
 export { statsOfProfile, tutorialStatsOf } from "./stats";
 export { addXp, levelOfXp, xpForEnemy, xpForOre } from "./xp";
 export type { PlayerLevel } from "./xp";
-export { guideStep } from "./guide-step";
+export { FIRST_FIGHT_MACHINES, guideStep } from "./guide-step";
+export { weaponNeeds } from "./weapon-needs";
+export type { NeedKind, WeaponNeed, WeaponNeeds } from "./weapon-needs";
 export type { GuideKind, GuideStep } from "./guide-step";
 
 /** Client -> server: () claims today's calendar square. */

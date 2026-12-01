@@ -8,9 +8,18 @@ import { ORES, isOreId } from "shared/config/ores";
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
-import { GUIDE_SPOTS, GuideStep, SET_GUIDE_REMOTE, canClaimCalendar, guideStep } from "shared/features/progress";
+import {
+	GUIDE_SPOTS,
+	GuideStep,
+	SET_GUIDE_REMOTE,
+	WeaponNeed,
+	canClaimCalendar,
+	guideStep,
+	weaponNeeds,
+} from "shared/features/progress";
 import { dayOf } from "shared/features/quests";
-import { formatMoney } from "shared/lib/format";
+import { formatCompact, formatMoney } from "shared/lib/format";
+import { HudAction, runHudAction } from "client/features/hud";
 import { getView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
@@ -87,7 +96,9 @@ function targetOf(step: GuideStep, from: Vector3): Vector3 | undefined {
 function stepText(step: GuideStep): string {
 	const layer = step.layer !== undefined ? t(nameKeys.layer(step.layer)) : "";
 	let name = "";
-	if (step.item !== undefined) {
+	if (step.kind === "forge" && step.item !== undefined) {
+		name = t(nameKeys.weapon(step.item));
+	} else if (step.item !== undefined) {
 		name = t(step.slot !== undefined ? nameKeys.gear(step.item) : nameKeys.machine(step.item));
 	}
 	return t(`guide.${step.kind}` as StringKey, { layer, name, price: formatMoney(step.price ?? 0) });
@@ -177,24 +188,85 @@ export function startGuideArrow(): void {
 	});
 }
 
-/** From the top of the right-hand group to the hint on a compact screen: under the goal banner. */
-const COMPACT_HINT_BELOW = 114;
+/** From the top of the right-hand group to the card on a compact screen: under the money bar. */
+const COMPACT_BELOW_TOP_BAR = 62;
+const HEIGHT = 40;
+/** With the second line (the next weapon) or the savings bar. */
+const TALL_HEIGHT = 60;
+
+/** Steps the card itself can carry out: tapping it opens the right panel. The others have the arrow in the world. */
+const STEP_ACTIONS: { readonly [kind: string]: HudAction | undefined } = { fight: "arena", forge: "armory" };
+
+const NEED_ICONS: { readonly [K in WeaponNeed["kind"]]: string } = {
+	money: "$",
+	ore: "🎒",
+	essence: "🔷",
+	wave: "🏆",
+};
+
+function needText(need: WeaponNeed): string {
+	const shown = (value: number) => (need.kind === "wave" ? `${value}` : formatCompact(value));
+	const icon = NEED_ICONS[need.kind];
+	const body =
+		need.kind === "money"
+			? `${icon}${shown(need.have)}/${shown(need.need)}`
+			: `${icon} ${shown(need.have)}/${shown(need.need)}`;
+	return need.have >= need.need ? `<font color="#5CE68A">${body}</font>` : body;
+}
+
+/** The next weapon and what it still asks for: the one goal that needs the mine, the factory and the arena. */
+function weaponLine(view: PlayerView): string {
+	const needs = weaponNeeds(view);
+	if (needs === undefined) {
+		return "";
+	}
+	const name = t(nameKeys.weapon(needs.weapon)).gsub("&", "&amp;")[0].gsub("<", "&lt;")[0];
+	return `⚔️ ${name}   ${needs.parts.map(needText).join("   ")}`;
+}
+
+interface Shown {
+	readonly words: string;
+	readonly weapon: string;
+	/** 0..1 while saving up; -1 otherwise. */
+	readonly saved: number;
+	readonly action?: HudAction;
+}
+
+const NOTHING: Shown = { words: "", weapon: "", saved: -1 };
+
+function shownNow(): Shown {
+	const view = getView();
+	const step = view !== undefined ? currentStep(view) : undefined;
+	if (view === undefined || step === undefined) {
+		return NOTHING;
+	}
+	const price = step.price ?? 0;
+	return {
+		words: stepText(step),
+		weapon: weaponLine(view),
+		saved: step.kind === "save" && price > 0 ? math.floor(math.clamp(view.money / price, 0, 1) * 100) / 100 : -1,
+		action: STEP_ACTIONS[step.kind],
+	};
+}
 
 /**
- * The hint: what to do now, and a button that switches the guide off. It stays out of the play area: a slim line at the
- * very top on a computer, and under the goal banner in the top right corner on a phone, where the middle must stay
- * clear.
+ * The compass: the one card that says what to do next (decision 101). It stays out of the play area: a slim card at the
+ * very top on a computer, and in the top right corner on a phone, where the middle must stay clear.
  */
 export function GuideCard() {
-	const [words, setWords] = useState("");
+	const [shown, setShown] = useState(NOTHING);
 	const compact = useCompactScreen();
 	useEffect(() => {
 		let running = true;
 		task.spawn(() => {
 			while (running) {
-				const view = getView();
-				const step = view !== undefined ? currentStep(view) : undefined;
-				setWords(step !== undefined ? stepText(step) : "");
+				const updated = shownNow();
+				// The same words keep the same table, so React does not redraw four times a second.
+				setShown((old) =>
+					old.words === updated.words && old.weapon === updated.weapon && old.saved === updated.saved
+						? old
+						: updated,
+				);
 				task.wait(UPDATE_SECONDS);
 			}
 		});
@@ -202,27 +274,29 @@ export function GuideCard() {
 			running = false;
 		};
 	}, []);
-	if (words === "") {
+	if (shown.words === "") {
 		return undefined;
 	}
+	const second = shown.weapon !== "" || shown.saved >= 0;
+	const action = shown.action;
 	return (
 		<frame
 			AnchorPoint={new Vector2(compact ? 1 : 0.5, 0)}
 			Position={
 				compact
-					? new UDim2(1, -hudEdge(true), 0, hudTop(true) + COMPACT_HINT_BELOW)
+					? new UDim2(1, -hudEdge(true), 0, hudTop(true) + COMPACT_BELOW_TOP_BAR)
 					: new UDim2(0.5, -60, 0, TOP_HINT_Y)
 			}
-			Size={new UDim2(0, compact ? 300 : 340, 0, 40)}
+			Size={new UDim2(0, compact ? 300 : 360, 0, second ? TALL_HEIGHT : HEIGHT)}
 			BackgroundTransparency={1}
 		>
 			<SlabFace radius={RADIUS.medium} accent={COLORS.gold} glow={false} />
 			<textlabel
 				BackgroundTransparency={1}
 				Position={new UDim2(0, 12, 0, 3)}
-				Size={new UDim2(1, -54, 1, -6)}
+				Size={new UDim2(1, -54, 0, HEIGHT - 6)}
 				Font={FONTS.display}
-				Text={`👉 ${words}`}
+				Text={`👉 ${shown.words}`}
 				TextColor3={COLORS.white}
 				TextScaled={true}
 				TextWrapped={true}
@@ -231,19 +305,63 @@ export function GuideCard() {
 			>
 				<uitextsizeconstraint MaxTextSize={TEXT_SIZES.small + 1} MinTextSize={10} />
 			</textlabel>
+			{shown.saved >= 0 && (
+				<frame
+					BackgroundColor3={COLORS.canyonDark}
+					BorderSizePixel={0}
+					Position={new UDim2(0, 12, 0, HEIGHT - 2)}
+					Size={new UDim2(1, -24, 0, shown.weapon === "" ? 10 : 4)}
+					ZIndex={2}
+				>
+					<uicorner CornerRadius={RADIUS.round} />
+					<frame
+						BackgroundColor3={COLORS.gold}
+						BorderSizePixel={0}
+						Size={UDim2.fromScale(shown.saved, 1)}
+						ZIndex={3}
+					>
+						<uicorner CornerRadius={RADIUS.round} />
+					</frame>
+				</frame>
+			)}
+			{shown.weapon !== "" && (
+				<textlabel
+					BackgroundTransparency={1}
+					Position={new UDim2(0, 12, 0, HEIGHT + (shown.saved >= 0 ? 3 : -2))}
+					Size={new UDim2(1, -24, 0, shown.saved >= 0 ? 15 : 18)}
+					Font={FONTS.body}
+					RichText={true}
+					Text={shown.weapon}
+					TextColor3={COLORS.white}
+					TextScaled={true}
+					TextXAlignment={Enum.TextXAlignment.Left}
+					ZIndex={2}
+				>
+					<uitextsizeconstraint MaxTextSize={TEXT_SIZES.small} MinTextSize={9} />
+				</textlabel>
+			)}
+			{action !== undefined && (
+				<textbutton
+					BackgroundTransparency={1}
+					Size={new UDim2(1, -44, 1, 0)}
+					Text=""
+					ZIndex={4}
+					Event={{ Activated: () => runHudAction(action) }}
+				/>
+			)}
 			<textbutton
-				AnchorPoint={new Vector2(1, 0.5)}
-				Position={new UDim2(1, -5, 0.5, 0)}
+				AnchorPoint={new Vector2(1, 0)}
+				Position={new UDim2(1, -5, 0, 4)}
 				Size={new UDim2(0, 32, 0, 32)}
 				BackgroundColor3={COLORS.canyonDark}
 				Font={FONTS.display}
 				Text="X"
 				TextSize={TEXT_SIZES.body}
 				TextColor3={COLORS.white}
-				ZIndex={3}
+				ZIndex={5}
 				Event={{
 					Activated: () => {
-						setWords("");
+						setShown(NOTHING);
 						removeArrow();
 						setGuide(false);
 					},
