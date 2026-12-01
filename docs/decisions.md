@@ -955,3 +955,42 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   `features/relics`): level-by-level purchase for raid tokens, one active, no switching in a fight, "second wind" once
   per run, "thunder echo" every N-th hit, "party beacon" that does not stack. Nothing is saved, sold or shown yet:
   that needs raids (tokens) and a save field. Prices and numbers are first guesses.
+
+## 108. One battle core for the arena and raids (2026-12-01) (draft, check)
+
+- **Why:** two copies of the fight code would drift apart, and every combat or safety fix would be needed twice.
+- **Decision:** both use `server/features/combat/battle.ts`; each keeps its own fighters, enemies and place. A marked
+  attack hits only those who saw the warning and expires if it cannot land.
+
+## 109. Raids R1 rules (2026-12-01) (draft, check)
+
+- **Run:** parties on one server, one raid floor. Two fight rooms (the old mining rooms depended on the map that will
+  be rebuilt), then the guardian.
+- **Pay:** raid tokens only, fixed, none for kills. A loss before the guardian pays 0, or losing fast would beat
+  winning. Win or loss, a player must have dealt at least 8% of the guardian's health, so a few token hits earn nothing.
+- **Sharing the floor:** the party that started rests 120 s, so it cannot hold the floor. Parties that found it busy
+  take turns; a free floor is held 30 s for the next one.
+- **Relics (supersedes "not wired" and the prices in 107):** saved and sold; they work in the arena and raids.
+  Prices are now 60/180/360 (second wind, thunder echo) and 60/150/300 (party beacon). `THUNDER_EVERY` is 8/6/4.
+  Numbers are untested in play.
+
+## 110. A weekly guardian goal (2026-12-01) (draft, check)
+
+- Three paid wins in one week (from Monday, UTC) give +40 raid tokens once. The server counts. The reward is fixed.
+
+## 111. A fourth arena boss: the brood mother (2026-12-01) (draft, check)
+
+- She calls helpers that heal her while they live, so they must be dealt with first. Bosses now rotate through four.
+- Helpers pay nothing, or keeping her alive would be an endless farm. Hits on helpers only keep a combo going and
+  cannot raise its rank. They leave when she is defeated.
+
+## 112. Content pictures by id; 9-slice waits (2026-12-01) (draft, check)
+
+- Gear, weapons, items and armor take pictures from `CONTENT_ICONS` by `kind:id`, because one emoji stands for many
+  things. An empty entry keeps the emoji.
+- 9-slice in `ui-kit` is postponed until a frame image exists.
+
+## 113. Quick-match queue: pure and not wired (2026-12-01) (draft, check)
+
+- Matching rules and tests only (`shared/features/raids/queue.ts`). Stage R3 will connect them across servers; a
+  party is never split, and tickets come from servers, never from clients.
