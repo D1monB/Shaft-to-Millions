@@ -1,27 +1,27 @@
 // progress feature (shared): what keeps players coming back (decision 070): the guide, calendar, rebirth, titles,
 // friend bonus, live events and taming. Public API of this feature. Other code imports only from this file.
-export { calendarReward, canClaimCalendar, claimCalendarDay, newCalendarState } from "./calendar";
-export type { CalendarState, DayReward } from "./calendar";
-export { REBIRTH_REWARD_CRYSTALS, canRebirth, rebirthMultiplier, rebirthPrice } from "./rebirth";
-export { ACHIEVEMENTS, TITLE_HIDDEN, findAchievement, isUnlocked, rankOf, shownTitle } from "./titles";
-export type { AchievementDef, AchievementStats } from "./titles";
-export { TUTORIAL_ORE, menuUnlocked, tutorialStep } from "./tutorial";
-export type { TutorialStats, TutorialStep } from "./tutorial";
-export { liveBonuses, liveEventAt } from "./live-events";
-export type { LiveBonuses } from "./live-events";
-export { friendBonus } from "./social";
-export { canOffer, creatureOfLayer, tames } from "./taming";
-export type { TameCheck } from "./taming";
-export { statsOfProfile, tutorialStatsOf } from "./stats";
-export { addXp, levelOfXp, xpForEnemy, xpForOre } from "./xp";
-export type { PlayerLevel } from "./xp";
-export { FIRST_FIGHT_MACHINES, guideStep } from "./guide-step";
-export { weaponNeeds } from "./weapon-needs";
-export { bossCores, coreBonuses, coreKind, nextCoreWave, playerBagCapacity } from "./boss-cores";
-export type { CoreBonuses, CoreKind } from "./boss-cores";
+export { calendarReward, canClaimCalendar, claimCalendarDay, newCalendarState } from "./events/calendar";
+export type { CalendarState, DayReward } from "./events/calendar";
+export { REBIRTH_REWARD_CRYSTALS, canRebirth, rebirthMultiplier, rebirthPrice } from "./levels/rebirth";
+export { ACHIEVEMENTS, TITLE_HIDDEN, findAchievement, isUnlocked, rankOf, shownTitle } from "./levels/titles";
+export type { AchievementDef, AchievementStats } from "./levels/titles";
+export { TUTORIAL_ORE, menuUnlocked, tutorialStep } from "./guide/tutorial";
+export type { TutorialStats, TutorialStep } from "./guide/tutorial";
+export { liveBonuses, liveEventAt } from "./events/live-events";
+export type { LiveBonuses } from "./events/live-events";
+export { friendBonus } from "./events/social";
+export { canOffer, creatureOfLayer, tames } from "./collection/taming";
+export type { TameCheck } from "./collection/taming";
+export { statsOfProfile, tutorialStatsOf } from "./levels/stats";
+export { addXp, levelOfXp, xpForEnemy, xpForOre } from "./levels/xp";
+export type { PlayerLevel } from "./levels/xp";
+export { FIRST_FIGHT_MACHINES, guideStep } from "./guide/guide-step";
+export { weaponNeeds } from "./guide/weapon-needs";
+export { bossCores, coreBonuses, coreKind, nextCoreWave, playerBagCapacity } from "./collection/boss-cores";
+export type { CoreBonuses, CoreKind } from "./collection/boss-cores";
 export { BOSS_CORE_BAG_BONUS, BOSS_CORE_LINE_SPEED, MAX_BOSS_CORES } from "./tuning";
-export type { NeedKind, WeaponNeed, WeaponNeeds } from "./weapon-needs";
-export type { GuideKind, GuideStep } from "./guide-step";
+export type { NeedKind, WeaponNeed, WeaponNeeds } from "./guide/weapon-needs";
+export type { GuideKind, GuideStep } from "./guide/guide-step";
 
 /** Client -> server: () claims today's calendar square. */
 export const CLAIM_CALENDAR_REMOTE = "ClaimCalendar";

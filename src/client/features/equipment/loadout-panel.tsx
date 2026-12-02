@@ -15,8 +15,8 @@ import { t } from "client/lib/i18n";
 import { KIND_ICONS } from "client/lib/item-display";
 import { COLORS, FONTS, GlassLayers, Glyph, ORNATE, RADIUS, useHoverScale } from "client/lib/ui-kit";
 import { CharacterPreview } from "client/lib/character-preview";
-import { ItemFace } from "./item-face";
-import { ARMOR_ICONS, BASE_WALK_SPEED, Entry, GEAR_ICONS, Tab, entriesOf } from "./inventory-entries";
+import { ItemFace } from "./inventory/item-face";
+import { ARMOR_ICONS, BASE_WALK_SPEED, Entry, GEAR_ICONS, Tab, entriesOf } from "./inventory/inventory-entries";
 
 /** Width the column takes in the window, with its margins. */
 export const LOADOUT_WIDTH = 420;

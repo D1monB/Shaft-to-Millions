@@ -54,9 +54,9 @@ export {
 } from "./network";
 export { formatUpgradeValue, machineGauge, machineLevel, upgradeRows } from "./line-view";
 export type { GaugeStatus, MachineGauge, UpgradeRow } from "./line-view";
-export { gapAround, splitStretch } from "./belt-gap";
-export type { Span } from "./belt-gap";
-export type { BeltPiece } from "./belt-path";
+export { gapAround, splitStretch } from "./belt/belt-gap";
+export type { Span } from "./belt/belt-gap";
+export type { BeltPiece } from "./belt/belt-path";
 export {
 	chainPoints,
 	cornerPiece,
@@ -66,5 +66,5 @@ export {
 	pathBetween,
 	routeFor,
 	straightPiece,
-} from "./belt-path";
-export type { BeltRoute, StoredBeltPath, Vec3 } from "./belt-path";
+} from "./belt/belt-path";
+export type { BeltRoute, StoredBeltPath, Vec3 } from "./belt/belt-path";

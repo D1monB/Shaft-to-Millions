@@ -2,13 +2,13 @@ import { Assert, Test } from "@rbxts/lunit";
 import { CALENDAR_DAYS, CREATURES, MAX_REBIRTHS, REBIRTH_PRICE } from "shared/config/retention";
 import { INVENTORY_LIMIT, ITEMS } from "shared/config/items";
 import { newQuestState, questProgress, skipChain } from "shared/features/quests";
-import { calendarReward, claimCalendarDay, newCalendarState } from "./calendar";
-import { liveBonuses, liveEventAt } from "./live-events";
-import { canRebirth, rebirthMultiplier, rebirthPrice } from "./rebirth";
-import { friendBonus } from "./social";
-import { canOffer, tames } from "./taming";
-import { ACHIEVEMENTS, TITLE_HIDDEN, isUnlocked, rankOf, shownTitle } from "./titles";
-import { menuUnlocked, tutorialStep } from "./tutorial";
+import { calendarReward, claimCalendarDay, newCalendarState } from "./events/calendar";
+import { liveBonuses, liveEventAt } from "./events/live-events";
+import { canRebirth, rebirthMultiplier, rebirthPrice } from "./levels/rebirth";
+import { friendBonus } from "./events/social";
+import { canOffer, tames } from "./collection/taming";
+import { ACHIEVEMENTS, TITLE_HIDDEN, isUnlocked, rankOf, shownTitle } from "./levels/titles";
+import { menuUnlocked, tutorialStep } from "./guide/tutorial";
 
 const FRESH = { oresMined: 0, totalEarned: 0, boughtGear: false, hasPlot: false, machines: 0 };
 // 2026-11-28 is a Saturday, 2026-12-02 a Wednesday (UTC noon).
