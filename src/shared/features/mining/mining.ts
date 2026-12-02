@@ -1,6 +1,6 @@
 // Pure mining rules. No Roblox API: the server service passes in the time and the definitions.
-import { OreDef } from "shared/config/ores";
-import { PICKAXES, PickaxeDef } from "shared/config/pickaxes";
+import { OreDef } from "shared/config/world/ores";
+import { PICKAXES, PickaxeDef } from "shared/config/gear/pickaxes";
 import {
 	GEODE_BOOST_CHANCE,
 	GEODE_EXTRA_CRYSTALS,

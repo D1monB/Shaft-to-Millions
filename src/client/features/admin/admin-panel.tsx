@@ -2,7 +2,7 @@
 // grants the developer role and creates promo codes. Every button only asks; the server checks the sender's role.
 import React, { useEffect, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
-import { ENEMIES } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
 import type { StringKey } from "shared/config/i18n";
 import { ADMIN_ACTION_REMOTE, ADMIN_SPAWN_REMOTE, AdminAction } from "shared/features/admin";
 import { CREATE_CODE_REMOTE, DELETE_CODE_REMOTE } from "shared/features/promo";

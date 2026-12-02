@@ -19,7 +19,7 @@ import {
 	sellArmor,
 	unequipArmor,
 } from "shared/features/armor";
-import type { EnemyId } from "shared/config/enemies";
+import type { EnemyId } from "shared/config/combat/enemies";
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
 import { formatMoney } from "shared/lib/format";

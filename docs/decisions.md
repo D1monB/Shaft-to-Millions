@@ -277,7 +277,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 ## 026. Sounds: licensed only, silent by default (draft, check)
 
 - **Date:** 2026-11-25 (draft, check)
-- **Decision:** sound ids live in `src/shared/config/sounds.ts` (`SOUNDS`, `ORE_BREAK_SOUNDS`). The client keeps a pool of 3
+- **Decision:** sound ids live in `src/shared/config/ui/sounds.ts` (`SOUNDS`, `ORE_BREAK_SOUNDS`). The client keeps a pool of 3
   `Sound` instances per sound with a `minGap` rate limit (`src/client/lib/sounds.ts`, `playSound` / `playOreBreak`). Sounds
   play on mining hit and ore break, toasts (success, error), chest open and the rare-drop fanfare, machine enqueue, done
   and collect.
@@ -491,7 +491,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 ## 043. Crystals, the second currency (2026-11-26)
 
 - **What:** `crystals` in the profile (new field with default 0, no schema bump; repaired like money). Breaking a block
-  by hand gives one crystal with the ore's `crystalChance` (2% copper … 6% iridium, `config/ores.ts`). The three
+  by hand gives one crystal with the ore's `crystalChance` (2% copper … 6% iridium, `config/world/ores.ts`). The three
   chests now cost crystals (pets 15, speed aura 10, pickaxe aura 20) instead of dollars; everything else stays in
   dollars. HUD capsule under the money; Dev panel "+100 crystals".
 - **Why:** the developer's design. Crystals are NEVER sold for Robux: otherwise every chest becomes a paid random
@@ -509,7 +509,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 045. HUD icons from images, emoji as fallback (2026-11-26)
 
-- **What:** `config/icons.ts` maps each HUD emoji to an image id; the ui-kit `Glyph` draws the image when one is set,
+- **What:** `config/ui/icons.ts` maps each HUD emoji to an image id; the ui-kit `Glyph` draws the image when one is set,
   else the emoji. Stat tiles, dock buttons and capsule badges all go through it, so switching to an icon pack is a
   config change only. Chosen pack (to confirm its terms first): "Simulator Icon Pack" by DevJoob (Creator Store
   99176447965360, free, 125 icons). Claude cannot insert assets (Studio MCP is read-only), so the developer inserts
@@ -560,7 +560,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 051. Each machine has its own sound, also when idle (2026-11-26)
 
-- **What:** `MACHINE_SOUNDS` in `config/sounds.ts`: every line machine has a quiet loop (always on once bought, heard
+- **What:** `MACHINE_SOUNDS` in `config/ui/sounds.ts`: every line machine has a quiet loop (always on once bought, heard
   within ~130 studs, added only to machines within 160 studs of the camera) and its own "work" sound when it lets an
   item go (replaces the shared one of decision 049). Built from three licensed ProSoundEffects factory loops ("Oil
   Refinery Ambience") at different pitches and licensed one-shots (clang, metal hits, whoosh, electric arc, robot
@@ -838,7 +838,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 093. Armor, and the two-column inventory (2026-12-01)
 
-- **Decision:** three new slots (helmet, chestplate, leggings); boots are the shop's shoes. Four sets (the set is the level) of three pieces, each in five rarities; a piece gives health and defense (share of monster damage blocked, cap 35%), fixed by set and rarity. Numbers: config/armor.ts and features/armor/tuning.ts. Saved in a new field `armor` with a default (no version bump), at most 40 pieces; adding an armor id later needs a bump. A rebirth keeps armor, a dev reset clears it.
+- **Decision:** three new slots (helmet, chestplate, leggings); boots are the shop's shoes. Four sets (the set is the level) of three pieces, each in five rarities; a piece gives health and defense (share of monster damage blocked, cap 35%), fixed by set and rarity. Numbers: config/gear/armor.ts and features/armor/tuning.ts. Saved in a new field `armor` with a default (no version bump), at most 40 pieces; adding an armor id later needs a bump. A rebirth keeps armor, a dev reset clears it.
 - **Drops:** every player who earned a kill rolls their own drop; ordinary monsters rarely, bosses always; later waves give better sets. With no room the piece is sold at once. The arena is free, so this is not a paid random item.
 - **Server:** equip, unequip and sell remotes; equip and unequip are locked in the middle of a wave like other gear. Changing armor never heals: only a new, unhurt body starts full.
 - **Inventory:** the old window became the right column; the left one shows the character, seven slots and health, defense, damage and speed. Armor has no 3D models yet, so it is not drawn on the character. Later the same day, at the developer's request: dragging across the character turns it; things can be dragged between the backpack and the slots (a finger holds first, so a swipe still scrolls); what is worn shows only in its slot; the two kinds of aura got slots under the character (nine in all). Pets have no slot. Dragging sends the same requests as the buttons.
@@ -951,7 +951,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 107. Relic rules, not wired yet (2026-12-01)
 
-- Pure rules and data for the three fighting relics of `docs/briefs/raids-and-arena.md` section 7 (`config/relics.ts`,
+- Pure rules and data for the three fighting relics of `docs/briefs/raids-and-arena.md` section 7 (`config/combat/relics.ts`,
   `features/relics`): level-by-level purchase for raid tokens, one active, no switching in a fight, "second wind" once
   per run, "thunder echo" every N-th hit, "party beacon" that does not stack. Nothing is saved, sold or shown yet:
   that needs raids (tokens) and a save field. Prices and numbers are first guesses.
@@ -988,7 +988,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - Gear, weapons, items and armor take pictures from `CONTENT_ICONS` by `kind:id`, because one emoji stands for many
   things. An empty entry keeps the emoji.
-- 9-slice frame slots were added later the same day with the UI upgrade (`config/ui-frames.ts`): empty id = drawn
+- 9-slice frame slots were added later the same day with the UI upgrade (`config/ui/ui-frames.ts`): empty id = drawn
   from code.
 
 ## 113. Quick-match queue: pure and not wired (2026-12-01) (draft, check)
@@ -1027,8 +1027,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 128. Weapons: 4 classes x 10 tiers from one formula (2026-12-02) (draft, check)
 
-- **Decision:** the weapon tier formula lives in `config/weapon-tiers.ts` (not in the combat feature), because
-  `config/weapons.ts` builds its records from it: damage, money, ore amount, essence and the wave gate come from
+- **Decision:** the weapon tier formula lives in `config/combat/weapon-tiers.ts` (not in the combat feature), because
+  `config/combat/weapons.ts` builds its records from it: damage, money, ore amount, essence and the wave gate come from
   tier + class, with no hand-typed price. 4 classes (sword, daggers, spear, scythe) x 10 tiers = 40 weapons tied to
   worlds. The starter weapon is `sword_pickiron`. Old weapon ids and the four removed classes are listed in
   `REMOVED_WEAPON_IDS` and dropped from old saves by sanitize (no replacement, nobody owns them yet). New element
@@ -1058,7 +1058,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 - The pickaxe plays `PICKAXE_POSE` (overhead chop) on every swing, also a swing that misses the ore: the server still
   decides whether ore is mined; the pose is only the look.
-- The run look is a small code pose (`config/run-style.ts`: lean, bent arms and knees) blended over Roblox's walk by
+- The run look is a small code pose (`config/animation/run-style.ts`: lean, bent arms and knees) blended over Roblox's walk by
   ground speed (`runBlend`, tested). It stands down while a fight or pickaxe move plays and with "fewer effects".
   No animation assets: an earlier generated sprint leaned like a hunchback.
 - `FxHit` has an optional `enemy` kind; the client draws chips and a ground ring in that enemy's colour from
@@ -1130,7 +1130,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 119. Code-driven attack poses (2026-12-01) (draft, check)
 
-- Attacks, skills and the dash are animated by pose data (`shared/config/combat-poses.ts`, sampled by the tested pure
+- Attacks, skills and the dash are animated by pose data (`shared/config/animation/combat-poses.ts`, sampled by the tested pure
   `shared/features/combat/poses.ts`) and played on the local character by `client/.../pose-player.ts`: each frame the
   R15 joints (AnimationConstraint, or Motor6D on older rigs) get the sampled rotation multiplied into `Transform` in
   PreSimulation, as the Roblox docs advise for procedural layers. No Animation assets, so no ownership problem; a
@@ -1140,7 +1140,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
 
 ## 118. Combat feel is data (2026-12-01) (draft, check)
 
-- `shared/config/combat-fx.ts` holds, per look (swing, last hit of the combo, each skill look, dodge): camera shake, hit
+- `shared/config/animation/combat-fx.ts` holds, per look (swing, last hit of the combo, each skill look, dodge): camera shake, hit
   stop and the cast sound, all clamped by tested limits. It is visual and audio only; the server alone decides damage,
   cooldowns and hits. Combat sounds (swing, heavy swing, crit, skill, dodge) reuse the licensed ids already in
   `sounds.ts`, told apart by pitch. The sound plays at the press, before the server answers.

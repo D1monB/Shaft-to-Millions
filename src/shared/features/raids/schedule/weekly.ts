@@ -1,5 +1,5 @@
 // The weekly guardian goal: a fixed bonus for a few paid wins in one week. Pure; the server passes its own week.
-import { RAID_RULES } from "shared/config/raids";
+import { RAID_RULES } from "shared/config/goals/raids";
 import type { RaidSave } from "../save";
 
 /** Paid wins that count in this week. */

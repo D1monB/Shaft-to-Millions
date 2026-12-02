@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
+import { BAGS } from "shared/config/gear/bags";
 import { bagCapacity } from "./bag";
 
 // The base's warehouse makes the bag bigger (decision 063).

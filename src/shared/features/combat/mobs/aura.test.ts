@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES } from "shared/config/enemies";
-import type { BuffDef } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
+import type { BuffDef } from "shared/config/combat/enemies";
 import { buffFactor, orbitSpot } from "./aura";
 
 const BUFF: BuffDef = { radius: 14, damageBonus: 0.3, species: "skeleton" };

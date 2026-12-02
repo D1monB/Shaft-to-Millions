@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARMOR_SLOTS } from "shared/config/armor";
+import { ARMOR_SLOTS } from "shared/config/gear/armor";
 import { armorSellValue, findArmorPiece, newArmorState, receiveArmor, sellArmor } from "./armor";
 import { buyFromMarket, isOfferSold, marketRotationAt, marketSecondsLeft, marketStock } from "./market";
 import { ARMOR_LIMIT, MARKET_OFFERS, MARKET_SECONDS } from "./tuning";

@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ITEMS } from "shared/config/items";
+import { ITEMS } from "shared/config/gear/items";
 import { MAX_PETS } from "./equipment";
 import { decodePets, encodePets, followAlpha, petOffset } from "./pets";
 

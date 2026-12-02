@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { LAYER_COUNT } from "shared/config/layers";
-import { LINE_MACHINES } from "shared/config/line";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { SHOES } from "shared/config/gear/shoes";
 import { createDefaultProfileData, ProfileData } from "shared/features/profile";
 import { guideStep } from "./guide-step";
 import { TUTORIAL_ORE } from "./tutorial";

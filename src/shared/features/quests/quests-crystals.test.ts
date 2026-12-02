@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CHAIN_QUESTS, MONEY_BUYABLE_KINDS } from "shared/config/quests";
+import { CHAIN_QUESTS, MONEY_BUYABLE_KINDS } from "shared/config/goals/quests";
 import { claimChain, newQuestState, questCrystals } from "./quests";
 
 class QuestCrystalTests {

@@ -117,7 +117,7 @@
 | `SideTabs`, `SideLayout` | колонка категорій ліворуч |
 | `ItemSlot`, `SlotGrid` | клітинки інвентаря з кількістю |
 
-Картка товару: `client/lib/item-card.tsx`. Картинки: `ART` у `config/icons.ts` (пак DevJoob, безкоштовний, Creator Store).
+Картка товару: `client/lib/item-card.tsx`. Картинки: `ART` у `config/ui/icons.ts` (пак DevJoob, безкоштовний, Creator Store).
 
 ### Вікна
 

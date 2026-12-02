@@ -14,7 +14,7 @@ import {
 	splitStretch,
 	straightPiece,
 } from "shared/features/line";
-import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/map-contract";
+import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
 
 /** One filler piece in template space: which belt part to copy, where it goes and its new size. */
 export interface FillPiece {

@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { COMBAT_ART, COMBAT_ART_NAMES } from "./combat-art";
-import { isValidAssetId } from "./sounds";
+import { isValidAssetId } from "../ui/sounds";
 
 class CombatArtTests {
 	@Test

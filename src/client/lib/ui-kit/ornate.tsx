@@ -2,7 +2,7 @@
 // bottom, a gradient rim with a fine second line inside it, drawn diamonds and currency pills. Roblox has no image
 // assets here, so all of it is built from frames and gradients.
 import React from "@rbxts/react";
-import { UI_FRAMES, UiFrameName } from "shared/config/ui-frames";
+import { UI_FRAMES, UiFrameName } from "shared/config/ui/ui-frames";
 import { frameArt } from "./frame-art";
 import { Glyph } from "./glyph";
 import { DropShadow } from "./slab";

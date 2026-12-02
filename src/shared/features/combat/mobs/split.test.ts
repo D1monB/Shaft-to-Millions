@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
 import { splitHealths } from "./split";
 import { FIRE_SECONDS, FIRE_TICK_SECONDS, FIRE_TICK_SHARE, MAX_SPLIT_PIECES } from "../tuning";
 

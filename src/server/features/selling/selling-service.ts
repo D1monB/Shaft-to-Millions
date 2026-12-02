@@ -1,7 +1,7 @@
 import { text } from "shared/features/i18n";
 import { CollectionService } from "@rbxts/services";
-import { TAGS } from "shared/config/map-contract";
-import { ORES, ORE_IDS } from "shared/config/ores";
+import { TAGS } from "shared/config/world/map-contract";
+import { ORES, ORE_IDS } from "shared/config/world/ores";
 import {
 	SALE_MADE_REMOTE,
 	SELL_BAG_REMOTE,
@@ -10,7 +10,7 @@ import {
 	previewSale,
 	safeMultiplier,
 } from "shared/features/selling";
-import { SELL_QUEST_MIN_ITEMS } from "shared/config/quests";
+import { SELL_QUEST_MIN_ITEMS } from "shared/config/goals/quests";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { formatMoney } from "shared/lib/format";

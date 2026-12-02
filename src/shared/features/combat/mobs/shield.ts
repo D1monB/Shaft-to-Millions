@@ -1,5 +1,5 @@
 // Mobs with a shield take less damage from some hits. Pure maths: the server gives positions and gets a factor back.
-import type { ShieldDef } from "shared/config/enemies";
+import type { ShieldDef } from "shared/config/combat/enemies";
 import type { Spot } from "../arena/boss-attacks";
 
 export interface ShieldResult {

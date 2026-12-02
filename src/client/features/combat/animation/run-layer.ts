@@ -2,10 +2,16 @@
 // Roblox's walk animation: a forward lean, bent arms and knees. Visual only, nothing here touches movement or the server.
 // Writes joint Transforms after the Animator, like pose-player.ts; it stands down while a fight or pickaxe move plays.
 import { Players, RunService } from "@rbxts/services";
-import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH } from "shared/config/combat-poses";
-import { RUN_FADE_PER_SECOND, RUN_FULL_SPEED, RUN_LOOK_ON, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/run-style";
+import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH } from "shared/config/animation/combat-poses";
+import {
+	RUN_FADE_PER_SECOND,
+	RUN_FULL_SPEED,
+	RUN_LOOK_ON,
+	RUN_MIN_SPEED,
+	RUN_OFFSETS,
+} from "shared/config/animation/run-style";
 import { capPlaybackSpeed, runBlend } from "shared/features/combat";
-import { ANIMATE_CONTAINER, WALK_ANIMATION_MAX_SPEED } from "shared/config/locomotion";
+import { ANIMATE_CONTAINER, WALK_ANIMATION_MAX_SPEED } from "shared/config/animation/locomotion";
 import { isLessEffects } from "client/features/settings";
 import { isPoseActive } from "./pose-player";
 

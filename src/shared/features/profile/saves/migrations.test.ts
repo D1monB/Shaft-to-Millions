@@ -3,7 +3,7 @@ import { PlainTable } from "shared/lib/tables";
 import { MIGRATIONS, Migration, isMigrationChainComplete, migrate } from "./migrations";
 import { CURRENT_SCHEMA_VERSION } from "../schema";
 import { MAX_COUNTER } from "shared/lib/repair";
-import { PICKAXES } from "shared/config/pickaxes";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { findGear } from "shared/features/upgrades";
 
 // Fake two-step history, used only here: v1 had `coins`, v2 renamed it to `gold`, v3 added a `title`.

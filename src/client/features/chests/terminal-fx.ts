@@ -1,8 +1,8 @@
 // The spark burst on the map author's chest terminal when this player's roll comes out. Local effect only: other
 // players do not see it. The terminals' moving parts are animated by the map author's MachineAnimator script, not here.
 import { CollectionService, Players } from "@rbxts/services";
-import { ChestId } from "shared/config/chests";
-import { ATTRIBUTES, CHEST_TERMINALS, TAGS } from "shared/config/map-contract";
+import { ChestId } from "shared/config/shop/chests";
+import { ATTRIBUTES, CHEST_TERMINALS, TAGS } from "shared/config/world/map-contract";
 import { CHEST_DISTANCE } from "shared/features/chests";
 
 /** Used when the emitter has no EmitCount attribute. */

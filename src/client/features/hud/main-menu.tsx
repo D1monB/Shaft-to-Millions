@@ -1,12 +1,12 @@
 // The pieces of the main screen, after the developer's mockup (docs/concept/hud-main-menu.png): the level badge top
 // left, the big menu buttons, the currency pills and square buttons top right, the profile card bottom left and the
 // factory card bottom right. Sizes are the mockup's own pixels: it is drawn at the height our UI is designed for.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useRef } from "@rbxts/react";
 import { Players, TweenService } from "@rbxts/services";
-import { ART } from "shared/config/icons";
-import { LINE_MACHINES } from "shared/config/line";
+import { ART } from "shared/config/ui/icons";
+import { LINE_MACHINES } from "shared/config/world/line";
 import { bagTotal } from "shared/features/bag";
 import { PlayerView } from "shared/features/profile";
 import { levelOfXp, playerBagCapacity } from "shared/features/progress";

@@ -1,8 +1,8 @@
 // The whole-game guide (decision 071): the single most useful thing to do right now and where. Pure: the client
 // feeds it numbers from its view and draws the arrow. The player may switch it off and on at any time.
-import { LAYER_COUNT } from "shared/config/layers";
-import { LINE_MACHINES } from "shared/config/line";
-import { ORES, ORE_IDS } from "shared/config/ores";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { ORES, ORE_IDS } from "shared/config/world/ores";
 import { checkForge, nextWeapon } from "shared/features/combat";
 import { bagTotal } from "shared/features/bag";
 import { getPickaxe } from "shared/features/mining";

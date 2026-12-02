@@ -2,7 +2,7 @@
 // RULE (CLAUDE.md): only audio we have the right to use: our own uploads, or Creator Store sounds from libraries
 // licensed to Roblox creators (ProSoundEffects, RBLXEssentials). Never paste an id of a game rip ("Windows error",
 // sounds from other games). An empty assetId keeps the sound silent.
-import type { OreId } from "./ores";
+import type { OreId } from "../world/ores";
 
 export type SoundId =
 	| "hit"

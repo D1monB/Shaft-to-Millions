@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { INVENTORY_HARD_LIMIT } from "shared/config/items";
+import { INVENTORY_HARD_LIMIT } from "shared/config/gear/items";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/layers";
+import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/world/layers";
 import { MAX_COUNTER } from "shared/lib/repair";
 import {
 	cleanRows,

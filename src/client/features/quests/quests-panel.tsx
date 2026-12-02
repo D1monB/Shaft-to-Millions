@@ -2,12 +2,12 @@
 // quests and the rewards (login streak and playtime gift). Each row has its picture, the quest, a progress bar, what it
 // pays and the claim button. Buttons only name the reward to claim; the server checks that it is earned.
 import React, { useState } from "@rbxts/react";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { Players } from "@rbxts/services";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
-import { CHAIN_QUESTS, DAILY_ALL_DONE_REWARD, QuestDef, QuestReward, QuestKind } from "shared/config/quests";
+import { CHAIN_QUESTS, DAILY_ALL_DONE_REWARD, QuestDef, QuestReward, QuestKind } from "shared/config/goals/quests";
 import { StringKey } from "shared/config/i18n";
-import { PLAYTIME_GIFTS } from "shared/config/gifts";
+import { PLAYTIME_GIFTS } from "shared/config/shop/gifts";
 import { CLAIM_GIFT_REMOTE, giftMoney, nextGift } from "shared/features/gifts";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
@@ -41,7 +41,7 @@ import {
 	useFromScreen,
 	windowRoom,
 } from "client/lib/ui-kit";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 
 export function snapshotOf(view: PlayerView): QuestSnapshot {
 	let drills = 0;

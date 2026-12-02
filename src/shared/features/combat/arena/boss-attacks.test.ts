@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
 import { BossAttackInput, Spot, bossAttack } from "./boss-attacks";
 import { SAFE_FIELD_MAX_CIRCLES, SAFE_SPOT_ENRAGED_RADIUS, SAFE_SPOT_MAX_AWAY, SAFE_SPOT_RADIUS } from "../tuning";
 

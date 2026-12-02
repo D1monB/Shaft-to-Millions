@@ -1,8 +1,8 @@
 // The visual pieces of the sell panel (decision 062): a card per ore with its 3D model, the big total banner and the
 // bonus chips. Looks only; every number comes in as a prop from the panel.
 import React from "@rbxts/react";
-import { ORES, OreId } from "shared/config/ores";
-import { Rarity } from "shared/config/items";
+import { ORES, OreId } from "shared/config/world/ores";
+import { Rarity } from "shared/config/gear/items";
 import { nameKeys } from "shared/features/i18n";
 import { formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";

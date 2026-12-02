@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BELT_LEVELS, BELT_SECONDS_PER_ITEM } from "shared/config/line";
+import { BELT_LEVELS, BELT_SECONDS_PER_ITEM } from "shared/config/world/line";
 import { advanceLine, beltSpeed, newLineState, nextBeltLevel, tryBeltUpgrade } from "../line";
 
 const valueOf = () => 10;

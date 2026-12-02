@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ORES } from "shared/config/ores";
+import { ORES } from "shared/config/world/ores";
 import { rollCrystals, veinYield } from "./mining";
 import { RICH_YIELD_MULTIPLIER } from "./tuning";
 

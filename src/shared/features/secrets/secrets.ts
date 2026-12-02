@@ -1,6 +1,6 @@
 // The state of one player's puzzle. Pure: the server keeps one state per player, so two players never race for a
 // secret, and each claims it once.
-import { SECRETS, SecretDef, SecretPuzzle } from "shared/config/secrets";
+import { SECRETS, SecretDef, SecretPuzzle } from "shared/config/world/secrets";
 
 export interface SecretState {
 	solved: boolean;

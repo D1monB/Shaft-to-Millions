@@ -1,6 +1,6 @@
 import { ContentProvider } from "@rbxts/services";
-import { ART, CLASS_ART, ICON_IMAGES, MENU_ART, SKILL_ART } from "shared/config/icons";
-import { UI_ART } from "shared/config/ui-art";
+import { ART, CLASS_ART, ICON_IMAGES, MENU_ART, SKILL_ART } from "shared/config/ui/icons";
+import { UI_ART } from "shared/config/ui/ui-art";
 
 /** Pictures asked for together; a small batch keeps the first screens ahead of the rest. */
 const BATCH = 24;

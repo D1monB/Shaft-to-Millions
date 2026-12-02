@@ -1,5 +1,5 @@
 // What a wave contains, what it pays, and where a new run starts.
-import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
+import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/combat/arena";
 import {
 	ARENA_BOSSES,
 	ARENA_MOB_POOLS,
@@ -8,7 +8,7 @@ import {
 	MUTATIONS,
 	MUTATION_IDS,
 	MutationId,
-} from "shared/config/enemies";
+} from "shared/config/combat/enemies";
 import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "../tuning";
 
 export interface EnemySpawn {

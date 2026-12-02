@@ -1,5 +1,5 @@
 // Raid difficulty: which tiers a player may start, what a win records, and how the fight is summed up. Pure.
-import { RAID_TIERS, RaidDef, RaidTier } from "shared/config/raids";
+import { RAID_TIERS, RaidDef, RaidTier } from "shared/config/goals/raids";
 import type { RaidSave } from "../save";
 
 /** The tier at this position; anything else (a client can ask for it) is undefined. */

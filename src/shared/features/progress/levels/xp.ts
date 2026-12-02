@@ -1,7 +1,7 @@
 // The player's level (decision 088): experience from ore put in the bag and from defeated arena enemies, enemies being
 // worth much more. It only grows (rebirth keeps it) and today gives nothing but the number itself.
-import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/enemies";
-import { ORES, OreId } from "shared/config/ores";
+import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/combat/enemies";
+import { ORES, OreId } from "shared/config/world/ores";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { isFiniteNumber } from "shared/lib/validate";
 import { FIRST_LEVEL_XP, LEVEL_XP_STEP, MAX_PLAYER_LEVEL } from "../tuning";

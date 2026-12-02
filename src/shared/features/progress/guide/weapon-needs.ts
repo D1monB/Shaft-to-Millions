@@ -1,6 +1,6 @@
 // What the next weapon still asks for. It is the one goal that needs all three sides of the game: ore from the mine,
 // money from selling and the line, essence and a cleared wave from the arena. Pure.
-import { ORE_IDS } from "shared/config/ores";
+import { ORE_IDS } from "shared/config/world/ores";
 import { findWeapon, nextWeapon } from "shared/features/combat";
 import type { ProfileData } from "shared/features/profile";
 

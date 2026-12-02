@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
+import { BAGS } from "shared/config/gear/bags";
 import { OreCounts, addToBag, bagCapacity, bagFreeSpace, bagTotal } from "./bag";
 
 class BagTests {

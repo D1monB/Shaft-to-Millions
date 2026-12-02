@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_DEPTH_METERS } from "shared/config/layers";
+import { MAX_DEPTH_METERS } from "shared/config/world/layers";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

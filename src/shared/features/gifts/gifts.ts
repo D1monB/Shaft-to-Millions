@@ -1,6 +1,6 @@
 // Playtime gift rules. Pure and unit tested: the server counts the time and pays.
-import { GIFT_MONEY_GROWTH, PLAYTIME_GIFTS, PlaytimeGift } from "shared/config/gifts";
-import { LAYER_COUNT } from "shared/config/layers";
+import { GIFT_MONEY_GROWTH, PLAYTIME_GIFTS, PlaytimeGift } from "shared/config/shop/gifts";
+import { LAYER_COUNT } from "shared/config/world/layers";
 import { MAX_COUNTER, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 

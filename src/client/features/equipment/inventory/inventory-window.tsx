@@ -2,7 +2,7 @@
 // (loadout-panel.tsx), on the right the backpack (backpack-grid.tsx) with its buttons (inventory-controls.tsx), and
 // above them the two currencies and the title. Buttons send requests; the server decides.
 import React, { useRef, useState } from "@rbxts/react";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { StringKey } from "shared/config/i18n";
 import { DropTarget, isInside, resolveDrop } from "shared/features/equipment";
 import { formatCompact, formatMoney } from "shared/lib/format";

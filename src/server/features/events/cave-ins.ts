@@ -12,8 +12,8 @@ import {
 	CAVE_IN_RADIUS,
 	CAVE_IN_SLOW_SECONDS,
 	CAVE_IN_WARNING_SECONDS,
-} from "shared/config/events";
-import { TAGS } from "shared/config/map-contract";
+} from "shared/config/goals/events";
+import { TAGS } from "shared/config/world/map-contract";
 import { caveInHits } from "shared/features/events";
 import { text } from "shared/features/i18n";
 import { notify } from "server/lib/notify";

@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { ORES, ORE_IDS } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { ORES, ORE_IDS } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import {
 	GEAR_BY_SLOT,
 	GEAR_SLOTS,

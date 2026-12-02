@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_REBIRTHS } from "shared/config/retention";
+import { MAX_REBIRTHS } from "shared/config/goals/retention";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { boardLayer } from "shared/features/leaderboard";
 import { canRespawnAt } from "shared/features/layers";

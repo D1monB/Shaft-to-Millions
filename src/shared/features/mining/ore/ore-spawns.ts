@@ -1,7 +1,7 @@
 // Which ore grows at one of the map author's ore spawn points (decision 034). Pure, so it runs under Lune.
 // Folder TierN holds the points of layer N; each layer has one main ore, and ores marked `nearPortal` (iridium)
 // take the points of their layer that lie near the portal instead.
-import { ORES, ORE_IDS, OreId } from "shared/config/ores";
+import { ORES, ORE_IDS, OreId } from "shared/config/world/ores";
 import { PORTAL_ORE_RADIUS } from "../tuning";
 
 function isFiniteNumber(value: unknown): value is number {

@@ -1,7 +1,7 @@
 // The map author's silo on the belt (decision 047) is the line's intake: the player hands in ore at its SiloIntake,
 // the ore waits inside (the line's intake queue, which already existed) and rides out of SiloOutlet to machine 1.
 // The silo only shows it: the gauge glows brighter the fuller it is, dust puffs while ore leaves, a label counts.
-import { SILO } from "shared/config/map-contract";
+import { SILO } from "shared/config/world/map-contract";
 import { LineState, hopperCapacity } from "shared/features/line";
 
 /** Gauge transparency when empty and when full. */

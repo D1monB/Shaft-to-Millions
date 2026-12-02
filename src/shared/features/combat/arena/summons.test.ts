@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES, SummonDef } from "shared/config/enemies";
+import { ENEMIES, SummonDef } from "shared/config/combat/enemies";
 import { summonCount, summonHeal } from "./summons";
 
 const NAN = 0 / 0;

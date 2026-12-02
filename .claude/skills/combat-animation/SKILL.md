@@ -13,19 +13,19 @@ before a video or Output shows it ("should work, check like this: ...").
 
 | Need | Where |
 |---|---|
-| Skill numbers (reach, stun, knockback, cooldown) | `src/shared/config/weapons.ts` (`skill(...)`) |
-| Body poses (arms, legs, waist) per class and skill | `src/shared/config/combat-poses.ts` (+ `POSE_SIGNS`, `POSE_STRENGTH`), sampled by `shared/features/combat/poses.ts`, played by `client/features/combat/pose-player.ts` |
-| Real Animation ids per class (optional) | `src/shared/config/combat-animations.ts` (empty = the pose plays) |
-| Skill colours from their icons | `src/shared/config/skill-looks.ts` (key `<class>:<look>`) |
-| Effects drawn in code + texture layers | `src/client/features/combat/effects.ts` (`slash`, `ring`, `bolt`, `spark`, `smoke`, `ghost`, `sprite`, `slashSprite`, `skillHitFx`, `drawDodge`) |
-| Texture ids (8 slots) | `src/shared/config/combat-art.ts` |
-| Feel: shake, FOV, hit stop, flash | `src/shared/config/combat-fx.ts` (`FEEL`), `client/features/combat/camera-feel.ts`, `shake()` in `effects.ts` |
-| Sounds and slots | `src/shared/config/sounds.ts`, played by `client/lib/sounds.ts` (`playSound`, `playSoundOr`) |
-| The roll (Dark Souls style) | `client/features/combat/dodge-roll.ts`, `dodge()` in `combat-controller.ts` |
-| Arena camera | `client/features/combat/arena-camera.ts` |
+| Skill numbers (reach, stun, knockback, cooldown) | `src/shared/config/combat/weapons.ts` (`skill(...)`) |
+| Body poses (arms, legs, waist) per class and skill | `src/shared/config/animation/combat-poses.ts` (+ `POSE_SIGNS`, `POSE_STRENGTH`), sampled by `shared/features/combat/poses.ts`, played by `client/features/combat/animation/pose-player.ts` |
+| Real Animation ids per class (optional) | `src/shared/config/animation/combat-animations.ts` (empty = the pose plays) |
+| Skill colours from their icons | `src/shared/config/animation/skill-looks.ts` (key `<class>:<look>`) |
+| Effects drawn in code + texture layers | `src/client/features/combat/effects/effects.ts` (`slash`, `ring`, `bolt`, `spark`, `smoke`, `ghost`, `sprite`, `slashSprite`, `skillHitFx`, `drawDodge`) |
+| Texture ids (8 slots) | `src/shared/config/animation/combat-art.ts` |
+| Feel: shake, FOV, hit stop, flash | `src/shared/config/animation/combat-fx.ts` (`FEEL`), `client/features/combat/effects/camera-feel.ts`, `shake()` in `effects.ts` |
+| Sounds and slots | `src/shared/config/ui/sounds.ts`, played by `client/lib/sounds.ts` (`playSound`, `playSoundOr`) |
+| The roll (Dark Souls style) | `client/features/combat/animation/dodge-roll.ts`, `dodge()` in `combat-controller.ts` |
+| Arena camera | `client/features/combat/effects/arena-camera.ts` |
 | Knockback and stun | `shared/features/combat/knockback.ts` (pure), applied in `server/features/combat/battle.ts` |
 | Blade look in the hand | `server/features/combat/weapon-visual.ts` (thin blades, guard, Trail) |
-| Walk/run/idle swap | `client/features/combat/locomotion.ts` + `shared/config/locomotion.ts` (all ids empty now) |
+| Walk/run/idle swap | `client/features/combat/animation/locomotion.ts` + `shared/config/animation/locomotion.ts` (all ids empty now) |
 | Texture and sound checklist | `docs/briefs/combat-assets.md` |
 
 ## Rules

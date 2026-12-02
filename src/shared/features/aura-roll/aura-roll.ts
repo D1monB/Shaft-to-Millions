@@ -7,8 +7,8 @@ import {
 	RollEntry,
 	SPIN_CRYSTAL_PRICE,
 	START_FREE_SPINS,
-} from "shared/config/aura-roll";
-import { INVENTORY_LIMIT, ITEMS, ItemId, Rarity } from "shared/config/items";
+} from "shared/config/gear/aura-roll";
+import { INVENTORY_LIMIT, ITEMS, ItemId, Rarity } from "shared/config/gear/items";
 import { isFiniteNumber } from "shared/lib/validate";
 
 export interface AuraRollState {

@@ -1,6 +1,6 @@
 // Fast travel rules. Pure: the server uses them to decide, the client uses the same ones to build the list,
 // so the panel never offers a trip the server would refuse.
-import { LAYER_COUNT } from "shared/config/layers";
+import { LAYER_COUNT } from "shared/config/world/layers";
 import { isIntegerInRange } from "shared/lib/validate";
 import { TRAVEL_COOLDOWN } from "./tuning";
 

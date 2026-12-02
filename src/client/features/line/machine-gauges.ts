@@ -2,8 +2,8 @@
 // dot and word) and how far the current item is (a bar with percent).
 // Drawn from the player's own line state, so it needs no extra network traffic. At most 12 small billboards.
 import { CollectionService, RunService } from "@rbxts/services";
-import { LINE_BASE_SPEED, LINE_MACHINES } from "shared/config/line";
-import { PLOT_ATTRIBUTES } from "shared/config/map-contract";
+import { LINE_BASE_SPEED, LINE_MACHINES } from "shared/config/world/line";
+import { PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
 import { nameKeys } from "shared/features/i18n";
 import { LABEL_HEIGHT_ATTRIBUTE, MachineGauge, UPGRADE_POINT_TAG, beltSpeed, machineGauge } from "shared/features/line";
 import { getView, onViewChanged } from "client/features/profile";

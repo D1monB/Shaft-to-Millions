@@ -1,5 +1,5 @@
 // World and zone gates, and the one "next goal" below ground. Pure: callers pass a plain snapshot of the player.
-import { WORLDS, WorldDef, ZoneDef } from "shared/config/worlds";
+import { WORLDS, WorldDef, ZoneDef } from "shared/config/world/worlds";
 
 export interface WorldSnapshot {
 	readonly money: number;

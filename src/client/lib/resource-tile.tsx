@@ -1,7 +1,7 @@
 // How ores look in the UI: a coloured square with an icon and a count, plus a drawn arrow for "ore → product".
 // The colour comes from the ore config.
 import React from "@rbxts/react";
-import { ORES, OreId } from "shared/config/ores";
+import { ORES, OreId } from "shared/config/world/ores";
 import { COLORS, FONTS, RADIUS, STROKE, rampSequence } from "./ui-kit";
 import { ModelIcon, oreTemplate } from "./model-icon";
 

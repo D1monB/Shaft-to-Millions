@@ -1,7 +1,7 @@
 // The body of one enemy in the world. The designer's model is used when ServerStorage/EnemyTemplates/<id> exists,
 // otherwise a coloured placeholder. It is moved by constraints, not by setting CFrame, so clients see smooth motion.
 import { ServerStorage, Workspace } from "@rbxts/services";
-import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/enemies";
+import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/combat/enemies";
 import { FLYER_HOVER } from "shared/features/combat";
 
 export const ENEMY_TEMPLATES_FOLDER = "EnemyTemplates";

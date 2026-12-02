@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_FREE_SPINS, PITY_SPINS } from "shared/config/aura-roll";
+import { MAX_FREE_SPINS, PITY_SPINS } from "shared/config/gear/aura-roll";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

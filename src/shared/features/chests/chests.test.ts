@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CHESTS, CHEST_IDS } from "shared/config/chests";
-import { INVENTORY_HARD_LIMIT, INVENTORY_LIMIT, ITEMS } from "shared/config/items";
+import { CHESTS, CHEST_IDS } from "shared/config/shop/chests";
+import { INVENTORY_HARD_LIMIT, INVENTORY_LIMIT, ITEMS } from "shared/config/gear/items";
 import {
 	MAX_REMEMBERED_PURCHASES,
 	OwnedItem,

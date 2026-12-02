@@ -3,7 +3,7 @@
 // check for them; at the end each rider is put down with teleportCharacter, like any server move. Riding down is
 // allowed only to an opened layer, so the lift never skips the descent; riding up is always allowed.
 import { Players, RunService, Workspace } from "@rbxts/services";
-import { LIFT } from "shared/config/map-contract";
+import { LIFT } from "shared/config/world/map-contract";
 import { text } from "shared/features/i18n";
 import { LIFT_DISTANCE, mayRide, rideProgress, rideSeconds } from "shared/features/lift";
 import { RateLimiter } from "shared/lib/rate-limiter";

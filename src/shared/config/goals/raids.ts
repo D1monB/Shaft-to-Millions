@@ -1,7 +1,7 @@
 // Guardian raids (decision 078, wired as stage R1: docs/briefs/raids-r1.md). R1 uses the first raid only. Rewards are
 // FIXED tokens spent at set prices, so nothing is a paid random item.
-import type { BossPattern } from "./enemies";
-import { WORLDS, WorldId } from "./worlds";
+import type { BossPattern } from "../combat/enemies";
+import { WORLDS, WorldId } from "../world/worlds";
 
 // Rooms are fights (docs/briefs/raids-r1.md): the old mining rooms depended on the map that will be rebuilt.
 export type RaidRoomKind = "front_gate" | "crystal_den" | "ember_hall";

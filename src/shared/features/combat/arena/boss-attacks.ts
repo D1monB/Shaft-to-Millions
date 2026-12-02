@@ -1,7 +1,7 @@
 // Where a boss strikes. Pure: the server gives positions and a roll, and gets back the circles to mark on the floor.
 // Each arena boss teaches one thing (docs/briefs/raids-and-arena.md): the golem and the crystal tyrant to step out of a
 // circle, the ember colossus to find the one safe place.
-import type { BossPattern } from "shared/config/enemies";
+import type { BossPattern } from "shared/config/combat/enemies";
 import {
 	RING_AWAY,
 	RING_CIRCLES,

@@ -1,6 +1,6 @@
 // Every request a client can make about fighting. Each one is checked here; the client sends intent only.
 import { nameKeys, ref, text } from "shared/features/i18n";
-import { WEAPON_CLASSES } from "shared/config/weapons";
+import { WEAPON_CLASSES } from "shared/config/combat/weapons";
 import {
 	ARENA_BLESSING_REMOTE,
 	ARENA_ENTER_REMOTE,

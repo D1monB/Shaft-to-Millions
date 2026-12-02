@@ -1,6 +1,6 @@
 // What a player owns for fighting (saved in the profile) and forging weapons. Forging is never random.
-import { ARENA } from "shared/config/arena";
-import { ORE_IDS } from "shared/config/ores";
+import { ARENA } from "shared/config/combat/arena";
+import { ORE_IDS } from "shared/config/world/ores";
 import {
 	MAX_TEMPER,
 	STARTER_WEAPON,
@@ -11,7 +11,7 @@ import {
 	REMOVED_WEAPON_IDS,
 	WEAPON_CLASS_IDS,
 	WeaponDef,
-} from "shared/config/weapons";
+} from "shared/config/combat/weapons";
 import { bonusesOf, masteryLevel, rollDamage } from "../fight/bonuses";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";

@@ -1,7 +1,7 @@
 // Boss cores (decision 102): the first time a player clears a boss wave, a core lights up for good and strengthens the
 // plot. This is what fighting gives back to the mine and the factory. Nothing is saved: cores are read from the best
 // cleared wave, which only the server writes. Pure.
-import { ARENA } from "shared/config/arena";
+import { ARENA } from "shared/config/combat/arena";
 import { baseEffects } from "shared/features/base";
 import { bagCapacity } from "shared/features/bag";
 import type { ProfileData } from "shared/features/profile";

@@ -4,7 +4,7 @@
 за **тегом** (Tags) і **атрибутами** (Attributes) у вікні Properties. Назва моделі й папка не важливі.
 
 Як тільки на карті з'являється хоч один об'єкт із тегом, сіра заглушка для цього тегу в Studio більше не будується.
-Джерело істини в коді: [src/shared/config/map-contract.ts](../src/shared/config/map-contract.ts).
+Джерело істини в коді: [src/shared/config/world/map-contract.ts](../src/shared/config/world/map-contract.ts).
 
 ## Теги
 
@@ -121,7 +121,7 @@ Workspace
   предмет. Рухомі частини анімує скрипт друга `MachineAnimator` (тег `MachineAnim`), а не наш код.
 - Під час гри сервер додає в термінал невидиму частину `ChestStand` з тегом `Chest` і атрибутом `ChestId`.
   У файлі карти нічого не змінюється.
-- Перейменування терміналів або папки `Terminals` вимкне сундуки: назви записані в `src/shared/config/map-contract.ts`
+- Перейменування терміналів або папки `Terminals` вимкне сундуки: назви записані в `src/shared/config/world/map-contract.ts`
   (`CHEST_TERMINALS`).
 
 ## Ore spawn points (decision 034)
@@ -168,4 +168,4 @@ Workspace
 
 Скрипт мапи `StarterPlayerScripts.PromoCodeUI` створює в PlayerGui `PromoCodeGui` з `PromoButton` і `PromoWindow`.
 Наш клієнт ховає `PromoButton` і відкриває `PromoWindow` пунктом «Коды» в меню ☰. Скрипт і сервер мапи не змінюємо.
-Якщо ці назви зміняться, пункт меню зникне, а кнопка мапи лишиться на екрані (`MAP_PROMO` у `config/map-contract.ts`).
+Якщо ці назви зміняться, пункт меню зникне, а кнопка мапи лишиться на екрані (`MAP_PROMO` у `config/world/map-contract.ts`).

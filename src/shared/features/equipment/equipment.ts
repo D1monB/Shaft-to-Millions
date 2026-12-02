@@ -1,6 +1,6 @@
 // Pure equipment rules: slots, combined bonuses with caps, best loadout and selling spare items.
 // The server applies these bonuses; the client shows the very same numbers.
-import { ITEMS, ItemId, Rarity } from "shared/config/items";
+import { ITEMS, ItemId, Rarity } from "shared/config/gear/items";
 import type { OwnedItem } from "shared/features/chests";
 
 export interface Equipped {

@@ -6,7 +6,7 @@ import {
 	RELIC_IDS,
 	SECOND_WIND_HEALTH,
 	THUNDER_EVERY,
-} from "shared/config/relics";
+} from "shared/config/combat/relics";
 import {
 	RelicState,
 	activeRelic,

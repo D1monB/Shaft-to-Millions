@@ -2,9 +2,9 @@
 // dropping ore through ProximityPrompts, upgrades through a remote, the production tick and the offline run.
 // Everything that moves value happens here; the client sees the result in its view and in the built plot.
 import { CollectionService, Players, ReplicatedStorage, ServerStorage } from "@rbxts/services";
-import { BELT_VISUAL_SPEED, LINE_BASE_SPEED, LINE_MACHINES, isBeltTrack } from "shared/config/line";
-import { PLOT_ATTRIBUTES, PLOT_SIGN } from "shared/config/map-contract";
-import { ORES, ORE_IDS, OreId, isOreId } from "shared/config/ores";
+import { BELT_VISUAL_SPEED, LINE_BASE_SPEED, LINE_MACHINES, isBeltTrack } from "shared/config/world/line";
+import { PLOT_ATTRIBUTES, PLOT_SIGN } from "shared/config/world/map-contract";
+import { ORES, ORE_IDS, OreId, isOreId } from "shared/config/world/ores";
 import {
 	ITEM_TEMPLATES_FOLDER,
 	LABEL_HEIGHT_ATTRIBUTE,

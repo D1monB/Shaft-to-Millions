@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA_MOB_POOLS, ENEMIES, MIN_WARNING_SECONDS, attacksOf } from "shared/config/enemies";
-import { WORLDS } from "shared/config/worlds";
+import { ARENA_MOB_POOLS, ENEMIES, MIN_WARNING_SECONDS, attacksOf } from "shared/config/combat/enemies";
+import { WORLDS } from "shared/config/world/worlds";
 
 class EnemiesConfigTests {
 	@Test

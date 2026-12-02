@@ -2,9 +2,9 @@
 // Every roll happens here, on the server, with the server's Random.
 import { nameKeys, text } from "shared/features/i18n";
 import { CollectionService, Players, PolicyService } from "@rbxts/services";
-import { CHESTS, CHEST_IDS, ChestId, isChestId } from "shared/config/chests";
-import { ItemId } from "shared/config/items";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
+import { CHESTS, CHEST_IDS, ChestId, isChestId } from "shared/config/shop/chests";
+import { ItemId } from "shared/config/gear/items";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
 import {
 	CHEST_DISTANCE,
 	CHEST_RESULT_REMOTE,

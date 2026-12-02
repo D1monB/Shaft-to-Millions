@@ -5,7 +5,7 @@ import {
 	DAILY_MONEY_GROWTH,
 	DAILY_QUESTS,
 	STREAK_REWARDS,
-} from "shared/config/quests";
+} from "shared/config/goals/quests";
 import { QuestSnapshot, QuestState, claimAllDone, claimChain, claimDaily, claimStreak, newQuestState } from "./quests";
 
 const SNAPSHOT: QuestSnapshot = { machines: 0, deepestLayer: 1, ownedGear: [], beltLevel: 0, drills: 0 };

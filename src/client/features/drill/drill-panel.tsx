@@ -1,12 +1,12 @@
 // Drill panel and depth/speed HUD stats. The panel explains WHY a drill is locked, what it produces,
 // and how it compares with mining by hand, so automation never looks like a replacement for the pickaxe.
 import React from "@rbxts/react";
-import { DRILLS, DRILL_LEVELS, drillKey } from "shared/config/drills";
-import { LAYER_COUNT, oresOfLayer } from "shared/config/layers";
+import { DRILLS, DRILL_LEVELS, drillKey } from "shared/config/world/drills";
+import { LAYER_COUNT, oresOfLayer } from "shared/config/world/layers";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES } from "shared/config/ores";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES } from "shared/config/world/ores";
 import {
 	BUY_DRILL_REMOTE,
 	SELECT_DRILL_ORE_REMOTE,

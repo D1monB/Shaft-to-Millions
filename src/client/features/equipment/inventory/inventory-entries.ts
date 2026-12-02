@@ -1,13 +1,13 @@
 // What the inventory shows: every owned thing as one square, per tab. The buttons only send the intent; the server
 // checks ownership and works out every price.
-import { contentIcon, CLASS_ART } from "shared/config/icons";
-import { ART } from "shared/config/icons";
-import type { ArmorSlot } from "shared/config/armor";
-import { BAGS } from "shared/config/bags";
-import { ITEMS, ItemKind, Rarity } from "shared/config/items";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
-import { WEAPONS, WEAPON_CLASSES, WeaponRarity } from "shared/config/weapons";
+import { contentIcon, CLASS_ART } from "shared/config/ui/icons";
+import { ART } from "shared/config/ui/icons";
+import type { ArmorSlot } from "shared/config/gear/armor";
+import { BAGS } from "shared/config/gear/bags";
+import { ITEMS, ItemKind, Rarity } from "shared/config/gear/items";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
+import { WEAPONS, WEAPON_CLASSES, WeaponRarity } from "shared/config/combat/weapons";
 import {
 	EQUIP_ARMOR_REMOTE,
 	SELL_ARMOR_REMOTE,
@@ -19,7 +19,7 @@ import {
 } from "shared/features/armor";
 import { EQUIP_WEAPON_REMOTE, temperOf } from "shared/features/combat";
 import { EQUIP_GEAR_REMOTE, GEAR_BY_SLOT, GEAR_SLOTS, GearSlot, gearCardState } from "shared/features/upgrades";
-import { ORE_IDS } from "shared/config/ores";
+import { ORE_IDS } from "shared/config/world/ores";
 import { StringKey } from "shared/config/i18n";
 import {
 	EQUIP_REMOTE,

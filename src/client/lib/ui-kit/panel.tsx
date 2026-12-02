@@ -1,5 +1,5 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { BACKDROP_OVERSCAN, useWorldBlur } from "./mockup-window";
 import { AMETHYST, Diamond, GlassLayers } from "./ornate";

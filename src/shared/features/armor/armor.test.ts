@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARMOR_SETS, ARMOR_SLOTS } from "shared/config/armor";
+import { ARMOR_SETS, ARMOR_SLOTS } from "shared/config/gear/armor";
 import { PlainTable } from "shared/lib/tables";
 import {
 	ArmorState,

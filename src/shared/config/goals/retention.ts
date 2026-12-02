@@ -1,7 +1,7 @@
 // Numbers of the retention features (decision 070): daily calendar, rebirth, friend bonus, live events and taming.
-import { BoosterId } from "./boosters";
-import { ItemId } from "./items";
-import { OreId } from "./ores";
+import { BoosterId } from "../shop/boosters";
+import { ItemId } from "../gear/items";
+import { OreId } from "../world/ores";
 
 // ---- 30-day calendar ----
 

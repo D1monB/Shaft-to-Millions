@@ -1,6 +1,6 @@
 // Whose turn the only raid floor is. Parties that found it busy wait in line, so two groups cannot pass it back and
 // forth while others never get in. Pure.
-import { RAID_RULES } from "shared/config/raids";
+import { RAID_RULES } from "shared/config/goals/raids";
 
 export interface FloorTurns {
 	/** Party ids in the order they were refused. */

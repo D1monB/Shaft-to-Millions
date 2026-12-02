@@ -1,8 +1,8 @@
 // The player-language names of combat content, built from config ids.
-import type { ArenaModifierId, BlessingId } from "shared/config/arena";
-import type { EnemyId } from "shared/config/enemies";
+import type { ArenaModifierId, BlessingId } from "shared/config/combat/arena";
+import type { EnemyId } from "shared/config/combat/enemies";
 import type { StringKey } from "shared/config/i18n";
-import { SKILLS, SkillId, WeaponClassId, WeaponDef, WeaponElement } from "shared/config/weapons";
+import { SKILLS, SkillId, WeaponClassId, WeaponDef, WeaponElement } from "shared/config/combat/weapons";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
 

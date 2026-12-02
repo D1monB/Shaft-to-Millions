@@ -2,7 +2,7 @@
 // writes grown scores to the board store once a minute and sends the top rows to every client.
 // The client sends nothing: there is no remote a cheater could call to change a score.
 import { CollectionService, Players, RunService } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
 import {
 	LEADERBOARD_REMOTE,
 	LeaderboardSnapshot,

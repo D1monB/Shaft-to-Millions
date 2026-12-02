@@ -9,8 +9,8 @@ import {
 	ArmorId,
 	ArmorSetDef,
 	ArmorSlot,
-} from "shared/config/armor";
-import type { Rarity } from "shared/config/items";
+} from "shared/config/gear/armor";
+import type { Rarity } from "shared/config/gear/items";
 import { ARMOR_LIMIT, BASE_MAX_HEALTH, DEFENSE_CAP } from "./tuning";
 
 export interface ArmorItem {

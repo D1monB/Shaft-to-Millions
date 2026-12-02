@@ -1,6 +1,6 @@
 // Pure rules of the leaderboards: depth in meters, the stored scores and the rows read back from the store.
 // The server writes only values it computed itself from the profile, never anything the client sent.
-import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/layers";
+import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/world/layers";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { DEPTH_LAYER_FACTOR, LEADERBOARD_SIZE, METERS_PER_STUD } from "./tuning";
 

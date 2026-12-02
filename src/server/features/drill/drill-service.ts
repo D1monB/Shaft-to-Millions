@@ -1,9 +1,9 @@
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { CollectionService, Workspace } from "@rbxts/services";
-import { DRILLS, drillKey } from "shared/config/drills";
-import { LAYER_COUNT, oresOfLayer } from "shared/config/layers";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { isOreId } from "shared/config/ores";
+import { DRILLS, drillKey } from "shared/config/world/drills";
+import { LAYER_COUNT, oresOfLayer } from "shared/config/world/layers";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { isOreId } from "shared/config/world/ores";
 import {
 	BUY_DRILL_REMOTE,
 	DRILL_DISTANCE,

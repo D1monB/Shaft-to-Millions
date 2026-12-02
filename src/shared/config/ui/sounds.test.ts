@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ORE_IDS } from "./ores";
-import { LINE_MACHINES } from "./line";
+import { ORE_IDS } from "../world/ores";
+import { LINE_MACHINES } from "../world/line";
 import {
 	MACHINE_SOUNDS,
 	MAX_SPEED_SPREAD,

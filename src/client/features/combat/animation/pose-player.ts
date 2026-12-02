@@ -2,7 +2,7 @@
 // offsets on top of whatever the character's own animations do. R15 joints are AnimationConstraints (older rigs: Motor6D);
 // both expose `Transform`, which the Animator rewrites each frame, so the offset is applied after it, in PreSimulation.
 import { RunService, Workspace } from "@rbxts/services";
-import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/combat-poses";
+import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/animation/combat-poses";
 import { samplePose } from "shared/features/combat";
 
 type Joint = Motor6D | AnimationConstraint;

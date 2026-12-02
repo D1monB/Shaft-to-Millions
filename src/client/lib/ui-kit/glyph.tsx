@@ -1,7 +1,7 @@
 // An icon that is either an emoji / text or an image. An emoji with an image in config/icons.ts (decision 045) is
 // drawn as that image, so the HUD switches to a real icon pack by changing the config only.
 import React from "@rbxts/react";
-import { iconImage } from "shared/config/icons";
+import { iconImage } from "shared/config/ui/icons";
 
 export interface GlyphProps {
 	readonly icon: string;

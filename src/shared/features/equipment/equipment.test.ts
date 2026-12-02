@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CHESTS, CHEST_IDS, CRYSTAL_RESALE_LIMIT } from "shared/config/chests";
-import { ITEMS } from "shared/config/items";
-import { MAX_WALK_SPEED, SHOES } from "shared/config/shoes";
+import { CHESTS, CHEST_IDS, CRYSTAL_RESALE_LIMIT } from "shared/config/shop/chests";
+import { ITEMS } from "shared/config/gear/items";
+import { MAX_WALK_SPEED, SHOES } from "shared/config/gear/shoes";
 import type { OwnedItem } from "shared/features/chests";
 import { chestOdds } from "shared/features/chests";
 import { walkSpeedFor } from "shared/features/movement";

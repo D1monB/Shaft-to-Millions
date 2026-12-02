@@ -1,6 +1,6 @@
 // Boss phases: a boss changes what it does as its health falls. Pure: the server gives the health share and the phase
 // it is in, and gets the phase it must be in now. A phase never goes back, even if helpers heal the boss.
-import type { PhaseDef } from "shared/config/enemies";
+import type { PhaseDef } from "shared/config/combat/enemies";
 
 /** The phase a health share belongs to: the last phase whose threshold the health has fallen to. */
 export function phaseIndexAt(phases: ReadonlyArray<PhaseDef>, healthShare: number): number {

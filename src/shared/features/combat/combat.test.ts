@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA, BLESSINGS, BLESSING_IDS } from "shared/config/arena";
-import { ENEMIES } from "shared/config/enemies";
+import { ARENA, BLESSINGS, BLESSING_IDS } from "shared/config/combat/arena";
+import { ENEMIES } from "shared/config/combat/enemies";
 import {
 	REMOVED_WEAPON_IDS,
 	SKILLS,
@@ -8,7 +8,7 @@ import {
 	WEAPONS,
 	WEAPON_CLASSES,
 	WEAPON_CLASS_IDS,
-} from "shared/config/weapons";
+} from "shared/config/combat/weapons";
 import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./fight/actions";
 import {
 	ForgeWallet,
@@ -41,7 +41,7 @@ import {
 	waveReward,
 } from "./arena/waves";
 import { checkTemper, temperCost, temperOf, temperWeapon } from "./weapons/armory";
-import { ARENA_MODIFIERS } from "shared/config/arena";
+import { ARENA_MODIFIERS } from "shared/config/combat/arena";
 import { PlainTable } from "shared/lib/tables";
 
 const HERE = { x: 0, z: 0 };

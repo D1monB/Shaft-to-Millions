@@ -5,7 +5,7 @@ import {
 	REBIRTH_MONEY_BONUS,
 	REBIRTH_PRICE,
 	REBIRTH_PRICE_GROWTH,
-} from "shared/config/retention";
+} from "shared/config/goals/retention";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { isFiniteNumber } from "shared/lib/validate";
 

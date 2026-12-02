@@ -4,9 +4,9 @@
 //   SignText.Title "SELL", PriceScreen.PriceList: Title, Ore (raw ore x1), Ingot (what the player's line multiplies
 //   ore by), Part (what the bag is worth right now), ButtonText.Label (the key hint).
 import { CollectionService } from "@rbxts/services";
-import { STAGE_VALUE } from "shared/config/line";
-import { SELL_STATION, TAGS } from "shared/config/map-contract";
-import { ORES, ORE_IDS } from "shared/config/ores";
+import { STAGE_VALUE } from "shared/config/world/line";
+import { SELL_STATION, TAGS } from "shared/config/world/map-contract";
+import { ORES, ORE_IDS } from "shared/config/world/ores";
 import { Text, text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
 import { previewSale } from "shared/features/selling";

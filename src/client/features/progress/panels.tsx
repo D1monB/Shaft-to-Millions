@@ -1,9 +1,9 @@
 import { Players } from "@rbxts/services";
 // The calendar, rebirth and titles panels (decision 070). Buttons only ask; the server checks and pays.
 import React, { useState } from "@rbxts/react";
-import { CALENDAR_DAYS } from "shared/config/retention";
+import { CALENDAR_DAYS } from "shared/config/goals/retention";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import {
 	ACHIEVEMENTS,
 	CLAIM_CALENDAR_REMOTE,

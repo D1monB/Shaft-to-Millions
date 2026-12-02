@@ -1,10 +1,10 @@
 // The screen during a fight: four big buttons by the jump button, the wave banner, the boss bar, the style rank and
 // the blessing cards. Everything else of the HUD is hidden in the arena so the fight is seen.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import { StringKey } from "shared/config/i18n";
 import React from "@rbxts/react";
-import { BlessingId, StyleRank } from "shared/config/arena";
-import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
+import { BlessingId, StyleRank } from "shared/config/combat/arena";
+import { SKILLS, WEAPON_CLASSES } from "shared/config/combat/weapons";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
 import { formatCompact } from "shared/lib/format";
 import { openAdminPanel, ownRole } from "client/features/admin";
@@ -19,7 +19,7 @@ import { EssencePill, ExitButton } from "./arena-corner";
 import { arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "../combat-controller";
 import { blessingText } from "../names";
 import { Words } from "./words";
-import { CLASS_ART, SKILL_ART } from "shared/config/icons";
+import { CLASS_ART, SKILL_ART } from "shared/config/ui/icons";
 
 const RANK_COLORS: { readonly [K in StyleRank]: Color3 } = {
 	D: Color3.fromRGB(190, 190, 205),

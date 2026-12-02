@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_WALK_SPEED, SHOES } from "shared/config/shoes";
+import { MAX_WALK_SPEED, SHOES } from "shared/config/gear/shoes";
 import { shoesFor, walkSpeedFor } from "./speed";
 
 class SpeedTests {

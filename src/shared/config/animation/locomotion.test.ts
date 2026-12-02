@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ANIMATE_CONTAINER, COMBAT_LOCOMOTION, LOCOMOTION_STATES, WORLD_LOCOMOTION } from "./locomotion";
-import { isValidAssetId } from "./sounds";
+import { isValidAssetId } from "../ui/sounds";
 
 class LocomotionConfigTests {
 	@Test

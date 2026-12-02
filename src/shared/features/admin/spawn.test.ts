@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
 import { MAX_ENEMIES_FOR_SPAWN, parseSpawnRequest } from "./admin";
 
 class SpawnRequestTests {

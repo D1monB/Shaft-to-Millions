@@ -1,5 +1,5 @@
 // Samples a code-driven pose (config/combat-poses.ts) at a moment. Pure maths, so it is tested without Studio.
-import { JOINT_NAMES, JointName, PoseEase, PoseSpec, Rotation } from "shared/config/combat-poses";
+import { JOINT_NAMES, JointName, PoseEase, PoseSpec, Rotation } from "shared/config/animation/combat-poses";
 
 const ZERO: Rotation = [0, 0, 0];
 // Gentle overshoot: the classic 1.70158 pushed every strike key ~10% past its angle, which read as a jerk.

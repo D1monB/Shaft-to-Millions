@@ -1,9 +1,9 @@
 // Pure rules of shop gear (pickaxes, bags, shoes): every item is bought once for money (decisions 027),
 // kept forever, and the player equips any owned item of a slot.
-import { BAGS } from "shared/config/bags";
-import { GearBase } from "shared/config/gear";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { GearBase } from "shared/config/gear/gear";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 
 export type GearSlot = "pickaxe" | "bag" | "shoes";
 

@@ -1,6 +1,6 @@
 // promo feature (client): the promo code entry in the More menu (decision 068).
 // Public API of this feature. Other code imports only from this file.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import React, { useState } from "@rbxts/react";
 import { CODE_MIN_LENGTH, REDEEM_CODE_REMOTE } from "shared/features/promo";
 import { refreshHud, registerHudButton } from "client/features/hud";

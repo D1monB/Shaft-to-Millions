@@ -1,7 +1,7 @@
 // Starts the line on the client: belt items, progress bars and the factory windows.
 import React from "@rbxts/react";
-import { LINE_MACHINES } from "shared/config/line";
-import { PLOT_ATTRIBUTES } from "shared/config/map-contract";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
 import { text } from "shared/features/i18n";
 import { BELT_POINT_TAG, UPGRADE_POINT_TAG } from "shared/features/line";
 import { t, tx } from "client/lib/i18n";

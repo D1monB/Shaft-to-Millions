@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA } from "shared/config/arena";
+import { ARENA } from "shared/config/combat/arena";
 import { addStyleHit, newStyleState, sustainStyle } from "./actions";
 
 class SustainStyleTests {

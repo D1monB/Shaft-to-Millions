@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES, EnemyId } from "shared/config/enemies";
-import { ORE_IDS, ORES } from "shared/config/ores";
+import { ENEMIES, EnemyId } from "shared/config/combat/enemies";
+import { ORE_IDS, ORES } from "shared/config/world/ores";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { FIRST_LEVEL_XP, LEVEL_XP_STEP, MAX_PLAYER_LEVEL } from "../tuning";
 import { addXp, levelOfXp, xpForEnemy, xpForOre } from "./xp";

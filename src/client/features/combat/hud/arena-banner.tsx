@@ -1,6 +1,6 @@
 // The top of the fight screen: the winged wave (or raid room) banner and the boss plate under it.
 import React, { useRef } from "@rbxts/react";
-import { ARENA_MODIFIERS } from "shared/config/arena";
+import { ARENA_MODIFIERS } from "shared/config/combat/arena";
 import { StringKey } from "shared/config/i18n";
 import { ArenaView } from "shared/features/combat";
 import { t } from "client/lib/i18n";

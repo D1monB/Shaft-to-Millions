@@ -1,5 +1,5 @@
 // Forces a saved armor table into a valid state. Used by the profile sanitizer.
-import { ARMOR_SLOTS } from "shared/config/armor";
+import { ARMOR_SLOTS } from "shared/config/gear/armor";
 import { MAX_COUNTER, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 import { ArmorItem, findArmorPiece, isArmorRarity } from "./armor";

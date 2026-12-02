@@ -9,8 +9,8 @@ import {
 	CALENDAR_FINAL_BOOSTER_SECONDS,
 	CALENDAR_FINAL_CRYSTALS,
 	CALENDAR_MONEY_GROWTH,
-} from "shared/config/retention";
-import { BOOSTER_IDS, BoosterId } from "shared/config/boosters";
+} from "shared/config/goals/retention";
+import { BOOSTER_IDS, BoosterId } from "shared/config/shop/boosters";
 import { isFiniteNumber } from "shared/lib/validate";
 
 export interface CalendarState {

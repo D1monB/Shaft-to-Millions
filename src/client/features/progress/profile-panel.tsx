@@ -5,9 +5,9 @@
 import React, { useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
-import { ITEMS } from "shared/config/items";
-import { WEAPON_CLASSES } from "shared/config/weapons";
+import { ART } from "shared/config/ui/icons";
+import { ITEMS } from "shared/config/gear/items";
+import { WEAPON_CLASSES } from "shared/config/combat/weapons";
 import { armorStats, maxHealthFor } from "shared/features/armor";
 import { CRYSTAL_CRIT_BONUS, equippedWeapon, plainHitDamage } from "shared/features/combat";
 import { computeBonuses } from "shared/features/equipment";
@@ -46,7 +46,7 @@ import {
 	frameArt,
 	useHoverScale,
 } from "client/lib/ui-kit";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 
 const SIZE = new Vector2(1000, 640);
 /** The window never covers the whole screen. */

@@ -1,7 +1,7 @@
 // Arena enemies and their mutations (decision 074). A new enemy is one entry here; the designer's model goes to
 // ServerStorage/EnemyTemplates/<id> (see docs/briefs/for-designer.md), until then a coloured placeholder is built.
 
-import type { WorldId } from "./worlds";
+import type { WorldId } from "../world/worlds";
 
 export type EnemyId =
 	| "crawler"

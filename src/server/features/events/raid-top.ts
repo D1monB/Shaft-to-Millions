@@ -1,7 +1,7 @@
 // The weekly raid top (decision 065): one OrderedDataStore per week on live servers, memory in Studio. Every call may
 // fail; the caller wraps it in pcall and keeps the previous rows.
 import { DataStoreService, Players, RunService } from "@rbxts/services";
-import { RAID_TOP_SIZE } from "shared/config/events";
+import { RAID_TOP_SIZE } from "shared/config/goals/events";
 import { RaidRow } from "shared/features/events";
 import { isFiniteNumber } from "shared/lib/validate";
 

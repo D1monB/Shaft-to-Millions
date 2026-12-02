@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ORES, ORE_IDS } from "shared/config/ores";
+import { ORES, ORE_IDS } from "shared/config/world/ores";
 import { MAX_SELL_MULTIPLIER, previewSale, safeMultiplier } from "./selling";
 
 const PRICES = ORES as unknown as { [id: string]: { price: number } };

@@ -1,15 +1,15 @@
 // Wild creatures on the layers (decision 070): a pet model waits near ore on a layer someone has opened; holding its
 // prompt offers ore from the bag. The server takes the food, rolls and adds the pet; the creature leaves either way.
 import { CollectionService, Players, ReplicatedStorage, Workspace } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, isOreId } from "shared/config/ores";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, isOreId } from "shared/config/world/ores";
 import {
 	CREATURES,
 	CREATURE_EVERY_SECONDS,
 	CREATURE_LIFETIME_SECONDS,
 	CreatureDef,
 	TAMING_DISTANCE,
-} from "shared/config/retention";
+} from "shared/config/goals/retention";
 import { addItem } from "shared/features/chests";
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { CREATURE_LAYER_ATTRIBUTE, CREATURE_TAG, canOffer, tames } from "shared/features/progress";

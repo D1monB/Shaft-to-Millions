@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BOOSTERS, BOOSTER_IDS, BOOST_MAX_SECONDS } from "shared/config/boosters";
+import { BOOSTERS, BOOSTER_IDS, BOOST_MAX_SECONDS } from "shared/config/shop/boosters";
 import { activeBoosters, addBoost, boostMultiplier, boostSecondsLeft, newBoostState } from "./boosters";
 
 const NOW = 1_000_000;

@@ -1,7 +1,7 @@
 // The coloured card: an icon, the name, a pill and a one-line effect; optional corner pills and a footer for buttons.
 // RarityCard is the generic card (the shop uses it for gear); ItemCard fills it from a chest item.
 import React from "@rbxts/react";
-import { ITEMS, ItemId } from "shared/config/items";
+import { ITEMS, ItemId } from "shared/config/gear/items";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "./i18n";
 import { KIND_ICONS, RARITY_LIGHT, RARITY_RAMPS, effectText } from "./item-display";

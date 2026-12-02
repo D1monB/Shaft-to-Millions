@@ -5,7 +5,7 @@ import {
 	LINE_MACHINES,
 	LINE_UPGRADES,
 	MACHINE_BUFFER,
-} from "shared/config/line";
+} from "shared/config/world/line";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

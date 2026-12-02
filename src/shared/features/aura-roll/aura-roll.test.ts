@@ -5,8 +5,8 @@ import {
 	MAX_FREE_SPINS,
 	PITY_SPINS,
 	SPIN_CRYSTAL_PRICE,
-} from "shared/config/aura-roll";
-import { INVENTORY_LIMIT, ITEMS } from "shared/config/items";
+} from "shared/config/gear/aura-roll";
+import { INVENTORY_LIMIT, ITEMS } from "shared/config/gear/items";
 import { sellDuplicates } from "shared/features/equipment";
 import { canSpin, newAuraRollState, refreshSpins, rollOdds, secondsToNextSpin, spin } from "./aura-roll";
 

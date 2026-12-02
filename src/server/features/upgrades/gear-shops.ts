@@ -3,8 +3,8 @@
 // attribute; a slot with a real shop gets no built one. A Shop WITHOUT ShopSlot sells everything and replaces nothing,
 // so a stray old shop part can never silently remove the three departments again.
 import { CollectionService, Players, ServerStorage, Workspace } from "@rbxts/services";
-import { ATTRIBUTES, PLOTS, TAGS } from "shared/config/map-contract";
-import { PICKAXES } from "shared/config/pickaxes";
+import { ATTRIBUTES, PLOTS, TAGS } from "shared/config/world/map-contract";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { Text, text } from "shared/features/i18n";
 import { GearSlot, PICKAXE_TEMPLATES_FOLDER, isGearSlot } from "shared/features/upgrades";
 import { GUIDE_SPOTS } from "shared/features/progress";

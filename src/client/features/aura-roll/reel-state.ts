@@ -1,6 +1,6 @@
 // The latest spin result. The server's message may arrive while the panel is closed, so it is remembered here and the
 // reel subscribes while it is on screen.
-import { ItemId } from "shared/config/items";
+import { ItemId } from "shared/config/gear/items";
 
 let latest: { item: ItemId } | undefined;
 const listeners = new Set<(item: ItemId) => void>();

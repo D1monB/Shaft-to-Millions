@@ -8,7 +8,7 @@
 // The anchor only moves forward once ANCHOR_WINDOW seconds have passed. Why not compare with the previous sample:
 // the slack (a few studs) would then be granted again for every sample, and a 3x speed hack would hide inside it.
 // Measured over a whole window the slack is spent once, so a sustained speed hack is caught within a second or two.
-import { MAX_WALK_SPEED } from "shared/config/shoes";
+import { MAX_WALK_SPEED } from "shared/config/gear/shoes";
 import {
 	ANCHOR_WINDOW,
 	MAX_FALL_SPEED,

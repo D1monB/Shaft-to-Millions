@@ -9,7 +9,7 @@ You write production briefs for a 3D environment artist who is not a programmer.
 Write in Ukrainian, simple words, short sentences, tables. One brief per feature: `docs/briefs/<feature>.md`.
 
 ## Read first
-`docs/map-contract.md` (tags and attributes the code reads), `src/shared/config/map-contract.ts`,
+`docs/map-contract.md` (tags and attributes the code reads), `src/shared/config/world/map-contract.ts`,
 `docs/WORLD_BLUEPRINT.md`, `docs/ART_DIRECTION.md`, `docs/ASSET_OPTIMIZATION_GUIDELINES.md`, and the code or plan
 of the feature (grep for the tag names it uses). If a tag or attribute does not exist yet, mark it **(нове, код ще пишеться)**.
 

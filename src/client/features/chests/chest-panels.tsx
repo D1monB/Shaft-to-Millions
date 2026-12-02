@@ -3,11 +3,11 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect } from "@rbxts/react";
 import { MarketplaceService, Players } from "@rbxts/services";
-import { CHESTS, ChestId, isChestId } from "shared/config/chests";
-import { INVENTORY_LIMIT, ITEMS, ItemId, isItemId } from "shared/config/items";
+import { CHESTS, ChestId, isChestId } from "shared/config/shop/chests";
+import { INVENTORY_LIMIT, ITEMS, ItemId, isItemId } from "shared/config/gear/items";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
 import {
 	CHEST_RESULT_REMOTE,
 	OPEN_CHEST_REMOTE,

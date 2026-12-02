@@ -3,7 +3,7 @@ import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect } from "@rbxts/react";
 import { UserInputService } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { NotifyKind } from "shared/lib/remote-names";
 import { t } from "../i18n";
 import { Glyph } from "./glyph";

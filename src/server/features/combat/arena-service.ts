@@ -1,8 +1,8 @@
 // The arena run on the server: who is in it, waves, enemies, damage both ways and rewards (decision 074).
 // The server owns every number; clients only get what they need to draw.
 import { Players } from "@rbxts/services";
-import { ARENA } from "shared/config/arena";
-import { ENEMIES, MUTATIONS } from "shared/config/enemies";
+import { ARENA } from "shared/config/combat/arena";
+import { ENEMIES, MUTATIONS } from "shared/config/combat/enemies";
 import {
 	ARENA_STATE_REMOTE,
 	ARENA_TELEGRAPH_REMOTE,

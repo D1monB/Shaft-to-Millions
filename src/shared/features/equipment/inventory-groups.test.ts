@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ItemId } from "shared/config/items";
+import { ItemId } from "shared/config/gear/items";
 import type { OwnedItem } from "shared/features/chests";
 import { Equipped } from "./equipment";
 import { countOfKind, groupInventory } from "./inventory-groups";

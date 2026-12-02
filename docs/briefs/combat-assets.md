@@ -6,7 +6,7 @@
 
 Шукай ТІЛЬКИ в ліцензованих бібліотеках (ProSoundEffects, RBLXEssentials). Звуки з ігор (Silksong, Xenoblade, JJS,
 «Blox Fruits fan made» тощо) не бери: це порушує правило проєкту. id клади сюди:
-[sounds.ts](../../src/shared/config/sounds.ts), у `SOUNDS`, поле `assetId` (формат `"rbxassetid://123"`).
+[sounds.ts](../../src/shared/config/ui/sounds.ts), у `SOUNDS`, поле `assetId` (формат `"rbxassetid://123"`).
 
 Порожній `assetId` = вільний слот, нічого не ламається: клієнт бере запасний звук (колонка «Якщо порожньо»).
 Кожен слот сам трохи міняє висоту й гучність при кожному відтворенні (`speedSpread`, `volumeSpread`), тому
@@ -36,7 +36,7 @@
 
 Прозорий PNG, білі або світло-сірі форми, 512×512, без тексту. Поклади файли в `docs/concept/ui-art/combat/` (ця папка
 в .gitignore), назви точно як нижче. Завантажити як Image/Decal і взяти id; клади сюди:
-[combat-art.ts](../../src/shared/config/combat-art.ts), у `COMBAT_ART`.
+[combat-art.ts](../../src/shared/config/animation/combat-art.ts), у `COMBAT_ART`.
 
 ### Вже підключено в код (з'являється, щойно вставиш id)
 
@@ -66,9 +66,9 @@
 
 ## 3. Що підкручувати у відчутті
 
-- Сила кожного удару: [combat-fx.ts](../../src/shared/config/combat-fx.ts), таблиця `FEEL` (тряска, хітстоп, поле зору, спалах).
-  Загальна гучність тряски: `SHAKE_STUDS` в [effects.ts](../../src/client/features/combat/effects.ts).
-- Кути поз: [combat-poses.ts](../../src/shared/config/combat-poses.ts), `POSE_SIGNS` (знаки по суглобах) і `POSE_STRENGTH`
+- Сила кожного удару: [combat-fx.ts](../../src/shared/config/animation/combat-fx.ts), таблиця `FEEL` (тряска, хітстоп, поле зору, спалах).
+  Загальна гучність тряски: `SHAKE_STUDS` в [effects.ts](../../src/client/features/combat/effects/effects.ts).
+- Кути поз: [combat-poses.ts](../../src/shared/config/animation/combat-poses.ts), `POSE_SIGNS` (знаки по суглобах) і `POSE_STRENGTH`
   (загальна «розтягнутість»). Власні кути кожного руху в тому ж файлі. Плавність переходів між ключами:
   `EASE_AMOUNT` в [poses.ts](../../src/shared/features/combat/poses.ts) (0 = прямі лінії, 1 = старе гальмування на кожному ключі).
 

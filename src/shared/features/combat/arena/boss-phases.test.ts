@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES, MIN_WARNING_SECONDS } from "shared/config/enemies";
-import type { PhaseDef } from "shared/config/enemies";
+import { ENEMIES, MIN_WARNING_SECONDS } from "shared/config/combat/enemies";
+import type { PhaseDef } from "shared/config/combat/enemies";
 import { nextPhase, phaseIndexAt } from "./boss-phases";
 
 const PHASES: ReadonlyArray<PhaseDef> = [{ fromHealthShare: 1 }, { fromHealthShare: 0.6 }, { fromHealthShare: 0.25 }];

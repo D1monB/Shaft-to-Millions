@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BELT_LEVELS, LINE_MACHINES } from "shared/config/line";
-import { LAYER_COUNT } from "shared/config/layers";
-import { ORE_IDS } from "shared/config/ores";
+import { BELT_LEVELS, LINE_MACHINES } from "shared/config/world/line";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { ORE_IDS } from "shared/config/world/ores";
 import {
 	CHAIN_QUESTS,
 	DAILY_COUNT,
@@ -10,7 +10,7 @@ import {
 	DAILY_TARGET_GROWTH,
 	QuestDef,
 	STREAK_REWARDS,
-} from "shared/config/quests";
+} from "shared/config/goals/quests";
 import { findGear } from "shared/features/upgrades";
 import {
 	QuestSnapshot,

@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARTIFACTS, MUSEUM_BONUS_CAP, MUSEUM_SETS } from "shared/config/artifacts";
-import { EXPEDITIONS } from "shared/config/expeditions";
-import { SECRETS } from "shared/config/secrets";
-import { WORLDS } from "shared/config/worlds";
+import { ARTIFACTS, MUSEUM_BONUS_CAP, MUSEUM_SETS } from "shared/config/gear/artifacts";
+import { EXPEDITIONS } from "shared/config/goals/expeditions";
+import { SECRETS } from "shared/config/world/secrets";
+import { WORLDS } from "shared/config/world/worlds";
 import { addArtifact, artifactFrom, completedSets, museumBonus, museumTitles, setProgress } from "./museum";
 
 class MuseumTests {
