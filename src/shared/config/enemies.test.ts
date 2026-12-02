@@ -29,6 +29,13 @@ class EnemiesConfigTests {
 	}
 
 	@Test
+	public anAttackListIsNeverEmpty() {
+		for (const [id, def] of pairs(ENEMIES)) {
+			Assert.true(def.attacks === undefined || def.attacks.size() > 0, id);
+		}
+	}
+
+	@Test
 	public worldMobsPointToRealWorlds() {
 		const worlds = new Set<string>(WORLDS.map((world) => world.id));
 		for (const [id, def] of pairs(ENEMIES)) {

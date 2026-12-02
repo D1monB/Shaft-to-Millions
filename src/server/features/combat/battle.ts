@@ -23,6 +23,7 @@ import {
 	addStyleHit,
 	sustainStyle,
 	bonusesOf,
+	laneCircles,
 	elementLifesteal,
 	bossAttack,
 	breakStyle,
@@ -617,7 +618,7 @@ function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["st
 			(point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= pending.radius,
 		);
 		if (hit) {
-			const guarded = enemy.damage * (1 - bonusesOf(fighter.blessings).guard);
+			const guarded = enemy.damage * pending.share * (1 - bonusesOf(fighter.blessings).guard);
 			const amount = armorHit(player, guarded) * (1 - beaconsNear(battle, player, at));
 			hurtFighter(battle, player, fighter, body.humanoid, amount);
 			breakStyle(fighter.style);
@@ -653,6 +654,7 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	let points: Vector3[];
 	let radius = def.attackRadius;
 	let windup = def.windupSeconds;
+	let share = 1;
 	if (pattern !== undefined) {
 		const attack = bossAttack(
 			{
@@ -670,12 +672,32 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 		points = attack.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
 		radius = attack.radius;
 		windup += attack.extraWindup;
+	} else if (def.attacks !== undefined && def.attacks.size() > 0) {
+		// A mob with its own attack list uses them in turn; a line is a lane of circles from the mob to the victim.
+		const attack = def.attacks[enemy.attacks % def.attacks.size()];
+		const lane =
+			attack.shape === "line" ? laneCircles(spotOf(own), spotOf(victim), attack.reach, attack.width) : undefined;
+		if (lane !== undefined && lane.points.size() > 0) {
+			points = lane.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
+			radius = lane.radius;
+		} else if (attack.shape === "line") {
+			// A line that cannot be drawn (a bad position) is skipped, not turned into a circle as long as the line.
+			enemy.nextAttackAt = now + 1;
+			return;
+		} else {
+			// A ranged mob stands away from its victim, so even its circle is aimed at the victim.
+			const aimed = def.behaviour === "spit" || def.traits?.includes("ranged") === true;
+			points = [onFloor(aimed ? victim : own)];
+			radius = attack.reach;
+		}
+		windup = attack.windupSeconds;
+		share = attack.damageShare;
 	} else {
 		points = [onFloor(def.behaviour === "spit" ? victim : own)];
 	}
 	enemy.attacks += 1;
 	const warned = new Set<Player>();
-	enemy.strike = { at: now + windup, points, radius, warned };
+	enemy.strike = { at: now + windup, points, radius, share, warned };
 	enemy.nextAttackAt = now + windup + def.cooldownSeconds;
 	for (const [player] of battle.fighters) {
 		warned.add(player);
@@ -738,7 +760,10 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		startStrike(battle, enemy, victim.position, now);
 		return;
 	}
-	const keep = def.behaviour === "spit" ? def.attackRange * 0.6 : enemy.actor.radius + 2;
+	const keep =
+		def.behaviour === "spit" || def.traits?.includes("ranged") === true
+			? def.attackRange * 0.6
+			: enemy.actor.radius + 2;
 	const side = new Vector3(math.cos(enemy.angle) * keep, 0, math.sin(enemy.angle) * keep);
 	const wanted = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
 	const { center, radius } = battle.place();

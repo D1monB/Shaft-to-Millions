@@ -62,6 +62,8 @@ export interface Enemy {
 		readonly at: number;
 		readonly points: Vector3[];
 		readonly radius: number;
+		/** Times the mob's damage: attacks of a mob with its own attack list differ in strength. */
+		readonly share: number;
 		/** Who was shown the warning: nobody else can be hit by it. */
 		readonly warned: Set<Player>;
 	};

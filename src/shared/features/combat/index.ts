@@ -32,6 +32,8 @@ export {
 } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
+export { laneCircles } from "./lane";
+export type { Lane } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,

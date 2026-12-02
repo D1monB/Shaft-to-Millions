@@ -59,3 +59,6 @@ export const RING_AWAY = 13;
 export const RING_CIRCLE_RADIUS = 5;
 export const RING_CIRCLES = 16;
 export const RING_EXTRA_WINDUP = 0.6;
+
+/** A lane warning (a ranged mob's shot) is drawn as a row of circles; each one is a message entry and an effect. */
+export const LANE_MAX_CIRCLES = 24;
