@@ -1,6 +1,8 @@
 // Arena enemies and their mutations (decision 074). A new enemy is one entry here; the designer's model goes to
 // ServerStorage/EnemyTemplates/<id> (see docs/briefs/for-designer.md), until then a coloured placeholder is built.
 
+import type { WorldId } from "./worlds";
+
 export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus" | "brood_mother";
 
 /** What a boss teaches: stepping out of a circle, finding the one safe place, or hugging the boss (or running far). */
@@ -8,6 +10,40 @@ export type BossPattern = "slam" | "safeField" | "ring";
 
 /** melee: hits around itself. spit: marks the ground under the player. boss: both, in turns. */
 export type EnemyBehaviour = "melee" | "spit" | "boss";
+
+/**
+ * Extra behaviours of the world mobs (docs/briefs/mobs-catalog.md). Each one is built in its own step (M2); until it
+ * is, a mob that lists it still fights with its plain `behaviour`.
+ */
+export type EnemyTrait =
+	| "ranged"
+	| "charge"
+	| "shield"
+	| "splitter"
+	| "healer"
+	| "bomber"
+	| "buffer"
+	| "summoner"
+	| "turret"
+	| "ambush"
+	| "burrow"
+	| "flyer";
+
+/** What the warning looks like on the ground: a circle around a spot, a lane from the mob, or a cone in front of it. */
+export type WarningShape = "circle" | "line" | "cone";
+
+/** One attack of a mob: the warning the player sees, the time to leave it, and the blow. */
+export interface EnemyAttack {
+	readonly shape: WarningShape;
+	/** Circle: radius. Line: length. Cone: how far it reaches. Studs. */
+	readonly reach: number;
+	/** Line: width in studs. Cone: opening in degrees. Unused for a circle. */
+	readonly width: number;
+	/** Seconds between the warning and the hit. Never under MIN_WARNING_SECONDS. */
+	readonly windupSeconds: number;
+	/** Times the mob's own damage. */
+	readonly damageShare: number;
+}
 
 export interface SummonDef {
 	readonly enemy: EnemyId;
@@ -45,6 +81,26 @@ export interface EnemyDef {
 	readonly summons?: SummonDef;
 	/** How a boss attacks; undefined for other enemies. */
 	readonly pattern?: BossPattern;
+	/** The world it lives in. The seven arena mobs of the first design have none: they belong to the arena. */
+	readonly world?: WorldId;
+	/** The species of a world mob; the three subtypes of a species share it (and one base model). */
+	readonly species?: string;
+	/** Extra behaviours on top of `behaviour`. */
+	readonly traits?: ReadonlyArray<EnemyTrait>;
+	/** Its attacks, in the order it uses them. Undefined: the one plain attack from attackRadius and windupSeconds. */
+	readonly attacks?: ReadonlyArray<EnemyAttack>;
+}
+
+/** A warning shorter than this cannot be dodged on a phone with a slow connection (the arena rule is 0.6 s). */
+export const MIN_WARNING_SECONDS = 0.5;
+
+/** The attacks of a mob: its own list, or the one circle its old numbers describe. */
+export function attacksOf(def: EnemyDef): ReadonlyArray<EnemyAttack> {
+	return (
+		def.attacks ?? [
+			{ shape: "circle", reach: def.attackRadius, width: 0, windupSeconds: def.windupSeconds, damageShare: 1 },
+		]
+	);
 }
 
 /** The bosses of the arena in the order they come, then again from the start. */
