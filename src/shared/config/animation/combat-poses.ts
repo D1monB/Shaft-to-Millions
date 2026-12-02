@@ -29,6 +29,8 @@ export interface PoseKey {
 	/** How the joints travel TO this key from the previous one. */
 	readonly ease: PoseEase;
 	readonly joints: { readonly [K in JointName]?: Rotation };
+	/** Studs the whole body is carried forward at this key (negative = leaned back). Visual only; 0 when missing. */
+	readonly shift?: number;
 }
 
 export interface PoseSpec {
@@ -658,12 +660,56 @@ const SCYTHE: ClassPoses = {
 	skills: { reap: sweep(0.75, 0.3, 1, 1.7), soul_harvest: SWORD.skills["whirl"] },
 };
 
+/**
+ * The same move with the body carried forward: a short pull back during the wind-up, the full step at the blow, and a
+ * slow settle until the rest key. Visual only (the character's body slides on its root joint, the real position and the
+ * hitbox do not move), so the server and the movement check never see it.
+ */
+function withLunge(spec: PoseSpec, studs: number): PoseSpec {
+	if (!(studs > 0)) {
+		return spec;
+	}
+	return {
+		...spec,
+		keys: spec.keys.map((poseKey) => {
+			const last = poseKey.t >= spec.totalSeconds - 0.001;
+			const shift = last
+				? 0
+				: poseKey.t < spec.hitAt - 0.001
+					? -studs * 0.2 * (poseKey.t / spec.hitAt)
+					: poseKey.t <= spec.hitAt + 0.001
+						? studs
+						: studs * 0.85;
+			return { ...poseKey, shift };
+		}),
+	};
+}
+
+/** How far each beat of a class's combo carries the body, in studs: light hits barely, the finisher boldly. */
+const LUNGE_STUDS: { readonly [K in WeaponClassId]: ReadonlyArray<number> } = {
+	daggers: [0.5, 0.55, 0.7, 1.3],
+	sword: [0.5, 0.55, 1],
+	spear: [0.3, 0.8, 1.7],
+	scythe: [0.3, 0.3, 0.9],
+};
+
+function lunged(poses: ClassPoses, classId: WeaponClassId): ClassPoses {
+	return {
+		...poses,
+		attacks: poses.attacks.map((spec, index) => withLunge(spec, LUNGE_STUDS[classId][index] ?? 0)),
+		skills: {
+			...poses.skills,
+			pierce: poses.skills.pierce === undefined ? undefined : withLunge(poses.skills.pierce, 2.2),
+		},
+	};
+}
+
 /** Classes without an entry keep the plain placeholder swing. */
 export const COMBAT_POSES: { readonly [K in WeaponClassId]?: ClassPoses } = {
-	sword: SWORD,
-	daggers: DAGGERS,
-	spear: SPEAR,
-	scythe: SCYTHE,
+	sword: lunged(SWORD, "sword"),
+	daggers: lunged(DAGGERS, "daggers"),
+	spear: lunged(SPEAR, "spear"),
+	scythe: lunged(SCYTHE, "scythe"),
 };
 
 /** The pickaxe swing in the mine: an overhead chop, played by the mining feature over the Tool's own slash. */

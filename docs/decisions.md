@@ -1240,3 +1240,7 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   in the blow's palette; a finisher hit adds a small star. Light hits get none of it. Fewer effects skips all of it.
   Five new texture slots are declared (empty) so rings, crosses, long crescents, leaves and shards take pictures when
   they are uploaded (docs/briefs/combat-assets.md has the prompts).
+- Body lunge (visual only): a move may carry a `shift` per key; the pose player slides the body forward on LowerTorso's
+  `Root` joint (pull back a little in the wind-up, full step at the blow, slow settle). Studs per combo beat:
+  daggers 0.5/0.55/0.7/1.3, sword 0.5/0.55/1, spear 0.3/0.8/1.7 (pierce 2.2), scythe 0.3/0.3/0.9. The real position and
+  hitbox never move, so the server and the movement check are untouched. Tests: starts and ends at 0, stays under 2.5.

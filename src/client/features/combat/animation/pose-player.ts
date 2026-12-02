@@ -3,7 +3,7 @@
 // both expose `Transform`, which the Animator rewrites each frame, so the offset is applied after it, in PreSimulation.
 import { RunService, Workspace } from "@rbxts/services";
 import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/animation/combat-poses";
-import { samplePose } from "shared/features/combat";
+import { samplePose, sampleShift } from "shared/features/combat";
 
 type Joint = Motor6D | AnimationConstraint;
 
@@ -18,6 +18,8 @@ interface Active {
 	/** How much longer or shorter than the data the move lasts (a faster swing plays the same pose faster). */
 	readonly stretch: number;
 	readonly joints: Map<JointName, Joint>;
+	/** LowerTorso's root joint: the body slides forward on it for a lunge (visual only). */
+	readonly root?: Joint;
 }
 
 /** What we wrote last and the pose underneath it, per joint: tells our own write from the Animator's. */
@@ -50,7 +52,12 @@ function findJoints(character: Model): Map<JointName, Joint> {
 /** Puts every joint back to the pose it had underneath, then forgets the move. */
 function finish(): void {
 	if (active !== undefined) {
-		for (const [, joint] of active.joints) {
+		const joints: Joint[] = [];
+		active.joints.forEach((joint) => joints.push(joint));
+		if (active.root !== undefined) {
+			joints.push(active.root);
+		}
+		for (const joint of joints) {
 			const record = written.get(joint);
 			if (record !== undefined && joint.Transform === record.set) {
 				joint.Transform = record.base;
@@ -102,6 +109,18 @@ function step(): void {
 		joint.Transform = blended;
 		record.set = blended;
 	}
+	if (move.root !== undefined) {
+		const shift = sampleShift(move.spec, elapsed / move.stretch);
+		const current = move.root.Transform;
+		let record = written.get(move.root);
+		if (record === undefined || current !== record.set) {
+			record = { set: current, base: current };
+			written.set(move.root, record);
+		}
+		const carried = record.base.mul(new CFrame(0, 0, -shift * weight));
+		move.root.Transform = carried;
+		record.set = carried;
+	}
 }
 
 /** Plays `spec` on `character`, lasting `seconds` (the data's own length when omitted). A new move replaces the old one. */
@@ -114,7 +133,12 @@ export function playPose(character: Model, spec: PoseSpec, seconds?: number): vo
 	const stretch = seconds !== undefined && seconds > 0 ? seconds / spec.totalSeconds : 1;
 	frozenUntil = 0;
 	lastStepAt = os.clock();
-	active = { character, spec, startedAt: os.clock(), stretch, joints };
+	const rootCandidate = character.FindFirstChild("LowerTorso")?.FindFirstChild("Root");
+	const root =
+		rootCandidate !== undefined && (rootCandidate.IsA("Motor6D") || rootCandidate.IsA("AnimationConstraint"))
+			? rootCandidate
+			: undefined;
+	active = { character, spec, startedAt: os.clock(), stretch, joints, root };
 	connection = RunService.PreSimulation.Connect(step);
 }
 

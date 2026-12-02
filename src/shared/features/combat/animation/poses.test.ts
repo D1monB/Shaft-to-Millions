@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { COMBAT_POSES, DASH_POSE, JOINT_NAMES, PICKAXE_POSE, PoseSpec } from "shared/config/animation/combat-poses";
 import { WEAPON_CLASSES } from "shared/config/combat/weapons";
-import { easeOut, samplePose } from "./poses";
+import { easeOut, samplePose, sampleShift } from "./poses";
 
 const MAX_DEGREES = 200;
 
@@ -111,6 +111,35 @@ class PosesTests {
 			}
 		}
 		Assert.equal(0, samplePose({ totalSeconds: 1, hitAt: 0.5, keys: [] }, 0.3).size());
+	}
+
+	@Test
+	public everyMoveCarriesTheBodyForwardAtTheBlowAndEndsAtRest() {
+		for (const [, poses] of pairs(COMBAT_POSES)) {
+			poses.attacks.forEach((spec, index) => {
+				Assert.equal(0, sampleShift(spec, 0));
+				Assert.equal(0, sampleShift(spec, spec.totalSeconds));
+				// Light hits may barely move, but a class's last beat always steps forward at the blow.
+				if (index === poses.attacks.size() - 1) {
+					Assert.true(sampleShift(spec, spec.hitAt) > 0.5);
+				}
+				Assert.true(sampleShift(spec, spec.hitAt) < 2.5);
+			});
+		}
+	}
+
+	@Test
+	public badTimesGiveNoShift() {
+		const spec = COMBAT_POSES.daggers?.attacks[3];
+		if (spec === undefined) {
+			Assert.fail("no dagger finisher");
+			return;
+		}
+		Assert.equal(0, sampleShift(spec, 0 / 0));
+		Assert.equal(0, sampleShift({ totalSeconds: 1, hitAt: 0.5, keys: [] }, 0.3));
+		for (const time of [-1, math.huge, -math.huge]) {
+			Assert.true(math.abs(sampleShift(spec, time)) < 2.5);
+		}
 	}
 }
 

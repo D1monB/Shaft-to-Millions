@@ -38,6 +38,25 @@ function lerp(from: Rotation, to: Rotation, alpha: number): Rotation {
 	];
 }
 
+/** The forward carry of the whole body (studs) `time` seconds into the move, eased like the joints. 0 for a bad time. */
+export function sampleShift(spec: PoseSpec, time: number): number {
+	const keys = spec.keys;
+	if (keys.size() === 0 || time !== time) {
+		return 0;
+	}
+	const at = math.clamp(time, 0, spec.totalSeconds);
+	let nextIndex = keys.findIndex((candidate) => candidate.t >= at);
+	if (nextIndex === -1) {
+		nextIndex = keys.size() - 1;
+	}
+	const after = keys[nextIndex];
+	const before = nextIndex === 0 ? after : keys[nextIndex - 1];
+	const span = after.t - before.t;
+	const alpha = nextIndex === 0 || span <= 0 ? 1 : easeOut(after.ease, (at - before.t) / span);
+	const from = before.shift ?? 0;
+	return from + ((after.shift ?? 0) - from) * alpha;
+}
+
 /** The rotation of every joint the move touches, `time` seconds into it. A time outside the move holds its ends. */
 export function samplePose(spec: PoseSpec, time: number): ReadonlyArray<JointRotation> {
 	const keys = spec.keys;
