@@ -5,7 +5,7 @@ Docs checked 2026-12-02: https://developers.openai.com/codex/noninteractive
   .\scripts\ask-codex.ps1 -Mode review -Task "Review the diff of this branch for bugs and missing tests"
   .\scripts\ask-codex.ps1 -Mode write  -Task "Add unit tests for src/shared/features/pvp/loot-bag.ts"
 
-review = Codex may only READ files (read-only sandbox, never asks).
+review = Codex may only READ files (read-only sandbox).
 write  = Codex may edit files inside this folder only (workspace-write sandbox). Run it on its own branch or worktree.
 The final answer is also saved to .codex-out/last.md (git-ignored).
 #>
@@ -37,9 +37,9 @@ When you finish, reply with: what you changed (file list), what you ran (build, 
 "@
 
 if ($Mode -eq "review") {
-	codex exec --sandbox read-only --ask-for-approval never -o $out $prompt
+	codex exec --sandbox read-only -o $out $prompt
 } else {
-	codex exec --sandbox workspace-write --ask-for-approval never -o $out $prompt
+	codex exec --sandbox workspace-write -o $out $prompt
 }
 
 if (Test-Path $out) {
