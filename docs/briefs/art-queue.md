@@ -114,3 +114,15 @@
 | A1, 2026-12-02 | 3D | `riftborn_helmet` (Riftborn Regalia), комплект riftborn; аксесуар на `Head`, шлях `ReplicatedStorage/ArmorModels/riftborn_helmet` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
 | A1, 2026-12-02 | 3D | `riftborn_chest` (Riftborn Regalia), комплект riftborn; аксесуар на `UpperTorso (наплічники до UpperArm)`, шлях `ReplicatedStorage/ArmorModels/riftborn_chest` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
 | A1, 2026-12-02 | 3D | `riftborn_legs` (Riftborn Regalia), комплект riftborn; аксесуар на `LowerTorso і UpperLeg`, шлях `ReplicatedStorage/ArmorModels/riftborn_legs` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
+
+## Бойові текстури
+
+Усі п’ять PNG білі на прозорому фоні. Клієнт додає колір стихії, зброї або навички. Промпти й правила експорту в [брифі бойових асетів](combat-assets.md).
+
+| Слот | Розмір | Форма й статус |
+| --- | --- | --- |
+| `thin_shockwave_ring` | 512 × 512 | Тонке кільце з м’яким краєм. Поки слот порожній, акцент криту й фінішера тримається на спалаху влучання. |
+| `crescent_slash_long` | 512 × 512 | Довгий серпоподібний розріз, тонке ядро й м’який хвіст. До завантаження використовується звичайна дуга. |
+| `cross_slash` | 512 × 512 | Два тонкі розрізи в X з гострими кінцями. До завантаження фінішер малює дві дуги. |
+| `leaf_shard` | 512 × 512 | Один листок із прожилкою для частинок природи. Очікує на PNG. |
+| `crystal_shard` | 512 × 512 | Один гранований уламок для кристалу й морозу. Очікує на PNG. |
