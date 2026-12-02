@@ -35,3 +35,5 @@ Ask for a strong model or the developer for anything that moves value between pl
 touches security. See `docs/briefs/delegation.md`.
 
 Working with Codex next to Claude Code: `docs/briefs/codex-workflow.md` and `scripts/ask-codex.ps1`.
+
+Current task queue for Codex: `docs/briefs/codex-plan.md` (start on branch `codex/base`).
