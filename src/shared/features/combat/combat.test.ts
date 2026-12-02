@@ -210,26 +210,26 @@ class CombatTests {
 	@Test
 	public forgingPaysOnceAndOnlyWhenAffordable() {
 		const data = wallet();
-		Assert.equal("ok", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("ok", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(850, data.money);
 		Assert.equal(15, data.bag.copper);
 		Assert.equal(96, data.combat.essence);
-		Assert.equal("daggers_copper", data.combat.equipped);
-		Assert.equal("owned", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("daggers_chisel", data.combat.equipped);
+		Assert.equal("owned", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(850, data.money);
 	}
 
 	@Test
 	public forgingRefusesWithoutChangingAnything() {
 		const data = wallet();
-		Assert.equal("wave", forgeWeapon(data, "greatsword_stone"));
+		Assert.equal("wave", forgeWeapon(data, "daggers_shardwhisper"));
 		Assert.equal("unknown", forgeWeapon(data, "nope"));
 		Assert.equal("owned", checkForge(data, STARTER_WEAPON));
 		data.money = 10;
-		Assert.equal("money", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("money", forgeWeapon(data, "daggers_chisel"));
 		data.money = 1_000;
 		data.bag.copper = 1;
-		Assert.equal("ore", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("ore", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(1_000, data.money);
 		Assert.equal(100, data.combat.essence);
 	}
@@ -237,8 +237,8 @@ class CombatTests {
 	@Test
 	public equipOnlyOwnedAndNextWeaponFollowsForgeOrder() {
 		const combat = newCombatData();
-		Assert.false(equipWeapon(combat, "sword_dawn"));
-		Assert.equal("daggers_copper", nextWeapon(combat)?.id);
+		Assert.false(equipWeapon(combat, "sword_worldseam"));
+		Assert.equal("daggers_chisel", nextWeapon(combat)?.id);
 		combat.equipped = "from_the_future";
 		Assert.equal(STARTER_WEAPON, equippedWeapon(combat).id);
 	}
@@ -257,7 +257,7 @@ class CombatTests {
 			Assert.equal(level, temperOf(data.combat, STARTER_WEAPON));
 		}
 		Assert.equal("maxed", temperWeapon(data, STARTER_WEAPON));
-		Assert.equal("unknown", temperWeapon(data, "sword_dawn"));
+		Assert.equal("unknown", temperWeapon(data, "sword_worldseam"));
 		Assert.equal("unknown", temperWeapon(data, "nope"));
 	}
 

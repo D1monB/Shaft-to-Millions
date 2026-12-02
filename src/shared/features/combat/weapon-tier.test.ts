@@ -1,6 +1,11 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CLASS_DAMAGE_FACTOR, MAX_WEAPON_TIER, TIER_WAVE_GATE } from "./tuning";
-import { isWeaponTier, weaponTierStats } from "./weapon-tier";
+import {
+	CLASS_DAMAGE_FACTOR,
+	MAX_WEAPON_TIER,
+	TIER_WAVE_GATE,
+	isWeaponTier,
+	weaponTierStats,
+} from "shared/config/weapon-tiers";
 
 const CLASSES = ["sword", "daggers", "spear", "scythe"];
 

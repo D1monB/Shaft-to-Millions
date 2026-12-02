@@ -511,42 +511,6 @@ const thrust = (total: number, hitAt: number, power: number): PoseSpec =>
 		power,
 	);
 
-/** A punch with one fist; `side` is 1 for the right and -1 for the left. */
-const punch = (total: number, hitAt: number, side: number, power: number): PoseSpec => {
-	const mine = side === 1 ? "Right" : "Left";
-	const other = side === 1 ? "Left" : "Right";
-	return shape(
-		total,
-		hitAt,
-		{
-			Waist: [-6, -26 * side, 0],
-			Neck: [4, 16 * side, 0],
-			[`${mine}Shoulder`]: [10, 0, -8 * side],
-			[`${mine}Elbow`]: [-100, 0, 0],
-			[`${other}Shoulder`]: [-48, 0, 8 * side],
-			[`${other}Elbow`]: [-95, 0, 0],
-			RightHip: [-14, -6, 0],
-			RightKnee: [20, 0, 0],
-			LeftHip: [12, 6, 0],
-			LeftKnee: [-14, 0, 0],
-		},
-		{
-			Waist: [-14, 30 * side, 0],
-			Neck: [8, -20 * side, 0],
-			[`${mine}Shoulder`]: [-92, 0, 0],
-			[`${mine}Elbow`]: [-3, 0, 0],
-			[`${other}Shoulder`]: [-30, 0, 10 * side],
-			[`${other}Elbow`]: [-110, 0, 0],
-			RightHip: [side === 1 ? -22 : 18, 0, 0],
-			RightKnee: [side === 1 ? 30 : -14, 0, 0],
-			LeftHip: [side === 1 ? 18 : -22, 0, 0],
-			LeftKnee: [side === 1 ? -14 : 30, 0, 0],
-		},
-		power,
-		0.05,
-	);
-};
-
 /**
  * Both blades cross in front: the arms start spread wide, then snap together in an X. The light hits of a dagger pair
  * alternate sides; this is the third beat of the combo, so the series does not read as the same swing three times.
@@ -583,72 +547,6 @@ const crossSlash = (total: number, hitAt: number, power: number): PoseSpec =>
 		0.08,
 	);
 
-/** The fist comes from low and rises, with the whole body going up. */
-const uppercut = (total: number, hitAt: number): PoseSpec =>
-	shape(
-		total,
-		hitAt,
-		{
-			Waist: [14, -16, 0],
-			Neck: [-8, 10, 0],
-			RightShoulder: [34, 0, -6],
-			RightElbow: [-70, 0, 0],
-			LeftShoulder: [-50, 0, 8],
-			LeftElbow: [-100, 0, 0],
-			RightHip: [-12, 0, 0],
-			RightKnee: [44, 0, 0],
-			LeftHip: [-12, 0, 0],
-			LeftKnee: [44, 0, 0],
-		},
-		{
-			Waist: [-24, 24, 0],
-			Neck: [-16, -12, 0],
-			RightShoulder: [-150, 0, -6],
-			RightElbow: [-6, 0, 0],
-			LeftShoulder: [-26, 0, 10],
-			LeftElbow: [-110, 0, 0],
-			RightHip: [-8, 0, 0],
-			RightKnee: [-6, 0, 0],
-			LeftHip: [-8, 0, 0],
-			LeftKnee: [-6, 0, 0],
-		},
-		1,
-		0.12,
-	);
-
-/** Arms lifted and held: a caster raising or releasing power. */
-const channel = (total: number, hitAt: number, spread: number): PoseSpec =>
-	shape(
-		total,
-		hitAt,
-		{
-			Waist: [-8, 0, 0],
-			Neck: [-10, 0, 0],
-			RightShoulder: [-40, -10 * spread, -12 * spread],
-			RightElbow: [-60, 0, 0],
-			LeftShoulder: [-30, 10 * spread, 12 * spread],
-			LeftElbow: [-50, 0, 0],
-			RightHip: [-10, 0, 0],
-			RightKnee: [16, 0, 0],
-			LeftHip: [8, 0, 0],
-			LeftKnee: [-10, 0, 0],
-		},
-		{
-			Waist: [14, 0, 0],
-			Neck: [-14, 0, 0],
-			RightShoulder: [-110, -18 * spread, -30 * spread],
-			RightElbow: [-14, 0, 0],
-			LeftShoulder: [-100, 18 * spread, 30 * spread],
-			LeftElbow: [-14, 0, 0],
-			RightHip: [-20, 0, 0],
-			RightKnee: [30, 0, 0],
-			LeftHip: [10, 0, 0],
-			LeftKnee: [-14, 0, 0],
-		},
-		1,
-		0.2,
-	);
-
 /** Several quick blows in a row: the key list of each is the previous one's rest, so they flow into one flurry. */
 function chain(total: number, parts: ReadonlyArray<PoseSpec>): PoseSpec {
 	const keys: Array<PoseKey> = [];
@@ -665,11 +563,6 @@ function chain(total: number, parts: ReadonlyArray<PoseSpec>): PoseSpec {
 	keys.push(rest(total));
 	return { totalSeconds: total, hitAt: parts[0].hitAt, keys };
 }
-
-const GREATSWORD: ClassPoses = {
-	attacks: [sweep(0.8, 0.34, 1, 1.25), sweep(0.8, 0.34, -1, 1.25), overhead(0.85, 0.4, 1.15)],
-	skills: { cleave: sweep(0.8, 0.32, 1, 1.5), earthsplit: overhead(0.9, 0.4, 1.35) },
-};
 
 const DAGGERS: ClassPoses = {
 	// Each hit has its own silhouette, so the series reads as a rhythm: right slash (small, quick), left slash (a bit
@@ -694,50 +587,17 @@ const SPEAR: ClassPoses = {
 	skills: { pierce: thrust(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
 };
 
-const HAMMER: ClassPoses = {
-	attacks: [overhead(1.0, 0.46, 1.2), overhead(1.0, 0.5, 1.5)],
-	skills: { ground_slam: overhead(1.0, 0.5, 1.6), meteor: overhead(1.05, 0.56, 1.6) },
-};
-
 const SCYTHE: ClassPoses = {
 	attacks: [sweep(0.75, 0.3, 1, 1.3), sweep(0.75, 0.3, -1, 1.3), sweep(0.75, 0.34, 1, 1.6)],
 	skills: { reap: sweep(0.75, 0.3, 1, 1.7), soul_harvest: SWORD.skills["whirl"] },
 };
 
-const GAUNTLETS: ClassPoses = {
-	attacks: [
-		punch(0.32, 0.1, 1, 1),
-		punch(0.32, 0.1, -1, 1),
-		punch(0.32, 0.1, 1, 1),
-		punch(0.32, 0.1, -1, 1),
-		uppercut(0.34, 0.14),
-	],
-	skills: {
-		uppercut: uppercut(0.5, 0.2),
-		rapid_fists: chain(0.64, [
-			punch(0.16, 0.06, 1, 1.1),
-			punch(0.16, 0.06, -1, 1.1),
-			punch(0.16, 0.06, 1, 1.1),
-			punch(0.16, 0.06, -1, 1.1),
-		]),
-	},
-};
-
-const STAFF: ClassPoses = {
-	attacks: [channel(0.6, 0.26, 0.6), channel(0.6, 0.26, 0.6), channel(0.65, 0.3, 1)],
-	skills: { orb_burst: channel(0.7, 0.3, 0.8), star_rain: channel(0.9, 0.4, 1.5) },
-};
-
 /** Classes without an entry keep the plain placeholder swing. */
 export const COMBAT_POSES: { readonly [K in WeaponClassId]?: ClassPoses } = {
 	sword: SWORD,
-	greatsword: GREATSWORD,
 	daggers: DAGGERS,
 	spear: SPEAR,
-	hammer: HAMMER,
 	scythe: SCYTHE,
-	gauntlets: GAUNTLETS,
-	staff: STAFF,
 };
 
 /** The pickaxe swing in the mine: an overhead chop, played by the mining feature over the Tool's own slash. */

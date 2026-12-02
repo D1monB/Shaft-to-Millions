@@ -10,20 +10,16 @@ export const WEAPON_TEMPLATES_FOLDER = "WeaponTemplates";
 /** Blade width, blade length, handle length per class (studs). */
 const SHAPES: { readonly [K in WeaponClassId]: readonly [number, number, number] } = {
 	sword: [0.35, 3.2, 0.9],
-	greatsword: [0.7, 4.4, 1.3],
 	// Longer than a real dagger and a little wide: from the arena camera a short blade was invisible.
 	daggers: [0.32, 2.0, 0.7],
 	spear: [0.3, 1.4, 5],
-	hammer: [1.8, 1.1, 3],
 	scythe: [0.25, 0.9, 4.4],
-	gauntlets: [1.2, 1.2, 0.1],
-	staff: [0.9, 0.9, 4],
 };
 
 /** How thin the flat blades are (studs): a blade, not a plank. */
 const BLADE_THICKNESS = 0.07;
 /** Classes whose blade gets a small cross-guard. */
-const GUARDED: ReadonlySet<WeaponClassId> = new Set<WeaponClassId>(["daggers", "sword", "greatsword"]);
+const GUARDED: ReadonlySet<WeaponClassId> = new Set<WeaponClassId>(["daggers", "sword"]);
 
 function piece(model: Model, handle: BasePart, size: Vector3, offset: CFrame, color: Color3, neon: boolean): void {
 	const created = new Instance("Part");
@@ -83,10 +79,6 @@ function placeholder(weapon: WeaponDef): Model {
 	const tip = new CFrame(0, grip / 2 + blade / 2, 0);
 	if (weapon.class === "scythe") {
 		piece(model, handle, new Vector3(0.25, blade, 2.6), new CFrame(0, grip / 2, -1.2), color, glow);
-	} else if (weapon.class === "hammer") {
-		piece(model, handle, new Vector3(1.1, blade, width), tip, color, glow);
-	} else if (weapon.class === "staff") {
-		piece(model, handle, new Vector3(width, width, width), tip, color, true);
 	} else {
 		piece(model, handle, new Vector3(BLADE_THICKNESS, blade, width), tip, color, glow);
 		if (GUARDED.has(weapon.class)) {
@@ -101,7 +93,7 @@ function placeholder(weapon: WeaponDef): Model {
 			);
 		}
 	}
-	// The streak runs along the working part: the blade (or the head of a hammer or staff).
+	// The streak runs along the working part: the blade .
 	addTrail(handle, grip / 2 + blade * 0.55, grip / 2 + blade, color, glow);
 	return model;
 }
@@ -129,7 +121,7 @@ export function removeWeapon(character: Model): void {
 
 export function holdWeapon(character: Model, weapon: WeaponDef): void {
 	removeWeapon(character);
-	const hands = weapon.class === "daggers" || weapon.class === "gauntlets" ? ["Right", "Left"] : ["Right"];
+	const hands = weapon.class === "daggers" ? ["Right", "Left"] : ["Right"];
 	for (const side of hands) {
 		const hand = character.FindFirstChild(`${side}Hand`) ?? character.FindFirstChild(`${side} Arm`);
 		if (hand === undefined || !hand.IsA("BasePart")) {
@@ -153,10 +145,7 @@ export function holdWeapon(character: Model, weapon: WeaponDef): void {
 		joint.Part0 = hand;
 		joint.Part1 = handle;
 		// The blade leans forward out of the fist.
-		joint.C0 =
-			weapon.class === "gauntlets"
-				? new CFrame()
-				: new CFrame(0, -0.2, 0).mul(CFrame.Angles(math.rad(-75), 0, 0));
+		joint.C0 = new CFrame(0, -0.2, 0).mul(CFrame.Angles(math.rad(-75), 0, 0));
 		model.Parent = character;
 		joint.Parent = hand;
 	}

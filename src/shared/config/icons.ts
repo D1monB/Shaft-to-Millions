@@ -117,12 +117,8 @@ export const MENU_ART = {
 /** The picture of a weapon class; one without a picture of its own keeps the emoji of its config. */
 export const CLASS_ART: { readonly [key: string]: string | undefined } = {
 	sword: UI_ART.class_sword,
-	greatsword: UI_ART.class_greatsword,
 	daggers: UI_ART.class_daggers,
 	spear: UI_ART.class_spear,
-	hammer: UI_ART.class_hammer,
-	gauntlets: UI_ART.class_gauntlets,
-	staff: UI_ART.class_staff,
 };
 
 /** The picture of a skill's button; names written in text keep the emoji. */
