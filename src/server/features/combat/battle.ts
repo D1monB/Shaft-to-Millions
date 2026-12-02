@@ -12,6 +12,7 @@ import {
 	FROST_SECONDS,
 	FROST_SLOW,
 	FxHit,
+	CHARGE_SPEED,
 	HEAL_CAP_PER_SECOND,
 	ActionState,
 	BlessingStacks,
@@ -23,7 +24,9 @@ import {
 	addStyleHit,
 	sustainStyle,
 	bonusesOf,
+	dashEnd,
 	laneCircles,
+	shieldHit,
 	elementLifesteal,
 	bossAttack,
 	breakStyle,
@@ -280,6 +283,7 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 			// A moment to see the wave before the first attack.
 			nextAttackAt: os.clock() + 1.5 + roll(),
 			attacks: 0,
+			shellHits: 0,
 			helpers: new Map(),
 		});
 	});
@@ -378,6 +382,8 @@ export interface Strike {
 	/** Studs an enemy is pushed away (0 = none). */
 	readonly knockback: number;
 	readonly lifesteal: number;
+	/** True for a weapon skill: it breaks a shell at once. */
+	readonly skill?: boolean;
 }
 
 /** The closest enemy within `reach` of a spot that is not already a target. */
@@ -453,7 +459,22 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 			roll(),
 			temperOf(data.combat, weapon.id),
 		);
-		deal(enemy, damage.amount, damage.crit);
+		let amount = damage.amount;
+		const shield = ENEMIES[enemy.kind].shield;
+		if (shield !== undefined && enemy.facing !== undefined) {
+			const at = enemy.actor.position();
+			const guarded = shieldHit(
+				shield,
+				{ x: enemy.facing.X, z: enemy.facing.Z },
+				{ x: at.X, z: at.Z },
+				{ x: origin.X, z: origin.Z },
+				enemy.shellHits,
+				move.skill === true,
+			);
+			enemy.shellHits = guarded.hits;
+			amount = math.max(1, math.floor(amount * guarded.factor));
+		}
+		deal(enemy, amount, damage.crit);
 		if (weapon.element === "frost") {
 			enemy.slowedUntil = now + FROST_SECONDS;
 		} else if (weapon.element === "fire") {
@@ -553,6 +574,7 @@ export function skillStrike(
 			stunSeconds: skill.stunSeconds,
 			knockback: skill.knockback,
 			lifesteal: skill.lifesteal,
+			skill: true,
 		},
 		cooldown: skill.cooldownSeconds * (1 - bonusesOf(fighter.blessings).focus),
 	};
@@ -655,6 +677,7 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	let radius = def.attackRadius;
 	let windup = def.windupSeconds;
 	let share = 1;
+	let dash: Vector3 | undefined;
 	if (pattern !== undefined) {
 		const attack = bossAttack(
 			{
@@ -680,6 +703,13 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 		if (lane !== undefined && lane.points.size() > 0) {
 			points = lane.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
 			radius = lane.radius;
+			if (def.traits?.includes("charge") === true) {
+				const finish = dashEnd(spotOf(own), spotOf(victim), attack.reach, {
+					center: spotOf(center),
+					radius: placeRadius,
+				});
+				dash = new Vector3(finish.x, own.Y, finish.z);
+			}
 		} else if (attack.shape === "line") {
 			// A line that cannot be drawn (a bad position) is skipped, not turned into a circle as long as the line.
 			enemy.nextAttackAt = now + 1;
@@ -697,7 +727,7 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	}
 	enemy.attacks += 1;
 	const warned = new Set<Player>();
-	enemy.strike = { at: now + windup, points, radius, share, warned };
+	enemy.strike = { at: now + windup, points, radius, share, dash, warned };
 	enemy.nextAttackAt = now + windup + def.cooldownSeconds;
 	for (const [player] of battle.fighters) {
 		warned.add(player);
@@ -732,6 +762,12 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 	}
 	const own = enemy.actor.position();
 	const victim = nearestFighter(battle, own);
+	if (victim !== undefined) {
+		const toward = new Vector3(victim.position.X - own.X, 0, victim.position.Z - own.Z);
+		if (toward.Magnitude > 0.1) {
+			enemy.facing = toward.Unit;
+		}
+	}
 	if (enemy.strike !== undefined && now > enemy.strike.at + STRIKE_EXPIRES_AFTER) {
 		enemy.strike = undefined;
 	}
@@ -743,6 +779,14 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		}
 		enemy.knock = undefined;
 	}
+	if (enemy.dash !== undefined) {
+		const left = new Vector3(enemy.dash.goal.X - own.X, 0, enemy.dash.goal.Z - own.Z).Magnitude;
+		if (now < enemy.dash.until && left > 1.5 && now >= enemy.stunnedUntil) {
+			enemy.actor.move(enemy.dash.goal, CHARGE_SPEED, enemy.dash.goal);
+			return;
+		}
+		enemy.dash = undefined;
+	}
 	if (victim === undefined || now < enemy.stunnedUntil) {
 		enemy.actor.move(own, 0, victim?.position ?? own);
 		return;
@@ -753,6 +797,11 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		if (now >= pending.at) {
 			enemy.strike = undefined;
 			landStrike(battle, enemy, pending, now);
+			if (pending.dash !== undefined) {
+				// The blow ends the warning; the run is the mob crossing the lane it just marked.
+				const reach = new Vector3(pending.dash.X - own.X, 0, pending.dash.Z - own.Z).Magnitude;
+				enemy.dash = { goal: pending.dash, until: now + reach / CHARGE_SPEED + 0.3 };
+			}
 		}
 		return;
 	}

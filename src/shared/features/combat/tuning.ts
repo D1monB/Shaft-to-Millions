@@ -62,3 +62,6 @@ export const RING_EXTRA_WINDUP = 0.6;
 
 /** A lane warning (a ranged mob's shot) is drawn as a row of circles; each one is a message entry and an effect. */
 export const LANE_MAX_CIRCLES = 24;
+
+/** How fast a charging mob crosses its lane. Faster than a player runs, but it only happens after a warning. */
+export const CHARGE_SPEED = 34;

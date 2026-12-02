@@ -68,6 +68,14 @@ export interface EnemyAttack {
 	readonly damageShare: number;
 }
 
+/** A shield: hits from inside its arc (360 = anywhere) do less damage. With `breakHits` it breaks after that many. */
+export interface ShieldDef {
+	readonly arcDegrees: number;
+	/** Share of the damage blocked, 0..1. */
+	readonly reduction: number;
+	readonly breakHits?: number;
+}
+
 export interface SummonDef {
 	readonly enemy: EnemyId;
 	readonly count: number;
@@ -110,6 +118,8 @@ export interface EnemyDef {
 	readonly species?: string;
 	/** Extra behaviours on top of `behaviour`. */
 	readonly traits?: ReadonlyArray<EnemyTrait>;
+	/** Needed by the `shield` trait. */
+	readonly shield?: ShieldDef;
 	/** Its attacks, in the order it uses them. Undefined: the one plain attack from attackRadius and windupSeconds. */
 	readonly attacks?: ReadonlyArray<EnemyAttack>;
 }
@@ -369,6 +379,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		world: "mines",
 		species: "slime",
 		traits: ["shield"],
+		shield: { arcDegrees: 360, reduction: 0.5, breakHits: 3 },
 	},
 	skeleton_shoveler: {
 		health: 38,
@@ -405,6 +416,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		species: "skeleton",
 		traits: ["shield", "charge"],
 		attacks: [{ shape: "line", reach: 10, width: 3, windupSeconds: 0.9, damageShare: 1 }],
+		shield: { arcDegrees: 120, reduction: 0.75 },
 	},
 	skeleton_lamplighter: {
 		health: 75,

@@ -33,6 +33,7 @@ export {
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
 export { laneCircles } from "./lane";
+export { dashEnd, shieldHit } from "./shield";
 export type { Lane } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
@@ -89,6 +90,7 @@ export {
 	DODGE_STUDS,
 	FROST_SECONDS,
 	FROST_SLOW,
+	CHARGE_SPEED,
 	HEAL_CAP_PER_SECOND,
 	HELPER_DAMAGE_SHARE,
 	MASTERY_DAMAGE_PER_LEVEL,
