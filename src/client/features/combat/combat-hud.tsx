@@ -7,11 +7,12 @@ import { BlessingId, StyleRank } from "shared/config/arena";
 import { SKILLS, WEAPON_CLASSES } from "shared/config/weapons";
 import { ARENA_BLESSING_REMOTE, ARENA_LEAVE_REMOTE, ArenaView, equippedWeapon } from "shared/features/combat";
 import { formatCompact } from "shared/lib/format";
+import { openAdminPanel, ownRole } from "client/features/admin";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
-import { COLORS, FONTS, WINDOW_SPACE, useFromScreen, windowRoom } from "client/lib/ui-kit";
+import { Button, COLORS, FONTS, WINDOW_SPACE, useFromScreen, windowRoom } from "client/lib/ui-kit";
 import { AbilityButton } from "./ability-button";
 import { Banner } from "./arena-banner";
 import { EssencePill, ExitButton } from "./arena-corner";
@@ -187,6 +188,12 @@ function CombatScreen(props: { arena: ArenaView }) {
 				<ExitButton onClick={() => sendToServer(ARENA_LEAVE_REMOTE)} />
 				<EssencePill text={t("combat.essenceShort", { count: formatCompact(view.combat.essence) })} y={58} />
 			</frame>
+			{/* Test tools for developers only (the role is set by the server; the panel checks it again). */}
+			{ownRole() !== undefined && (
+				<frame Position={new UDim2(0, 12, 0, 160)} Size={new UDim2(0, 120, 0, 36)} BackgroundTransparency={1}>
+					<Button text="👑 Dev" variant="slate" height={34} onClick={openAdminPanel} />
+				</frame>
+			)}
 			{/* Placed around the phone's jump button, which keeps the bottom-right corner. */}
 			<AbilityButton
 				icon={CLASS_ART[weapon.class] ?? weaponClass.icon}
