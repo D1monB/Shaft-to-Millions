@@ -4,7 +4,7 @@ import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
 import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
-import { SwingBeat, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
+import { CLASS_FEEL, SwingBeat, SwingDraw, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
 import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
 import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
@@ -156,6 +156,31 @@ function sprite(name: CombatArtName, position: Vector3, color: Color3, size: num
 	});
 }
 
+interface SlashSprite {
+	readonly part: Part;
+	readonly decal: Decal;
+}
+
+const freeSlashes: SlashSprite[] = [];
+
+function takeSlash(): SlashSprite {
+	const pooled = freeSlashes.pop();
+	if (pooled !== undefined) {
+		return pooled;
+	}
+	const part = new Instance("Part");
+	part.Anchored = true;
+	part.CanCollide = false;
+	part.CanTouch = false;
+	part.CanQuery = false;
+	part.CastShadow = false;
+	part.Transparency = 1;
+	const decal = new Instance("Decal");
+	decal.Face = Enum.NormalId.Top;
+	decal.Parent = part;
+	return { part, decal };
+}
+
 /** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
 function slashSprite(origin: CFrame, radius: number, color: Color3, side: number): void {
 	const image = COMBAT_ART.crescent_slash;
@@ -165,37 +190,47 @@ function slashSprite(origin: CFrame, radius: number, color: Color3, side: number
 	if (isLessEffects()) {
 		return;
 	}
-	const part = new Instance("Part");
-	part.Anchored = true;
-	part.CanCollide = false;
-	part.CanTouch = false;
-	part.CanQuery = false;
-	part.CastShadow = false;
-	part.Transparency = 1;
+	const item = takeSlash();
 	const from = radius * 1.7;
-	part.Size = new Vector3(from, 0.05, from);
-	part.CFrame = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
-	const decal = new Instance("Decal");
-	decal.Face = Enum.NormalId.Top;
-	decal.Texture = image;
-	decal.Color3 = color;
-	decal.Transparency = 0;
-	decal.Parent = part;
-	part.Parent = Workspace.Terrain;
+	item.part.Size = new Vector3(from, 0.05, from);
+	item.part.CFrame = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	item.decal.Texture = image;
+	item.decal.Color3 = color;
+	item.decal.Transparency = 0;
+	item.part.Parent = Workspace.Terrain;
 	const info = new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
-	TweenService.Create(part, info, { Size: new Vector3(from * 1.3, 0.05, from * 1.3) }).Play();
-	TweenService.Create(decal, new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+	TweenService.Create(item.part, info, { Size: new Vector3(from * 1.3, 0.05, from * 1.3) }).Play();
+	TweenService.Create(item.decal, new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		Transparency: 1,
 	}).Play();
-	task.delay(0.36, () => part.Destroy());
+	// Back to the pool a beat after the tweens end (a part given back too early would flicker on its next use).
+	task.delay(0.36, () => {
+		item.part.Parent = undefined;
+		if (freeSlashes.size() < POOL_LIMIT) {
+			freeSlashes.push(item);
+		} else {
+			item.part.Destroy();
+		}
+	});
 }
 
-/** A crescent of short bars in front of the attacker. `side` flips the direction of the cut. */
-function slash(origin: CFrame, radius: number, arc: number, color: Color3, side: number, thick: number): void {
+/**
+ * A crescent of short bars in front of the attacker. `side` flips the direction of the cut. `seconds` is how long
+ * each bar lives (a heavy scythe cut lingers). Fewer effects keeps just two bars, so the direction still reads.
+ */
+function slash(
+	origin: CFrame,
+	radius: number,
+	arc: number,
+	color: Color3,
+	side: number,
+	thick: number,
+	seconds = 0.18,
+): void {
 	if (arc <= 200) {
 		slashSprite(origin, radius, color, side);
 	}
-	const pieces = math.clamp(math.floor(arc / 20), 4, 10);
+	const pieces = isLessEffects() ? 2 : math.clamp(math.floor(arc / 20), 4, 10);
 	const spread = math.rad(math.min(arc, 360));
 	for (let i = 0; i < pieces; i++) {
 		const share = pieces > 1 ? i / (pieces - 1) : 0.5;
@@ -210,7 +245,7 @@ function slash(origin: CFrame, radius: number, arc: number, color: Color3, side:
 				new Vector3(length, 0.15, thick * math.sin(math.pi * (0.15 + share * 0.7))),
 				at,
 				color,
-				0.18,
+				seconds,
 				{
 					CFrame: at.mul(new CFrame(0, 0, -1.2)),
 				},
@@ -398,6 +433,44 @@ export function drawDodge(position: Vector3, way: Vector3): void {
 }
 
 /**
+ * The shape of a plain swing, by class: dagger crossed cuts, a sword half moon, one straight spear line (always the
+ * spear's real reach, so blessings of reach do not change its look), and a wide lingering scythe moon.
+ */
+function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3, heavy: boolean): void {
+	const side = fx.step % 2 === 0 ? -1 : 1;
+	const origin = facing.Position;
+	if (draw === "claw") {
+		// Two short cuts that cross like an X; the finisher is bigger and thicker.
+		const reach = fx.reach * (heavy ? 1 : 0.85);
+		const tilt = math.rad(28);
+		slash(facing.mul(CFrame.Angles(0, 0, tilt * side)), reach, heavy ? 110 : 80, color, side, heavy ? 1.8 : 1);
+		if (!isLessEffects()) {
+			slash(
+				facing.mul(CFrame.Angles(0, 0, -tilt * side)),
+				reach,
+				heavy ? 110 : 80,
+				color,
+				-side,
+				heavy ? 1.8 : 1,
+			);
+		}
+	} else if (draw === "thrust") {
+		const tip = origin.add(facing.LookVector.mul(fx.reach));
+		bolt(origin.add(facing.LookVector.mul(2)), tip, color);
+		if (!isLessEffects()) {
+			spark(tip, Color3.fromRGB(255, 255, 255), heavy ? 4 : 2.5);
+		}
+	} else if (draw === "wide_crescent") {
+		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28);
+		if (heavy && !isLessEffects()) {
+			ring(origin.sub(new Vector3(0, 2.6, 0)), fx.reach * 0.5, color, 0.3);
+		}
+	} else {
+		slash(facing, fx.reach, fx.arc, color, side, heavy ? 2.2 : 1.2);
+	}
+}
+
+/**
  * Draws a blow. `swingSeconds` is the attacker's own swing time (haste included): it limits how long the hit pause may
  * last, so a fast class is never frozen through its next swing. Unknown = the class's plain swing time.
  */
@@ -422,22 +495,33 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const heavy = beat === "last";
 
 	if (fx.look === "swing") {
-		if (fx.arc <= 40 && fx.reach > 20) {
-			const target = fx.hits.size() > 0 ? fx.hits[0].position : position.add(aim.mul(fx.reach));
-			bolt(position.add(aim.mul(2)), target, color);
-		} else {
-			slash(facing, fx.reach, fx.arc, color, fx.step % 2 === 0 ? -1 : 1, heavy ? 2.2 : 1.2);
-		}
+		drawSwing(weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw, facing, fx, color, heavy);
 	} else if (fx.look === "spin") {
-		slash(facing, fx.reach, 360, color, 1, 2);
-		slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);
+		// A skill that does not reach all round (the scythe's reap, the dagger flurry) shows only its real wedge.
+		const wedge = fx.arc < 340;
+		if (weapon?.class === "spear") {
+			// The spear sweep: one thin spoke that runs round the fighter, not a ring.
+			for (let i = 0; i < 6; i++) {
+				const spoke = facing.mul(CFrame.Angles(0, math.rad(i * 60), 0)).mul(new CFrame(0, 0, -fx.reach / 2));
+				task.delay(i * 0.03, () =>
+					flash(Enum.PartType.Block, new Vector3(0.5, 0.3, fx.reach), spoke, color, 0.14, {}, 0.2),
+				);
+			}
+		} else if (wedge && skillLook === undefined) {
+			// One half moon of the real width, lingering a little longer than a plain cut.
+			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4);
+		} else if (!wedge) {
+			slash(facing, fx.reach, 360, color, 1, 2);
+			slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);
+		}
 		if (skillLook !== undefined) {
-			// The flurry: five tilted blade arcs round the fighter, one after another, like the claws of its icon.
+			// The flurry: five tilted blade arcs inside its wedge, one after another, like the claws of its icon.
 			for (let i = 0; i < 5; i++) {
 				const tilt = math.rad(i % 2 === 0 ? 22 : -22);
+				const turn = wedge ? (i - 2) * (math.rad(fx.arc) / 5) : i * 1.25;
 				task.delay(i * 0.05, () =>
 					slash(
-						facing.mul(CFrame.Angles(0, i * 1.25, tilt)),
+						facing.mul(CFrame.Angles(0, turn, tilt)),
 						fx.reach * 0.85,
 						150,
 						color,
@@ -459,7 +543,14 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		});
 	} else if (fx.look === "lunge") {
 		bolt(position, position.add(aim.mul(fx.reach)), color);
-		slash(facing, fx.reach * 0.5, 60, color, 1, 2);
+		if (weapon?.class === "spear") {
+			// The pierce: just the line of the real strip and a bright point at its end, no half moon.
+			if (!isLessEffects()) {
+				spark(position.add(aim.mul(fx.reach)), Color3.fromRGB(255, 255, 255), 4);
+			}
+		} else {
+			slash(facing, fx.reach * 0.5, 60, color, 1, 2);
+		}
 		if (skillLook !== undefined) {
 			// The shadow step: a puff of dark smoke where the fighter leaves and where it arrives, and a see-through body.
 			const arrival = position.add(aim.mul(fx.reach));

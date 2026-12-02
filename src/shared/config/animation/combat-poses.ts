@@ -511,6 +511,71 @@ const thrust = (total: number, hitAt: number, power: number): PoseSpec =>
 		power,
 	);
 
+/** A short, quick poke: little wind-up, body stays upright. The first beat of the spear combo. */
+const jab = (total: number, hitAt: number, power: number): PoseSpec =>
+	shape(
+		total,
+		hitAt,
+		{
+			Waist: [2, 14, 0],
+			Neck: [-2, -10, 0],
+			RightShoulder: [-14, -12, -6],
+			RightElbow: [-62, 0, 0],
+			LeftShoulder: [-40, 18, 10],
+			LeftElbow: [-34, 0, 0],
+			RightHip: [8, 4, 0],
+			RightKnee: [-8, 0, 0],
+			LeftHip: [-8, -4, 0],
+			LeftKnee: [14, 0, 0],
+		},
+		{
+			Waist: [-14, -10, 0],
+			Neck: [8, 8, 0],
+			RightShoulder: [-92, 0, -4],
+			RightElbow: [-4, 0, 0],
+			LeftShoulder: [20, -12, -10],
+			LeftElbow: [-28, 0, 0],
+			RightHip: [-18, 0, 0],
+			RightKnee: [24, 0, 0],
+			LeftHip: [12, 0, 0],
+			LeftKnee: [-16, 0, 0],
+		},
+		power,
+	);
+
+/** A deep, low lunge: the whole body drops and drives forward. The last beat of the spear combo and the pierce. */
+const lungeStab = (total: number, hitAt: number, power: number): PoseSpec =>
+	shape(
+		total,
+		hitAt,
+		{
+			Waist: [18, 34, 0],
+			Neck: [-8, -22, 0],
+			RightShoulder: [-30, -30, -16],
+			RightElbow: [-100, 0, 0],
+			LeftShoulder: [-56, 24, 14],
+			LeftElbow: [-44, 0, 0],
+			RightHip: [20, 10, 0],
+			RightKnee: [-22, 0, 0],
+			LeftHip: [-18, -8, 0],
+			LeftKnee: [40, 0, 0],
+		},
+		{
+			Waist: [-40, -26, 0],
+			Neck: [18, 18, 0],
+			RightShoulder: [-88, 0, -4],
+			RightElbow: [-2, 0, 0],
+			LeftShoulder: [30, -18, -16],
+			LeftElbow: [-36, 0, 0],
+			RightHip: [-52, 0, 0],
+			RightKnee: [66, 0, 0],
+			LeftHip: [32, 0, 0],
+			LeftKnee: [-44, 0, 0],
+		},
+		power,
+		0.12,
+	);
+
 /**
  * Both blades cross in front: the arms start spread wide, then snap together in an X. The light hits of a dagger pair
  * alternate sides; this is the third beat of the combo, so the series does not read as the same swing three times.
@@ -583,8 +648,9 @@ const DAGGERS: ClassPoses = {
 };
 
 const SPEAR: ClassPoses = {
-	attacks: [thrust(0.6, 0.24, 1), thrust(0.6, 0.24, 1.1), thrust(0.6, 0.26, 1.35)],
-	skills: { pierce: thrust(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
+	// Poke, full thrust, then a deep lunge: the three beats read as different shapes of the body.
+	attacks: [jab(0.6, 0.24, 1), thrust(0.6, 0.24, 1.1), lungeStab(0.6, 0.26, 1.2)],
+	skills: { pierce: lungeStab(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
 };
 
 const SCYTHE: ClassPoses = {
