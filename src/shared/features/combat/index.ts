@@ -1,7 +1,7 @@
 // combat feature (shared): weapons, hits, cooldowns, arena waves, blessings, mastery and forging (decision 074).
 // Pure logic, unit tested. The server feature applies it; the client only shows effects.
 // Public API of this feature. Other code imports only from this file.
-export { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "./network";
+export { HELD_WEAPON_NAME, WEAPON_GRIP_NAME, WEAPON_TRAIL_NAME } from "./network";
 export { selectTargets } from "./fight/targeting";
 export type { Point, TargetCandidate } from "./fight/targeting";
 export {

@@ -1218,3 +1218,20 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   attacker (at most 4 enemies per blow). Other players' swings get half the amount.
 - Textures: the uploaded slots are used when filled, otherwise textures that ship with Roblox. Next art wanted: a thin
   ring, more slash variants, per-element shapes (see docs/briefs/combat-assets.md).
+
+## 134. VFX polish after the first Play video (2026-12-02) (draft, check)
+
+- The video showed the weapon ribbon as a thin zigzag of cyan strips, acid neon on the dark floor, a flat plank for a
+  scythe, and light hits as loud as finishers. Changes (client presentation only, no server rules touched):
+  - The ribbon (two layers) uses the soft glow picture stretched along it, so its edges and ends fade; colours go pale
+    core -> weapon colour (deepened) -> class or element colour; transparency starts at 0.3.
+  - The daggers have a class palette: deep violet with a cyan-white core (`CLASS_PALETTE`), the same as their skill
+    icons. Skills may carry a `core` colour (flurry: violet/cyan, shadow step: dark violet/lilac).
+  - Skill signatures by look: wedge of sparks for flurry and reap, line of sparks and motes plus smoke at both ends for
+    the shadow step and blade wave, a dome for the rest. The roll (F) has cyan and violet streaks, dust at the start and
+    a spray of sparks behind.
+  - Code-drawn slash bars are more numerous (smoother arc), deeper in colour and see-through. A light hit gets only a
+    small glow; the streak, big glow, and the ground ring belong to finishers, crits and skills.
+  - The dagger finisher has a longer wind-up (hit at 0.2 s of 0.32).
+  - The scythe placeholder is a crescent of five angled pieces instead of one plank.
+  - Fewer effects switches the weapon ribbons off (and other players' ribbons beyond the aura distance).

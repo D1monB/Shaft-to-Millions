@@ -1,13 +1,19 @@
 // What each weapon element dresses a blow in: two colours and the particles of a hit and of a swing. Visual only
 // (decision 133). A skill with its own colour (skill-looks.ts) replaces the outer colour. Counts are for a normal hit;
 // the effects code makes a finisher or a crit bigger and cuts them for other players and for "fewer effects".
-import type { WeaponElement } from "../combat/weapons";
+import type { WeaponClassId, WeaponElement } from "../combat/weapons";
 import type { Rgb } from "./skill-looks";
 import type { ParticleKind } from "./particle-kinds";
 
 export interface ParticleMix {
 	readonly kind: ParticleKind;
 	readonly count: number;
+}
+
+/** The two colours of a particle: the bright inside and the colour it fades to. */
+export interface Palette {
+	readonly core: Rgb;
+	readonly edge: Rgb;
 }
 
 export interface ElementLook {
@@ -77,3 +83,17 @@ export const ELEMENT_LOOKS: { readonly [K in WeaponElement]: ElementLook } = {
 		swing: [{ kind: "leaf", count: 4 }],
 	},
 };
+
+/**
+ * A class with its own palette dresses plain (element-less) weapons in it: the paired daggers are deep violet with a
+ * bright cyan-white core, like the icons of their skills. A weapon with an element keeps the element's colours.
+ */
+export const CLASS_PALETTE: { readonly [K in WeaponClassId]?: Palette } = {
+	daggers: { core: [150, 240, 255], edge: [135, 55, 225] },
+};
+
+/** The two colours a blow of this weapon class and element is drawn in. */
+export function paletteOf(element: WeaponElement, classId: WeaponClassId): Palette {
+	const own = CLASS_PALETTE[classId];
+	return element === "none" && own !== undefined ? own : ELEMENT_LOOKS[element];
+}

@@ -2,9 +2,10 @@
 // ServerStorage/WeaponTemplates/<id> exists (a Model with a PrimaryPart "Handle" at the grip, blade pointing up,
 // -Z forward), otherwise a placeholder shaped like the class.
 import { ServerStorage } from "@rbxts/services";
-import { ELEMENT_LOOKS } from "shared/config/animation/element-looks";
+import { COMBAT_ART } from "shared/config/animation/combat-art";
+import { paletteOf } from "shared/config/animation/element-looks";
 import { WeaponClassId, WeaponDef } from "shared/config/combat/weapons";
-import { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "shared/features/combat";
+import { HELD_WEAPON_NAME, WEAPON_GRIP_NAME, WEAPON_TRAIL_NAME } from "shared/features/combat";
 
 export const WEAPON_TEMPLATES_FOLDER = "WeaponTemplates";
 
@@ -52,15 +53,25 @@ function trailLayer(
 	seconds: number,
 	transparency: number,
 	width: number,
+	glow: number,
 ): void {
 	const trail = new Instance("Trail");
+	trail.Name = WEAPON_TRAIL_NAME;
 	trail.Attachment0 = base;
 	trail.Attachment1 = tip;
 	trail.Color = colors;
 	trail.Lifetime = seconds;
 	trail.MinLength = 0.05;
 	trail.FaceCamera = true;
-	trail.LightEmission = 1;
+	trail.LightEmission = glow;
+	// A soft round picture stretched along the ribbon fades its edges and ends, so the bends of a fast swing do not
+	// show as hard angles (the first version, plain colour, looked like a zigzag of flat strips).
+	const soft = COMBAT_ART.hit_flash_glow;
+	if (soft !== "") {
+		trail.Texture = soft;
+		trail.TextureMode = Enum.TextureMode.Stretch;
+		trail.TextureLength = 1;
+	}
 	trail.Transparency = new NumberSequence([
 		new NumberSequenceKeypoint(0, transparency),
 		new NumberSequenceKeypoint(0.5, math.min(1, transparency + 0.25)),
@@ -70,11 +81,13 @@ function trailLayer(
 	trail.Parent = handle;
 }
 
+const toColor = (rgb: readonly [number, number, number]): Color3 => Color3.fromRGB(rgb[0], rgb[1], rgb[2]);
+
 /**
  * A glowing ribbon that follows the blade tip while the weapon moves (decisions 123, 133). Two layers on the same two
- * attachments: a bright thin core and a wider, softer glow behind it, both fading from white through the weapon's colour
- * to the element's colour. Nothing is drawn while the weapon stands still; in a swing it paints the arc, which is what
- * makes light and heavy blows read from afar. Purely visual, so it lives on the weapon model.
+ * attachments: a bright thin core and a wider, softer glow behind it. The colour goes from a pale core through the
+ * weapon's own colour (a little deepened, so it is not acid neon) to the class or element colour. Nothing is drawn while
+ * the weapon stands still; in a swing it paints the arc. Purely visual, so it lives on the weapon model.
  */
 function addTrail(handle: BasePart, from: number, to: number, weapon: WeaponDef, rare: boolean): void {
 	const base = new Instance("Attachment");
@@ -85,25 +98,35 @@ function addTrail(handle: BasePart, from: number, to: number, weapon: WeaponDef,
 	tip.Name = "TrailTip";
 	tip.Position = new Vector3(0, to, 0);
 	tip.Parent = handle;
-	const own = Color3.fromRGB(weapon.color[0], weapon.color[1], weapon.color[2]);
-	const edge = ELEMENT_LOOKS[weapon.element].edge;
-	const outer = weapon.element === "none" ? own : Color3.fromRGB(edge[0], edge[1], edge[2]);
+	const palette = paletteOf(weapon.element, weapon.class);
+	const own = toColor(weapon.color).Lerp(Color3.fromRGB(0, 0, 0), 0.12);
+	const pale = toColor(palette.core).Lerp(Color3.fromRGB(255, 255, 255), 0.35);
+	const outer = toColor(palette.edge).Lerp(Color3.fromRGB(0, 0, 0), 0.2);
 	const seconds = TRAIL_SECONDS[weapon.class] * (rare ? 1.2 : 1);
-	// A thin streak, not a wall: at the arena camera a full-width trail covered the character.
 	trailLayer(
 		handle,
 		base,
 		tip,
 		new ColorSequence([
-			new ColorSequenceKeypoint(0, Color3.fromRGB(255, 255, 255)),
-			new ColorSequenceKeypoint(0.35, own),
+			new ColorSequenceKeypoint(0, pale),
+			new ColorSequenceKeypoint(0.3, own),
 			new ColorSequenceKeypoint(1, outer),
 		]),
 		seconds,
-		0.2,
-		0.6,
+		0.3,
+		0.55,
+		0.55,
 	);
-	trailLayer(handle, base, tip, new ColorSequence(own, outer), seconds * 1.6, 0.65, 1.1);
+	trailLayer(
+		handle,
+		base,
+		tip,
+		new ColorSequence(outer, outer.Lerp(Color3.fromRGB(0, 0, 0), 0.4)),
+		seconds * 1.7,
+		0.7,
+		1.15,
+		0.3,
+	);
 }
 
 function placeholder(weapon: WeaponDef): Model {
@@ -120,7 +143,20 @@ function placeholder(weapon: WeaponDef): Model {
 	const glow = weapon.rarity !== "common";
 	const tip = new CFrame(0, grip / 2 + blade / 2, 0);
 	if (weapon.class === "scythe") {
-		piece(model, handle, new Vector3(0.25, blade, 2.6), new CFrame(0, grip / 2, -1.2), color, glow);
+		// A crescent of short angled pieces curving away from the shaft (one flat plank looked like a placeholder).
+		for (let i = 0; i < 5; i++) {
+			const share = i / 4;
+			const reach = 0.4 + share * 2.1;
+			const rise = grip / 2 + blade * (0.2 + 0.8 * math.sin(share * math.pi * 0.6));
+			piece(
+				model,
+				handle,
+				new Vector3(0.18, 0.7 - share * 0.35, 0.7),
+				new CFrame(0, rise, -reach).mul(CFrame.Angles(math.rad(-share * 55), 0, 0)),
+				color,
+				glow,
+			);
+		}
 	} else {
 		piece(model, handle, new Vector3(BLADE_THICKNESS, blade, width), tip, color, glow);
 		if (GUARDED.has(weapon.class)) {

@@ -83,3 +83,14 @@
 | `skillQ` | Wood Whoosh Slicing Air Quick Swings 4, швидкість 1,3 | 9120972321 |
 | `skillE` | Swish Suck Reversed Metallic Swoosh Impact 2, швидкість 1,2 | 9119707271 |
 | `dash` | Synth Air Whoosh Cheesy Karate Style Swishes 13 | 9126047581 |
+
+## Status of texture slots (2026-12-02, decision 134)
+
+Filled (uploaded): `crescent_slash`, `eight_point_starburst`, `speed_lines`, `soft_smoke_puff`, `spark_streak`,
+`energy_swirl`, `hit_flash_glow`. Empty: `thin_shockwave_ring` (rings are code-drawn discs until it exists).
+The weapon ribbon and every particle use these pictures; an empty slot falls back to the textures that ship with Roblox.
+
+Still wanted (white or light grey on transparent, 512x512, no text, soft edges): a thin ring with a soft inner edge
+(`thin_shockwave_ring`), a long tapered crescent slash with a feathered tail (`crescent_slash_long`), an X cut
+(`cross_slash`), a leaf shape (`leaf_shard`) and a small hexagonal crystal shard (`crystal_shard`). Sounds: final hit and
+skill sounds are still the shared placeholders.

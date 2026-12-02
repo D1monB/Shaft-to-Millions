@@ -633,7 +633,7 @@ const DAGGERS: ClassPoses = {
 	// Each hit has its own silhouette, so the series reads as a rhythm: right slash (small, quick), left slash (a bit
 	// bigger), crossed blades (both arms), then the finisher: both blades chopped down from overhead with the whole
 	// body, with the longest end hold, which is what makes it feel heavy next to the light hits.
-	attacks: [sweep(0.3, 0.1, 1, 0.75), sweep(0.3, 0.1, -1, 0.9), crossSlash(0.3, 0.1, 1), overhead(0.32, 0.14, 1.05)],
+	attacks: [sweep(0.3, 0.1, 1, 0.75), sweep(0.3, 0.1, -1, 0.9), crossSlash(0.3, 0.1, 1), overhead(0.32, 0.2, 1.05)],
 	skills: {
 		// Five quick blows with the whole body: right, left, crossed blades, right again, then a chop from above.
 		flurry: chain(0.8, [

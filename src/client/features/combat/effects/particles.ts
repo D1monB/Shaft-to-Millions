@@ -3,10 +3,9 @@
 // phone makes no new instances. When all hosts are busy a burst is simply skipped: a particle is never worth a stutter.
 import { Workspace } from "@rbxts/services";
 import { COMBAT_ART } from "shared/config/animation/combat-art";
-import { ELEMENT_LOOKS, ParticleMix } from "shared/config/animation/element-looks";
+import { Palette, ParticleMix } from "shared/config/animation/element-looks";
 import { PARTICLE_KINDS, PARTICLE_KIND_IDS, ParticleKind } from "shared/config/animation/particle-kinds";
 import { Rgb } from "shared/config/animation/skill-looks";
-import type { WeaponElement } from "shared/config/combat/weapons";
 import { isLessEffects } from "client/features/settings";
 
 /** Hosts alive at once. More bursts than this in the same second are dropped. */
@@ -100,25 +99,19 @@ export interface BurstShape {
 }
 
 /**
- * Throws a mix of particles in the element's colours (the outer colour can be replaced by a skill's). Does nothing
+ * Throws a mix of particles in a palette (core to edge colour). Does nothing
  * with "fewer effects", with a bad amount, or when every host is busy.
  */
-export function burst(
-	shape: BurstShape,
-	mix: ReadonlyArray<ParticleMix>,
-	element: WeaponElement,
-	skillColor?: Rgb,
-): void {
+export function burst(shape: BurstShape, mix: ReadonlyArray<ParticleMix>, palette: Palette): void {
 	if (isLessEffects() || !(shape.amount > 0) || shape.amount === math.huge) {
 		return;
 	}
-	const look = ELEMENT_LOOKS[element];
 	const host = takeHost();
 	if (host === undefined) {
 		return;
 	}
-	const core = rgb(look.core);
-	const edge = rgb(skillColor ?? look.edge);
+	const core = rgb(palette.core);
+	const edge = rgb(palette.edge);
 	const colors = new ColorSequence([
 		new ColorSequenceKeypoint(0, core),
 		new ColorSequenceKeypoint(0.45, edge),
