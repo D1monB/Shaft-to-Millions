@@ -1,8 +1,10 @@
+import { STRINGS } from "shared/config/i18n";
 import { Assert, Test } from "@rbxts/lunit";
 import {
 	CLASS_DAMAGE_FACTOR,
 	MAX_WEAPON_TIER,
 	TIER_WAVE_GATE,
+	TIER_WORLD,
 	isWeaponTier,
 	weaponTierStats,
 } from "shared/config/weapon-tiers";
@@ -66,6 +68,10 @@ class WeaponTierTests {
 		Assert.true(stats(10, "scythe").damage < 260);
 		Assert.true(stats(10, "sword").oreAmount <= 25, "the recipe must fit a bag");
 		Assert.equal(TIER_WAVE_GATE.size(), MAX_WEAPON_TIER);
+		Assert.equal(TIER_WORLD.size(), MAX_WEAPON_TIER);
+		for (const world of TIER_WORLD) {
+			Assert.true(STRINGS.en[`combat.world.${world}` as never] !== undefined, world);
+		}
 	}
 
 	@Test

@@ -26,6 +26,19 @@ export const TIER_ESSENCE_GROWTH = 1.6;
 /** Ore pieces from the bag: a tier 1 weapon needs this many, and each tier adds a little, so a bag still holds them. */
 export const TIER_ORE_BASE = 15;
 export const TIER_ORE_PER_TIER = 1.1;
+/** The world each tier belongs to (index 0 is tier 1): the armory groups weapons by it. */
+export const TIER_WORLD: ReadonlyArray<string> = [
+	"mines",
+	"mines",
+	"caverns",
+	"caverns",
+	"depths",
+	"civilization",
+	"magma",
+	"frozen",
+	"core",
+	"core",
+];
 /** Best cleared arena wave needed to forge each tier (index 0 is tier 1). */
 export const TIER_WAVE_GATE: ReadonlyArray<number> = [1, 3, 5, 8, 10, 13, 20, 25, 32, 40];
 
