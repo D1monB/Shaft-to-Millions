@@ -85,8 +85,8 @@ export function inCombat(lastBlowAt: number | undefined, now: number): boolean {
 }
 
 /**
- * Which of the things put at risk falls. `roll` is a number in [0, 1) from the server's random; anything else counts as
- * 0. Exactly one thing, never several, and undefined when nothing is at risk.
+ * Which of the things put at risk falls. `roll` is a number in [0, 1) from the server's random; a value outside it is
+ * held to the nearest end of the list and a value that is not a number counts as 0. Exactly one thing, never several, and undefined when nothing is at risk.
  */
 export function chooseDrop(risk: ReadonlyArray<string>, roll: number): string | undefined {
 	// Each thing counts once, so listing a cheap thing twice cannot hide a valuable one.
@@ -137,13 +137,16 @@ export type DropRefusal =
 	| "policy"
 	| "bad-number";
 
+/** A counter: a whole number, not negative. A negative or fractional one would slip under every cap. */
+const isCount = (value: number): boolean => isFiniteNumber(value) && value >= 0 && value === math.floor(value);
+
 const numbersOf = (context: DropContext): boolean =>
 	isFiniteNumber(context.now) &&
 	isFiniteNumber(context.victimSecondsInArena) &&
 	isFiniteNumber(context.killerAccountAgeDays) &&
 	isFiniteNumber(context.victimAccountAgeDays) &&
-	isFiniteNumber(context.victimDropsLastHour) &&
-	isFiniteNumber(context.killerDropsLastHour) &&
+	isCount(context.victimDropsLastHour) &&
+	isCount(context.killerDropsLastHour) &&
 	isFiniteNumber(context.fightSeconds) &&
 	isFiniteNumber(context.riskCount) &&
 	isFiniteNumber(context.killerUserId) &&
@@ -235,7 +238,9 @@ export function pickupCheck(context: PickupContext): "ok" | PickupRefusal {
 		!isFiniteNumber(context.lifetimeSeconds) ||
 		!isFiniteNumber(context.pickerSecondsInArena) ||
 		!isFiniteNumber(context.pickerAccountAgeDays) ||
-		!isFiniteNumber(context.pickupsLastHour) ||
+		!isCount(context.pickupsLastHour) ||
+		context.ageSeconds < 0 ||
+		!(context.lifetimeSeconds > 0) ||
 		!isFiniteNumber(context.pickerUserId) ||
 		!isFiniteNumber(context.killerUserId)
 	) {

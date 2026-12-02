@@ -67,6 +67,10 @@ export function startDrop(
 	if (trophies.includes(key) || pending.some((drop) => drop.key === key || drop.id === id) || !holder.includes(key)) {
 		return undefined;
 	}
+	// Exactly one copy: a holder listing the key twice is a broken state, and moving one copy would leave the other behind.
+	if (holder.filter((entry) => entry === key).size() !== 1) {
+		return undefined;
+	}
 	removeKey(holder, key);
 	const record: PendingDrop = { id, key, ownerId, killerId, droppedAt: now };
 	pending.push(record);
@@ -111,10 +115,13 @@ export function releaseClaim(pending: ReadonlyArray<PendingDrop>, id: number): b
 /** Cancels every claim that has hung longer than CLAIM_TIMEOUT_SECONDS; returns how many. The server calls this often. */
 export function releaseStaleClaims(pending: ReadonlyArray<PendingDrop>, now: number): number {
 	let count = 0;
+	if (!isFiniteNumber(now)) {
+		return count;
+	}
 	for (const drop of pending) {
 		if (
 			drop.claimedBy !== undefined &&
-			(drop.claimedAt === undefined || now - drop.claimedAt >= CLAIM_TIMEOUT_SECONDS)
+			(!isFiniteNumber(drop.claimedAt) || now - drop.claimedAt >= CLAIM_TIMEOUT_SECONDS)
 		) {
 			releaseClaim(pending, drop.id);
 			count += 1;

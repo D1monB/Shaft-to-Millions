@@ -227,6 +227,40 @@ class PvpRuleTests {
 			Assert.equal("bad-number", pickupCheck(pickupContext({ pickerSecondsInArena: bad })));
 		}
 	}
+
+	@Test
+	public everyPickupNumberFailsClosed() {
+		const fields = [
+			"pickerUserId",
+			"pickerSecondsInArena",
+			"pickerAccountAgeDays",
+			"pickupsLastHour",
+			"distance",
+			"ageSeconds",
+			"lifetimeSeconds",
+			"killerUserId",
+		] as const;
+		for (const field of fields) {
+			for (const bad of [NAN, math.huge, -math.huge]) {
+				Assert.equal("bad-number", pickupCheck(pickupContext({ [field]: bad })), `${field} ${bad}`);
+			}
+		}
+	}
+
+	@Test
+	public countersAreWholeAndNotNegative() {
+		for (const bad of [-1, 0.5]) {
+			Assert.equal("bad-number", dropCheck(dropContext({ victimDropsLastHour: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ killerDropsLastHour: bad })));
+			Assert.equal("bad-number", pickupCheck(pickupContext({ pickupsLastHour: bad })));
+		}
+	}
+
+	@Test
+	public aDropFromTheFutureOrWithNoLifetimeIsRefused() {
+		Assert.equal("bad-number", pickupCheck(pickupContext({ ageSeconds: -5 })));
+		Assert.equal("bad-number", pickupCheck(pickupContext({ lifetimeSeconds: 0 })));
+	}
 }
 
 export = PvpRuleTests;

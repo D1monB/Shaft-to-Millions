@@ -76,7 +76,7 @@ class PvpDropTests {
 
 	@Test
 	public theSameThingOrIdCannotBePendingTwice() {
-		const holder = ["weapon:a", "weapon:a", "bag:b"];
+		const holder = ["weapon:a", "bag:b"];
 		const pending: PendingDrop[] = [];
 		Assert.notEqual(undefined, startDrop(holder, pending, [], "weapon:a", 2, 1, 0, 1));
 		Assert.equal(undefined, startDrop(holder, pending, [], "weapon:a", 2, 1, 1, 2));
@@ -218,6 +218,26 @@ class PvpDropTests {
 			Assert.true(isBagEmpty(taken));
 		}
 		Assert.true(isBagEmpty(bag));
+	}
+
+	@Test
+	public aHolderListingTheKeyTwiceDropsNothing() {
+		const holder = ["weapon:a", "weapon:a"];
+		const pending: PendingDrop[] = [];
+		Assert.equal(undefined, startDrop(holder, pending, [], "weapon:a", 2, 1, 0, 1));
+		Assert.equal(2, holder.size());
+		Assert.equal(0, pending.size());
+	}
+
+	@Test
+	public brokenClocksNeverReleaseOrStickAClaim() {
+		const { pending, id } = oneDrop();
+		claimDrop(pending, id, 2, picker(3), 10);
+		Assert.equal(0, releaseStaleClaims(pending, NAN));
+		Assert.equal(0, releaseStaleClaims(pending, math.huge));
+		// A claim with a broken time is treated as stale, so it cannot hang forever.
+		pending[0].claimedAt = NAN;
+		Assert.equal(1, releaseStaleClaims(pending, 11));
 	}
 }
 
