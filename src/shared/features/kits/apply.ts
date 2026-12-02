@@ -55,6 +55,15 @@ export interface ApplyReport {
 	readonly missing: number;
 }
 
+function sameWorn(a: Equipped, b: Equipped): boolean {
+	return (
+		a.speedAura === b.speedAura &&
+		a.pickaxeAura === b.pickaxeAura &&
+		a.pets.size() === b.pets.size() &&
+		a.pets.every((uid, index) => uid === b.pets[index])
+	);
+}
+
 /**
  * Puts a kit on. Only categories the kit names are touched: a kit with no armor leaves the worn armor alone, so a kit
  * that was never filled changes nothing. Things the player no longer owns are skipped.
@@ -98,8 +107,11 @@ export function applyKit(subject: KitSubject, kit: Kit): ApplyReport {
 		for (const uid of present.items) {
 			equipItem(subject.inventory, fresh, uid);
 		}
+		// Counted only when something really differs, so putting the same kit on twice is a no-op.
+		if (!sameWorn(subject.equipped, fresh)) {
+			changed += 1;
+		}
 		subject.equipped = fresh;
-		changed += 1;
 	}
 	const named =
 		(kit.weapon !== undefined ? 1 : 0) +

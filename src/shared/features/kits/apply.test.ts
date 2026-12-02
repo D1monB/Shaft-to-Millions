@@ -137,6 +137,7 @@ class KitApplyTests {
 		Assert.equal(0, again.missing);
 		Assert.equal("daggers_chisel", player.combat.equipped);
 		Assert.equal("a1", player.armor.equipped.helmet);
+		Assert.equal(0, again.changed);
 	}
 }
 

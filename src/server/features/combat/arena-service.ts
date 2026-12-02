@@ -384,7 +384,14 @@ export function enterArena(player: Player): void {
 	}
 	for (const hook of beforeEnterHooks) {
 		// A broken hook must never keep a player out of the arena.
-		pcall(hook, player);
+		const [ok] = pcall(hook, player);
+		if (!ok) {
+			warn("arena enter hook failed");
+		}
+	}
+	// A hook must not yield, but if one ever does, everything is checked again: no double entry, no full arena.
+	if (battleOf(player) !== undefined || player.Parent === undefined || fighters.size() >= ARENA.maxPlayers) {
+		return;
 	}
 	const first = fighters.size() === 0;
 	if (first) {
