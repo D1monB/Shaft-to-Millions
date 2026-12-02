@@ -57,3 +57,31 @@ export const RING_AWAY = 13;
 export const RING_CIRCLE_RADIUS = 5;
 export const RING_CIRCLES = 16;
 export const RING_EXTRA_WINDUP = 0.6;
+
+// Weapon tiers (decision 127): 4 classes x 10 tiers tied to worlds. The numbers of a tier come from these constants
+// through weaponTierStats, so a weapon record never carries a hand-typed price. Fitted to the old weapon list.
+export const MAX_WEAPON_TIER = 10;
+/** Damage of a tier 1 sword hit; every tier hits this much harder than the one before. */
+export const TIER_DAMAGE_BASE = 12;
+export const TIER_DAMAGE_GROWTH = 1.3;
+/**
+ * Per-hit damage of a class against the sword. Fast classes hit for less and slow ones for more, so a tier is worth
+ * about the same with any class (the old list had daggers at 0.55, spear at 1.35 and scythe at 1.55 of the sword).
+ */
+export const CLASS_DAMAGE_FACTOR: Readonly<Record<string, number>> = {
+	sword: 1,
+	daggers: 0.55,
+	spear: 1.35,
+	scythe: 1.55,
+};
+/** Money price of tier 1; each tier costs this many times the one before. Rounded to 3 significant digits. */
+export const TIER_MONEY_BASE = 150;
+export const TIER_MONEY_GROWTH = 3;
+/** Essence of tier 1 and the growth per tier. Tuned so total essence up to tier 10 (about 730) matches what waves 1-40 pay. */
+export const TIER_ESSENCE_BASE = 4;
+export const TIER_ESSENCE_GROWTH = 1.6;
+/** Ore pieces from the bag: a tier 1 weapon needs this many, and each tier adds a little, so a bag still holds them. */
+export const TIER_ORE_BASE = 15;
+export const TIER_ORE_PER_TIER = 1.1;
+/** Best cleared arena wave needed to forge each tier (index 0 is tier 1). */
+export const TIER_WAVE_GATE: ReadonlyArray<number> = [1, 3, 5, 8, 10, 13, 20, 25, 32, 40];

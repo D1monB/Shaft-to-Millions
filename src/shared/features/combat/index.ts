@@ -20,6 +20,8 @@ export type { ActionState, StyleState } from "./actions";
 export { breakEndAfterPick } from "./break-end";
 export { easeOut, samplePose } from "./poses";
 export { capPlaybackSpeed, runBlend } from "./run-blend";
+export { isWeaponTier, weaponTierStats } from "./weapon-tier";
+export type { WeaponTierStats } from "./weapon-tier";
 export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./knockback";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
@@ -82,6 +84,7 @@ export {
 	HEAL_CAP_PER_SECOND,
 	HELPER_DAMAGE_SHARE,
 	MASTERY_DAMAGE_PER_LEVEL,
+	MAX_WEAPON_TIER,
 	STORM_POWER,
 	STORM_RADIUS,
 } from "./tuning";
