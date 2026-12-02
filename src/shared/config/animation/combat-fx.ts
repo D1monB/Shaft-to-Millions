@@ -28,7 +28,7 @@ export const MAX_HIT_STOP = 0.15;
 export const MAX_FOV = 12;
 export const MAX_FLASH = 0.3;
 
-const feel = (
+export const makeFeel = (
 	shake: number,
 	shakeSeconds: number,
 	hitStop: number,
@@ -41,17 +41,17 @@ const feel = (
 // Columns: shake, shake seconds, hit stop, fov, fov seconds, flash, cast sound.
 export const FEEL: { readonly [K in FeelKey]: FeelDef } = {
 	// Light hits stay quick and small, so the heavy ones and the skills stand out against them.
-	swing: feel(0, 0, 0.03, 0.6, 0.12, 0.06, "swingLight"),
+	swing: makeFeel(0, 0, 0.03, 0.6, 0.12, 0.06, "swingLight"),
 	// The last hit of a combo lands hard: the longest freeze and a wide punch.
-	swingLast: feel(0.7, 0.3, 0.14, 6, 0.3, 0.28, "finisher"),
-	spin: feel(0.5, 0.24, 0.09, 5, 0.26, 0.14, "skillWide"),
-	lunge: feel(0.4, 0.18, 0.08, 4, 0.2, 0.12, "skillWide"),
-	slam: feel(0.8, 0.4, 0.13, 5, 0.28, 0.2, "skillHeavy"),
-	wave: feel(0.35, 0.22, 0.07, 4, 0.24, 0.12, "skillWide"),
-	bolt: feel(0.2, 0.15, 0.04, 1.5, 0.15, 0.08, "skill"),
-	storm: feel(0.7, 0.4, 0.1, 6, 0.28, 0.14, "skillHeavy"),
+	swingLast: makeFeel(0.7, 0.3, 0.14, 6, 0.3, 0.28, "finisher"),
+	spin: makeFeel(0.5, 0.24, 0.09, 5, 0.26, 0.14, "skillWide"),
+	lunge: makeFeel(0.4, 0.18, 0.08, 4, 0.2, 0.12, "skillWide"),
+	slam: makeFeel(0.8, 0.4, 0.13, 5, 0.28, 0.2, "skillHeavy"),
+	wave: makeFeel(0.35, 0.22, 0.07, 4, 0.24, 0.12, "skillWide"),
+	bolt: makeFeel(0.2, 0.15, 0.04, 1.5, 0.15, 0.08, "skill"),
+	storm: makeFeel(0.7, 0.4, 0.1, 6, 0.28, 0.14, "skillHeavy"),
 	// The dash has no blow: its field of view punch plays at the start.
-	dodge: feel(0, 0, 0, 3, 0.2, 0, "dash"),
+	dodge: makeFeel(0, 0, 0, 3, 0.2, 0, "dash"),
 };
 
 /** Which feel a swing or a skill has. A swing that is the last of its combo counts as heavy. */

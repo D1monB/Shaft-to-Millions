@@ -2,6 +2,7 @@
 // It only sends intent ("attack", "skill 1", "dodge"); the server decides every hit.
 import { Players, RunService, TweenService, UserInputService } from "@rbxts/services";
 import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/animation/combat-poses";
+import { swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
 import { FEEL, feelOf } from "shared/config/animation/combat-fx";
 import { COMBAT_ANIMATIONS } from "shared/config/animation/combat-animations";
 import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/combat/weapons";
@@ -54,6 +55,14 @@ let holding = false;
 export function currentWeapon(): WeaponDef | undefined {
 	const view = getView();
 	return view === undefined ? undefined : equippedWeapon(view.combat);
+}
+
+/** The swing time of the weapon in hand with the haste blessing: how long the player's own swing lasts. */
+function ownSwingSeconds(): number | undefined {
+	const weapon = currentWeapon();
+	return weapon === undefined
+		? undefined
+		: WEAPON_CLASSES[weapon.class].swingSeconds * (1 - bonusesOf(arenaStore.get().blessings).haste);
 }
 
 function body(): { humanoid: Humanoid; root: BasePart; character: Model } | undefined {
@@ -166,7 +175,7 @@ export function attack(): void {
 		}
 	}
 	// The sound starts with the press, not when the server answers: the swing must feel instant.
-	playSound(feelOf("swing", comboStep >= weaponClass.combo.size()).castSound);
+	playSound(swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound);
 	sendToServer(ATTACK_REMOTE);
 }
 
@@ -307,7 +316,7 @@ export function startCombatInput(): void {
 		if (fx.userId === player.UserId && fx.aim !== undefined) {
 			face(fx.aim);
 		}
-		drawAttack(fx);
+		drawAttack(fx, ownSwingSeconds());
 	});
 
 	UserInputService.InputBegan.Connect((input, processed) => {

@@ -4,6 +4,8 @@ import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
 import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
+import { SwingBeat, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
+import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
 import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
@@ -395,7 +397,11 @@ export function drawDodge(position: Vector3, way: Vector3): void {
 	sprite("speed_lines", position, color, 9, 0.3);
 }
 
-export function drawAttack(fx: CombatFx): void {
+/**
+ * Draws a blow. `swingSeconds` is the attacker's own swing time (haste included): it limits how long the hit pause may
+ * last, so a fast class is never frozen through its next swing. Unknown = the class's plain swing time.
+ */
+export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const attacker = Players.GetPlayerByUserId(fx.userId);
 	const root = attacker?.Character?.FindFirstChild("HumanoidRootPart");
 	if (root === undefined || !root.IsA("BasePart")) {
@@ -410,7 +416,10 @@ export function drawAttack(fx: CombatFx): void {
 	const aim = fx.aim ?? new Vector3(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit;
 	const facing = CFrame.lookAt(position, position.add(aim));
 	const feet = position.sub(new Vector3(0, 2.6, 0));
-	const heavy = fx.step >= 3;
+	// Which beat of THIS class's combo it is: only its last hit is the heavy one (the dagger combo has four hits).
+	const weaponClass = weapon === undefined ? undefined : WEAPON_CLASSES[weapon.class];
+	const beat = swingBeatOf(fx.step, weaponClass === undefined ? 3 : weaponClass.combo.size());
+	const heavy = beat === "last";
 
 	if (fx.look === "swing") {
 		if (fx.arc <= 40 && fx.reach > 20) {
@@ -487,9 +496,25 @@ export function drawAttack(fx: CombatFx): void {
 	const landsAt = hitMoment();
 	const wait = landsAt === undefined ? 0 : math.clamp(landsAt - os.clock(), 0, MAX_IMPACT_WAIT);
 	if (wait > 0) {
-		task.delay(wait, () => feelImpact(fx, color, heavy));
+		task.delay(wait, () =>
+			feelImpact(
+				fx,
+				color,
+				heavy,
+				weaponClass === undefined || weapon === undefined
+					? undefined
+					: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+			),
+		);
 	} else {
-		feelImpact(fx, color, heavy);
+		feelImpact(
+			fx,
+			color,
+			heavy,
+			weaponClass === undefined || weapon === undefined
+				? undefined
+				: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+		);
 	}
 }
 
@@ -536,7 +561,14 @@ function enemyHitFx(enemy: string | undefined, position: Vector3): void {
 /** How many enemies of one blow get the skill's own hit effect. */
 const MAX_SKILL_HIT_FX = 4;
 
-function feelImpact(fx: CombatFx, color: Color3, heavy: boolean): void {
+/** What a plain swing needs to be felt per class. Undefined for a skill or an unknown weapon. */
+interface SwingInfo {
+	readonly classId: WeaponClassId;
+	readonly beat: SwingBeat;
+	readonly swingSeconds: number;
+}
+
+function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing?: SwingInfo): void {
 	let crit = false;
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
@@ -564,7 +596,11 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean): void {
 	}
 	// A crit changes the sound and the sparks, but only the combo's last hit or a skill moves the camera: crits are
 	// frequent, and a camera that jumps on each of them tires the eyes.
-	const feel = feelOf(fx.look, heavy);
+	// A plain swing feels like its class; a skill keeps the feel of its look.
+	const feel =
+		fx.look === "swing" && swing !== undefined
+			? swingFeel(swing.classId, swing.beat, swing.swingSeconds)
+			: feelOf(fx.look, heavy);
 	// A free slot (no sound picked yet) falls back to the old shared hit sound, so nothing goes silent.
 	if (crit) {
 		playSound("crit");
