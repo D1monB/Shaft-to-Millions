@@ -978,6 +978,9 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 		);
 		if (heavy || hit.crit || skill) {
 			sprite("spark_streak", hit.position, color, 9 * bigger, 0.32);
+
+			// A wide soft bloom in the blow's edge colour behind the hit, slower than the flash: the strong moments glow.
+			sprite("hit_flash_glow", hit.position, colorOf(paletteFor(dress).edge), 15 * bigger, 0.5);
 		}
 		if (hit.crit) {
 			sprite("eight_point_starburst", hit.position, Color3.fromRGB(255, 200, 58), 12, 0.34);
