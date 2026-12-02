@@ -28,6 +28,9 @@
 Решта **[РІШЕННЯ]** у `docs/GAME_DESIGN_DOCUMENT.md`.
 
 ## Поточна задача
+**2026-12-02:** стек гілок злитий у `develop` (PR #51). Гілка `feat/ui-polish-and-audit` (3 коміти не запушено): позa кирки
+(`PICKAXE_POSE`). Що потрібно від розробника: `docs/briefs/needs-from-developer-2026-12-02.md`.
+
 **2026-12-01 (ніч):** стек локальних гілок (нічого не запушено): `feat/relics` → `feat/raids-r1` → `feat/raid-queue` →
 `feat/art-ready` → `feat/boss-brood` → `feat/raid-weekly` → `chore/night-finish` → `feat/ui-dimensional` → `chore/audit-fix` → `feat/raid-tiers` → `feat/ui-frames` (вершина). Новий UI: власні рамки в `assets/ui` (розробник схвалив
 2026-12-01); далі 5 Image ID, спочатку лише інвентар. Рейди R1,
