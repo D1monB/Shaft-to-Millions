@@ -562,6 +562,21 @@ class MigrationsTests {
 			Assert.true(result.ok);
 		}
 	}
+
+	@Test
+	public version11KeepsAnOldArmorSaveAsItWas() {
+		const armor = {
+			items: [{ uid: "a1", id: "magma_chest", rarity: "rare" }],
+			equipped: { chest: "a1" },
+			nextUid: 2,
+		};
+		const result = migrate({ schemaVersion: 10, armor } as unknown as PlainTable, MIGRATIONS, 11);
+		Assert.true(result.ok);
+		if (result.ok) {
+			Assert.equal(11, result.data.schemaVersion);
+			Assert.equal("magma_chest", (result.data.armor as { items: Array<{ id: string }> }).items[0].id);
+		}
+	}
 }
 
 export = MigrationsTests;

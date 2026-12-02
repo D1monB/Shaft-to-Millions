@@ -46,7 +46,7 @@ class ArmorTest {
 	public fullSetsAddUpToTheNumbersOfTheDesign() {
 		Assert.equal(armorStats(wearing("miner", "common")).health, 15);
 		Assert.true(math.abs(armorStats(wearing("miner", "common")).defense - 0.04) < 1e-9);
-		Assert.equal(armorStats(wearing("magma", "legendary")).health, 131);
+		Assert.equal(armorStats(wearing("magma", "legendary")).health, 411);
 		Assert.true(math.abs(armorStats(wearing("magma", "legendary")).defense - 0.28) < 1e-9);
 		Assert.equal(maxHealthFor(newArmorState()), BASE_MAX_HEALTH);
 	}
@@ -94,7 +94,7 @@ class ArmorTest {
 		Assert.equal(sellArmor(state, worn), 40);
 		Assert.equal(sellArmor(state, worn), 0);
 		Assert.equal(sellArmor(state, "nope"), 0);
-		Assert.equal(armorSellValue({ id: "magma_legs", rarity: "legendary" }), 10_500);
+		Assert.equal(armorSellValue({ id: "magma_legs", rarity: "legendary" }), 105_000);
 	}
 
 	@Test
@@ -116,7 +116,7 @@ class ArmorTest {
 
 	@Test
 	public findsOnlyRealPieces() {
-		Assert.equal(findArmorPiece("magma_legs")?.level, 4);
+		Assert.equal(findArmorPiece("magma_legs")?.level, 7);
 		for (const bad of ["", "magma", "magma_boots", "gold_helmet", 5, undefined]) {
 			Assert.undefined(findArmorPiece(bad));
 		}
@@ -134,9 +134,25 @@ class ArmorTest {
 	public laterWavesDropBetterSets() {
 		Assert.equal(rollArmorDrop("golem", false, 1, rolls(0, 0.999, 0, 0))?.id, "miner_helmet");
 		const late = rollArmorDrop("golem", false, 40, rolls(0, 0.999, 0.999, 0.999));
-		Assert.equal(late?.id, "magma_legs");
+		Assert.equal(late?.id, "rootbark_legs");
 		Assert.equal(late?.rarity, "legendary");
 		Assert.equal(setWeightsFor(0 / 0), DROP_SETS[0].weights);
+	}
+
+	@Test
+	public theTenSetsAreInTierOrderAndGrowStrongerButNeverPastTheCap() {
+		Assert.equal(10, ARMOR_SETS.size());
+		let health = 0;
+		for (const set of ARMOR_SETS) {
+			const total = set.health.helmet + set.health.chest + set.health.legs;
+			Assert.true(total > health);
+			health = total;
+			const defense = set.defense.helmet + set.defense.chest + set.defense.legs;
+			Assert.true((defense * 1.75) / 100 <= DEFENSE_CAP + 1e-9);
+		}
+		// The far end of the ladder is reachable and the last set only drops very late.
+		Assert.equal(rollArmorDrop("golem", false, 90, rolls(0, 0.999, 0.999, 0.999))?.id, "riftborn_legs");
+		Assert.equal(findArmorPiece("riftborn_helmet")?.level, 10);
 	}
 
 	@Test

@@ -25,6 +25,8 @@ export type {
 	ReceiveArmorResult,
 } from "./armor";
 export { dropChance, rollArmorDrop } from "./drops";
+export { armorBonuses, bonusFor, emptyBonus, wornPerSet } from "./set-bonus";
+export type { BonusTotals } from "./set-bonus";
 export { healthAfterArmor } from "./health";
 export { repairArmor } from "./repair";
 export { BUY_ARMOR_REMOTE, EQUIP_ARMOR_REMOTE, SELL_ARMOR_REMOTE, UNEQUIP_ARMOR_REMOTE } from "./network";

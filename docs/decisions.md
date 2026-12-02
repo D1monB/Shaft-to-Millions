@@ -1190,3 +1190,19 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   allowed (nothing drops). Restricted players (`IsPaidItemTradingAllowed` false) neither drop nor pick up.
 - A claimed record is only deleted at the owner's next login, never returned: a crash between claim and the picker's
   save loses one thing rather than copying it (safe direction). The server layer (P2) must save the picker first.
+
+## 132. Armor: ten sets by world tier (2026-12-02) (draft, check)
+
+- `ARMOR_SETS` now has ten sets in level order: miner, iron, crystal, echo, rootbark, sentinel, magma, aurora,
+  starforged, riftborn (catalog: docs/briefs/armor-catalog.md). Health per set: 15, 30, 50, 80, 120, 170, 235, 320, 430,
+  570; defense totals 4, 8, 12, 13..20, so a full legendary set reaches the 35 % cap only at the last set.
+- Magma moved from level 4 to level 7 (its id is the same): owned pieces become stronger and sell for more
+  (15 000 common, was 1 500). Nobody loses anything; the few testers with magma pieces gain.
+- Arena drop weights run to wave 81+ (rows of ten weights); market weights and wave gates cover all ten sets. Sets
+  bound to worlds (mob drops by world, hazards, set bonuses, trophies) are steps A2-A6, not done.
+- Schema 11 (an empty migration) so an older server never drops the new ids. 18 new piece names in four languages and
+  18 rows in the art queue.
+- Balance pass (balance-analyst): set sell values 7-10 halved so late drops do not out-earn the wave reward, market set
+  weights flattened to 20/18/16/13/11/9/6/4/2/1, the `guard` blessing 10 % x 3 stacks (armor, guard and the beacon
+  together reduced about 70 % of damage). Not changed: the weapon wall at wave 40 (the bigger problem), docs/economy.md
+  tables (still describe four sets), and a market weight that follows the player's record (needs code).

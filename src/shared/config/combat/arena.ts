@@ -50,7 +50,7 @@ export const BLESSINGS: { readonly [K in BlessingId]: BlessingDef } = {
 	reach: { amount: 0.15, maxStacks: 3, icon: "📏" },
 	precision: { amount: 0.1, maxStacks: 4, icon: "🎯" },
 	leech: { amount: 4, maxStacks: 4, icon: "❤️" },
-	guard: { amount: 0.12, maxStacks: 4, icon: "🛡️" },
+	guard: { amount: 0.1, maxStacks: 3, icon: "🛡️" },
 	focus: { amount: 0.15, maxStacks: 3, icon: "🔁" },
 	greed: { amount: 0.2, maxStacks: 3, icon: "💰" },
 };
