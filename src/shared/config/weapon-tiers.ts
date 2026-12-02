@@ -26,7 +26,7 @@ export const TIER_ESSENCE_GROWTH = 1.6;
 /** Ore pieces from the bag: a tier 1 weapon needs this many, and each tier adds a little, so a bag still holds them. */
 export const TIER_ORE_BASE = 15;
 export const TIER_ORE_PER_TIER = 1.1;
-/** The world each tier belongs to (index 0 is tier 1): the armory groups weapons by it. */
+/** The world each tier belongs to (index 0 is tier 1): the weapon shop can group weapons by it. */
 export const TIER_WORLD: ReadonlyArray<string> = [
 	"mines",
 	"mines",

@@ -1,4 +1,4 @@
-// combat feature (client): fight input and effects, the arena screen and the armory (decision 074).
+// combat feature (client): fight input and effects, the arena screen and the weapon shop tab (decision 074).
 // Public API of this feature. Other code imports only from this file.
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
@@ -9,13 +9,12 @@ import { MAX_BOSS_CORES, coreBonuses, nextCoreWave } from "shared/features/progr
 import { formatPercent } from "shared/lib/format";
 import { registerHudButton, setHudAction } from "client/features/hud";
 import { useView } from "client/features/profile";
-import { registerShopCategory } from "client/features/store";
+import { openShop, registerShopCategory } from "client/features/store";
 import { t } from "client/lib/i18n";
 import { openPanel } from "client/lib/panels";
 import { sendToServer } from "client/lib/remotes";
 import { useStore } from "client/lib/store";
 import { BUTTON_HEIGHT, Button, Label } from "client/lib/ui-kit";
-import { ArmoryPanel } from "./armory-panel";
 import { arenaStore, startCombatInput } from "./combat-controller";
 import { modifierName, modifierText } from "./names";
 import { weaponCards } from "./weapon-shop";
@@ -85,7 +84,7 @@ function ArenaPanel() {
 				text={t("arena.armory")}
 				variant="crystal"
 				height={BUTTON_HEIGHT.regular}
-				onClick={openArmory}
+				onClick={openWeapons}
 				order={5}
 			/>
 		</>
@@ -103,7 +102,7 @@ export function startCombatController(): void {
 	startCombatInput();
 	// The compass opens these two when its step is a first fight or a weapon ready to forge.
 	setHudAction("arena", openArena);
-	setHudAction("armory", openArmory);
+	setHudAction("armory", openWeapons);
 	registerHudButton("⚔️", () => t("menu.arena"), openArena, 101, "primary");
 }
 
@@ -116,12 +115,7 @@ function openArena(): void {
 	});
 }
 
-function openArmory(): void {
-	openPanel({
-		key: "armory",
-		title: t("combat.title"),
-		icon: "⚔️",
-		accent: "pickaxeAura",
-		render: () => <ArmoryPanel />,
-	});
+/** Weapons have one home: the shop's weapon tab (forge, equip, temper). */
+function openWeapons(): void {
+	openShop("weapons");
 }
