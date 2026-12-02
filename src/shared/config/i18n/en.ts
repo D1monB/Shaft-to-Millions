@@ -374,6 +374,8 @@ export const EN = {
 	"admin.gotRole": "You are now a game developer.",
 	"admin.lostRole": "Your developer role was removed.",
 	"admin.noTarget": "That player is not here (or not ready yet).",
+	"admin.mobs": "Mobs (test)",
+	"admin.spawnNeedsFight": "Enter the arena first, during a wave",
 	"admin.pickPlayer": "Pick a player",
 	"admin.me": "me",
 	"admin.customMoney": "Other amount of money",

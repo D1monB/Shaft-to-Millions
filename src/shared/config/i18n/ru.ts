@@ -373,6 +373,8 @@ export const RU: Strings = {
 	"admin.gotRole": "Теперь ты разработчик игры.",
 	"admin.lostRole": "Роль разработчика снята.",
 	"admin.noTarget": "Этого игрока здесь нет (или он ещё загружается).",
+	"admin.mobs": "Мобы (тест)",
+	"admin.spawnNeedsFight": "Сначала зайдите на арену, во время волны",
 	"admin.pickPlayer": "Выбери игрока",
 	"admin.me": "я",
 	"admin.customMoney": "Другая сумма денег",

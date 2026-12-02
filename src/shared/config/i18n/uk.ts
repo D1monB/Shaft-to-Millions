@@ -373,6 +373,8 @@ export const UK: Strings = {
 	"admin.gotRole": "Тепер ти розробник гри.",
 	"admin.lostRole": "Роль розробника знято.",
 	"admin.noTarget": "Цього гравця тут немає (або він ще завантажується).",
+	"admin.mobs": "Моби (тест)",
+	"admin.spawnNeedsFight": "Спочатку зайдіть в арену, під час хвилі",
 	"admin.pickPlayer": "Обери гравця",
 	"admin.me": "я",
 	"admin.customMoney": "Інша сума грошей",

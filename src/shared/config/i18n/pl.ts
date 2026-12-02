@@ -374,6 +374,8 @@ export const PL: Strings = {
 	"admin.gotRole": "Jesteś teraz deweloperem gry.",
 	"admin.lostRole": "Rola dewelopera została zabrana.",
 	"admin.noTarget": "Tego gracza tu nie ma (albo jeszcze się ładuje).",
+	"admin.mobs": "Moby (test)",
+	"admin.spawnNeedsFight": "Najpierw wejdź na arenę, w trakcie fali",
 	"admin.pickPlayer": "Wybierz gracza",
 	"admin.me": "ja",
 	"admin.customMoney": "Inna kwota",
