@@ -23,6 +23,8 @@ import { weaponCards } from "./weapon-shop";
 export { CombatHud } from "./combat-hud";
 /** What the server says about this player's fight; for features that must not cover the fight buttons. */
 export { arenaStore } from "./combat-controller";
+/** Plays the overhead pickaxe chop on a character (a visual only; the server decides the mining). */
+export { playPickaxePose } from "./pickaxe-pose";
 
 /** True while the player is in the arena: the rest of the HUD steps aside. */
 export function useInArena(): boolean {

@@ -1,12 +1,15 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { COMBAT_POSES, DASH_POSE, JOINT_NAMES, PoseSpec } from "shared/config/combat-poses";
+import { COMBAT_POSES, DASH_POSE, JOINT_NAMES, PICKAXE_POSE, PoseSpec } from "shared/config/combat-poses";
 import { WEAPON_CLASSES } from "shared/config/weapons";
 import { easeOut, samplePose } from "./poses";
 
 const MAX_DEGREES = 200;
 
 function allMoves(): Array<[string, PoseSpec]> {
-	const moves: Array<[string, PoseSpec]> = [["dash", DASH_POSE]];
+	const moves: Array<[string, PoseSpec]> = [
+		["dash", DASH_POSE],
+		["pickaxe", PICKAXE_POSE],
+	];
 	for (const [classId, poses] of pairs(COMBAT_POSES)) {
 		poses.attacks.forEach((spec, index) => moves.push([`${classId} attack ${index + 1}`, spec]));
 		for (const [skillId, spec] of pairs(poses.skills)) {

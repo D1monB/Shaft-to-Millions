@@ -15,6 +15,7 @@ import {
 } from "shared/features/mining";
 import { Store } from "client/lib/store";
 import { PICKAXE_ID_ATTRIBUTE } from "shared/features/upgrades";
+import { playPickaxePose } from "client/features/combat";
 import { getView } from "client/features/profile";
 import { sendToServer } from "client/lib/remotes";
 import { playSound } from "client/lib/sounds";
@@ -52,6 +53,9 @@ function swing(tool: Tool, aimed?: Instance): void {
 	}
 	lastSwing = now;
 	playSlash(tool);
+	if (player.Character !== undefined) {
+		playPickaxePose(player.Character, pickaxe.swingSeconds);
+	}
 	const node = aimed ?? oreNodeOf(player.GetMouse().Target);
 	const root = player.Character?.FindFirstChild("HumanoidRootPart");
 	if (node === undefined || root === undefined || !root.IsA("BasePart")) {

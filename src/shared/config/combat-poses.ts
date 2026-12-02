@@ -740,6 +740,9 @@ export const COMBAT_POSES: { readonly [K in WeaponClassId]?: ClassPoses } = {
 	staff: STAFF,
 };
 
+/** The pickaxe swing in the mine: an overhead chop, played by the mining feature over the Tool's own slash. */
+export const PICKAXE_POSE: PoseSpec = overhead(0.5, 0.2, 0.8);
+
 /** The low forward dash, the same for every class. */
 export const DASH_POSE: PoseSpec = {
 	totalSeconds: 0.18,
