@@ -15,7 +15,7 @@ import {
 import { text } from "shared/features/i18n";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { applyHealth } from "server/features/armor";
-import { battleOf, refreshWeapon } from "server/features/combat";
+import { battleOf, onBeforeArenaEnter, refreshWeapon } from "server/features/combat";
 import { getProfileData, markDirty } from "server/features/profile";
 import { syncPickaxeTool } from "server/features/upgrades";
 import { notify } from "server/lib/notify";
@@ -54,12 +54,8 @@ function handleSave(player: Player, args: Array<unknown>): void {
 	notify(player, text("kits.saved"), "success");
 }
 
-function handleApply(player: Player, args: Array<unknown>): void {
-	const [place] = args;
-	if (args.size() !== 1 || !isKitPlace(place)) {
-		logAbuse(player, "bad KitApply arguments");
-		return;
-	}
+/** Puts the saved kit of a place on. `quiet` says nothing when nothing changed (an automatic put-on must not nag). */
+function putOn(player: Player, place: KitPlace, quiet: boolean): void {
 	const data = getProfileData(player);
 	if (data === undefined || !canChange(player)) {
 		return;
@@ -72,11 +68,23 @@ function handleApply(player: Player, args: Array<unknown>): void {
 		applyHealth(player);
 		refreshWeapon(player);
 	}
+	if (quiet && report.changed === 0 && report.missing === 0) {
+		return;
+	}
 	notify(
 		player,
 		text(report.missing > 0 ? "kits.appliedMissing" : "kits.applied"),
 		report.missing > 0 ? "info" : "success",
 	);
+}
+
+function handleApply(player: Player, args: Array<unknown>): void {
+	const [place] = args;
+	if (args.size() !== 1 || !isKitPlace(place)) {
+		logAbuse(player, "bad KitApply arguments");
+		return;
+	}
+	putOn(player, place, false);
 }
 
 function handleRisk(player: Player, args: Array<unknown>): void {
@@ -104,4 +112,6 @@ export function startKitsService(): void {
 	onClientRequest(KIT_SAVE_REMOTE, new RateLimiter(3, 1), handleSave);
 	onClientRequest(KIT_APPLY_REMOTE, new RateLimiter(3, 1), handleApply);
 	onClientRequest(KIT_RISK_REMOTE, new RateLimiter(6, 3), handleRisk);
+	// Walking into the arena puts the saved arena kit on first (an unsaved kit changes nothing).
+	onBeforeArenaEnter((player) => putOn(player, "arena", true));
 }
