@@ -125,18 +125,12 @@ export const CLASS_ART: { readonly [key: string]: string | undefined } = {
 export const SKILL_ART: { readonly [key: string]: string | undefined } = {
 	whirl: UI_ART.skill_whirl,
 	blade_wave: UI_ART.skill_blade_wave,
-	cleave: UI_ART.skill_cleave,
-	earthsplit: UI_ART.skill_earthsplit,
 	flurry: UI_ART.skill_flurry,
 	shadow_step: UI_ART.skill_shadow_step,
 	pierce: UI_ART.skill_pierce,
 	sweep: UI_ART.skill_sweep,
-	ground_slam: UI_ART.skill_ground_slam,
-	meteor: UI_ART.skill_meteor,
 	reap: UI_ART.skill_reap,
 	soul_harvest: UI_ART.skill_soul_harvest,
-	uppercut: UI_ART.skill_uppercut,
-	rapid_fists: UI_ART.skill_rapid_fists,
 };
 
 /**

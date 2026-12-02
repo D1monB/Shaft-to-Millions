@@ -33,23 +33,7 @@ export interface SkillDef {
 	readonly icon: string;
 }
 
-export type SkillId =
-	| "whirl"
-	| "blade_wave"
-	| "cleave"
-	| "earthsplit"
-	| "flurry"
-	| "shadow_step"
-	| "pierce"
-	| "sweep"
-	| "ground_slam"
-	| "meteor"
-	| "reap"
-	| "soul_harvest"
-	| "uppercut"
-	| "rapid_fists"
-	| "orb_burst"
-	| "star_rain";
+export type SkillId = "whirl" | "blade_wave" | "flurry" | "shadow_step" | "pierce" | "sweep" | "reap" | "soul_harvest";
 
 function skill(
 	vfx: SkillVfx,
@@ -79,20 +63,12 @@ function skill(
 export const SKILLS: { readonly [K in SkillId]: SkillDef } = {
 	whirl: skill("spin", "🌀", 11, 360, 8, 1.6, 7),
 	blade_wave: skill("wave", "🌊", 28, 40, 6, 2.2, 11),
-	cleave: skill("spin", "⚒️", 14, 180, 8, 2.4, 8, 0.5),
-	earthsplit: skill("wave", "⚡", 30, 30, 8, 3, 14, 1),
 	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6, 0.4),
 	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5, 0, 8),
 	pierce: skill("lunge", "🔱", 24, 24, 5, 2.3, 7),
 	sweep: skill("spin", "🌪️", 15, 360, 8, 1.4, 11, 0.8),
-	ground_slam: skill("slam", "💥", 13, 360, 10, 1.8, 9, 1.5),
-	meteor: skill("storm", "☄️", 26, 90, 5, 3.2, 15, 0.8),
 	reap: skill("spin", "🌙", 14, 220, 8, 1.9, 8, 0, 0.15),
 	soul_harvest: skill("storm", "👻", 18, 360, 10, 1.7, 16, 0, 0.25),
-	uppercut: skill("slam", "👊", 9, 90, 2, 3, 6, 1.2),
-	rapid_fists: skill("spin", "🔥", 10, 140, 4, 3.4, 12),
-	orb_burst: skill("bolt", "🔮", 34, 70, 5, 1.8, 8),
-	star_rain: skill("storm", "🌠", 30, 360, 10, 2, 17, 0.6),
 };
 
 export interface WeaponClassDef {
