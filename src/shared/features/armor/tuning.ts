@@ -64,7 +64,7 @@ export const MARKET_OFFERS = 6;
 /** A market price is the resale value times this, so buying to sell back always loses most of the money. */
 export const MARKET_PRICE_FACTOR = 8;
 /** How often each set shows up in the market, in level order. */
-export const MARKET_SET_WEIGHTS: ReadonlyArray<number> = [35, 30, 22, 13, 8, 5, 4, 3, 2, 1];
+export const MARKET_SET_WEIGHTS: ReadonlyArray<number> = [20, 18, 16, 13, 11, 9, 6, 4, 2, 1];
 /** Legendary pieces are loot only: the market never sells one. */
 export const MARKET_RARITY_WEIGHTS: ReadonlyArray<number> = [50, 30, 15, 5, 0];
 /**

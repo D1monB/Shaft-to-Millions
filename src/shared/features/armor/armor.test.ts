@@ -94,7 +94,7 @@ class ArmorTest {
 		Assert.equal(sellArmor(state, worn), 40);
 		Assert.equal(sellArmor(state, worn), 0);
 		Assert.equal(sellArmor(state, "nope"), 0);
-		Assert.equal(armorSellValue({ id: "magma_legs", rarity: "legendary" }), 175_000);
+		Assert.equal(armorSellValue({ id: "magma_legs", rarity: "legendary" }), 105_000);
 	}
 
 	@Test

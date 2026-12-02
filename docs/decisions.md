@@ -1197,8 +1197,12 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   starforged, riftborn (catalog: docs/briefs/armor-catalog.md). Health per set: 15, 30, 50, 80, 120, 170, 235, 320, 430,
   570; defense totals 4, 8, 12, 13..20, so a full legendary set reaches the 35 % cap only at the last set.
 - Magma moved from level 4 to level 7 (its id is the same): owned pieces become stronger and sell for more
-  (25 000 common, was 1 500). Nobody loses anything; the few testers with magma pieces gain.
+  (15 000 common, was 1 500). Nobody loses anything; the few testers with magma pieces gain.
 - Arena drop weights run to wave 81+ (rows of ten weights); market weights and wave gates cover all ten sets. Sets
   bound to worlds (mob drops by world, hazards, set bonuses, trophies) are steps A2-A6, not done.
 - Schema 11 (an empty migration) so an older server never drops the new ids. 18 new piece names in four languages and
   18 rows in the art queue.
+- Balance pass (balance-analyst): set sell values 7-10 halved so late drops do not out-earn the wave reward, market set
+  weights flattened to 20/18/16/13/11/9/6/4/2/1, the `guard` blessing 10 % x 3 stacks (armor, guard and the beacon
+  together reduced about 70 % of damage). Not changed: the weapon wall at wave 40 (the bigger problem), docs/economy.md
+  tables (still describe four sets), and a market weight that follows the player's record (needs code).
