@@ -1015,6 +1015,22 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 127. Content redesign; quests only as onboarding (2026-12-02) (draft, check)
+
+- **Decision:** catalogs in docs/briefs (weapons, mobs, armor, ores, gear, artifacts, pets, auras); the developer's
+  answers are the table at the top of weapons-mobs-plan.md and win over the catalogs. 4 weapon classes x 10 tiers tied
+  to worlds (greatsword, hammer, gauntlets and staff go; no player owns them yet, so sanitize just drops the ids); new
+  element "nature"; mobs 5 species x 3 subtypes per world, Goblin King is the world 1 boss, the arena mixes world mobs;
+  10 armor sets with set bonuses, world hazards, common forging and boss trophies; 8 ores per world + 5 shared special
+  nodes (no "million ore", coal is not fuel, unstable ore from world 2); 10-tier pickaxes, bags and shoes with stacking
+  perks, pickaxes cost money + ore; 35 pets with 8 bonus kinds, mutations only from free chances (no merging), pet
+  slots 3 to 5 through the collection book; 7 free cosmetic world auras.
+- **Rejected:** a story through the whole game. Quests stay an onboarding chain at the start plus dailies; Mira's story
+  is only optional journal-page artifacts in secret rooms. Also rejected: living basket, aura preview in the spin
+  machine, legendary thunder for everyone, a pet mascot.
+- **Why:** testers found the game boring and flat; every content line now has an idea, a look (Meshy prompts) and a
+  place in the world progression. Implementation on Sonnet in small PRs (plan steps W, M, A, O, G, R, P, U, Q).
+
 ## 126. Pickaxe chop, run look, per-enemy hit effect (2026-12-02) (draft, check)
 
 - The pickaxe plays `PICKAXE_POSE` (overhead chop) on every swing, also a swing that misses the ore: the server still
