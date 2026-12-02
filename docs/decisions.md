@@ -1015,6 +1015,19 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 128. Weapons: 4 classes x 10 tiers from one formula (2026-12-02) (draft, check)
+
+- **Decision:** the weapon tier formula lives in `config/weapon-tiers.ts` (not in the combat feature), because
+  `config/weapons.ts` builds its records from it: damage, money, ore amount, essence and the wave gate come from
+  tier + class, with no hand-typed price. 4 classes (sword, daggers, spear, scythe) x 10 tiers = 40 weapons tied to
+  worlds. The starter weapon is `sword_pickiron`. Old weapon ids and the four removed classes are listed in
+  `REMOVED_WEAPON_IDS` and dropped from old saves by sanitize (no replacement, nobody owns them yet). New element
+  "nature" heals 3% of the damage dealt, under the shared 12 HP/s heal cap. The armory groups weapons by class, with
+  world headers inside. Skills, poses and icons of the removed classes are deleted.
+- **Why:** one formula keeps 40 weapons balanced and lets balance change in one place; class damage factors make a
+  tier worth about the same with any class. Numbers are in economy.md.
+- Implements the weapon steps W1-W7 of decision 127.
+
 ## 127. Content redesign; quests only as onboarding (2026-12-02) (draft, check)
 
 - **Decision:** catalogs in docs/briefs (weapons, mobs, armor, ores, gear, artifacts, pets, auras); the developer's
