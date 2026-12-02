@@ -1,10 +1,11 @@
-// The run look: while the character moves fast on the ground, a small code pose (config/run-style.ts) is blended over
+// The walk-speed cap (so fast shoes do not flap the arms) and the run look: while the character moves fast on the ground, a small code pose (config/run-style.ts) is blended over
 // Roblox's walk animation: a forward lean, bent arms and knees. Visual only, nothing here touches movement or the server.
 // Writes joint Transforms after the Animator, like pose-player.ts; it stands down while a fight or pickaxe move plays.
 import { Players, RunService } from "@rbxts/services";
 import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH } from "shared/config/combat-poses";
 import { RUN_FADE_PER_SECOND, RUN_FULL_SPEED, RUN_LOOK_ON, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/run-style";
-import { runBlend } from "shared/features/combat";
+import { capPlaybackSpeed, runBlend } from "shared/features/combat";
+import { ANIMATE_CONTAINER, WALK_ANIMATION_MAX_SPEED } from "shared/config/locomotion";
 import { isLessEffects } from "client/features/settings";
 import { isPoseActive } from "./pose-player";
 
@@ -91,5 +92,25 @@ export function startRunLayer(): void {
 	RunService.PreSimulation.Connect((dt) => {
 		// pcall: a failure in a visual must never stop the game loop (CLAUDE.md pitfalls).
 		pcall(step, dt);
+		pcall(capWalkAnimation);
 	});
+}
+
+/** Keeps the walk and run clips from playing faster than WALK_ANIMATION_MAX_SPEED, whatever the character's speed. */
+function capWalkAnimation(): void {
+	const humanoid = player.Character?.FindFirstChildOfClass("Humanoid");
+	const animator = humanoid?.FindFirstChildOfClass("Animator");
+	if (animator === undefined) {
+		return;
+	}
+	for (const track of animator.GetPlayingAnimationTracks()) {
+		const container = track.Animation?.Parent?.Name;
+		if (container !== ANIMATE_CONTAINER.walk && container !== ANIMATE_CONTAINER.run) {
+			continue;
+		}
+		const capped = capPlaybackSpeed(track.Speed, WALK_ANIMATION_MAX_SPEED);
+		if (capped !== track.Speed) {
+			track.AdjustSpeed(capped);
+		}
+	}
 }

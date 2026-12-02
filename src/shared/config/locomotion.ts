@@ -36,3 +36,10 @@ export const COMBAT_LOCOMOTION: { readonly [K in LocomotionState]: string } = {
 	jump: "",
 	fall: "",
 };
+
+/**
+ * Roblox's `Animate` plays the walk set faster the faster the character runs (speed / 14.5), so with fast shoes the arms
+ * flail like a chicken's. The playback speed of the walk and run tracks is capped here (1 = the clip's own speed).
+ * Raise it if the feet slide on the ground, lower it if the arms still flap.
+ */
+export const WALK_ANIMATION_MAX_SPEED = 1.15;
