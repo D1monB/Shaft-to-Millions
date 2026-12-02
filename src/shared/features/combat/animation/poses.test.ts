@@ -23,6 +23,41 @@ function allMoves(): Array<[string, PoseSpec]> {
 
 class PosesTests {
 	@Test
+	public scytheMovesLoadCutAndHoldBeforeRecovery() {
+		const scythe = COMBAT_POSES.scythe;
+		assert(scythe !== undefined, "missing scythe poses");
+		const moves = [...scythe.attacks];
+		for (const skillId of WEAPON_CLASSES.scythe.skills) {
+			const spec: PoseSpec | undefined = scythe.skills[skillId];
+			assert(spec !== undefined, `missing scythe skill ${skillId}`);
+			moves.push(spec);
+		}
+
+		for (const spec of moves) {
+			const trailStart = spec.trailStart;
+			assert(trailStart !== undefined, "missing scythe trail start");
+			Assert.true(0 < trailStart && trailStart < spec.hitAt);
+			const load = spec.keys.find((poseKey) => poseKey.t === trailStart);
+			const impact = spec.keys.find((poseKey) => poseKey.t === spec.hitAt);
+			const hold = spec.keys[spec.keys.size() - 2];
+			assert(load !== undefined && impact !== undefined, "missing scythe load or impact key");
+			Assert.true(load.joints.LeftKnee !== undefined && load.joints.RightKnee !== undefined);
+			Assert.equal(0, sampleShift(spec, trailStart));
+			Assert.true(spec.keys.some((poseKey) => poseKey.t > trailStart && poseKey.t < spec.hitAt));
+			Assert.true(hold.t - spec.hitAt >= 0.06);
+			Assert.equal(sampleShift(spec, spec.hitAt), sampleShift(spec, (spec.hitAt + hold.t) / 2));
+			const impactPose = samplePose(spec, spec.hitAt);
+			const heldPose = samplePose(spec, (spec.hitAt + hold.t) / 2);
+			for (let index = 0; index < impactPose.size(); index++) {
+				Assert.equal(impactPose[index].name, heldPose[index].name);
+				for (const axis of [0, 1, 2] as const) {
+					Assert.true(math.abs(impactPose[index].rotation[axis] - heldPose[index].rotation[axis]) < 1e-9);
+				}
+			}
+		}
+	}
+
+	@Test
 	public everyMoveIsWellFormed() {
 		for (const [name, spec] of allMoves()) {
 			Assert.true(spec.totalSeconds > 0 && spec.totalSeconds < 2, `${name}: total`);

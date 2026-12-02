@@ -1,6 +1,7 @@
 // Plays a code-driven pose (config/combat-poses.ts) on a character: every frame the joints are turned by the sampled
 // offsets on top of whatever the character's own animations do. R15 joints are AnimationConstraints (older rigs: Motor6D);
 // both expose `Transform`, which the Animator rewrites each frame, so the offset is applied after it, in PreSimulation.
+import { setBladePassing } from "client/features/settings";
 import { RunService, Workspace } from "@rbxts/services";
 import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/animation/combat-poses";
 import { samplePose, sampleShift } from "shared/features/combat";
@@ -51,6 +52,7 @@ function findJoints(character: Model): Map<JointName, Joint> {
 
 /** Puts every joint back to the pose it had underneath, then forgets the move. */
 function finish(): void {
+	setBladePassing(false);
 	if (active !== undefined) {
 		const joints: Joint[] = [];
 		active.joints.forEach((joint) => joints.push(joint));
@@ -87,6 +89,10 @@ function step(): void {
 		finish();
 		return;
 	}
+	const poseTime = elapsed / move.stretch;
+	setBladePassing(
+		move.spec.trailStart !== undefined && poseTime >= move.spec.trailStart && poseTime < move.spec.hitAt,
+	);
 	const weight = math.clamp(elapsed / FADE_IN_SECONDS, 0, 1);
 	const sampled = samplePose(move.spec, elapsed / move.stretch);
 	for (const [name, joint] of move.joints) {

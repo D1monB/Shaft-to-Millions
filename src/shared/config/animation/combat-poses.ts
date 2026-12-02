@@ -34,6 +34,8 @@ export interface PoseKey {
 }
 
 export interface PoseSpec {
+	/** Start of the blade pass, in unscaled pose seconds. */
+	readonly trailStart?: number;
 	readonly totalSeconds: number;
 	/** The moment the blow connects; the hit stop, sparks and sound are meant to land here. */
 	readonly hitAt: number;
@@ -661,9 +663,225 @@ const SPEAR: ClassPoses = {
 	skills: { pierce: lungeStab(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
 };
 
+function scytheSwing(totalSeconds: number, holdUntil: number, load: PoseKey, cut: PoseKey, impact: PoseKey): PoseSpec {
+	return {
+		totalSeconds,
+		trailStart: load.t,
+		hitAt: impact.t,
+		keys: [rest(0), load, cut, impact, { ...impact, t: holdUntil }, rest(totalSeconds)],
+	};
+}
+
 const SCYTHE: ClassPoses = {
-	attacks: [sweep(0.75, 0.3, 1, 1.3), sweep(0.75, 0.3, -1, 1.3), sweep(0.75, 0.41, 1, 1.45, 0.115)],
-	skills: { reap: sweep(0.75, 0.3, 1, 1.7), soul_harvest: SWORD.skills["whirl"] },
+	attacks: [
+		// Low draw cut: sink onto the rear leg, then pull the blade across at hip height.
+		scytheSwing(
+			0.75,
+			0.39,
+			key(0.165, "Sine", {
+				Waist: [8, 36, 9],
+				RightShoulder: [-29, 36, -50],
+				RightElbow: [-42, 0, 0],
+				LeftShoulder: [-45, -25, 27],
+				LeftElbow: [-14, 0, 0],
+				RightHip: [-18, 8, -7],
+				RightKnee: [-31, 0, 0],
+				LeftHip: [-8, -10, 11],
+				LeftKnee: [-46, 0, 0],
+			}),
+			key(0.23, "Linear", {
+				Waist: [-6, 8, 2],
+				RightShoulder: [-61, 7, -54],
+				RightElbow: [-28, 0, 0],
+				LeftShoulder: [-64, -10, 34],
+				LeftElbow: [-31, 0, 0],
+				RightHip: [-22, 0, -8],
+				RightKnee: [-36, 0, 0],
+				LeftHip: [-4, -3, 9],
+				LeftKnee: [-30, 0, 0],
+			}),
+			{
+				...key(0.3, "Quad", {
+					Waist: [-12, -50, -8],
+					RightShoulder: [-41, -54, -21],
+					RightElbow: [-16, 0, 0],
+					LeftShoulder: [-54, 27, 51],
+					LeftElbow: [-49, 0, 0],
+					RightHip: [-17, -10, -11],
+					RightKnee: [-33, 0, 0],
+					LeftHip: [7, 10, 8],
+					LeftKnee: [-21, 0, 0],
+				}),
+				shift: 0.2,
+			},
+		),
+		// Rising return: crouch across the body and uncoil into a high diagonal.
+		scytheSwing(
+			0.75,
+			0.4,
+			key(0.155, "Sine", {
+				Waist: [-19, -39, -12],
+				RightShoulder: [-19, -41, -21],
+				RightElbow: [-56, 0, 0],
+				LeftShoulder: [-22, 31, 43],
+				LeftElbow: [-38, 0, 0],
+				RightHip: [-11, -6, -10],
+				RightKnee: [-44, 0, 0],
+				LeftHip: [-23, 9, 10],
+				LeftKnee: [-37, 0, 0],
+			}),
+			key(0.225, "Linear", {
+				Waist: [-8, -6, -7],
+				RightShoulder: [-49, -17, -37],
+				RightElbow: [-43, 0, 0],
+				LeftShoulder: [-53, 8, 36],
+				LeftElbow: [-34, 0, 0],
+				RightHip: [-7, -1, -9],
+				RightKnee: [-30, 0, 0],
+				LeftHip: [-20, 4, 8],
+				LeftKnee: [-34, 0, 0],
+			}),
+			{
+				...key(0.3, "Quad", {
+					Waist: [8, 48, 13],
+					RightShoulder: [-112, 32, -45],
+					RightElbow: [-24, 0, 0],
+					LeftShoulder: [-84, -31, 20],
+					LeftElbow: [-42, 0, 0],
+					RightHip: [9, 9, -11],
+					RightKnee: [-18, 0, 0],
+					LeftHip: [-17, -9, 11],
+					LeftKnee: [-29, 0, 0],
+				}),
+				shift: 0.26,
+			},
+		),
+		// Finisher: raise the haft behind the shoulder, then drop into a cross-body chop.
+		scytheSwing(
+			0.75,
+			0.54,
+			key(0.245, "Sine", {
+				Waist: [13, 47, 10],
+				RightShoulder: [-128, 29, -36],
+				RightElbow: [-69, 0, 0],
+				LeftShoulder: [-97, -22, 27],
+				LeftElbow: [-47, 0, 0],
+				RightHip: [-12, 10, -10],
+				RightKnee: [-36, 0, 0],
+				LeftHip: [-25, -9, 13],
+				LeftKnee: [-55, 0, 0],
+			}),
+			key(0.335, "Linear", {
+				Waist: [-5, 12, 4],
+				RightShoulder: [-99, 3, -41],
+				RightElbow: [-36, 0, 0],
+				LeftShoulder: [-79, -8, 31],
+				LeftElbow: [-37, 0, 0],
+				RightHip: [-28, 2, -10],
+				RightKnee: [-48, 0, 0],
+				LeftHip: [-9, -5, 13],
+				LeftKnee: [-42, 0, 0],
+			}),
+			{
+				...key(0.41, "Quad", {
+					Waist: [-33, -41, -11],
+					RightShoulder: [-37, -41, -27],
+					RightElbow: [-15, 0, 0],
+					LeftShoulder: [-41, 28, 47],
+					LeftElbow: [-58, 0, 0],
+					RightHip: [-35, -12, -12],
+					RightKnee: [-62, 0, 0],
+					LeftHip: [11, 8, 10],
+					LeftKnee: [-25, 0, 0],
+				}),
+				shift: 0.72,
+			},
+		),
+	],
+	skills: {
+		// Reap (Q): extend into a broad, level crescent with a wide stance.
+		reap: scytheSwing(
+			0.75,
+			0.42,
+			key(0.135, "Sine", {
+				Waist: [-5, 66, 8],
+				RightShoulder: [-46, 56, -70],
+				RightElbow: [-17, 0, 0],
+				LeftShoulder: [-52, -32, 23],
+				LeftElbow: [-57, 0, 0],
+				RightHip: [-16, 15, -18],
+				RightKnee: [-40, 0, 0],
+				LeftHip: [-21, -13, 17],
+				LeftKnee: [-48, 0, 0],
+			}),
+			key(0.215, "Linear", {
+				Waist: [-10, 9, 1],
+				RightShoulder: [-86, 11, -46],
+				RightElbow: [-13, 0, 0],
+				LeftShoulder: [-76, -8, 38],
+				LeftElbow: [-52, 0, 0],
+				RightHip: [-24, 4, -17],
+				RightKnee: [-42, 0, 0],
+				LeftHip: [-13, -7, 15],
+				LeftKnee: [-38, 0, 0],
+			}),
+			{
+				...key(0.3, "Quad", {
+					Waist: [-8, -72, -6],
+					RightShoulder: [-64, -62, -27],
+					RightElbow: [-17, 0, 0],
+					LeftShoulder: [-69, 48, 63],
+					LeftElbow: [-45, 0, 0],
+					RightHip: [-21, -15, -19],
+					RightKnee: [-40, 0, 0],
+					LeftHip: [-3, 14, 16],
+					LeftKnee: [-28, 0, 0],
+				}),
+				shift: 0.42,
+			},
+		),
+		// Soul Harvest (E): gather low, lift the haft through center, and open into a high reap.
+		soul_harvest: scytheSwing(
+			0.72,
+			0.4,
+			key(0.1, "Sine", {
+				Waist: [-28, -55, -9],
+				RightShoulder: [-31, -58, -17],
+				RightElbow: [-61, 0, 0],
+				LeftShoulder: [-42, 34, 32],
+				LeftElbow: [-63, 0, 0],
+				RightHip: [-28, -10, -14],
+				RightKnee: [-57, 0, 0],
+				LeftHip: [-31, 9, 13],
+				LeftKnee: [-56, 0, 0],
+			}),
+			key(0.18, "Linear", {
+				Waist: [-8, 4, 0],
+				RightShoulder: [-101, -5, -26],
+				RightElbow: [-51, 0, 0],
+				LeftShoulder: [-98, 7, 24],
+				LeftElbow: [-55, 0, 0],
+				RightHip: [-19, 0, -13],
+				RightKnee: [-41, 0, 0],
+				LeftHip: [-22, 0, 12],
+				LeftKnee: [-41, 0, 0],
+			}),
+			{
+				...key(0.26, "Quad", {
+					Waist: [12, 76, 7],
+					RightShoulder: [-128, 51, -58],
+					RightElbow: [-23, 0, 0],
+					LeftShoulder: [-104, -46, 42],
+					LeftElbow: [-24, 0, 0],
+					RightHip: [-7, 12, -13],
+					RightKnee: [-25, 0, 0],
+					LeftHip: [-13, -12, 13],
+					LeftKnee: [-30, 0, 0],
+				}),
+				shift: 0.12,
+			},
+		),
+	},
 };
 
 /**
@@ -692,14 +910,15 @@ function withLunge(spec: PoseSpec, studs: number): PoseSpec {
 }
 
 /** How far each beat of a class's combo carries the body, in studs: light hits barely, the finisher boldly. */
-const LUNGE_STUDS: { readonly [K in WeaponClassId]: ReadonlyArray<number> } = {
+type LungedClassId = Exclude<WeaponClassId, "scythe">;
+
+const LUNGE_STUDS: { readonly [K in LungedClassId]: ReadonlyArray<number> } = {
 	daggers: [0.18, 0.26, 0.34, 0.85],
 	sword: [0.26, 0.4, 0.85],
 	spear: [0.3, 0.62, 1.35],
-	scythe: [0.2, 0.26, 0.72],
 };
 
-function lunged(poses: ClassPoses, classId: WeaponClassId): ClassPoses {
+function lunged(poses: ClassPoses, classId: LungedClassId): ClassPoses {
 	return {
 		...poses,
 		attacks: poses.attacks.map((spec, index) => withLunge(spec, LUNGE_STUDS[classId][index] ?? 0)),
@@ -715,7 +934,7 @@ export const COMBAT_POSES: { readonly [K in WeaponClassId]?: ClassPoses } = {
 	sword: lunged(SWORD, "sword"),
 	daggers: lunged(DAGGERS, "daggers"),
 	spear: lunged(SPEAR, "spear"),
-	scythe: lunged(SCYTHE, "scythe"),
+	scythe: SCYTHE,
 };
 
 /** The pickaxe swing in the mine: an overhead chop, played by the mining feature over the Tool's own slash. */

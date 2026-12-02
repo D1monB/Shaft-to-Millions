@@ -688,6 +688,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			: color;
 	const position = root.Position;
 	const mine = fx.userId === localPlayer.UserId;
+	const poseDrawsBlade = mine && weapon?.class === "scythe" && fx.look === "swing";
 	const camera = Workspace.CurrentCamera;
 	if (
 		!mine &&
@@ -706,7 +707,14 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 
 	if (!isLessEffects()) {
 		if (fx.look === "swing") {
-			drawSwing(weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw, facing, fx, swingColor, heavy);
+			if (!poseDrawsBlade)
+				drawSwing(
+					weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
+					facing,
+					fx,
+					swingColor,
+					heavy,
+				);
 		} else if (fx.look === "spin") {
 			// A skill that does not reach all round (the scythe's reap, the dagger flurry) shows only its real wedge.
 			const wedge = fx.arc < 340;
@@ -768,6 +776,28 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				bolt(position.add(new Vector3(0, 2, 0)), hit.position, color);
 			}
 			spark(position.add(aim.mul(3)), color, 4);
+		} else if (weapon?.class === "scythe" && fx.look === "storm") {
+			// A harvest draws energy inward along the confirmed contacts.
+			const centre = position.add(new Vector3(0, 0.8, 0));
+			sprite("energy_swirl", centre, Color3.fromRGB(105, 65, 158), 5, 0.26);
+			for (let i = 0; i < math.min(fx.hits.size(), 3); i++) {
+				const spot = fx.hits[i].position;
+				task.delay(i * 0.035, () => {
+					if (isLessEffects()) return;
+					const direction = centre.sub(spot);
+					if (direction.Magnitude < 0.1) return;
+					const start = CFrame.lookAt(spot, centre);
+					flatSprite(
+						"spark_streak",
+						start,
+						3.2,
+						0.8,
+						Color3.fromRGB(130, 205, 215),
+						0.18,
+						start.add(direction),
+					);
+				});
+			}
 		} else {
 			ring(feet, fx.reach, color, 0.5);
 			const spots = fx.hits.size() > 0 ? fx.hits.map((hit) => hit.position) : [position.add(aim.mul(10))];
@@ -786,15 +816,16 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		skillColor: skillLook?.color,
 		skillCore: skillLook?.core,
 	};
-	dressSwing(
-		weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
-		facing,
-		fx,
-		dress,
-		heavy,
-		mine,
-	);
-	if (mine) {
+	if (!poseDrawsBlade)
+		dressSwing(
+			weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
+			facing,
+			fx,
+			dress,
+			heavy,
+			mine,
+		);
+	if (mine && !poseDrawsBlade) {
 		accentFx(facing, fx, dress, heavy);
 	}
 
@@ -805,7 +836,14 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	// The blow is felt when the body's pose lands it, not when the server's answer arrives: wait for that moment
 	// (the answer is usually early), but never more than a short beat, so a slow connection does not feel broken.
 	const landsAt = hitMoment();
-	const wait = landsAt === undefined ? 0 : math.clamp(landsAt - os.clock(), 0, MAX_IMPACT_WAIT);
+	const wait =
+		landsAt === undefined
+			? 0
+			: math.clamp(
+					landsAt - os.clock(),
+					0,
+					poseDrawsBlade ? (weaponClass?.swingSeconds ?? MAX_IMPACT_WAIT) : MAX_IMPACT_WAIT,
+				);
 	if (wait > 0) {
 		task.delay(wait, () =>
 			feelImpact(
@@ -886,18 +924,23 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
 	const reduced = isLessEffects();
+	const scytheSwing = dress.classId === "scythe" && fx.look === "swing";
 	let accents = 0;
 	const palette = paletteFor(dress);
 	for (const hit of fx.hits) {
 		damageNumber(hit.position, hit.damage, hit.crit, skill ? color : undefined);
 		crit = crit || hit.crit;
-		if (reduced || accents >= MAX_HIT_ACCENTS) {
+		if (reduced || accents >= (scytheSwing ? 1 : MAX_HIT_ACCENTS)) {
 			continue;
 		}
 		accents++;
 		const strong = hit.crit || heavy || skill;
 		const tint = hit.crit ? Color3.fromRGB(255, 200, 58) : color;
 		sprite("hit_flash_glow", hit.position, WHITE, strong ? 5 : 2.8, strong ? 0.18 : 0.1);
+		if (scytheSwing) {
+			if (strong) sprite("spark_streak", hit.position, tint, 6, 0.14);
+			continue;
+		}
 		if (!strong) {
 			continue;
 		}
@@ -946,7 +989,7 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 	}
 	punchFov(feel.fov, feel.fovSeconds);
 	flashEnemies(
-		fx.hits.map((hit) => hit.position),
+		scytheSwing ? [fx.hits[0].position] : fx.hits.map((hit) => hit.position),
 		feel.flash,
 		skill ? color : undefined,
 	);
