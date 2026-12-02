@@ -1,7 +1,7 @@
 // The danger zone of a ranged shot: a lane from the shooter toward its target. It is returned as overlapping circles,
 // because the warning and the hit check already work with circles, so a lane needs no new client drawing.
-import type { Spot } from "./boss-attacks";
-import { LANE_MAX_CIRCLES } from "./tuning";
+import type { Spot } from "../arena/boss-attacks";
+import { LANE_MAX_CIRCLES } from "../tuning";
 
 export interface Lane {
 	readonly points: Spot[];

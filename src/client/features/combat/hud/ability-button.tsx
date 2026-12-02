@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "@rbxts/react";
 import { UserInputService } from "@rbxts/services";
 import { AMETHYST, BRUSHED_GOLD, COLORS, Diamond, FONTS, GlassLayers, Glyph, ORNATE, RADIUS } from "client/lib/ui-kit";
-import { Wait } from "./combat-controller";
+import { Wait } from "../combat-controller";
 
 export interface AbilityButtonProps {
 	readonly icon: string;

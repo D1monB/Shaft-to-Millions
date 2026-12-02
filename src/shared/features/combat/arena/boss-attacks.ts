@@ -15,7 +15,7 @@ import {
 	SAFE_SPOT_MAX_AWAY,
 	SAFE_SPOT_MIN_AWAY,
 	SAFE_SPOT_RADIUS,
-} from "./tuning";
+} from "../tuning";
 
 /** A place on the arena floor. */
 export interface Spot {

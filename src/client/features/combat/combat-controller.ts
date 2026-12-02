@@ -26,13 +26,13 @@ import { onServerMessage, onServerUnreliable, sendToServer } from "client/lib/re
 import { playSound, playSoundOr } from "client/lib/sounds";
 import { Store } from "client/lib/store";
 import { getView } from "client/features/profile";
-import { drawAttack, drawWarning, drawDodge } from "./effects";
-import { punchFov } from "./camera-feel";
-import { setArenaCamera } from "./arena-camera";
-import { playRoll, stopRoll } from "./dodge-roll";
-import { setFightLocomotion, startFightLocomotion } from "./locomotion";
-import { startRunLayer } from "./run-layer";
-import { playPose, stopPose } from "./pose-player";
+import { drawAttack, drawWarning, drawDodge } from "./effects/effects";
+import { punchFov } from "./effects/camera-feel";
+import { setArenaCamera } from "./effects/arena-camera";
+import { playRoll, stopRoll } from "./animation/dodge-roll";
+import { setFightLocomotion, startFightLocomotion } from "./animation/locomotion";
+import { startRunLayer } from "./animation/run-layer";
+import { playPose, stopPose } from "./animation/pose-player";
 
 const player = Players.LocalPlayer;
 

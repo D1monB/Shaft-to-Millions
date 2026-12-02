@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { laneBox, laneCircles } from "./lane";
-import { LANE_MAX_CIRCLES } from "./tuning";
+import { LANE_MAX_CIRCLES } from "../tuning";
 
 const ORIGIN = { x: 0, z: 0 };
 const NAN = 0 / 0;

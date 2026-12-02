@@ -16,8 +16,8 @@ import { Button, COLORS, FONTS, WINDOW_SPACE, useFromScreen, windowRoom } from "
 import { AbilityButton } from "./ability-button";
 import { Banner } from "./arena-banner";
 import { EssencePill, ExitButton } from "./arena-corner";
-import { arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "./combat-controller";
-import { blessingText } from "./names";
+import { arenaStore, dodge, dodgeWait, holdAttack, skillWaits, castSkill } from "../combat-controller";
+import { blessingText } from "../names";
 import { Words } from "./words";
 import { CLASS_ART, SKILL_ART } from "shared/config/icons";
 

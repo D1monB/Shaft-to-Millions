@@ -1,7 +1,7 @@
 // Blessings (one arena run), weapon mastery (forever) and the damage of one hit.
 import { ARENA, BLESSINGS, BLESSING_IDS, BlessingId } from "shared/config/arena";
 import { TEMPER_DAMAGE_PER_LEVEL, WeaponClassDef, WeaponDef, WeaponElement } from "shared/config/weapons";
-import { CRYSTAL_CRIT_BONUS, MASTERY_DAMAGE_PER_LEVEL, MASTERY_XP, NATURE_LIFESTEAL } from "./tuning";
+import { CRYSTAL_CRIT_BONUS, MASTERY_DAMAGE_PER_LEVEL, MASTERY_XP, NATURE_LIFESTEAL } from "../tuning";
 
 export type BlessingStacks = { [K in BlessingId]?: number };
 

@@ -9,7 +9,7 @@ import {
 	MUTATION_IDS,
 	MutationId,
 } from "shared/config/enemies";
-import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "./tuning";
+import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "../tuning";
 
 export interface EnemySpawn {
 	readonly enemy: EnemyId;
