@@ -12,7 +12,7 @@ import {
 	WEAPON_CLASS_IDS,
 	WeaponDef,
 } from "shared/config/weapons";
-import { bonusesOf, masteryLevel, rollDamage } from "./bonuses";
+import { bonusesOf, masteryLevel, rollDamage } from "../fight/bonuses";
 import { MAX_COUNTER, repairCountMap, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 

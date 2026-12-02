@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ENEMIES } from "shared/config/enemies";
 import { BossAttackInput, Spot, bossAttack } from "./boss-attacks";
-import { SAFE_FIELD_MAX_CIRCLES, SAFE_SPOT_ENRAGED_RADIUS, SAFE_SPOT_MAX_AWAY, SAFE_SPOT_RADIUS } from "./tuning";
+import { SAFE_FIELD_MAX_CIRCLES, SAFE_SPOT_ENRAGED_RADIUS, SAFE_SPOT_MAX_AWAY, SAFE_SPOT_RADIUS } from "../tuning";
 
 const ARENA = { center: { x: 100, z: -50 }, radius: 60 };
 /** Studs per second of a player without any speed bonus. */

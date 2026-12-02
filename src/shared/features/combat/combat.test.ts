@@ -9,9 +9,17 @@ import {
 	WEAPON_CLASSES,
 	WEAPON_CLASS_IDS,
 } from "shared/config/weapons";
-import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./actions";
-import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newCombatData, nextWeapon } from "./armory";
-import { repairCombat } from "./armory";
+import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./fight/actions";
+import {
+	ForgeWallet,
+	checkForge,
+	equipWeapon,
+	equippedWeapon,
+	forgeWeapon,
+	newCombatData,
+	nextWeapon,
+} from "./weapons/armory";
+import { repairCombat } from "./weapons/armory";
 import {
 	addBlessing,
 	bonusesOf,
@@ -20,11 +28,19 @@ import {
 	masteryToNext,
 	offerBlessings,
 	rollDamage,
-} from "./bonuses";
+} from "./fight/bonuses";
 import { NATURE_LIFESTEAL } from "./tuning";
-import { selectTargets } from "./targeting";
-import { buildWave, canProgress, checkpointWave, modifierAt, offersBlessing, tookPart, waveReward } from "./waves";
-import { checkTemper, temperCost, temperOf, temperWeapon } from "./armory";
+import { selectTargets } from "./fight/targeting";
+import {
+	buildWave,
+	canProgress,
+	checkpointWave,
+	modifierAt,
+	offersBlessing,
+	tookPart,
+	waveReward,
+} from "./arena/waves";
+import { checkTemper, temperCost, temperOf, temperWeapon } from "./weapons/armory";
 import { ARENA_MODIFIERS } from "shared/config/arena";
 import { PlainTable } from "shared/lib/tables";
 

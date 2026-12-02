@@ -1,6 +1,6 @@
 // A splitting mob breaks into smaller ones when it is defeated. Pure: the server gets the health of each piece.
 import type { SplitDef } from "shared/config/enemies";
-import { MAX_SPLIT_PIECES } from "./tuning";
+import { MAX_SPLIT_PIECES } from "../tuning";
 
 /**
  * The health of every piece a defeated mob leaves. A piece never has less than 1 health, and no mob leaves more than

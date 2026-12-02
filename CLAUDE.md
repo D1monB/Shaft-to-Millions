@@ -101,6 +101,9 @@ Rules:
 5. Small files, clear names, no clever tricks. Readability beats brevity. Comments explain WHY.
 6. No `any`, no non-null assertions without a comment, strict TypeScript.
 7. `app/` only starts services/controllers in a fixed order (`main.server.ts`, `main.client.ts`).
+8. A feature with more than about 12 files groups them into subfolders by meaning (`combat/fight`, `combat/arena`, `combat/mobs`).
+   `index.ts`, `network.ts` and `tuning.ts` stay at the feature root, tests stay next to their code. A file in a subfolder
+   imports only inside its own feature (`../x`), never `../../other` (ESLint enforces it).
 
 Features: one folder per feature under `src/*/features/` (list the folders; don't rely on a list here).
 Details: `docs/architecture.md`, numbers: `docs/economy.md`.

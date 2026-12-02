@@ -2,8 +2,8 @@
 // Pure logic, unit tested. The server feature applies it; the client only shows effects.
 // Public API of this feature. Other code imports only from this file.
 export { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "./network";
-export { selectTargets } from "./targeting";
-export type { Point, TargetCandidate } from "./targeting";
+export { selectTargets } from "./fight/targeting";
+export type { Point, TargetCandidate } from "./fight/targeting";
 export {
 	addStyleHit,
 	sustainStyle,
@@ -15,12 +15,12 @@ export {
 	tryAttack,
 	tryDodge,
 	trySkill,
-} from "./actions";
-export type { ActionState, StyleState } from "./actions";
-export { breakEndAfterPick } from "./break-end";
-export { easeOut, samplePose } from "./poses";
-export { capPlaybackSpeed, runBlend } from "./run-blend";
-export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./knockback";
+} from "./fight/actions";
+export type { ActionState, StyleState } from "./fight/actions";
+export { breakEndAfterPick } from "./fight/break-end";
+export { easeOut, samplePose } from "./animation/poses";
+export { capPlaybackSpeed, runBlend } from "./animation/run-blend";
+export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./fight/knockback";
 export {
 	addBlessing,
 	bonusesOf,
@@ -29,16 +29,16 @@ export {
 	masteryToNext,
 	offerBlessings,
 	rollDamage,
-} from "./bonuses";
-export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
-export { bossAttack } from "./boss-attacks";
-export { laneBox, laneCircles } from "./lane";
-export { dashEnd, shieldHit } from "./shield";
-export { splitHealths } from "./split";
-export { nextPhase, phaseIndexAt } from "./boss-phases";
-export { buffFactor, orbitSpot } from "./aura";
-export type { Lane, LaneBox } from "./lane";
-export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
+} from "./fight/bonuses";
+export type { BlessingStacks, Bonuses, DamageRoll } from "./fight/bonuses";
+export { bossAttack } from "./arena/boss-attacks";
+export { laneBox, laneCircles } from "./mobs/lane";
+export { dashEnd, shieldHit } from "./mobs/shield";
+export { splitHealths } from "./mobs/split";
+export { nextPhase, phaseIndexAt } from "./arena/boss-phases";
+export { buffFactor, orbitSpot } from "./mobs/aura";
+export type { Lane, LaneBox } from "./mobs/lane";
+export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./arena/boss-attacks";
 export {
 	buildWave,
 	nextBossAfter,
@@ -51,8 +51,8 @@ export {
 	offersBlessing,
 	tookPart,
 	waveReward,
-} from "./waves";
-export type { EnemySpawn } from "./waves";
+} from "./arena/waves";
+export type { EnemySpawn } from "./arena/waves";
 export {
 	checkForge,
 	equipWeapon,
@@ -67,8 +67,8 @@ export {
 	temperCost,
 	temperOf,
 	temperWeapon,
-} from "./armory";
-export type { CombatData, ForgeCheck, ForgeWallet, TemperCheck } from "./armory";
+} from "./weapons/armory";
+export type { CombatData, ForgeCheck, ForgeWallet, TemperCheck } from "./weapons/armory";
 export {
 	ARENA_BLESSING_REMOTE,
 	ARENA_ENTER_REMOTE,
@@ -105,4 +105,4 @@ export {
 	STORM_POWER,
 	STORM_RADIUS,
 } from "./tuning";
-export { summonCount, summonHeal } from "./summons";
+export { summonCount, summonHeal } from "./arena/summons";

@@ -15,7 +15,7 @@ import {
 	ProgressBar,
 	RADIUS,
 } from "client/lib/ui-kit";
-import { enemyName } from "./names";
+import { enemyName } from "../names";
 import { Words } from "./words";
 
 /** How much of the wave is left to beat: the most enemies seen this wave is the whole. */

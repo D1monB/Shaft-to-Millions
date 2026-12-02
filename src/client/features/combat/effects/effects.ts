@@ -9,7 +9,7 @@ import { DODGE_COLOR, skillLookOf } from "shared/config/skill-looks";
 import { SOUNDS } from "shared/config/sounds";
 import { isLessEffects } from "client/features/settings";
 import { flashEnemies, punchFov } from "./camera-feel";
-import { freezePose, hitMoment } from "./pose-player";
+import { freezePose, hitMoment } from "../animation/pose-player";
 import { playSound, playSoundOr } from "client/lib/sounds";
 import { FONTS } from "client/lib/ui-kit";
 

@@ -53,5 +53,24 @@ export default tseslint.config(
 			],
 		},
 	},
+	{
+		// Files in a feature's subfolders ("combat/fight/x.ts"): "../x" is the same feature, "../../x" is already another one.
+		files: ["src/*/features/*/*/**/*.ts", "src/*/features/*/*/**/*.tsx"],
+		rules: {
+			"no-restricted-imports": [
+				"error",
+				{
+					patterns: [
+						featureInternals,
+						{
+							regex: "^\.\./\.\./",
+							message:
+								"A feature's subfolder must not import outside its own feature. Use another feature's index.ts.",
+						},
+					],
+				},
+			],
+		},
+	},
 	prettier,
 );

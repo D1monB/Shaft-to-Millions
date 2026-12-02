@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { BossAttack, Spot, bossAttack } from "./boss-attacks";
-import { RING_AWAY, RING_CIRCLE_RADIUS } from "./tuning";
+import { RING_AWAY, RING_CIRCLE_RADIUS } from "../tuning";
 
 const BOSS = { x: 10, z: -4 };
 
