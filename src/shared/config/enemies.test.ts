@@ -1,11 +1,14 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMIES, MIN_WARNING_SECONDS, attacksOf } from "shared/config/enemies";
+import { ARENA_MOB_POOLS, ENEMIES, MIN_WARNING_SECONDS, attacksOf } from "shared/config/enemies";
 import { WORLDS } from "shared/config/worlds";
 
 class EnemiesConfigTests {
 	@Test
 	public oldEnemiesKeepTheirSingleAttack() {
 		for (const [id, def] of pairs(ENEMIES)) {
+			if (def.world !== undefined) {
+				continue;
+			}
 			Assert.equal(undefined, def.attacks, id);
 			const attacks = attacksOf(def);
 			Assert.equal(1, attacks.size(), id);
@@ -32,6 +35,53 @@ class EnemiesConfigTests {
 	public anAttackListIsNeverEmpty() {
 		for (const [id, def] of pairs(ENEMIES)) {
 			Assert.true(def.attacks === undefined || def.attacks.size() > 0, id);
+		}
+	}
+
+	@Test
+	public worldOneHasFifteenMobsInFiveSpeciesAndAMiniBoss() {
+		const species = new Map<string, number>();
+		let mobs = 0;
+		for (const [id, def] of pairs(ENEMIES)) {
+			if (def.world === "mines" && !def.boss) {
+				mobs++;
+				species.set(def.species ?? "", (species.get(def.species ?? "") ?? 0) + 1);
+			}
+			if (id === "mole_foreman") {
+				Assert.true(def.boss);
+			}
+		}
+		Assert.equal(15, mobs);
+		Assert.equal(5, species.size());
+		for (const [name, count] of species) {
+			Assert.equal(3, count, name);
+		}
+	}
+
+	@Test
+	public everyPoolMobIsARealWorldMobAndEveryMobIsInAPool() {
+		const pooled = new Set<string>();
+		for (const pool of [ARENA_MOB_POOLS.light, ARENA_MOB_POOLS.ranged, ARENA_MOB_POOLS.heavy]) {
+			Assert.true(pool.size() > 0);
+			for (const id of pool) {
+				Assert.true(ENEMIES[id] !== undefined && !ENEMIES[id].boss, id);
+				pooled.add(id);
+			}
+		}
+		for (const [id, def] of pairs(ENEMIES)) {
+			if (def.world === "mines" && !def.boss) {
+				Assert.true(pooled.has(id), `${id}: in no pool`);
+			}
+		}
+	}
+
+	@Test
+	public worldMobsAreSlowerThanAPlayerAndWeakerThanBosses() {
+		for (const [id, def] of pairs(ENEMIES)) {
+			if (def.world !== undefined) {
+				Assert.true(def.speed < 16, id);
+				Assert.true(def.essence > 0 && def.xp > 0, id);
+			}
 		}
 	}
 

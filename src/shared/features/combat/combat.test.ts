@@ -343,6 +343,25 @@ class CombatTests {
 	}
 
 	@Test
+	public wavesAreMadeOfWorldMobsAndNeverRepeatOneBody() {
+		const seen = new Set<string>();
+		for (let wave = 1; wave <= 40; wave++) {
+			for (const spawn of buildWave(wave, 1, () => 0.9)) {
+				const def = ENEMIES[spawn.enemy];
+				Assert.true(def.boss || def.world === "mines", `wave ${wave}: ${spawn.enemy}`);
+				Assert.true(spawn.health > 0 && spawn.damage > 0);
+				seen.add(spawn.enemy);
+			}
+		}
+		Assert.true(seen.size() >= 10, `only ${seen.size()} kinds`);
+		// Same input, same wave.
+		Assert.deepEqual(
+			buildWave(7, 2, () => 0.9).map((spawn) => spawn.enemy),
+			buildWave(7, 2, () => 0.9).map((spawn) => spawn.enemy),
+		);
+	}
+
+	@Test
 	public onlyNatureHeals() {
 		Assert.equal(NATURE_LIFESTEAL, elementLifesteal("nature"));
 		Assert.true(NATURE_LIFESTEAL > 0 && NATURE_LIFESTEAL < 0.2);

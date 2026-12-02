@@ -17,6 +17,22 @@ export const DROP_CHANCE: { readonly [K in EnemyId]: number } = {
 	crystal_tyrant: 1,
 	ember_colossus: 1,
 	brood_mother: 1,
+	goblin_digger: 0.03,
+	goblin_slinger: 0.05,
+	goblin_bomber: 0.05,
+	mud_slime: 0.03,
+	coal_slime: 0.03,
+	copper_slime: 0.08,
+	skeleton_shoveler: 0.03,
+	skeleton_shieldbearer: 0.08,
+	skeleton_lamplighter: 0.08,
+	cave_bat: 0.03,
+	screech_bat: 0.05,
+	ember_bat: 0.08,
+	cart_mimic: 0.08,
+	crate_mimic: 0.03,
+	ore_mimic: 0.08,
+	mole_foreman: 0.3,
 };
 /** A mutated monster is tougher, so its drop chance is multiplied by this. */
 export const MUTATED_DROP_FACTOR = 2;

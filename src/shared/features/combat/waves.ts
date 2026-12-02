@@ -1,6 +1,14 @@
 // What a wave contains, what it pays, and where a new run starts.
 import { ARENA, ARENA_MODIFIERS, ArenaModifier } from "shared/config/arena";
-import { ARENA_BOSSES, ENEMIES, EnemyId, MUTATIONS, MUTATION_IDS, MutationId } from "shared/config/enemies";
+import {
+	ARENA_BOSSES,
+	ARENA_MOB_POOLS,
+	ENEMIES,
+	EnemyId,
+	MUTATIONS,
+	MUTATION_IDS,
+	MutationId,
+} from "shared/config/enemies";
 import { MIN_DAMAGE_SHARE, MIN_HITS_FOR_REWARD } from "./tuning";
 
 export interface EnemySpawn {
@@ -47,8 +55,13 @@ export function spawnOf(enemy: EnemyId, wave: number, players: number, mutation?
 	};
 }
 
+/** The mob of a given slot: the pool turns with the wave, so waves differ and the same input gives the same wave. */
+function fromPool(pool: ReadonlyArray<EnemyId>, slot: number, wave: number): EnemyId {
+	return pool[(slot + wave) % pool.size()];
+}
+
 /**
- * The enemies of a wave. The first waves are small and weak so a new player wins in seconds; brutes and spitters join
+ * The enemies of a wave. The first waves are small and weak so a new player wins in seconds; heavy and ranged mobs join
  * later, one at a time. Boss waves take the arena's bosses in turn.
  */
 export function buildWave(rawWave: number, rawPlayers: number, roll: () => number, mutations = 1): EnemySpawn[] {
@@ -59,7 +72,7 @@ export function buildWave(rawWave: number, rawPlayers: number, roll: () => numbe
 		const boss = bossOfWave(wave);
 		spawns.push(spawnOf(boss, wave, players));
 		for (let i = 0; i < math.min(1 + players, 5); i++) {
-			spawns.push(spawnOf("crawler", wave, players));
+			spawns.push(spawnOf(fromPool(ARENA_MOB_POOLS.light, i, wave), wave, players));
 		}
 		return spawns;
 	}
@@ -67,7 +80,12 @@ export function buildWave(rawWave: number, rawPlayers: number, roll: () => numbe
 	const brutes = wave >= 4 ? math.min(1 + math.floor((wave - 4) / 4), 3) : 0;
 	const spitters = wave >= 3 ? math.min(1 + math.floor((wave - 3) / 4), 3) : 0;
 	for (let i = 0; i < count; i++) {
-		const enemy: EnemyId = i < brutes ? "brute" : i < brutes + spitters ? "spitter" : "crawler";
+		const enemy: EnemyId =
+			i < brutes
+				? fromPool(ARENA_MOB_POOLS.heavy, i, wave)
+				: i < brutes + spitters
+					? fromPool(ARENA_MOB_POOLS.ranged, i, wave)
+					: fromPool(ARENA_MOB_POOLS.light, i, wave);
 		let mutation: MutationId | undefined;
 		if (wave >= ARENA.mutationFromWave && roll() < ARENA.mutationChance * mutations) {
 			mutation = MUTATION_IDS[math.clamp(math.floor(roll() * MUTATION_IDS.size()), 0, MUTATION_IDS.size() - 1)];

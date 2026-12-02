@@ -3,7 +3,30 @@
 
 import type { WorldId } from "./worlds";
 
-export type EnemyId = "crawler" | "brute" | "spitter" | "golem" | "crystal_tyrant" | "ember_colossus" | "brood_mother";
+export type EnemyId =
+	| "crawler"
+	| "brute"
+	| "spitter"
+	| "golem"
+	| "crystal_tyrant"
+	| "ember_colossus"
+	| "brood_mother"
+	| "goblin_digger"
+	| "goblin_slinger"
+	| "goblin_bomber"
+	| "mud_slime"
+	| "coal_slime"
+	| "copper_slime"
+	| "skeleton_shoveler"
+	| "skeleton_shieldbearer"
+	| "skeleton_lamplighter"
+	| "cave_bat"
+	| "screech_bat"
+	| "ember_bat"
+	| "cart_mimic"
+	| "crate_mimic"
+	| "ore_mimic"
+	| "mole_foreman";
 
 /** What a boss teaches: stepping out of a circle, finding the one safe place, or hugging the boss (or running far). */
 export type BossPattern = "slam" | "safeField" | "ring";
@@ -105,6 +128,20 @@ export function attacksOf(def: EnemyDef): ReadonlyArray<EnemyAttack> {
 
 /** The bosses of the arena in the order they come, then again from the start. */
 export const ARENA_BOSSES: ReadonlyArray<EnemyId> = ["golem", "crystal_tyrant", "ember_colossus", "brood_mother"];
+
+/**
+ * The mobs the arena draws its waves from, by weight class, for each world that is open to it (decision 127: the arena
+ * mixes the mobs of the worlds). Worlds join one by one in M6; until then only the first world's mobs fight.
+ */
+export const ARENA_MOB_POOLS: {
+	readonly light: ReadonlyArray<EnemyId>;
+	readonly ranged: ReadonlyArray<EnemyId>;
+	readonly heavy: ReadonlyArray<EnemyId>;
+} = {
+	light: ["goblin_digger", "mud_slime", "coal_slime", "skeleton_shoveler", "cave_bat", "crate_mimic"],
+	ranged: ["goblin_slinger", "goblin_bomber", "screech_bat"],
+	heavy: ["copper_slime", "skeleton_shieldbearer", "skeleton_lamplighter", "ember_bat", "cart_mimic", "ore_mimic"],
+};
 
 export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 	crawler: {
@@ -224,6 +261,295 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 			// Four alive give back 0.8% a second: about what one player deals, so ignoring them stalls the fight.
 			healPerSecond: 0.002,
 		},
+	},
+	goblin_digger: {
+		health: 34,
+		speed: 11,
+		damage: 7,
+		behaviour: "melee",
+		attackRange: 6,
+		attackRadius: 6,
+		windupSeconds: 0.8,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		xp: 12,
+		size: 4.5,
+		color: [110, 170, 80],
+		boss: false,
+		world: "mines",
+		species: "goblin",
+		traits: ["burrow"],
+	},
+	goblin_slinger: {
+		health: 45,
+		speed: 9,
+		damage: 6,
+		behaviour: "melee",
+		attackRange: 26,
+		attackRadius: 6,
+		windupSeconds: 0.9,
+		cooldownSeconds: 2.8,
+		essence: 2,
+		xp: 20,
+		size: 4.5,
+		color: [130, 185, 90],
+		boss: false,
+		world: "mines",
+		species: "goblin",
+		traits: ["ranged"],
+		attacks: [{ shape: "line", reach: 28, width: 2.4, windupSeconds: 0.9, damageShare: 1 }],
+	},
+	goblin_bomber: {
+		health: 50,
+		speed: 8,
+		damage: 10,
+		behaviour: "spit",
+		attackRange: 24,
+		attackRadius: 6,
+		windupSeconds: 1.2,
+		cooldownSeconds: 3.2,
+		essence: 2,
+		xp: 20,
+		size: 4.5,
+		color: [150, 170, 70],
+		boss: false,
+		world: "mines",
+		species: "goblin",
+		traits: ["bomber"],
+	},
+	mud_slime: {
+		health: 36,
+		speed: 10,
+		damage: 6,
+		behaviour: "melee",
+		attackRange: 6,
+		attackRadius: 6,
+		windupSeconds: 0.8,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		xp: 12,
+		size: 3,
+		color: [130, 95, 60],
+		boss: false,
+		world: "mines",
+		species: "slime",
+		traits: ["splitter"],
+	},
+	coal_slime: {
+		health: 32,
+		speed: 11,
+		damage: 6,
+		behaviour: "melee",
+		attackRange: 6,
+		attackRadius: 6,
+		windupSeconds: 0.8,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		xp: 12,
+		size: 3,
+		color: [60, 55, 60],
+		boss: false,
+		world: "mines",
+		species: "slime",
+	},
+	copper_slime: {
+		health: 90,
+		speed: 8,
+		damage: 9,
+		behaviour: "melee",
+		attackRange: 7,
+		attackRadius: 7,
+		windupSeconds: 0.9,
+		cooldownSeconds: 2.6,
+		essence: 3,
+		xp: 32,
+		size: 3.5,
+		color: [205, 125, 70],
+		boss: false,
+		world: "mines",
+		species: "slime",
+		traits: ["shield"],
+	},
+	skeleton_shoveler: {
+		health: 38,
+		speed: 10,
+		damage: 7,
+		behaviour: "melee",
+		attackRange: 7,
+		attackRadius: 7,
+		windupSeconds: 0.8,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		xp: 12,
+		size: 4.5,
+		color: [220, 215, 195],
+		boss: false,
+		world: "mines",
+		species: "skeleton",
+	},
+	skeleton_shieldbearer: {
+		health: 110,
+		speed: 8,
+		damage: 12,
+		behaviour: "melee",
+		attackRange: 12,
+		attackRadius: 6,
+		windupSeconds: 0.9,
+		cooldownSeconds: 3,
+		essence: 3,
+		xp: 32,
+		size: 4.5,
+		color: [190, 185, 170],
+		boss: false,
+		world: "mines",
+		species: "skeleton",
+		traits: ["shield", "charge"],
+		attacks: [{ shape: "line", reach: 10, width: 3, windupSeconds: 0.9, damageShare: 1 }],
+	},
+	skeleton_lamplighter: {
+		health: 75,
+		speed: 8,
+		damage: 7,
+		behaviour: "melee",
+		attackRange: 7,
+		attackRadius: 7,
+		windupSeconds: 1,
+		cooldownSeconds: 2.8,
+		essence: 3,
+		xp: 32,
+		size: 4.5,
+		color: [235, 215, 140],
+		boss: false,
+		world: "mines",
+		species: "skeleton",
+		traits: ["buffer"],
+	},
+	cave_bat: {
+		health: 26,
+		speed: 13,
+		damage: 6,
+		behaviour: "melee",
+		attackRange: 6,
+		attackRadius: 5,
+		windupSeconds: 0.9,
+		cooldownSeconds: 2.2,
+		essence: 1,
+		xp: 12,
+		size: 3,
+		color: [140, 115, 95],
+		boss: false,
+		world: "mines",
+		species: "bat",
+		traits: ["flyer"],
+	},
+	screech_bat: {
+		health: 48,
+		speed: 12,
+		damage: 6,
+		behaviour: "melee",
+		attackRange: 12,
+		attackRadius: 8,
+		windupSeconds: 1,
+		cooldownSeconds: 3,
+		essence: 2,
+		xp: 20,
+		size: 3,
+		color: [150, 100, 190],
+		boss: false,
+		world: "mines",
+		species: "bat",
+		traits: ["flyer", "ranged"],
+	},
+	ember_bat: {
+		health: 60,
+		speed: 9,
+		damage: 9,
+		behaviour: "melee",
+		attackRange: 7,
+		attackRadius: 6,
+		windupSeconds: 0.9,
+		cooldownSeconds: 2.4,
+		essence: 3,
+		xp: 32,
+		size: 3.5,
+		color: [120, 70, 55],
+		boss: false,
+		world: "mines",
+		species: "bat",
+		traits: ["flyer"],
+	},
+	cart_mimic: {
+		health: 100,
+		speed: 9,
+		damage: 13,
+		behaviour: "melee",
+		attackRange: 16,
+		attackRadius: 6,
+		windupSeconds: 1,
+		cooldownSeconds: 3.2,
+		essence: 3,
+		xp: 32,
+		size: 4.5,
+		color: [130, 90, 60],
+		boss: false,
+		world: "mines",
+		species: "mimic",
+		traits: ["ambush", "charge"],
+		attacks: [{ shape: "line", reach: 22, width: 3.5, windupSeconds: 1, damageShare: 1 }],
+	},
+	crate_mimic: {
+		health: 40,
+		speed: 9,
+		damage: 9,
+		behaviour: "melee",
+		attackRange: 5,
+		attackRadius: 6,
+		windupSeconds: 0.9,
+		cooldownSeconds: 2.4,
+		essence: 1,
+		xp: 12,
+		size: 4,
+		color: [170, 125, 70],
+		boss: false,
+		world: "mines",
+		species: "mimic",
+		traits: ["ambush"],
+	},
+	ore_mimic: {
+		health: 120,
+		speed: 7,
+		damage: 14,
+		behaviour: "melee",
+		attackRange: 7,
+		attackRadius: 8,
+		windupSeconds: 1,
+		cooldownSeconds: 3,
+		essence: 3,
+		xp: 32,
+		size: 4.5,
+		color: [120, 120, 130],
+		boss: false,
+		world: "mines",
+		species: "mimic",
+		traits: ["ambush"],
+	},
+	mole_foreman: {
+		health: 420,
+		speed: 8,
+		damage: 18,
+		behaviour: "boss",
+		attackRange: 12,
+		attackRadius: 9,
+		windupSeconds: 1.1,
+		cooldownSeconds: 3,
+		essence: 8,
+		xp: 120,
+		size: 7,
+		color: [150, 110, 80],
+		boss: true,
+		pattern: "slam",
+		world: "mines",
+		species: "mole",
 	},
 };
 
