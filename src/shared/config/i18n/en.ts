@@ -792,6 +792,7 @@ export const EN = {
 	"enemy.crate_mimic": "Crate Mimic",
 	"enemy.ore_mimic": "Ore Mimic",
 	"enemy.mole_foreman": "Mole Foreman",
+	"enemy.goblin_king": "Gorx the Goblin King",
 	"enemy.ember_colossus": "Ember Colossus",
 	"enemy.crystal_tyrant": "Crystal Tyrant",
 	"blessing.power": "Power",

@@ -791,6 +791,7 @@ export const UK: Strings = {
 	"enemy.crate_mimic": "Ящик-мімік",
 	"enemy.ore_mimic": "Рудний мімік",
 	"enemy.mole_foreman": "Кріт-бригадир",
+	"enemy.goblin_king": "Король гоблінів Ґоркс",
 	"enemy.ember_colossus": "Жаровий колос",
 	"enemy.crystal_tyrant": "Кришталевий тиран",
 	"blessing.power": "Сила",

@@ -33,6 +33,7 @@ export const DROP_CHANCE: { readonly [K in EnemyId]: number } = {
 	crate_mimic: 0.03,
 	ore_mimic: 0.08,
 	mole_foreman: 0.3,
+	goblin_king: 1,
 };
 /** A mutated monster is tougher, so its drop chance is multiplied by this. */
 export const MUTATED_DROP_FACTOR = 2;

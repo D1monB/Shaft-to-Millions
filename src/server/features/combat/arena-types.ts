@@ -50,6 +50,8 @@ export interface Enemy {
 	facing?: Vector3;
 	/** Hits its shield has blocked so far (a shell breaks after a few). */
 	shellHits: number;
+	/** The boss phase it is in (an index into its phases); it only grows. */
+	phase: number;
 	/** A charge in progress: where it runs and until when. */
 	dash?: { readonly goal: Vector3; readonly until: number };
 	knock?: { readonly goal: Vector3; readonly until: number };

@@ -91,5 +91,6 @@ export const ENEMY_HIT_LOOKS: { readonly [enemyId: string]: EnemyHitLook | undef
 	cart_mimic: { color: [205, 150, 90], burst: 1.1, ring: false },
 	crate_mimic: { color: [205, 150, 90], burst: 1.1, ring: false },
 	ore_mimic: { color: [205, 150, 90], burst: 1.1, ring: false },
+	goblin_king: { color: [230, 190, 70], burst: 1.5, ring: true },
 	mole_foreman: { color: [170, 130, 95], burst: 1.4, ring: true },
 };

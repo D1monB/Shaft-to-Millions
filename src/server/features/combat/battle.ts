@@ -1,7 +1,7 @@
 // The fighting itself, shared by the arena and the guardian raids: spawning, hits both ways and enemy behaviour.
 // A battle owns its fighters, enemies and place; its rules (waves, rewards) stay with whoever created it.
 import { Workspace } from "@rbxts/services";
-import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, SummonDef } from "shared/config/enemies";
+import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, PhaseDef, SummonDef } from "shared/config/enemies";
 import { BEACON_REACH, THUNDER_REACH } from "shared/config/relics";
 import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/weapons";
 import {
@@ -32,6 +32,7 @@ import {
 	dashEnd,
 	orbitSpot,
 	laneCircles,
+	nextPhase,
 	shieldHit,
 	splitHealths,
 	elementLifesteal,
@@ -293,6 +294,7 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 			nextAttackAt: os.clock() + 1.5 + roll(),
 			attacks: 0,
 			shellHits: 0,
+			phase: 0,
 			helpers: new Map(),
 		});
 	});
@@ -385,6 +387,37 @@ function splitInto(battle: Battle, parent: Enemy): void {
 	spawnEnemies(battle, spawns);
 }
 
+/** Starts the next phase of a boss when its health has fallen far enough: its helpers join once. */
+function enterPhase(battle: Battle, boss: Enemy, phases: ReadonlyArray<PhaseDef>): void {
+	const now = nextPhase(boss.phase, phases, boss.health / boss.maxHealth);
+	if (now <= boss.phase) {
+		return;
+	}
+	const before = boss.phase;
+	boss.phase = now;
+	// The attack it was preparing belonged to the old phase.
+	boss.strike = undefined;
+	boss.nextAttackAt = math.max(boss.nextAttackAt, os.clock() + 1.5);
+	const helpers: Spawn[] = [];
+	// A big hit can skip a phase: its helpers still come, so the fight keeps the shape it was designed with.
+	for (let index = before + 1; index <= now; index++) {
+		for (const help of phases[index].summons ?? []) {
+			const usual = spawnOf(help.enemy, battle.run.wave, math.max(1, battle.fighters.size()));
+			for (let i = 0; i < help.count; i++) {
+				helpers.push({
+					...usual,
+					health: math.max(1, math.floor(usual.health * help.healthShare)),
+					summoned: true,
+				});
+			}
+		}
+	}
+	if (helpers.size() > 0) {
+		spawnEnemies(battle, helpers);
+	}
+	battle.stateDirty = true;
+}
+
 function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 	if (enemy.dead) {
 		return;
@@ -396,7 +429,7 @@ function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 		battle.run.enemies.delete(enemy);
 		enemy.actor.destroy();
 		battle.stateDirty = true;
-		if (ENEMIES[enemy.kind].summons !== undefined) {
+		if (ENEMIES[enemy.kind].summons !== undefined || ENEMIES[enemy.kind].phases !== undefined) {
 			dismissSummoned(battle);
 		}
 		splitInto(battle, enemy);
@@ -783,9 +816,11 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	const { center, radius: placeRadius } = battle.place();
 	const onFloor = (at: Vector3) => new Vector3(at.X, center.Y + 3, at.Z);
 	const own = enemy.actor.position();
+	const phase = def.phases?.[enemy.phase];
+	const attackList = phase?.attacks ?? def.attacks;
 	const pattern =
 		enemy.patterns === undefined
-			? def.pattern
+			? (phase?.pattern ?? (phase?.attacks !== undefined ? undefined : def.pattern))
 			: enemy.patterns[math.floor(enemy.attacks / 3) % enemy.patterns.size()];
 	let points: Vector3[];
 	let radius = def.attackRadius;
@@ -809,9 +844,9 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 		points = attack.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
 		radius = attack.radius;
 		windup += attack.extraWindup;
-	} else if (def.attacks !== undefined && def.attacks.size() > 0) {
+	} else if (attackList !== undefined && attackList.size() > 0) {
 		// A mob with its own attack list uses them in turn; a line is a lane of circles from the mob to the victim.
-		const attack = def.attacks[enemy.attacks % def.attacks.size()];
+		const attack = attackList[enemy.attacks % attackList.size()];
 		const lane =
 			attack.shape === "line" ? laneCircles(spotOf(own), spotOf(victim), attack.reach, attack.width) : undefined;
 		if (lane !== undefined && lane.points.size() > 0) {
@@ -830,7 +865,9 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 			return;
 		} else {
 			// A ranged mob stands away from its victim, so even its circle is aimed at the victim.
-			const aimed = def.behaviour === "spit" || def.traits?.includes("ranged") === true;
+			const aimed =
+				attack.aim === "victim" ||
+				(attack.aim === undefined && (def.behaviour === "spit" || def.traits?.includes("ranged") === true));
 			points = [onFloor(aimed ? victim : own)];
 			radius = attack.reach;
 		}
@@ -873,6 +910,9 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 	const def = ENEMIES[enemy.kind];
 	if (def.summons !== undefined) {
 		tendSummons(battle, enemy, def.summons, now);
+	}
+	if (def.phases !== undefined) {
+		enterPhase(battle, enemy, def.phases);
 	}
 	const own = enemy.actor.position();
 	const victim = nearestFighter(battle, own);

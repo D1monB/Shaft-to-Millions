@@ -792,6 +792,7 @@ export const PL: Strings = {
 	"enemy.crate_mimic": "Mimik-skrzynia",
 	"enemy.ore_mimic": "Rudny mimik",
 	"enemy.mole_foreman": "Kret-brygadzista",
+	"enemy.goblin_king": "Gorx, Król Goblinów",
 	"enemy.ember_colossus": "Żarowy kolos",
 	"enemy.crystal_tyrant": "Kryształowy tyran",
 	"blessing.power": "Siła",

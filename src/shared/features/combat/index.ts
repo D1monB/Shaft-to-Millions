@@ -35,6 +35,7 @@ export { bossAttack } from "./boss-attacks";
 export { laneCircles } from "./lane";
 export { dashEnd, shieldHit } from "./shield";
 export { splitHealths } from "./split";
+export { nextPhase, phaseIndexAt } from "./boss-phases";
 export { buffFactor, orbitSpot } from "./aura";
 export type { Lane } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";

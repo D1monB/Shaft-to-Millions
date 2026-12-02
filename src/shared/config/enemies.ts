@@ -26,7 +26,8 @@ export type EnemyId =
 	| "cart_mimic"
 	| "crate_mimic"
 	| "ore_mimic"
-	| "mole_foreman";
+	| "mole_foreman"
+	| "goblin_king";
 
 /** What a boss teaches: stepping out of a circle, finding the one safe place, or hugging the boss (or running far). */
 export type BossPattern = "slam" | "safeField" | "ring";
@@ -66,6 +67,20 @@ export interface EnemyAttack {
 	readonly windupSeconds: number;
 	/** Times the mob's own damage. */
 	readonly damageShare: number;
+	/** A circle goes under the victim (a thrown sack) or under the mob itself (a swing). Default: the mob. */
+	readonly aim?: "victim" | "self";
+}
+
+/** One stage of a boss fight: from this share of health down, until the next phase starts. */
+export interface PhaseDef {
+	/** The phase starts when health falls to this share (the first phase is 1). */
+	readonly fromHealthShare: number;
+	/** Replaces the boss's usual attack list in this phase. */
+	readonly attacks?: ReadonlyArray<EnemyAttack>;
+	/** Replaces the boss's usual pattern in this phase. */
+	readonly pattern?: BossPattern;
+	/** Helpers that join once, when the phase starts. They pay nothing and leave with the boss. */
+	readonly summons?: ReadonlyArray<{ readonly enemy: EnemyId; readonly count: number; readonly healthShare: number }>;
 }
 
 /** A shield: hits from inside its arc (360 = anywhere) do less damage. With `breakHits` it breaks after that many. */
@@ -133,6 +148,8 @@ export interface EnemyDef {
 	readonly species?: string;
 	/** Extra behaviours on top of `behaviour`. */
 	readonly traits?: ReadonlyArray<EnemyTrait>;
+	/** Stages of a boss fight. */
+	readonly phases?: ReadonlyArray<PhaseDef>;
 	/** Needed by the `buffer` trait. */
 	readonly buff?: BuffDef;
 	/** Needed by the `splitter` trait. */
@@ -583,6 +600,46 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		pattern: "slam",
 		world: "mines",
 		species: "mole",
+	},
+	// The boss of world 1 (decision 127). Three phases: scepter and sacks, the throne cart with helpers, the gold rush.
+	goblin_king: {
+		health: 900,
+		speed: 7,
+		damage: 20,
+		behaviour: "boss",
+		attackRange: 14,
+		attackRadius: 9,
+		windupSeconds: 1.2,
+		cooldownSeconds: 3,
+		essence: 15,
+		xp: 200,
+		size: 10,
+		color: [200, 160, 60],
+		boss: true,
+		world: "mines",
+		species: "goblin_king",
+		traits: ["charge"],
+		phases: [
+			{
+				fromHealthShare: 1,
+				attacks: [
+					{ shape: "circle", reach: 9, width: 0, windupSeconds: 1.2, damageShare: 1 },
+					{ shape: "circle", reach: 6, width: 0, windupSeconds: 1, damageShare: 0.8, aim: "victim" },
+				],
+			},
+			{
+				fromHealthShare: 0.6,
+				attacks: [
+					{ shape: "line", reach: 26, width: 4, windupSeconds: 1.1, damageShare: 1.2 },
+					{ shape: "circle", reach: 9, width: 0, windupSeconds: 1.2, damageShare: 1 },
+				],
+				summons: [
+					{ enemy: "goblin_slinger", count: 2, healthShare: 0.6 },
+					{ enemy: "goblin_bomber", count: 1, healthShare: 0.6 },
+				],
+			},
+			{ fromHealthShare: 0.25, pattern: "safeField" },
+		],
 	},
 };
 
