@@ -14,6 +14,8 @@ import {
 import {
 	DROP_LIFETIME_SECONDS,
 	IN_COMBAT_SECONDS,
+	KILLER_PICKUP_DELAY_SECONDS,
+	MAX_KILLER_DROPS_PER_HOUR,
 	MAX_DROPS_PER_HOUR,
 	MAX_PICKUPS_PER_HOUR,
 	PICKUP_RANGE,
@@ -37,6 +39,8 @@ function dropContext(extra: Partial<DropContext> = {}): DropContext {
 		sameGroup: false,
 		now: 10000,
 		victimDropsLastHour: 0,
+		killerDropsLastHour: 0,
+		fightSeconds: 30,
 		killerMayTrade: true,
 		victimMayTrade: true,
 		riskCount: 2,
@@ -55,6 +59,8 @@ function pickupContext(extra: Partial<PickupContext> = {}): PickupContext {
 		claimed: false,
 		ageSeconds: 5,
 		lifetimeSeconds: DROP_LIFETIME_SECONDS,
+		killerUserId: 1,
+		pickerInGroupOfKillerOrOwner: false,
 		...extra,
 	};
 }
@@ -148,7 +154,7 @@ class PvpRuleTests {
 		Assert.equal("victim-too-new-in-arena", dropCheck(dropContext({ victimSecondsInArena: 30 })));
 		Assert.equal("young-account", dropCheck(dropContext({ victimAccountAgeDays: 1 })));
 		Assert.equal("young-account", dropCheck(dropContext({ killerAccountAgeDays: 1 })));
-		Assert.equal("young-account", dropCheck(dropContext({ killerAccountAgeDays: NAN })));
+		Assert.equal("bad-number", dropCheck(dropContext({ killerAccountAgeDays: NAN })));
 		Assert.equal("pair-cooldown", dropCheck(dropContext({ lastPairDropAt: 9900 })));
 		Assert.equal("ok", dropCheck(dropContext({ lastPairDropAt: 100 })));
 		Assert.equal("victim-limit", dropCheck(dropContext({ victimDropsLastHour: MAX_DROPS_PER_HOUR })));
@@ -163,8 +169,42 @@ class PvpRuleTests {
 
 	@Test
 	public brokenDropNumbersRefuse() {
-		Assert.equal("bad-clock", dropCheck(dropContext({ now: NAN })));
-		Assert.equal("bad-clock", dropCheck(dropContext({ victimSecondsInArena: math.huge })));
+		Assert.equal("bad-number", dropCheck(dropContext({ now: NAN })));
+		Assert.equal("bad-number", dropCheck(dropContext({ victimSecondsInArena: math.huge })));
+		// Every number fails closed: a broken one never lets a limit slip.
+		for (const bad of [NAN, math.huge]) {
+			Assert.equal("bad-number", dropCheck(dropContext({ riskCount: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ victimDropsLastHour: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ killerDropsLastHour: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ lastPairDropAt: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ fightSeconds: bad })));
+			Assert.equal("bad-number", dropCheck(dropContext({ killerUserId: bad })));
+		}
+	}
+
+	@Test
+	public aOneHitFightAndAFarmingKillerDropNothing() {
+		Assert.equal("short-fight", dropCheck(dropContext({ fightSeconds: 1 })));
+		Assert.equal("killer-limit", dropCheck(dropContext({ killerDropsLastHour: MAX_KILLER_DROPS_PER_HOUR })));
+	}
+
+	@Test
+	public theKillerWaitsAndFriendsOfTheKillerOrOwnerNeverTake() {
+		Assert.equal("killer-waits", pickupCheck(pickupContext({ pickerUserId: 1, ageSeconds: 5 })));
+		Assert.equal("ok", pickupCheck(pickupContext({ pickerUserId: 1, ageSeconds: KILLER_PICKUP_DELAY_SECONDS })));
+		Assert.equal("friend-of-killer-or-owner", pickupCheck(pickupContext({ pickerInGroupOfKillerOrOwner: true })));
+	}
+
+	@Test
+	public listingAThingTwiceDoesNotHideAnother() {
+		const risk = ["weapon:a", "weapon:a", "bag:b"];
+		Assert.equal("bag:b", chooseDrop(risk, 0.6));
+		Assert.equal("weapon:a", chooseDrop(risk, 0.4));
+	}
+
+	@Test
+	public anEndlessProtectionIsABrokenClock() {
+		Assert.equal("bad-clock", hitCheck(fighter(1), fighter(2, { protectedUntil: math.huge }), 100));
 	}
 
 	@Test

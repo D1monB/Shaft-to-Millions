@@ -33,3 +33,14 @@ export const PVP_MAX_HIT_SHARE = 0.4;
 export const LOOT_BAG_MAX_MONEY = 50000;
 export const LOOT_BAG_MAX_ESSENCE = 200;
 export const LOOT_BAG_MAX_ORE = 500;
+
+/** A fight must have lasted this long (first blow to the killing one) for a death to make a thing drop: no one-hit feeding. */
+export const MIN_FIGHT_SECONDS = 3;
+/** One killer can make at most this many things drop in an hour, however many victims. */
+export const MAX_KILLER_DROPS_PER_HOUR = 8;
+/** The killer waits this long before taking the thing the victim dropped (everyone else may take it at once). */
+export const KILLER_PICKUP_DELAY_SECONDS = 20;
+/** A claim that is not finished within this many seconds is cancelled and the thing is free again. */
+export const CLAIM_TIMEOUT_SECONDS = 5;
+/** Trophies (things picked up in the arena) a profile keeps; at the limit a player cannot pick up more. */
+export const MAX_TROPHIES = 100;

@@ -25,9 +25,9 @@ function amountOf(value: unknown): number {
 /** Adds loot to the bag up to its limits and returns how much was really taken (the rest stays on the ground). */
 export function addLoot(bag: LootBag, gain: { money?: number; essence?: number; ore?: number }): LootBag {
 	const taken: LootBag = newLootBag();
-	taken.money = math.min(amountOf(gain.money), LOOT_BAG_MAX_MONEY - bag.money);
-	taken.essence = math.min(amountOf(gain.essence), LOOT_BAG_MAX_ESSENCE - bag.essence);
-	taken.ore = math.min(amountOf(gain.ore), LOOT_BAG_MAX_ORE - bag.ore);
+	taken.money = math.max(0, math.min(amountOf(gain.money), LOOT_BAG_MAX_MONEY - bag.money));
+	taken.essence = math.max(0, math.min(amountOf(gain.essence), LOOT_BAG_MAX_ESSENCE - bag.essence));
+	taken.ore = math.max(0, math.min(amountOf(gain.ore), LOOT_BAG_MAX_ORE - bag.ore));
 	bag.money += taken.money;
 	bag.essence += taken.essence;
 	bag.ore += taken.ore;

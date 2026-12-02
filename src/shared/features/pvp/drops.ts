@@ -2,11 +2,16 @@
 // (also saved in the owner's profile), or the picker's holder. These functions move it between them in single steps, so a
 // crash between steps can lose nothing and copy nothing. Pure logic; the server calls them and saves the profile after.
 // A "holder" is the list of risk keys ("weapon:sword_x") a profile owns; the real item records are moved by the server.
+//
+// What the server MUST still do (a pure layer cannot): claim and complete in one block with no yield; save the picker's
+// profile BEFORE the owner's record is removed; keep counters (pairs, hours) in the profile, not in server memory; return
+// every unclaimed drop of a player who leaves, and destroy the objects on the ground.
 import { parseRiskKey } from "shared/features/kits";
-import { MAX_PENDING_DROPS } from "./tuning";
+import { isFiniteNumber } from "shared/lib/validate";
+import { CLAIM_TIMEOUT_SECONDS, MAX_PENDING_DROPS, MAX_TROPHIES } from "./tuning";
 
 export interface PendingDrop {
-	/** Unique inside the owner's list. */
+	/** Unique forever inside the owner's profile: the server passes a counter that only grows, so an id is never reused. */
 	readonly id: number;
 	readonly key: string;
 	readonly ownerId: number;
@@ -14,6 +19,14 @@ export interface PendingDrop {
 	readonly droppedAt: number;
 	/** Set synchronously by the first pick-up, before anything yields. Once set, no one else and no return can take it. */
 	claimedBy?: number;
+	claimedAt?: number;
+}
+
+/** The side that picks a thing up: who they are and what they already hold. */
+export interface Picker {
+	readonly userId: number;
+	readonly holder: string[];
+	readonly trophies: string[];
 }
 
 /** Removes the first copy of `key` from a list; false if it was not there. */
@@ -32,25 +45,27 @@ function findDrop(pending: ReadonlyArray<PendingDrop>, id: number): PendingDrop 
 
 /**
  * The thing leaves the owner's holder and a record takes its place in ONE step. Refused (nothing changes) when the key is
- * broken, the owner does not have it, it is already pending, or the list is full.
+ * broken, the thing is a trophy (a trophy never drops again), the owner does not have it, it is already pending, the
+ * list is full or the id is not a fresh number.
  */
 export function startDrop(
 	holder: string[],
 	pending: PendingDrop[],
+	trophies: ReadonlyArray<string>,
 	key: string,
 	ownerId: number,
 	killerId: number,
 	now: number,
+	id: number,
 ): PendingDrop | undefined {
 	if (parseRiskKey(key) === undefined || pending.size() >= MAX_PENDING_DROPS) {
 		return undefined;
 	}
-	if (pending.some((drop) => drop.key === key) || !holder.includes(key)) {
+	if (!isFiniteNumber(now) || !isFiniteNumber(id) || id !== math.floor(id) || id < 1) {
 		return undefined;
 	}
-	let id = 1;
-	for (const drop of pending) {
-		id = math.max(id, drop.id + 1);
+	if (trophies.includes(key) || pending.some((drop) => drop.key === key || drop.id === id) || !holder.includes(key)) {
+		return undefined;
 	}
 	removeKey(holder, key);
 	const record: PendingDrop = { id, key, ownerId, killerId, droppedAt: now };
@@ -59,51 +74,82 @@ export function startDrop(
 }
 
 /**
- * The first pick-up marks the record as taken and nothing else (no yield, no other work in between). A second call, or a
- * return of the same record, sees it taken and gets nothing.
+ * The first pick-up marks the record as taken and nothing else (no yield, no other work in between). Refused when it is
+ * already taken, when the record belongs to someone else than `ownerId` (a stale prompt cannot claim a newer record), when
+ * the picker already has that thing (it would be destroyed) or when their trophy shelf is full.
  */
-export function claimDrop(pending: ReadonlyArray<PendingDrop>, id: number, pickerId: number): PendingDrop | undefined {
+export function claimDrop(
+	pending: ReadonlyArray<PendingDrop>,
+	id: number,
+	ownerId: number,
+	picker: Picker,
+	now: number,
+): PendingDrop | undefined {
 	const drop = findDrop(pending, id);
-	if (drop === undefined || drop.claimedBy !== undefined) {
+	if (drop === undefined || drop.ownerId !== ownerId || drop.claimedBy !== undefined || !isFiniteNumber(now)) {
 		return undefined;
 	}
-	drop.claimedBy = pickerId;
+	if (picker.holder.includes(drop.key) || picker.trophies.size() >= MAX_TROPHIES) {
+		return undefined;
+	}
+	drop.claimedBy = picker.userId;
+	drop.claimedAt = now;
 	return drop;
 }
 
-/**
- * Second half of a pick-up: the key goes into the picker's holder and into their trophies (a trophy cannot drop again,
- * go in a PvP kit or be handed on), then the record is removed. A picker who somehow has it already gets no second copy.
- */
-export function completeClaim(
-	pending: PendingDrop[],
-	id: number,
-	pickerHolder: string[],
-	pickerTrophies: string[],
-): boolean {
+/** The pick-up failed (the picker left, their profile is gone): the thing is free again. */
+export function releaseClaim(pending: ReadonlyArray<PendingDrop>, id: number): boolean {
 	const drop = findDrop(pending, id);
 	if (drop === undefined || drop.claimedBy === undefined) {
 		return false;
 	}
-	if (!pickerHolder.includes(drop.key)) {
-		pickerHolder.push(drop.key);
+	drop.claimedBy = undefined;
+	drop.claimedAt = undefined;
+	return true;
+}
+
+/** Cancels every claim that has hung longer than CLAIM_TIMEOUT_SECONDS; returns how many. The server calls this often. */
+export function releaseStaleClaims(pending: ReadonlyArray<PendingDrop>, now: number): number {
+	let count = 0;
+	for (const drop of pending) {
+		if (
+			drop.claimedBy !== undefined &&
+			(drop.claimedAt === undefined || now - drop.claimedAt >= CLAIM_TIMEOUT_SECONDS)
+		) {
+			releaseClaim(pending, drop.id);
+			count += 1;
+		}
 	}
-	if (!pickerTrophies.includes(drop.key)) {
-		pickerTrophies.push(drop.key);
+	return count;
+}
+
+/**
+ * Second half of a pick-up: the key goes into the picker's holder and into their trophies (a trophy cannot drop again,
+ * go in a PvP kit or be handed on), then the record is removed. Only the claimer may complete it.
+ */
+export function completeClaim(pending: PendingDrop[], id: number, picker: Picker): boolean {
+	const drop = findDrop(pending, id);
+	if (drop === undefined || drop.claimedBy !== picker.userId || picker.holder.includes(drop.key)) {
+		return false;
+	}
+	picker.holder.push(drop.key);
+	if (!picker.trophies.includes(drop.key)) {
+		picker.trophies.push(drop.key);
 	}
 	pending.remove(pending.indexOf(drop));
 	return true;
 }
 
-/** An unclaimed record goes back to its owner (nobody picked it up, the server closed, the owner logs in again). */
+/**
+ * An unclaimed record goes back to its owner (nobody picked it up, the owner leaves, the server closes). If the owner has
+ * somehow got the same thing again the record stays, so nothing is merged away silently.
+ */
 export function returnToOwner(pending: PendingDrop[], id: number, ownerHolder: string[]): boolean {
 	const drop = findDrop(pending, id);
-	if (drop === undefined || drop.claimedBy !== undefined) {
+	if (drop === undefined || drop.claimedBy !== undefined || ownerHolder.includes(drop.key)) {
 		return false;
 	}
-	if (!ownerHolder.includes(drop.key)) {
-		ownerHolder.push(drop.key);
-	}
+	ownerHolder.push(drop.key);
 	pending.remove(pending.indexOf(drop));
 	return true;
 }
@@ -111,6 +157,9 @@ export function returnToOwner(pending: PendingDrop[], id: number, ownerHolder: s
 /** Ids of unclaimed records older than `lifetime`, to return to their owners. */
 export function expiredDrops(pending: ReadonlyArray<PendingDrop>, now: number, lifetime: number): number[] {
 	const ids: number[] = [];
+	if (!isFiniteNumber(now) || !isFiniteNumber(lifetime)) {
+		return ids;
+	}
 	for (const drop of pending) {
 		if (drop.claimedBy === undefined && now - drop.droppedAt >= lifetime) {
 			ids.push(drop.id);
@@ -122,15 +171,16 @@ export function expiredDrops(pending: ReadonlyArray<PendingDrop>, now: number, l
 /**
  * At the owner's next login: every unclaimed record goes back to the holder. A claimed one is only deleted: its thing is
  * already with the picker (the picker's profile is saved before the owner's record is dropped), so returning it too would
- * make two. Returns how many things came back.
+ * make two. If the server died between the two saves the thing is lost rather than copied: the safe side. Returns how
+ * many things came back.
  */
 export function settlePending(pending: PendingDrop[], ownerHolder: string[]): number {
 	let back = 0;
 	for (const drop of [...pending]) {
-		if (drop.claimedBy === undefined && returnToOwner(pending, drop.id, ownerHolder)) {
-			back += 1;
-		} else if (drop.claimedBy !== undefined) {
+		if (drop.claimedBy !== undefined) {
 			pending.remove(pending.indexOf(drop));
+		} else if (returnToOwner(pending, drop.id, ownerHolder)) {
+			back += 1;
 		}
 	}
 	return back;

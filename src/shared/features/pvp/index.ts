@@ -2,8 +2,17 @@
 // docs/briefs/pvp-arena-plan.md, decision 130. Public API of this feature. Other code imports only from this file.
 export { chooseDrop, dropCheck, hitCheck, inCombat, pickupCheck, playerDamage, protectionAfterAttack } from "./rules";
 export type { Combatant, DropContext, DropRefusal, HitRefusal, PickupContext, PickupRefusal } from "./rules";
-export { claimDrop, completeClaim, expiredDrops, returnToOwner, settlePending, startDrop } from "./drops";
-export type { PendingDrop } from "./drops";
+export {
+	claimDrop,
+	completeClaim,
+	expiredDrops,
+	releaseClaim,
+	releaseStaleClaims,
+	returnToOwner,
+	settlePending,
+	startDrop,
+} from "./drops";
+export type { PendingDrop, Picker } from "./drops";
 export { addLoot, bankBag, emptyBag, isBagEmpty, newLootBag } from "./loot-bag";
 export type { LootBag } from "./loot-bag";
 export {

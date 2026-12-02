@@ -4,7 +4,10 @@
 import { isFiniteNumber } from "shared/lib/validate";
 import {
 	IN_COMBAT_SECONDS,
+	KILLER_PICKUP_DELAY_SECONDS,
 	MAX_DROPS_PER_HOUR,
+	MAX_KILLER_DROPS_PER_HOUR,
+	MIN_FIGHT_SECONDS,
 	MAX_PICKUPS_PER_HOUR,
 	MIN_ACCOUNT_AGE_DAYS,
 	MIN_PICKER_SECONDS,
@@ -51,6 +54,9 @@ export function hitCheck(attacker: Combatant, victim: Combatant, now: number): "
 	if (attacker.groupId !== undefined && attacker.groupId === victim.groupId) {
 		return "same-group";
 	}
+	if (!isFiniteNumber(victim.protectedUntil)) {
+		return "bad-clock";
+	}
 	if (now < victim.protectedUntil) {
 		return "protected";
 	}
@@ -83,14 +89,16 @@ export function inCombat(lastBlowAt: number | undefined, now: number): boolean {
  * 0. Exactly one thing, never several, and undefined when nothing is at risk.
  */
 export function chooseDrop(risk: ReadonlyArray<string>, roll: number): string | undefined {
-	if (risk.size() === 0) {
+	// Each thing counts once, so listing a cheap thing twice cannot hide a valuable one.
+	const unique = risk.filter((key, index) => risk.indexOf(key) === index);
+	if (unique.size() === 0) {
 		return undefined;
 	}
 	const safeRoll = isFiniteNumber(roll) ? math.clamp(roll, 0, 0.999999) : 0;
-	return risk[math.floor(safeRoll * risk.size())];
+	return unique[math.floor(safeRoll * unique.size())];
 }
 
-/** What decides whether a death makes a thing drop. */
+/** What decides whether a death makes a thing drop. Every number must be a real number, or nothing drops. */
 export interface DropContext {
 	/** True when another player landed the killing blow; falls, resets and own skills are not kills. */
 	readonly killedByPlayer: boolean;
@@ -101,10 +109,13 @@ export interface DropContext {
 	readonly victimAccountAgeDays: number;
 	/** Friends or the same group: no drops between them. */
 	readonly sameGroup: boolean;
-	/** Server clock of the last drop for this killer-victim pair, if any. */
+	/** Server clock of the last drop for this killer-victim pair, if any (kept in the profile, not in server memory). */
 	readonly lastPairDropAt?: number;
 	readonly now: number;
 	readonly victimDropsLastHour: number;
+	readonly killerDropsLastHour: number;
+	/** Seconds from the first blow between the two to the killing blow: one hit before a jump into the void is no fight. */
+	readonly fightSeconds: number;
 	/** PolicyService.IsPaidItemTradingAllowed for each side; when false the exchange of things is switched off for them. */
 	readonly killerMayTrade: boolean;
 	readonly victimMayTrade: boolean;
@@ -121,16 +132,31 @@ export type DropRefusal =
 	| "same-group"
 	| "pair-cooldown"
 	| "victim-limit"
+	| "killer-limit"
+	| "short-fight"
 	| "policy"
-	| "bad-clock";
+	| "bad-number";
+
+const numbersOf = (context: DropContext): boolean =>
+	isFiniteNumber(context.now) &&
+	isFiniteNumber(context.victimSecondsInArena) &&
+	isFiniteNumber(context.killerAccountAgeDays) &&
+	isFiniteNumber(context.victimAccountAgeDays) &&
+	isFiniteNumber(context.victimDropsLastHour) &&
+	isFiniteNumber(context.killerDropsLastHour) &&
+	isFiniteNumber(context.fightSeconds) &&
+	isFiniteNumber(context.riskCount) &&
+	isFiniteNumber(context.killerUserId) &&
+	isFiniteNumber(context.victimUserId) &&
+	(context.lastPairDropAt === undefined || isFiniteNumber(context.lastPairDropAt));
 
 /**
  * "ok" if this death makes one thing drop. When it does not, the thing at risk stays with its owner (a refused drop is
- * never a loss): the server sends it nowhere.
+ * never a loss). Written so that a missing or broken number refuses: every limit is in the "not below the limit" form.
  */
 export function dropCheck(context: DropContext): "ok" | DropRefusal {
-	if (!isFiniteNumber(context.now) || !isFiniteNumber(context.victimSecondsInArena)) {
-		return "bad-clock";
+	if (!numbersOf(context)) {
+		return "bad-number";
 	}
 	if (!context.killedByPlayer) {
 		return "not-by-player";
@@ -138,7 +164,7 @@ export function dropCheck(context: DropContext): "ok" | DropRefusal {
 	if (context.killerUserId === context.victimUserId) {
 		return "self";
 	}
-	if (context.riskCount <= 0) {
+	if (!(context.riskCount > 0)) {
 		return "no-risk";
 	}
 	if (!context.killerMayTrade || !context.victimMayTrade) {
@@ -147,8 +173,11 @@ export function dropCheck(context: DropContext): "ok" | DropRefusal {
 	if (context.sameGroup) {
 		return "same-group";
 	}
-	if (context.victimSecondsInArena < MIN_VICTIM_SECONDS) {
+	if (!(context.victimSecondsInArena >= MIN_VICTIM_SECONDS)) {
 		return "victim-too-new-in-arena";
+	}
+	if (!(context.fightSeconds >= MIN_FIGHT_SECONDS)) {
+		return "short-fight";
 	}
 	if (
 		!(context.killerAccountAgeDays >= MIN_ACCOUNT_AGE_DAYS) ||
@@ -156,11 +185,14 @@ export function dropCheck(context: DropContext): "ok" | DropRefusal {
 	) {
 		return "young-account";
 	}
-	if (context.lastPairDropAt !== undefined && context.now - context.lastPairDropAt < PAIR_DROP_COOLDOWN_SECONDS) {
+	if (context.lastPairDropAt !== undefined && !(context.now - context.lastPairDropAt >= PAIR_DROP_COOLDOWN_SECONDS)) {
 		return "pair-cooldown";
 	}
-	if (context.victimDropsLastHour >= MAX_DROPS_PER_HOUR) {
+	if (!(context.victimDropsLastHour < MAX_DROPS_PER_HOUR)) {
 		return "victim-limit";
+	}
+	if (!(context.killerDropsLastHour < MAX_KILLER_DROPS_PER_HOUR)) {
+		return "killer-limit";
 	}
 	return "ok";
 }
@@ -176,19 +208,36 @@ export interface PickupContext {
 	readonly distance: number;
 	/** The drop is already taken, or already returned. */
 	readonly claimed: boolean;
-	/** The drop's age in seconds, against DROP_LIFETIME_SECONDS. */
+	/** The drop's age in seconds, against the lifetime. */
 	readonly ageSeconds: number;
 	readonly lifetimeSeconds: number;
+	/** Who killed the owner, and whether the picker is in a group (friends, party) with the owner or the killer. */
+	readonly killerUserId: number;
+	readonly pickerInGroupOfKillerOrOwner: boolean;
 }
 
 export type PickupRefusal =
-	"claimed" | "expired" | "too-far" | "too-new-in-arena" | "young-account" | "limit" | "policy" | "bad-number";
+	| "claimed"
+	| "expired"
+	| "too-far"
+	| "too-new-in-arena"
+	| "young-account"
+	| "limit"
+	| "policy"
+	| "friend-of-killer-or-owner"
+	| "killer-waits"
+	| "bad-number";
 
 export function pickupCheck(context: PickupContext): "ok" | PickupRefusal {
 	if (
 		!isFiniteNumber(context.distance) ||
 		!isFiniteNumber(context.ageSeconds) ||
-		!isFiniteNumber(context.pickerSecondsInArena)
+		!isFiniteNumber(context.lifetimeSeconds) ||
+		!isFiniteNumber(context.pickerSecondsInArena) ||
+		!isFiniteNumber(context.pickerAccountAgeDays) ||
+		!isFiniteNumber(context.pickupsLastHour) ||
+		!isFiniteNumber(context.pickerUserId) ||
+		!isFiniteNumber(context.killerUserId)
 	) {
 		return "bad-number";
 	}
@@ -196,22 +245,29 @@ export function pickupCheck(context: PickupContext): "ok" | PickupRefusal {
 	if (context.claimed) {
 		return "claimed";
 	}
-	if (context.ageSeconds >= context.lifetimeSeconds) {
+	if (!(context.ageSeconds < context.lifetimeSeconds)) {
 		return "expired";
 	}
-	if (context.distance < 0 || context.distance > PICKUP_RANGE) {
+	if (!(context.distance >= 0 && context.distance <= PICKUP_RANGE)) {
 		return "too-far";
 	}
 	if (!context.pickerMayTrade) {
 		return "policy";
 	}
-	if (context.pickerSecondsInArena < MIN_PICKER_SECONDS) {
+	if (context.pickerInGroupOfKillerOrOwner) {
+		return "friend-of-killer-or-owner";
+	}
+	// Everyone else may take the thing at once; the killer waits a little, so a feeding pair cannot swap it in one breath.
+	if (context.pickerUserId === context.killerUserId && !(context.ageSeconds >= KILLER_PICKUP_DELAY_SECONDS)) {
+		return "killer-waits";
+	}
+	if (!(context.pickerSecondsInArena >= MIN_PICKER_SECONDS)) {
 		return "too-new-in-arena";
 	}
 	if (!(context.pickerAccountAgeDays >= MIN_ACCOUNT_AGE_DAYS)) {
 		return "young-account";
 	}
-	if (context.pickupsLastHour >= MAX_PICKUPS_PER_HOUR) {
+	if (!(context.pickupsLastHour < MAX_PICKUPS_PER_HOUR)) {
 		return "limit";
 	}
 	return "ok";
