@@ -87,6 +87,17 @@ function handleTravel(player: Player, args: Array<unknown>): void {
 	teleportCharacter(player, position.add(new Vector3(0, 4, 0)));
 }
 
+/** Moves the player to the surface point, no checks and no pause. Only for the developer's test command. */
+export function sendToSurface(player: Player): boolean {
+	const point = findDestinationPoint(SURFACE);
+	const position = point === undefined ? undefined : getInstancePosition(point);
+	if (position === undefined || getRootPosition(player) === undefined) {
+		return false;
+	}
+	teleportCharacter(player, position.add(new Vector3(0, 4, 0)));
+	return true;
+}
+
 export function startTravelService(): void {
 	onClientRequest(TRAVEL_REMOTE, limiter, handleTravel);
 	Players.PlayerRemoving.Connect((player) => lastTravelAt.delete(player));

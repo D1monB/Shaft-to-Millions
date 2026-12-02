@@ -21,6 +21,7 @@ import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { grantBoost } from "server/features/boosters";
 import { teleportCharacter } from "server/features/movement";
+import { sendToSurface } from "server/features/travel";
 import { getProfileData, markDirty, onProfileLoaded } from "server/features/profile";
 import { notify } from "server/lib/notify";
 import { getRootPosition } from "server/lib/proximity";
@@ -154,7 +155,20 @@ function handle(player: Player, args: Array<unknown>): void {
 	notify(player, text("dev.done"), "success");
 }
 
+/** Test command: a listed developer types /hub in chat and lands at the surface point. Anyone else is ignored. */
+function watchChat(player: Player): void {
+	player.Chatted.Connect((message) => {
+		if (message.lower() === "/hub" && adminRoleOf(player) !== undefined) {
+			if (!sendToSurface(player)) {
+				notify(player, text("travel.placeMissing"), "error");
+			}
+		}
+	});
+}
+
 export function startAdminService(): void {
+	Players.PlayerAdded.Connect(watchChat);
+	Players.GetPlayers().forEach(watchChat);
 	onClientRequest(ADMIN_ACTION_REMOTE, new RateLimiter(8, 3), handle);
 	onProfileLoaded(publishRole);
 	startDevStore(() => Players.GetPlayers().forEach(publishRole));
