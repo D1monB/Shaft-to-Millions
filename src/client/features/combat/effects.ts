@@ -4,7 +4,7 @@ import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
 import { CombatFx } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/combat-art";
-import { MAX_HIT_STOP, feelOf } from "shared/config/combat-fx";
+import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/combat-fx";
 import { DODGE_COLOR, skillLookOf } from "shared/config/skill-looks";
 import { SOUNDS } from "shared/config/sounds";
 import { isLessEffects } from "client/features/settings";
@@ -520,6 +520,19 @@ function skillHitFx(look: string, position: Vector3, color: Color3): void {
 	}
 }
 
+/** Chips in the enemy's own colour (stone, crystal, embers, goo), so different enemies feel different to hit. */
+function enemyHitFx(enemy: string | undefined, position: Vector3): void {
+	const look = enemy === undefined ? undefined : ENEMY_HIT_LOOKS[enemy];
+	if (look === undefined || isLessEffects()) {
+		return;
+	}
+	const color = Color3.fromRGB(look.color[0], look.color[1], look.color[2]);
+	spark(position.add(new Vector3(0, 1, 0)), color, 3 * look.burst);
+	if (look.ring) {
+		ring(position.sub(new Vector3(0, 2.5, 0)), 3.5 * look.burst, color, 0.25);
+	}
+}
+
 /** How many enemies of one blow get the skill's own hit effect. */
 const MAX_SKILL_HIT_FX = 4;
 
@@ -535,6 +548,7 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean): void {
 			skillHitFx(fx.look, hit.position, color);
 		}
 		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
+		enemyHitFx(hit.enemy, hit.position);
 		// Textured layers (empty slots draw nothing). They grow from a light hit to the finisher, and a crit adds a
 		// starburst, so the three read apart: small glow, bigger glow plus streak, and a starburst on top.
 		const bigger = heavy ? 1.5 : 1;

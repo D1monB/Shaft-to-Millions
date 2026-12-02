@@ -435,7 +435,7 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 	const now = os.clock();
 	// The damage is counted here, so a jump from a relic is credited and capped like any other hit.
 	const deal = (enemy: Enemy, amount: number, crit: boolean) => {
-		hits.push({ position: enemy.actor.position(), damage: amount, crit });
+		hits.push({ position: enemy.actor.position(), damage: amount, crit, enemy: enemy.kind });
 		const real = math.min(amount, enemy.health);
 		dealt += real;
 		fighter.damageThisWave += real;

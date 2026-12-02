@@ -63,6 +63,8 @@ export interface FxHit {
 	readonly position: Vector3;
 	readonly damage: number;
 	readonly crit: boolean;
+	/** The enemy kind that was hit, for its own hit effect (optional: older senders leave it out). */
+	readonly enemy?: string;
 }
 
 /** One attack to draw. */

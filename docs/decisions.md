@@ -1015,6 +1015,16 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 126. Pickaxe chop, run look, per-enemy hit effect (2026-12-02) (draft, check)
+
+- The pickaxe plays `PICKAXE_POSE` (overhead chop) on every swing, also a swing that misses the ore: the server still
+  decides whether ore is mined; the pose is only the look.
+- The run look is a small code pose (`config/run-style.ts`: lean, bent arms and knees) blended over Roblox's walk by
+  ground speed (`runBlend`, tested). It stands down while a fight or pickaxe move plays and with "fewer effects".
+  No animation assets: an earlier generated sprint leaned like a hunchback.
+- `FxHit` has an optional `enemy` kind; the client draws chips and a ground ring in that enemy's colour from
+  `ENEMY_HIT_LOOKS`. Visual only; no damage or knockback change.
+
 ## 125. Skill looks, hit effects, knockback (2026-12-02) (draft, check)
 
 - Skills get their own colours from their icons (`skill-looks.ts`): dagger flurry violet, shadow step dark violet, the

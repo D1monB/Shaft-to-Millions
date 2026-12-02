@@ -58,3 +58,22 @@ export const FEEL: { readonly [K in FeelKey]: FeelDef } = {
 export function feelOf(look: SkillVfx | "swing", heavy: boolean): FeelDef {
 	return look === "swing" ? (heavy ? FEEL.swingLast : FEEL.swing) : FEEL[look];
 }
+
+/** What a blow leaves on a particular enemy (decision 126): colour of the chips and how big the burst is. Data only. */
+export interface EnemyHitLook {
+	readonly color: readonly [number, number, number];
+	/** Multiplies the spark size of a hit on this enemy. */
+	readonly burst: number;
+	/** A ring on the ground under the enemy: heavy bodies shake the floor. */
+	readonly ring: boolean;
+}
+
+export const ENEMY_HIT_LOOKS: { readonly [enemyId: string]: EnemyHitLook | undefined } = {
+	crawler: { color: [170, 130, 230], burst: 1, ring: false },
+	brute: { color: [230, 120, 80], burst: 1.2, ring: false },
+	spitter: { color: [120, 220, 90], burst: 1, ring: false },
+	golem: { color: [150, 140, 125], burst: 1.5, ring: true },
+	crystal_tyrant: { color: [120, 225, 255], burst: 1.4, ring: true },
+	ember_colossus: { color: [255, 140, 40], burst: 1.5, ring: true },
+	brood_mother: { color: [160, 230, 70], burst: 1.4, ring: true },
+};
