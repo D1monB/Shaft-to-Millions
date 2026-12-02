@@ -1015,6 +1015,16 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 129. No armory window: weapons live in the shop and the inventory (2026-12-02) (draft, check)
+
+- **Decision:** the armory window is removed. The shop's weapon tab is the one place to forge, equip and temper a
+  weapon; the inventory also equips what is owned, like every other item. The arena panel's "Weapons and forge" button and
+  the guide's forge step open the shop on the weapon tab. The inventory is not made more complex. The class skills and
+  mastery lists of the old window are gone from the screen (skills stay on the fight buttons, mastery still works).
+- **Why:** the same forge request was in two windows and "equip" in three; the developer does not want duplicated
+  logic or a heavier inventory.
+- Open: 40 flat cards in the weapon tab are long; a class filter or grouping by world may be needed after a play-test.
+
 ## 128. Weapons: 4 classes x 10 tiers from one formula (2026-12-02) (draft, check)
 
 - **Decision:** the weapon tier formula lives in `config/weapon-tiers.ts` (not in the combat feature), because
