@@ -12,7 +12,16 @@ import {
 import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./actions";
 import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newCombatData, nextWeapon } from "./armory";
 import { repairCombat } from "./armory";
-import { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
+import {
+	addBlessing,
+	bonusesOf,
+	elementLifesteal,
+	masteryLevel,
+	masteryToNext,
+	offerBlessings,
+	rollDamage,
+} from "./bonuses";
+import { NATURE_LIFESTEAL } from "./tuning";
 import { selectTargets } from "./targeting";
 import { buildWave, canProgress, checkpointWave, modifierAt, offersBlessing, tookPart, waveReward } from "./waves";
 import { checkTemper, temperCost, temperOf, temperWeapon } from "./armory";
@@ -331,6 +340,17 @@ class CombatTests {
 		const again: string[] = [];
 		repairCombat(data, again);
 		Assert.equal(0, again.size());
+	}
+
+	@Test
+	public onlyNatureHeals() {
+		Assert.equal(NATURE_LIFESTEAL, elementLifesteal("nature"));
+		Assert.true(NATURE_LIFESTEAL > 0 && NATURE_LIFESTEAL < 0.2);
+		for (const element of ["none", "crystal", "fire", "frost", "storm"] as const) {
+			Assert.equal(0, elementLifesteal(element));
+		}
+		// Bad input (a save or a config typo) heals nothing.
+		Assert.equal(0, elementLifesteal("bogus" as never));
 	}
 
 	@Test

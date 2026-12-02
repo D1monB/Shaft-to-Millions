@@ -19,6 +19,8 @@ export const MASTERY_DAMAGE_PER_LEVEL = 0.03;
 export const HEAL_CAP_PER_SECOND = 12;
 
 export const CRYSTAL_CRIT_BONUS = 0.12;
+/** Nature: this share of the damage dealt heals the player. Counts against HEAL_CAP_PER_SECOND like any lifesteal. */
+export const NATURE_LIFESTEAL = 0.03;
 /** Fire: this share of the hit again, spread over the burn time. A new hit refreshes it, it never stacks. */
 export const BURN_SHARE = 0.9;
 export const BURN_SECONDS = 3;

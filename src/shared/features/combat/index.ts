@@ -21,7 +21,15 @@ export { breakEndAfterPick } from "./break-end";
 export { easeOut, samplePose } from "./poses";
 export { capPlaybackSpeed, runBlend } from "./run-blend";
 export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./knockback";
-export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
+export {
+	addBlessing,
+	bonusesOf,
+	elementLifesteal,
+	masteryLevel,
+	masteryToNext,
+	offerBlessings,
+	rollDamage,
+} from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";

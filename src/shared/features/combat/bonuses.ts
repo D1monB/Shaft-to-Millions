@@ -1,7 +1,7 @@
 // Blessings (one arena run), weapon mastery (forever) and the damage of one hit.
 import { ARENA, BLESSINGS, BLESSING_IDS, BlessingId } from "shared/config/arena";
-import { TEMPER_DAMAGE_PER_LEVEL, WeaponClassDef, WeaponDef } from "shared/config/weapons";
-import { CRYSTAL_CRIT_BONUS, MASTERY_DAMAGE_PER_LEVEL, MASTERY_XP } from "./tuning";
+import { TEMPER_DAMAGE_PER_LEVEL, WeaponClassDef, WeaponDef, WeaponElement } from "shared/config/weapons";
+import { CRYSTAL_CRIT_BONUS, MASTERY_DAMAGE_PER_LEVEL, MASTERY_XP, NATURE_LIFESTEAL } from "./tuning";
 
 export type BlessingStacks = { [K in BlessingId]?: number };
 
@@ -27,6 +27,11 @@ export interface Bonuses {
 	readonly focus: number;
 	/** Extra share of wave money. */
 	readonly greed: number;
+}
+
+/** Share of the damage dealt that a weapon's element heals (only nature does). */
+export function elementLifesteal(element: WeaponElement): number {
+	return element === "nature" ? NATURE_LIFESTEAL : 0;
 }
 
 export function bonusesOf(stacks: BlessingStacks): Bonuses {

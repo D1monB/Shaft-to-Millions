@@ -23,6 +23,7 @@ import {
 	addStyleHit,
 	sustainStyle,
 	bonusesOf,
+	elementLifesteal,
 	bossAttack,
 	breakStyle,
 	equippedWeapon,
@@ -517,7 +518,7 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 			deal(echo, echoDamage, false);
 			hurtEnemy(battle, echo, echoDamage);
 		}
-		stealHealth(battle, player, fighter, dealt * move.lifesteal);
+		stealHealth(battle, player, fighter, dealt * (move.lifesteal + elementLifesteal(weapon.element)));
 		battle.stateDirty = true;
 	}
 	showFx(battle, {
