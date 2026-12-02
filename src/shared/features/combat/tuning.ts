@@ -65,3 +65,11 @@ export const LANE_MAX_CIRCLES = 24;
 
 /** How fast a charging mob crosses its lane. Faster than a player runs, but it only happens after a warning. */
 export const CHARGE_SPEED = 34;
+
+/** A splitting mob never leaves more pieces than this: each one is a body on every phone. */
+export const MAX_SPLIT_PIECES = 4;
+
+/** The fire a bomb leaves on the ground: how long it burns, how often it hurts and how much (share of the mob's damage). */
+export const FIRE_SECONDS = 3;
+export const FIRE_TICK_SECONDS = 0.5;
+export const FIRE_TICK_SHARE = 0.15;

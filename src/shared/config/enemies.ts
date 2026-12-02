@@ -76,6 +76,13 @@ export interface ShieldDef {
 	readonly breakHits?: number;
 }
 
+/** A mob that breaks into `count` weaker ones when defeated; the pieces pay nothing and do not split again. */
+export interface SplitDef {
+	readonly count: number;
+	/** Share of the parent's full health that each piece has. */
+	readonly healthShare: number;
+}
+
 export interface SummonDef {
 	readonly enemy: EnemyId;
 	readonly count: number;
@@ -118,6 +125,8 @@ export interface EnemyDef {
 	readonly species?: string;
 	/** Extra behaviours on top of `behaviour`. */
 	readonly traits?: ReadonlyArray<EnemyTrait>;
+	/** Needed by the `splitter` trait. */
+	readonly split?: SplitDef;
 	/** Needed by the `shield` trait. */
 	readonly shield?: ShieldDef;
 	/** Its attacks, in the order it uses them. Undefined: the one plain attack from attackRadius and windupSeconds. */
@@ -344,6 +353,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		world: "mines",
 		species: "slime",
 		traits: ["splitter"],
+		split: { count: 2, healthShare: 0.3 },
 	},
 	coal_slime: {
 		health: 32,

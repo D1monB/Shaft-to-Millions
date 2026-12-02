@@ -264,6 +264,10 @@ function waveCleared(): void {
 function payKill(enemy: Enemy): void {
 	// A boss's helpers pay nothing, or letting it live would be an endless farm.
 	if (enemy.summoned === true) {
+		// The last piece of a split mob may be the last enemy of the wave: it ends the wave, though it pays nothing.
+		if (run.enemies.size() === 0 && run.phase === "fight") {
+			waveCleared();
+		}
 		return;
 	}
 	const change = enemy.mutation === undefined ? undefined : MUTATIONS[enemy.mutation];

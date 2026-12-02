@@ -13,6 +13,9 @@ import {
 	FROST_SLOW,
 	FxHit,
 	CHARGE_SPEED,
+	FIRE_SECONDS,
+	FIRE_TICK_SECONDS,
+	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
 	ActionState,
 	BlessingStacks,
@@ -27,6 +30,7 @@ import {
 	dashEnd,
 	laneCircles,
 	shieldHit,
+	splitHealths,
 	elementLifesteal,
 	bossAttack,
 	breakStyle,
@@ -249,6 +253,8 @@ export interface Spawn {
 	readonly damage: number;
 	/** Called by a boss during the wave. */
 	readonly summoned?: boolean;
+	/** Where to appear instead of the ring around the middle (the pieces of a splitting mob). */
+	readonly at?: Vector3;
 	/** A boss that takes these attacks in turn instead of its own one. */
 	readonly patterns?: ReadonlyArray<BossPattern>;
 }
@@ -261,7 +267,7 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 		const angle = (index / spawns.size()) * math.pi * 2 + roll();
 		const away = math.min(radius - 6, 34);
 		const height = ENEMIES[spawn.enemy].size * 0.4 + 0.5;
-		const position = center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
+		const position = spawn.at ?? center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
 		const actor = spawnEnemyActor(spawn.enemy, spawn.mutation, position);
 		// Helpers do not raise the share of the wave a player needs for the reward.
 		run.waveHealth += spawn.summoned === true ? 0 : spawn.health;
@@ -350,6 +356,32 @@ function tendSummons(battle: Battle, boss: Enemy, def: SummonDef, now: number): 
 	}
 }
 
+/** The pieces of a defeated splitting mob stand where it fell. Pieces never split again and pay nothing. */
+function splitInto(battle: Battle, parent: Enemy): void {
+	const split = ENEMIES[parent.kind].split;
+	if (split === undefined || parent.summoned === true) {
+		return;
+	}
+	const pieces = splitHealths(split, parent.maxHealth);
+	const here = parent.actor.position();
+	const { center, radius } = battle.place();
+	const spawns: Spawn[] = pieces.map((health, index) => {
+		const angle = (index / pieces.size()) * math.pi * 2 + roll();
+		return {
+			enemy: parent.kind,
+			health,
+			damage: parent.damage,
+			summoned: true,
+			at: new Vector3(
+				math.clamp(here.X + math.cos(angle) * 3, center.X - radius + 2, center.X + radius - 2),
+				here.Y + 0.5,
+				math.clamp(here.Z + math.sin(angle) * 3, center.Z - radius + 2, center.Z + radius - 2),
+			),
+		};
+	});
+	spawnEnemies(battle, spawns);
+}
+
 function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 	if (enemy.dead) {
 		return;
@@ -364,6 +396,7 @@ function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 		if (ENEMIES[enemy.kind].summons !== undefined) {
 			dismissSummoned(battle);
 		}
+		splitInto(battle, enemy);
 		battle.onDefeat(enemy);
 	} else {
 		enemy.actor.showHealth(enemy.health / enemy.maxHealth);
@@ -623,6 +656,73 @@ function hurtFighter(battle: Battle, player: Player, fighter: Fighter, humanoid:
 	humanoid.TakeDamage(amount);
 }
 
+/** Damage from an enemy to a fighter after guard, armor and beacons. Used by blows and by fire. */
+function woundFighter(battle: Battle, player: Player, fighter: Fighter, body: Body, raw: number): void {
+	const guarded = raw * (1 - bonusesOf(fighter.blessings).guard);
+	const amount = armorHit(player, guarded) * (1 - beaconsNear(battle, player, body.root.Position));
+	hurtFighter(battle, player, fighter, body.humanoid, amount);
+	breakStyle(fighter.style);
+	battle.stateDirty = true;
+}
+
+interface Fire {
+	readonly run: number;
+	readonly points: Vector3[];
+	readonly radius: number;
+	readonly until: number;
+	nextTick: number;
+	/** Damage of one tick. */
+	readonly damage: number;
+}
+
+/** Fire left by bombs, per battle. A new run (a reset) drops the old fires: they carry the run they belong to. */
+const fires = new WeakMap<Battle, Fire[]>();
+
+function startFire(battle: Battle, enemy: Enemy, points: Vector3[], radius: number, now: number): void {
+	const list = fires.get(battle) ?? [];
+	list.push({
+		run: battle.run.id,
+		points,
+		radius,
+		until: now + FIRE_SECONDS,
+		nextTick: now + FIRE_TICK_SECONDS,
+		damage: enemy.damage * FIRE_TICK_SHARE,
+	});
+	fires.set(battle, list);
+	for (const [player] of battle.fighters) {
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, FIRE_SECONDS);
+	}
+}
+
+function stepFires(battle: Battle, now: number): void {
+	const list = fires.get(battle);
+	if (list === undefined) {
+		return;
+	}
+	const alive: Fire[] = [];
+	for (const fire of list) {
+		if (fire.run !== battle.run.id || now > fire.until) {
+			continue;
+		}
+		alive.push(fire);
+		if (now < fire.nextTick) {
+			continue;
+		}
+		fire.nextTick = now + FIRE_TICK_SECONDS;
+		for (const [player, fighter] of battle.fighters) {
+			const body = bodyOf(player);
+			if (body === undefined || !battle.inside(body.root.Position) || isInvulnerable(fighter.actions, now)) {
+				continue;
+			}
+			const at = body.root.Position;
+			if (fire.points.some((point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= fire.radius)) {
+				woundFighter(battle, player, fighter, body, fire.damage);
+			}
+		}
+	}
+	fires.set(battle, alive);
+}
+
 function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["strike"]>, now: number): void {
 	for (const [player, fighter] of battle.fighters) {
 		const body = bodyOf(player);
@@ -640,11 +740,7 @@ function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["st
 			(point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= pending.radius,
 		);
 		if (hit) {
-			const guarded = enemy.damage * pending.share * (1 - bonusesOf(fighter.blessings).guard);
-			const amount = armorHit(player, guarded) * (1 - beaconsNear(battle, player, at));
-			hurtFighter(battle, player, fighter, body.humanoid, amount);
-			breakStyle(fighter.style);
-			battle.stateDirty = true;
+			woundFighter(battle, player, fighter, body, enemy.damage * pending.share);
 		}
 	}
 }
@@ -797,6 +893,9 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		if (now >= pending.at) {
 			enemy.strike = undefined;
 			landStrike(battle, enemy, pending, now);
+			if (ENEMIES[enemy.kind].traits?.includes("bomber") === true) {
+				startFire(battle, enemy, pending.points, pending.radius, now);
+			}
 			if (pending.dash !== undefined) {
 				// The blow ends the warning; the run is the mob crossing the lane it just marked.
 				const reach = new Vector3(pending.dash.X - own.X, 0, pending.dash.Z - own.Z).Magnitude;
@@ -827,6 +926,10 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 }
 
 export function stepEnemies(battle: Battle, now: number): void {
+	const [fireOk, fireErr] = pcall(stepFires, battle, now);
+	if (!fireOk) {
+		warn(`[battle] fire step failed: ${fireErr}`);
+	}
 	const startedRun = battle.run.id;
 	const active: Enemy[] = [];
 	for (const enemy of battle.run.enemies) {

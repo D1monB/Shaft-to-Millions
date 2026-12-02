@@ -34,6 +34,7 @@ export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
 export { laneCircles } from "./lane";
 export { dashEnd, shieldHit } from "./shield";
+export { splitHealths } from "./split";
 export type { Lane } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
@@ -91,6 +92,9 @@ export {
 	FROST_SECONDS,
 	FROST_SLOW,
 	CHARGE_SPEED,
+	FIRE_SECONDS,
+	FIRE_TICK_SECONDS,
+	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
 	HELPER_DAMAGE_SHARE,
 	MASTERY_DAMAGE_PER_LEVEL,
