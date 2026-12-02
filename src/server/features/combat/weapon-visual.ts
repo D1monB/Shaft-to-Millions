@@ -2,6 +2,7 @@
 // ServerStorage/WeaponTemplates/<id> exists (a Model with a PrimaryPart "Handle" at the grip, blade pointing up,
 // -Z forward), otherwise a placeholder shaped like the class.
 import { ServerStorage } from "@rbxts/services";
+import { ELEMENT_LOOKS } from "shared/config/animation/element-looks";
 import { WeaponClassId, WeaponDef } from "shared/config/combat/weapons";
 import { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "shared/features/combat";
 
@@ -35,12 +36,47 @@ function piece(model: Model, handle: BasePart, size: Vector3, offset: CFrame, co
 	joint.Parent = handle;
 }
 
+/** How long the streak lingers, per class: the heavy scythe paints a longer arc, the quick daggers a short one. */
+const TRAIL_SECONDS: { readonly [K in WeaponClassId]: number } = {
+	daggers: 0.16,
+	sword: 0.2,
+	spear: 0.18,
+	scythe: 0.3,
+};
+
+function trailLayer(
+	handle: BasePart,
+	base: Attachment,
+	tip: Attachment,
+	colors: ColorSequence,
+	seconds: number,
+	transparency: number,
+	width: number,
+): void {
+	const trail = new Instance("Trail");
+	trail.Attachment0 = base;
+	trail.Attachment1 = tip;
+	trail.Color = colors;
+	trail.Lifetime = seconds;
+	trail.MinLength = 0.05;
+	trail.FaceCamera = true;
+	trail.LightEmission = 1;
+	trail.Transparency = new NumberSequence([
+		new NumberSequenceKeypoint(0, transparency),
+		new NumberSequenceKeypoint(0.5, math.min(1, transparency + 0.25)),
+		new NumberSequenceKeypoint(1, 1),
+	]);
+	trail.WidthScale = new NumberSequence([new NumberSequenceKeypoint(0, width), new NumberSequenceKeypoint(1, 0)]);
+	trail.Parent = handle;
+}
+
 /**
- * A glowing streak that follows the blade tip while the weapon moves (decision 123). It is a Trail between two
- * attachments on the handle: nothing is drawn while the weapon stands still, and in a swing it paints the arc, which
- * is what makes light and heavy blows read from afar. Purely visual, so it lives on the weapon model.
+ * A glowing ribbon that follows the blade tip while the weapon moves (decisions 123, 133). Two layers on the same two
+ * attachments: a bright thin core and a wider, softer glow behind it, both fading from white through the weapon's colour
+ * to the element's colour. Nothing is drawn while the weapon stands still; in a swing it paints the arc, which is what
+ * makes light and heavy blows read from afar. Purely visual, so it lives on the weapon model.
  */
-function addTrail(handle: BasePart, from: number, to: number, color: Color3, rare: boolean): void {
+function addTrail(handle: BasePart, from: number, to: number, weapon: WeaponDef, rare: boolean): void {
 	const base = new Instance("Attachment");
 	base.Name = "TrailBase";
 	base.Position = new Vector3(0, from, 0);
@@ -49,19 +85,25 @@ function addTrail(handle: BasePart, from: number, to: number, color: Color3, rar
 	tip.Name = "TrailTip";
 	tip.Position = new Vector3(0, to, 0);
 	tip.Parent = handle;
-	const trail = new Instance("Trail");
-	trail.Attachment0 = base;
-	trail.Attachment1 = tip;
-	trail.Color = new ColorSequence(color);
-	// Rarer weapons leave a slightly longer, brighter streak.
-	trail.Lifetime = rare ? 0.18 : 0.14;
-	trail.MinLength = 0.05;
-	trail.FaceCamera = true;
-	trail.LightEmission = 0.5;
+	const own = Color3.fromRGB(weapon.color[0], weapon.color[1], weapon.color[2]);
+	const edge = ELEMENT_LOOKS[weapon.element].edge;
+	const outer = weapon.element === "none" ? own : Color3.fromRGB(edge[0], edge[1], edge[2]);
+	const seconds = TRAIL_SECONDS[weapon.class] * (rare ? 1.2 : 1);
 	// A thin streak, not a wall: at the arena camera a full-width trail covered the character.
-	trail.Transparency = new NumberSequence([new NumberSequenceKeypoint(0, 0.4), new NumberSequenceKeypoint(1, 1)]);
-	trail.WidthScale = new NumberSequence([new NumberSequenceKeypoint(0, 0.6), new NumberSequenceKeypoint(1, 0)]);
-	trail.Parent = handle;
+	trailLayer(
+		handle,
+		base,
+		tip,
+		new ColorSequence([
+			new ColorSequenceKeypoint(0, Color3.fromRGB(255, 255, 255)),
+			new ColorSequenceKeypoint(0.35, own),
+			new ColorSequenceKeypoint(1, outer),
+		]),
+		seconds,
+		0.2,
+		0.6,
+	);
+	trailLayer(handle, base, tip, new ColorSequence(own, outer), seconds * 1.6, 0.65, 1.1);
 }
 
 function placeholder(weapon: WeaponDef): Model {
@@ -94,7 +136,7 @@ function placeholder(weapon: WeaponDef): Model {
 		}
 	}
 	// The streak runs along the working part: the blade .
-	addTrail(handle, grip / 2 + blade * 0.55, grip / 2 + blade, color, glow);
+	addTrail(handle, grip / 2 + blade * 0.55, grip / 2 + blade, weapon, glow);
 	return model;
 }
 

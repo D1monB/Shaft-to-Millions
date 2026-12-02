@@ -757,6 +757,15 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 		}
 		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
 		enemyHitFx(hit.enemy, hit.position);
+		if ((hit.crit || heavy) && !skill && !isLessEffects()) {
+			// A finisher or a crit sends a thin ring across the ground under the enemy: weight you can read from afar.
+			ring(
+				hit.position.sub(new Vector3(0, 2.5, 0)),
+				hit.crit ? 6 : 4.5,
+				hit.crit ? Color3.fromRGB(255, 200, 58) : color,
+				0.3,
+			);
+		}
 		if (hitParticles < MAX_SKILL_HIT_FX) {
 			hitParticles++;
 			dressHit(hit.position, fx.aim ?? new Vector3(0, 0, -1), dress, hit.crit, heavy);
