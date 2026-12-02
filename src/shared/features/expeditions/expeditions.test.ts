@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { EXPEDITIONS } from "shared/config/expeditions";
-import { SECRETS } from "shared/config/secrets";
+import { EXPEDITIONS } from "shared/config/goals/expeditions";
+import { SECRETS } from "shared/config/world/secrets";
 import {
 	activeExpedition,
 	applyExpeditionEvent,

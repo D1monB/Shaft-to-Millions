@@ -1,6 +1,6 @@
 // Quests on the server (decision 055). Other features report what happened (trackQuest); the player claims rewards
 // through one remote. Progress is never sent by the client: it only names which reward to claim.
-import { QuestEventKind, QuestReward, QuestKind } from "shared/config/quests";
+import { QuestEventKind, QuestReward, QuestKind } from "shared/config/goals/quests";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
 import {

@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { WORLD_EVENTS } from "shared/config/world-events";
-import { WORLDS } from "shared/config/worlds";
+import { WORLD_EVENTS } from "shared/config/goals/world-events";
+import { WORLDS } from "shared/config/world/worlds";
 import { worldEventBonuses, worldEventClock } from "./world-events";
 
 /** The value a test knows is there; fails the test loudly if it is not. */

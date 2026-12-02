@@ -1,5 +1,5 @@
 import { t } from "@rbxts/t";
-import { OreId } from "shared/config/ores";
+import { OreId } from "shared/config/world/ores";
 import type { OwnedItem } from "shared/features/chests";
 import type { DrillState } from "shared/features/drill";
 import type { Equipped } from "shared/features/equipment";

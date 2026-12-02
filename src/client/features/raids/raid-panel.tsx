@@ -2,8 +2,8 @@
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
-import { RAID_RULES } from "shared/config/raids";
-import { BEACON_REDUCTION, RELIC_IDS, RelicId, SECOND_WIND_HEALTH, THUNDER_EVERY } from "shared/config/relics";
+import { RAID_RULES } from "shared/config/goals/raids";
+import { BEACON_REDUCTION, RELIC_IDS, RelicId, SECOND_WIND_HEALTH, THUNDER_EVERY } from "shared/config/combat/relics";
 import {
 	PartyAction,
 	RAID_PARTY_REMOTE,

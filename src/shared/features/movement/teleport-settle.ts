@@ -6,7 +6,7 @@
 // The wait must not be a free pass (exploit review 2026-11-25): while waiting, a sample is only accepted near the
 // target or near where the character was before the teleport (as far as it could walk since). Anything else, or a
 // character that never arrives, is put at the target at once.
-import { MAX_WALK_SPEED } from "shared/config/shoes";
+import { MAX_WALK_SPEED } from "shared/config/gear/shoes";
 import { SLACK_STUDS, SPEED_TOLERANCE, TELEPORT_ARRIVAL_STUDS, TELEPORT_SETTLE_SECONDS } from "./tuning";
 
 export interface Point {

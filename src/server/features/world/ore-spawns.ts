@@ -5,11 +5,11 @@
 // block if the model is missing. Blocks are tagged OreNode, so the mining service picks them up; they exist only while
 // the server runs, the place file is never changed.
 import { CollectionService, Players, ServerStorage, Workspace } from "@rbxts/services";
-import { CLUSTER_EVERY_SECONDS, EVENT_BLOCK_LIFETIME_SECONDS } from "shared/config/events";
+import { CLUSTER_EVERY_SECONDS, EVENT_BLOCK_LIFETIME_SECONDS } from "shared/config/goals/events";
 import { GUIDE_SPOTS } from "shared/features/progress";
 import { getLoadedPlayers, getProfileData } from "server/features/profile";
-import { ATTRIBUTES, ORE_SPAWNS, PLOTS, PLOT_ATTRIBUTES, TAGS, TREASURE } from "shared/config/map-contract";
-import { ORES, OreId } from "shared/config/ores";
+import { ATTRIBUTES, ORE_SPAWNS, PLOTS, PLOT_ATTRIBUTES, TAGS, TREASURE } from "shared/config/world/map-contract";
+import { ORES, OreId } from "shared/config/world/ores";
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { ITEM_TEMPLATES_FOLDER } from "shared/features/line";
 import {

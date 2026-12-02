@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LINE_BASE_SPEED, LINE_MACHINES, MACHINE_BUFFER, OVERFLOW_SILO_SHARE } from "shared/config/line";
+import { LINE_BASE_SPEED, LINE_MACHINES, MACHINE_BUFFER, OVERFLOW_SILO_SHARE } from "shared/config/world/line";
 import { LineState, advanceLine, advanceOffline, applyBuyLineMachine, hopperCapacity, newLineState } from "./line";
 
 const VALUE = () => 10;

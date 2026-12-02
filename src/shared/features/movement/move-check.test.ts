@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_WALK_SPEED } from "shared/config/shoes";
+import { MAX_WALK_SPEED } from "shared/config/gear/shoes";
 import { beginMoveState, checkMove, MoveSample, MoveState } from "./move-check";
 import { ANCHOR_WINDOW, MAX_STRIKES, SLACK_STUDS, SPEED_TOLERANCE, STALL_SPAN, TELEPORT_STUDS } from "./tuning";
 

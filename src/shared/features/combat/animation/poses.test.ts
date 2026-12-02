@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { COMBAT_POSES, DASH_POSE, JOINT_NAMES, PICKAXE_POSE, PoseSpec } from "shared/config/combat-poses";
-import { WEAPON_CLASSES } from "shared/config/weapons";
+import { COMBAT_POSES, DASH_POSE, JOINT_NAMES, PICKAXE_POSE, PoseSpec } from "shared/config/animation/combat-poses";
+import { WEAPON_CLASSES } from "shared/config/combat/weapons";
 import { easeOut, samplePose } from "./poses";
 
 const MAX_DEGREES = 200;

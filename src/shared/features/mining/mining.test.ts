@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ORES, ORE_IDS, OreDef } from "shared/config/ores";
-import { PICKAXES, PickaxeDef } from "shared/config/pickaxes";
+import { ORES, ORE_IDS, OreDef } from "shared/config/world/ores";
+import { PICKAXES, PickaxeDef } from "shared/config/gear/pickaxes";
 import { HitResult, MiningSession, canMineTier, getPickaxe, hitsRequired, scaleYield } from "./mining";
 import { SWING_TOLERANCE } from "./tuning";
 

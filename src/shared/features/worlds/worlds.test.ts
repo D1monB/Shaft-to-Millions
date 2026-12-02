@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { PICKAXES } from "shared/config/pickaxes";
-import { WORLDS } from "shared/config/worlds";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { WORLDS } from "shared/config/world/worlds";
 import { WorldSnapshot, checkWorld, checkZone, nextWorldGoal, worldOfMaterial, zonesForOldLayer } from "./worlds";
 
 const NAN = 0 / 0;

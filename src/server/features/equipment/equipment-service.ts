@@ -2,7 +2,7 @@
 // Bonuses are always recomputed from saved data with the shared formula: nothing about them is trusted.
 import { text } from "shared/features/i18n";
 import { Players } from "@rbxts/services";
-import { ITEMS, ItemId, RARITY_COLORS, Rarity } from "shared/config/items";
+import { ITEMS, ItemId, RARITY_COLORS, Rarity } from "shared/config/gear/items";
 import {
 	EQUIP_BEST_REMOTE,
 	EQUIP_REMOTE,

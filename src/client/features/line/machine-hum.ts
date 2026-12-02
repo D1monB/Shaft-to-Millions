@@ -2,9 +2,9 @@
 // added to machines close to the camera and removed when the camera goes away, so six plots of twelve machines never
 // play 72 sounds at once.
 import { Workspace } from "@rbxts/services";
-import { LINE_MACHINES } from "shared/config/line";
-import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/map-contract";
-import { MACHINE_SOUNDS } from "shared/config/sounds";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
+import { MACHINE_SOUNDS } from "shared/config/ui/sounds";
 
 const HUM_NAME = "MachineHum";
 /** Machines closer than this to the camera hum (studs). */

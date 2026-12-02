@@ -11,7 +11,7 @@
 			"id": "economy-armor-docs",
 			"title": "docs: armor numbers in economy.md",
 			"status": "ready",
-			"task": "docs/economy.md says nothing about armor. Add a short section in Ukrainian, in the style of the file, built only from src/shared/config/armor.ts and src/shared/features/armor/tuning.ts: sets, health, defense, rarity multipliers, sale values, drop chances, defense cap, base health, armor limit and the market (period, offers, prices, weights, required record). Do not update or rewrite other sections.",
+			"task": "docs/economy.md says nothing about armor. Add a short section in Ukrainian, in the style of the file, built only from src/shared/config/gear/armor.ts and src/shared/features/armor/tuning.ts: sets, health, defense, rarity multipliers, sale values, drop chances, defense cap, base health, armor limit and the market (period, offers, prices, weights, required record). Do not update or rewrite other sections.",
 			"done": [
 				"Every number in the section matches the code",
 				"The section names the two source files",

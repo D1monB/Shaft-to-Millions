@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_RELIC_LEVEL } from "shared/config/relics";
+import { MAX_RELIC_LEVEL } from "shared/config/combat/relics";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

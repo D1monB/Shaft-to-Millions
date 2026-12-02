@@ -1,5 +1,5 @@
 import React from "@rbxts/react";
-import { UI_FRAMES, UiFrameName } from "shared/config/ui-frames";
+import { UI_FRAMES, UiFrameName } from "shared/config/ui/ui-frames";
 
 /** The painted frame with this name, filling its parent, or undefined while no picture is set (draw it from code). */
 export function frameArt(name: UiFrameName | undefined, zIndex = 0, height?: number): React.Element | undefined {

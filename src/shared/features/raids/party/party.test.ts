@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { RAID_RULES } from "shared/config/raids";
+import { RAID_RULES } from "shared/config/goals/raids";
 import {
 	PartyBook,
 	acceptInvite,

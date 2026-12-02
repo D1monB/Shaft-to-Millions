@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BELT_TRACKS, POLISH_LEVELS, SILO_LEVELS } from "shared/config/line";
+import { BELT_TRACKS, POLISH_LEVELS, SILO_LEVELS } from "shared/config/world/line";
 import {
 	beltTrackLevels,
 	hopperCapacity,

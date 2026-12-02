@@ -14,9 +14,9 @@ import {
 	parseAdminRequest,
 	roleOf,
 } from "shared/features/admin";
-import { BOOSTER_IDS } from "shared/config/boosters";
-import { MAX_FREE_SPINS } from "shared/config/aura-roll";
-import { LAYER_COUNT } from "shared/config/layers";
+import { BOOSTER_IDS } from "shared/config/shop/boosters";
+import { MAX_FREE_SPINS } from "shared/config/gear/aura-roll";
+import { LAYER_COUNT } from "shared/config/world/layers";
 import { resetProfile } from "shared/features/devtools";
 import { text } from "shared/features/i18n";
 import { formatMoney } from "shared/lib/format";

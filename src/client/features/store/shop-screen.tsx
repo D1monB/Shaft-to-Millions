@@ -2,7 +2,7 @@
 // (registerShopCategory), so the window knows nothing about gear or weapons.
 import React, { useState } from "@rbxts/react";
 import { PlayerView } from "shared/features/profile";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { formatCompact, formatMoney } from "shared/lib/format";
 import { useView } from "client/features/profile";
 import { t } from "client/lib/i18n";

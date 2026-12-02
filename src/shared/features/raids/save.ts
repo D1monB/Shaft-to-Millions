@@ -1,5 +1,5 @@
 // What a player keeps from guardian raids. The server alone writes it.
-import { RAID_RULES, RAID_TIERS } from "shared/config/raids";
+import { RAID_RULES, RAID_TIERS } from "shared/config/goals/raids";
 import { MAX_COUNTER, repairInteger, repairTable } from "shared/lib/repair";
 import { PlainTable } from "shared/lib/tables";
 import { REMEMBERED_RUNS, RaidPlayerRecord } from "./raids";

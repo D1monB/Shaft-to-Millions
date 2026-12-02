@@ -3,8 +3,8 @@
 // Far places are streamed out on this client, so the server publishes their positions as attributes.
 import React, { useEffect, useState } from "@rbxts/react";
 import { CollectionService, Players, RunService, StarterGui, Workspace } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, isOreId } from "shared/config/ores";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, isOreId } from "shared/config/world/ores";
 import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";

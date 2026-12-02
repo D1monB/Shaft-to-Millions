@@ -3,7 +3,7 @@
 // the pickaxe always stays in the hand (decision 067).
 import React, { useEffect, useRef, useState } from "@rbxts/react";
 import { Players, StarterGui, UserInputService } from "@rbxts/services";
-import { PICKAXES, PickaxeDef } from "shared/config/pickaxes";
+import { PICKAXES, PickaxeDef } from "shared/config/gear/pickaxes";
 import { nameKeys } from "shared/features/i18n";
 import { EQUIP_GEAR_REMOTE, PICKAXE_ID_ATTRIBUTE } from "shared/features/upgrades";
 import { useView } from "client/features/profile";

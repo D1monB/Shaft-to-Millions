@@ -1,6 +1,6 @@
 // How the inventory is shown: one card per kind of item instead of one per copy, so ten moles are "Little Mole ×10",
 // not ten identical rows. Pure, so the grouping and its order are unit tested.
-import { ITEMS, ItemId, ItemKind } from "shared/config/items";
+import { ITEMS, ItemId, ItemKind } from "shared/config/gear/items";
 import type { OwnedItem } from "shared/features/chests";
 import { Equipped, isEquipped } from "./equipment";
 

@@ -1,5 +1,5 @@
 // The friend bonus (decision 070): playing with friends pays more, so players invite them.
-import { FRIEND_BONUS, MAX_FRIENDS_COUNTED } from "shared/config/retention";
+import { FRIEND_BONUS, MAX_FRIENDS_COUNTED } from "shared/config/goals/retention";
 import { isFiniteNumber } from "shared/lib/validate";
 
 export function friendBonus(friends: number): number {

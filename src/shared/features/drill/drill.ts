@@ -1,7 +1,7 @@
 // Pure auto-drill rules: production over time (online and capped offline), the buffer, and delivery to
 // the hopper of the player's line by conveyor (decisions 027). Time is passed in as unix seconds.
-import { DRILLS, DRILL_LEVELS, DrillLevel, MAX_OFFLINE_DRILL_SECONDS } from "shared/config/drills";
-import { ORES, OreId } from "shared/config/ores";
+import { DRILLS, DRILL_LEVELS, DrillLevel, MAX_OFFLINE_DRILL_SECONDS } from "shared/config/world/drills";
+import { ORES, OreId } from "shared/config/world/ores";
 import { LineState, depositOre } from "shared/features/line";
 
 export interface DrillState {

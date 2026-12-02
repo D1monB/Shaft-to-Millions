@@ -1,6 +1,6 @@
 // Taming creatures on the layers (decision 070): offer ore from the bag; maybe the creature becomes your pet.
-import { CREATURES, CreatureDef } from "shared/config/retention";
-import { INVENTORY_LIMIT } from "shared/config/items";
+import { CREATURES, CreatureDef } from "shared/config/goals/retention";
+import { INVENTORY_LIMIT } from "shared/config/gear/items";
 
 export function creatureOfLayer(layer: number): CreatureDef | undefined {
 	return CREATURES.find((def) => def.layer === layer);

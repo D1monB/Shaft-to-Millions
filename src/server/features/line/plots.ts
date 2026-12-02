@@ -3,9 +3,9 @@
 // when a player claims a plot, the belt and the SellStation are built there, and each machine appears only after it
 // is bought. A plot without its own Factory uses the first plot's one, placed the same way relative to its Base.
 // The place file is never changed: everything here exists only while the server runs.
-import { PLOTS, PLOT_ATTRIBUTES, SILO } from "shared/config/map-contract";
+import { PLOTS, PLOT_ATTRIBUTES, SILO } from "shared/config/world/map-contract";
 import { HttpService, ServerStorage, Workspace } from "@rbxts/services";
-import { LINE_MACHINES } from "shared/config/line";
+import { LINE_MACHINES } from "shared/config/world/line";
 import { BELT_PATH_VALUE } from "shared/features/line";
 import { BeltPath, computeBeltPath, computeFills, layFiller, SlotFill } from "./belt-fill";
 

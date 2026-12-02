@@ -6,8 +6,8 @@ import {
 	MUSEUM_BONUS_CAP,
 	MUSEUM_SETS,
 	MuseumBonusKind,
-} from "shared/config/artifacts";
-import type { Named } from "shared/config/worlds";
+} from "shared/config/gear/artifacts";
+import type { Named } from "shared/config/world/worlds";
 
 export function findArtifact(id: unknown): ArtifactDef | undefined {
 	return ARTIFACTS.find((artifact) => artifact.id === id);

@@ -1,5 +1,5 @@
 // Progress through one expedition: steps in order, extra progress is not carried to the next step. Pure.
-import { EXPEDITIONS, ExpeditionDef, ExpeditionEvent, ExpeditionStep } from "shared/config/expeditions";
+import { EXPEDITIONS, ExpeditionDef, ExpeditionEvent, ExpeditionStep } from "shared/config/goals/expeditions";
 
 export interface ExpeditionState {
 	/** 0-based step; equal to the number of steps when finished. */

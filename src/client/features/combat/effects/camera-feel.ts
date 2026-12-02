@@ -1,7 +1,7 @@
 // Short camera and screen flourishes for a fight: a field of view punch and the white flash of an enemy that was hit.
 // Visual only, and every one of them is skipped when the player chose fewer effects.
 import { Debris, TweenService, Workspace } from "@rbxts/services";
-import { MAX_FLASH, MAX_FOV } from "shared/config/combat-fx";
+import { MAX_FLASH, MAX_FOV } from "shared/config/animation/combat-fx";
 import { isLessEffects } from "client/features/settings";
 
 let baseFov: number | undefined;

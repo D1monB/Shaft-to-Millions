@@ -1,5 +1,5 @@
 // Pure booster rules (decision 057). The server passes in the unix time, so everything is unit tested.
-import { BOOSTERS, BOOSTER_IDS, BOOST_MAX_SECONDS, BoosterId } from "shared/config/boosters";
+import { BOOSTERS, BOOSTER_IDS, BOOST_MAX_SECONDS, BoosterId } from "shared/config/shop/boosters";
 import { isFiniteNumber } from "shared/lib/validate";
 
 /** Unix time each booster ends at; 0 or missing = not active. */

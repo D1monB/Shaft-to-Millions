@@ -1,6 +1,6 @@
 // Parties of one server: who is with whom, who leads and who is invited. Pure; players are their user ids and the
 // server passes only ids of players who are really here. No names or free text are stored.
-import { RAID_RULES } from "shared/config/raids";
+import { RAID_RULES } from "shared/config/goals/raids";
 import { tierAt } from "../schedule/tiers";
 
 export interface Party {

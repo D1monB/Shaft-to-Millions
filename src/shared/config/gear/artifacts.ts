@@ -1,6 +1,6 @@
 // CONTENT PACK, not wired yet (decision 078). Six artifacts per world for the Museum. Every artifact has ONE fixed
 // source (a secret room, a quest, a boss or a zone), so nothing is random and there are no frustrating duplicates.
-import type { Named, WorldId } from "./worlds";
+import type { Named, WorldId } from "../world/worlds";
 
 export type ArtifactSource = "secret" | "quest" | "boss" | "zone";
 

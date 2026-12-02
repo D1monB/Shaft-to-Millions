@@ -1,5 +1,5 @@
 // Cooldowns, the attack combo and the style rank of one player. The server owns this state; times are os.clock().
-import { ARENA, STYLE_RANKS, StyleRank } from "shared/config/arena";
+import { ARENA, STYLE_RANKS, StyleRank } from "shared/config/combat/arena";
 import { COOLDOWN_SLACK, DODGE_COOLDOWN_SECONDS, DODGE_INVULNERABLE_SECONDS } from "../tuning";
 
 export interface ActionState {

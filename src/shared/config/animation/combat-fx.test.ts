@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { FEEL, MAX_FLASH, MAX_FOV, MAX_HIT_STOP, MAX_SHAKE, MAX_SHAKE_SECONDS, FeelKey, feelOf } from "./combat-fx";
-import { SOUNDS } from "./sounds";
+import { SOUNDS } from "../ui/sounds";
 
 class CombatFxTests {
 	@Test

@@ -1,5 +1,5 @@
 // A boss that calls helpers: when the next ones come and how much the living ones heal it. Pure.
-import { SummonDef } from "shared/config/enemies";
+import { SummonDef } from "shared/config/combat/enemies";
 
 /** How many helpers to call now: none before their time, never above the living limit. */
 export function summonCount(def: SummonDef, dueAt: number, now: number, alive: number): number {

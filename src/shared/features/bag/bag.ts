@@ -1,6 +1,6 @@
 // Pure bag rules: ore the player carries, limited by the capacity of the equipped bag.
-import { BAGS } from "shared/config/bags";
-import { ORE_IDS, OreId } from "shared/config/ores";
+import { BAGS } from "shared/config/gear/bags";
+import { ORE_IDS, OreId } from "shared/config/world/ores";
 
 /** Ore counts by id. Missing id = 0. */
 export type OreCounts = { [K in OreId]?: number };

@@ -1,7 +1,7 @@
 // Animation ids the DESIGNER fills in (decision 074). The code that plays them is ours; the designer only publishes the
 // animations under the experience owner's account (others cannot play) and puts the "rbxassetid://..." ids here.
 // An empty string means "use the built-in placeholder swing".
-import type { WeaponClassId } from "./weapons";
+import type { WeaponClassId } from "../combat/weapons";
 
 export interface ClassAnimations {
 	/** One per combo hit, in order; a shorter list repeats. */

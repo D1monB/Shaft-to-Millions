@@ -1,6 +1,6 @@
 // "Wear it" right after a chest or an aura spin (decision 067): equips the newest owned copy of the item. The server
 // checks ownership as for any equip.
-import { ItemId } from "shared/config/items";
+import { ItemId } from "shared/config/gear/items";
 import { EQUIP_REMOTE } from "shared/features/equipment";
 import { getView } from "client/features/profile";
 import { sendToServer } from "client/lib/remotes";

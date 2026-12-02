@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ORES } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
+import { ORES } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { MiningSession } from "./mining";
 import { CRIT_MULTIPLIER } from "./tuning";
 

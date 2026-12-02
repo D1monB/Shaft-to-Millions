@@ -2,7 +2,7 @@
 // by these offsets, over the character's own animations. Pure data; the numbers were drafted by an AI animator and are
 // meant to be tuned by looking at them in Studio. Rotations are degrees [rx, ry, rz] in each joint's own space, relative
 // to its rest pose (0, 0, 0). A joint missing from a key rests (0, 0, 0) at that key.
-import type { WeaponClassId } from "./weapons";
+import type { WeaponClassId } from "../combat/weapons";
 
 export const JOINT_NAMES = [
 	"Waist",

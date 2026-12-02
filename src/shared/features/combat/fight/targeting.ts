@@ -1,5 +1,5 @@
 // Who a swing hits. The server calls this with ITS positions; the client never names a target.
-import type { AttackShape } from "shared/config/weapons";
+import type { AttackShape } from "shared/config/combat/weapons";
 
 export interface Point {
 	readonly x: number;

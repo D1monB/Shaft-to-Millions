@@ -3,10 +3,10 @@
 import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
 import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
-import { COMBAT_ART, CombatArtName } from "shared/config/combat-art";
-import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/combat-fx";
-import { DODGE_COLOR, skillLookOf } from "shared/config/skill-looks";
-import { SOUNDS } from "shared/config/sounds";
+import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
+import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
+import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
+import { SOUNDS } from "shared/config/ui/sounds";
 import { isLessEffects } from "client/features/settings";
 import { flashEnemies, punchFov } from "./camera-feel";
 import { freezePose, hitMoment } from "../animation/pose-player";

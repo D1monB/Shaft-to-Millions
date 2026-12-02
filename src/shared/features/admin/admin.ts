@@ -1,6 +1,6 @@
 // Developer (admin) rules (decision 068). The owner is fixed by UserId (never by name: names can change hands). Only
 // the owner grants or removes the developer role; developers help but can never act against the owner.
-import { ENEMIES, EnemyId } from "shared/config/enemies";
+import { ENEMIES, EnemyId } from "shared/config/combat/enemies";
 import { isIntegerInRange } from "shared/lib/validate";
 
 /** The owner of the game (account D1monB2). A public id, not a secret. */

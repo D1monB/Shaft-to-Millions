@@ -2,7 +2,7 @@
 // booth to the first machine. The model is the map author's ServerStorage.LineTemplates/IntakeBooth, its pivot where
 // the belt starts and facing the way items ride. Until it exists, a plain wooden booth stands in for it.
 import { ServerStorage } from "@rbxts/services";
-import { INTAKE_BOOTH } from "shared/config/map-contract";
+import { INTAKE_BOOTH } from "shared/config/world/map-contract";
 
 const PLACEHOLDER_SIZE = new Vector3(7, 7, 6);
 

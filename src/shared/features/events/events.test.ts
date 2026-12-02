@@ -6,7 +6,7 @@ import {
 	RAID_MAX_CRYSTALS,
 	RAID_PIECES_PER_CRYSTAL,
 	RAID_SECONDS,
-} from "shared/config/events";
+} from "shared/config/goals/events";
 import {
 	addRaidOre,
 	caveInHits,

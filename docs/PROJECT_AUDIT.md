@@ -26,7 +26,7 @@
 | Видобуток (удар, міцність, кулдаун) | COMPLETE | `mining` | Сервер рахує все |
 | Сумка, продаж | COMPLETE | `bag`, `selling` | Ліміт множників x7 (рішення 066) |
 | Спорядження: кирки, сумки, кросівки | COMPLETE | `upgrades`, `equipment`, `config/pickaxes,bags,shoes,gear` | Під новий GDD: додати «Mining Power» як явний гейт зон |
-| Шари (5) і глибина | NEEDS REFACTORING | `layers`, `config/layers.ts` | Новий GDD: світи замість одного вертикального спуску |
+| Шари (5) і глибина | NEEDS REFACTORING | `layers`, `config/world/layers.ts` | Новий GDD: світи замість одного вертикального спуску |
 | Спуск, ліфт, подорожі | NEEDS REFACTORING | `movement`, `lift`, `travel` | **Головна скарга тестерів: довго бігти.** Перетворити на миттєвий портал |
 | Фабрична лінія (конвеєр, машини) | COMPLETE, NEEDS REFACTORING | `line`, `drill` | Залишаємо як idle-тайкун на ділянці (див. GDD) |
 | Ділянки й база з таймерами | PARTIALLY IMPLEMENTED | `base` | Будівлі лише в меню (рішення 067), моделі від друга |

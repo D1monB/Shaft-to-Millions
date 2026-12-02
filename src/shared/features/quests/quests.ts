@@ -13,7 +13,7 @@ import {
 	STREAK_REWARDS,
 	MONEY_BUYABLE_KINDS,
 	QuestKind,
-} from "shared/config/quests";
+} from "shared/config/goals/quests";
 import { GEAR_BY_SLOT, findGear } from "shared/features/upgrades";
 import { isFiniteNumber } from "shared/lib/validate";
 

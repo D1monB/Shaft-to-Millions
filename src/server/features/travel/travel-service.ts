@@ -2,7 +2,7 @@
 // The client only sends the destination number. Going up is free; a pause between trips keeps the descent meaningful.
 import { text } from "shared/features/i18n";
 import { CollectionService, Players } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
 import {
 	HOME,
 	SHOP_DISTRICT,

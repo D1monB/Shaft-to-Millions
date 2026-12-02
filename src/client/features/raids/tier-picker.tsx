@@ -2,7 +2,7 @@
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
 import { StringKey } from "shared/config/i18n";
-import { RAIDS, RAID_TIERS, RaidTier } from "shared/config/raids";
+import { RAIDS, RAID_TIERS, RaidTier } from "shared/config/goals/raids";
 import { PlayerView } from "shared/features/profile";
 import { RAID_PARTY_REMOTE, RaidLobbyView, raidForTier, tierUnlocked } from "shared/features/raids";
 import { formatDuration } from "shared/lib/format";

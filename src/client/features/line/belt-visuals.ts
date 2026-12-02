@@ -3,11 +3,11 @@
 // (one model per ore and stage). Purely visual: nothing here affects money, and a lost message just skips an item.
 // Models are pooled per ore and stage, and plots far from the camera are skipped, so busy lines stay cheap on phones.
 import { HttpService, ReplicatedStorage, RunService, Workspace } from "@rbxts/services";
-import { MACHINE_SOUNDS } from "shared/config/sounds";
+import { MACHINE_SOUNDS } from "shared/config/ui/sounds";
 import { playDefAt } from "client/lib/sounds";
-import { LINE_MACHINES } from "shared/config/line";
-import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/map-contract";
-import { ORES, ORE_IDS, OreId } from "shared/config/ores";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { PLOTS, PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
+import { ORES, ORE_IDS, OreId } from "shared/config/world/ores";
 import {
 	BELT_PATH_VALUE,
 	ITEM_TEMPLATES_FOLDER,
@@ -19,7 +19,7 @@ import {
 } from "shared/features/line";
 import { onServerUnreliable } from "client/lib/remotes";
 import { popCoins } from "./coin-pop";
-import { LINE_BASE_SPEED } from "shared/config/line";
+import { LINE_BASE_SPEED } from "shared/config/world/line";
 
 /** Ride speed in studs per second. Visual only: the server's timing does not depend on it. */
 const ITEM_SPEED = 2.5;

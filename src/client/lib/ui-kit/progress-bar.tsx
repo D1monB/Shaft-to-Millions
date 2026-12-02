@@ -1,4 +1,4 @@
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect } from "@rbxts/react";
 import { clampFraction } from "shared/lib/format";

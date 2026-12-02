@@ -6,7 +6,7 @@ import {
 	LINE_UPGRADE_TRACKS,
 	LineUpgradeTrack,
 	MACHINE_BUFFER,
-} from "shared/config/line";
+} from "shared/config/world/line";
 import { formatPercent } from "shared/lib/format";
 import { LineState, NextLineUpgrade, nextLineUpgrade, upgradeValue } from "./line";
 

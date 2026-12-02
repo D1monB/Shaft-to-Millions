@@ -1,6 +1,6 @@
 // How chest items look in the UI: rarity colour, icon and a one-line effect. Shared by chests and equipment.
 import { t } from "./i18n";
-import { ITEMS, ItemId, ItemKind, RARITY_COLORS, Rarity } from "shared/config/items";
+import { ITEMS, ItemId, ItemKind, RARITY_COLORS, Rarity } from "shared/config/gear/items";
 import { formatPercent } from "shared/lib/format";
 import { Ramp } from "./ui-kit";
 

@@ -4,7 +4,7 @@
 // island is never open for a trip the server would refuse.
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
-import { LAYER_COUNT } from "shared/config/layers";
+import { LAYER_COUNT } from "shared/config/world/layers";
 import { nameKeys } from "shared/features/i18n";
 import { HOME, SHOP_DISTRICT, SURFACE, TRAVEL_REMOTE, travelDestinations } from "shared/features/travel";
 import { useView } from "client/features/profile";
@@ -24,7 +24,7 @@ import {
 	AMETHYST,
 	GlassLayers,
 } from "client/lib/ui-kit";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 
 const SIZE = new Vector2(950, 558);
 /** The window never covers the whole screen. */

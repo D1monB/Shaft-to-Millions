@@ -1,5 +1,5 @@
 // When a world event runs, from unix time alone: every server agrees without talking to each other. Pure.
-import { WORLD_EVENTS, WorldEventDef } from "shared/config/world-events";
+import { WORLD_EVENTS, WorldEventDef } from "shared/config/goals/world-events";
 
 export interface EventClock {
 	readonly event: WorldEventDef;

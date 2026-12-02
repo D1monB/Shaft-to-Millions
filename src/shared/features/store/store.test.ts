@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BOOSTER_IDS, isBoosterId } from "shared/config/boosters";
-import { MONEY_PACK_LAYER_GROWTH, STORE_PRODUCTS } from "shared/config/store";
+import { BOOSTER_IDS, isBoosterId } from "shared/config/shop/boosters";
+import { MONEY_PACK_LAYER_GROWTH, STORE_PRODUCTS } from "shared/config/shop/store";
 import { moneyPackAmount, needsRandomPolicy, productById, visibleProducts } from "./store";
 
 class StoreTests {

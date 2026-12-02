@@ -1,8 +1,8 @@
-import type { RaidRoomKind } from "shared/config/raids";
+import type { RaidRoomKind } from "shared/config/goals/raids";
 // Remote names and the shapes of what the server tells the client about a fight.
-import type { ArenaModifierId, BlessingId, StyleRank } from "shared/config/arena";
-import type { EnemyId } from "shared/config/enemies";
-import type { SkillVfx } from "shared/config/weapons";
+import type { ArenaModifierId, BlessingId, StyleRank } from "shared/config/combat/arena";
+import type { EnemyId } from "shared/config/combat/enemies";
+import type { SkillVfx } from "shared/config/combat/weapons";
 
 /** The weapon model and its joint inside a character; the client turns the joint to animate a swing. */
 export const HELD_WEAPON_NAME = "ArenaWeapon";

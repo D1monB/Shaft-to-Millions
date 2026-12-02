@@ -1,6 +1,6 @@
 // CONTENT PACK, not wired yet (decision 078). One five-minute event per world, on a fixed clock that every server
 // shares, so a missed one always comes back. No exclusive items.
-import type { Named, WorldId } from "./worlds";
+import type { Named, WorldId } from "../world/worlds";
 
 export interface WorldEventDef {
 	readonly id: string;

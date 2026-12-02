@@ -1,7 +1,7 @@
 // Weapons (decisions 074 and 127). Four classes that really play differently, ten tiers each, tied to the worlds: a new weapon is one
 // entry here (plus its name in config/i18n and, later, a model from the designer). No weapon is ever random or sold
 // for Robux: every one is forged from ore, monster essence and money.
-import type { OreId } from "./ores";
+import type { OreId } from "../world/ores";
 import { weaponTierStats } from "./weapon-tiers";
 
 export type WeaponClassId = "sword" | "daggers" | "spear" | "scythe";

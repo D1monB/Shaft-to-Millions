@@ -18,7 +18,7 @@ may be editing it by hand. Report it instead.
 - `docs/economy.md`: tables must match `src/shared/config/*` exactly (prices, times, capacities, materials). Recompute
   from the config files, do not trust the old table.
 - `docs/architecture.md`: the feature table row (shared / server / client) for features whose role changed.
-- `docs/map-contract.md`: new tags or attributes in `src/shared/config/map-contract.ts`.
+- `docs/map-contract.md`: new tags or attributes in `src/shared/config/world/map-contract.ts`.
 - `docs/decisions.md`: if the diff contains a game or architecture decision with no entry, append a DRAFT entry with
   the next number in the existing format (Date, Decision, why) and mark it "(draft, check)". Never rewrite old entries.
 

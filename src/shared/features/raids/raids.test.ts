@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA } from "shared/config/arena";
-import { RAIDS, RAID_ROOMS, RAID_RULES } from "shared/config/raids";
+import { ARENA } from "shared/config/combat/arena";
+import { RAIDS, RAID_ROOMS, RAID_RULES } from "shared/config/goals/raids";
 import {
 	RaidPlayerRecord,
 	findRaid,

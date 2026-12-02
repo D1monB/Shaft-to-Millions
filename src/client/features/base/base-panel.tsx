@@ -1,10 +1,10 @@
 // The base panel (decision 063): a card per building with its bonus now and next, the build timer with a skip
 // button, or the buy button; builders on top. Buttons only send the intent; the server checks everything.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import React from "@rbxts/react";
-import { BUILDINGS, BUILDING_IDS, BuildingId, MAIN_BUILDING } from "shared/config/base";
+import { BUILDINGS, BUILDING_IDS, BuildingId, MAIN_BUILDING } from "shared/config/world/base";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import {
 	BaseState,
 	HIRE_BUILDER_REMOTE,

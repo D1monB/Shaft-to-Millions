@@ -8,7 +8,7 @@ import {
 	SECOND_WIND_HEALTH,
 	THUNDER_DAMAGE_SHARE,
 	THUNDER_EVERY,
-} from "shared/config/relics";
+} from "shared/config/combat/relics";
 
 export interface RelicState {
 	/** Bought level per relic; missing = not owned. */

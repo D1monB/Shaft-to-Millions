@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

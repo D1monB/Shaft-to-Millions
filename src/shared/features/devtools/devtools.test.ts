@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { LAYER_COUNT } from "shared/config/layers";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import { createDefaultProfileData } from "shared/features/profile";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { DEV_CRYSTAL_AMOUNT, DEV_MONEY_AMOUNTS, DEV_ORE_AMOUNT, applyDevCommand, parseDevCommand } from "./devtools";

@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA } from "shared/config/arena";
-import { BAGS } from "shared/config/bags";
+import { ARENA } from "shared/config/combat/arena";
+import { BAGS } from "shared/config/gear/bags";
 import { createDefaultProfileData } from "shared/features/profile";
 import { bossCores, coreBonuses, coreKind, nextCoreWave, playerBagCapacity } from "./boss-cores";
 import { BOSS_CORE_BAG_BONUS, BOSS_CORE_LINE_SPEED, MAX_BOSS_CORES } from "../tuning";

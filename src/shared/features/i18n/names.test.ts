@@ -1,13 +1,13 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { CHEST_IDS } from "shared/config/chests";
-import { DRILLS } from "shared/config/drills";
-import { ITEMS } from "shared/config/items";
-import { LAYER_COUNT } from "shared/config/layers";
-import { LINE_MACHINES } from "shared/config/line";
-import { ORE_IDS } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { CHEST_IDS } from "shared/config/shop/chests";
+import { DRILLS } from "shared/config/world/drills";
+import { ITEMS } from "shared/config/gear/items";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { ORE_IDS } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import { nameKeys } from "./names";
 import { isStringKey } from "./translate";
 

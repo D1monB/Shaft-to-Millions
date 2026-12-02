@@ -1,7 +1,7 @@
 // One pickaxe card of the hotbar (redesigned, decision 068): the 3D pickaxe on a gradient in its tier's colour, the
 // number key, a tier badge; the chosen one rises with a glowing gold frame.
 import React from "@rbxts/react";
-import { PickaxeDef } from "shared/config/pickaxes";
+import { PickaxeDef } from "shared/config/gear/pickaxes";
 import { ModelIcon, pickaxeTemplate } from "client/lib/model-icon";
 import {
 	BRUSHED_GOLD,

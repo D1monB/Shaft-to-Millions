@@ -1,6 +1,6 @@
 // Base upgrades on the server (decision 063, menu only since 067): starting builds, timers (also while offline, by
 // unix time), skipping with crystals, builders, and the bonuses other features ask for.
-import { isBuildingId } from "shared/config/base";
+import { isBuildingId } from "shared/config/world/base";
 import {
 	BaseEffects,
 	HIRE_BUILDER_REMOTE,

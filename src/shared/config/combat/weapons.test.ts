@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { STRINGS } from "shared/config/i18n";
-import { ORES } from "shared/config/ores";
-import { MAX_WEAPON_TIER, weaponTierStats } from "shared/config/weapon-tiers";
-import { STARTER_WEAPON, WEAPONS, WEAPON_CLASS_IDS } from "shared/config/weapons";
+import { ORES } from "shared/config/world/ores";
+import { MAX_WEAPON_TIER, weaponTierStats } from "shared/config/combat/weapon-tiers";
+import { STARTER_WEAPON, WEAPONS, WEAPON_CLASS_IDS } from "shared/config/combat/weapons";
 
 const RARITY_OF_TIER = [
 	"common",

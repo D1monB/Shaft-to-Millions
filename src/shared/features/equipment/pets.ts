@@ -1,6 +1,6 @@
 // Pets that float around their owner. The server only PUBLISHES which pets a player has equipped (a Player attribute);
 // every client draws and moves them itself. Pure: the math here runs in unit tests, the client only applies it.
-import { ITEMS, ItemId, isItemId } from "shared/config/items";
+import { ITEMS, ItemId, isItemId } from "shared/config/gear/items";
 import { MAX_PETS } from "./equipment";
 
 /** Player attribute with the equipped pet item ids, written by the server only. */

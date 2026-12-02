@@ -1,5 +1,5 @@
 // Mob auras and flight paths. Pure maths: the server gives positions and gets numbers back.
-import type { BuffDef } from "shared/config/enemies";
+import type { BuffDef } from "shared/config/combat/enemies";
 import type { Spot } from "../arena/boss-attacks";
 
 const finite = (value: number) => value === value && value !== math.huge && value !== -math.huge;

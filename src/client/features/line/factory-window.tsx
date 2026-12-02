@@ -3,8 +3,8 @@
 // the price and the level (and, for the conveyor, that the player stands by the belt).
 import React from "@rbxts/react";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
-import { LINE_MACHINES, LineMachineDef, LineUpgradeTrack } from "shared/config/line";
+import { ART } from "shared/config/ui/icons";
+import { LINE_MACHINES, LineMachineDef, LineUpgradeTrack } from "shared/config/world/line";
 import { nameKeys } from "shared/features/i18n";
 import {
 	UPGRADE_BELT_REMOTE,
@@ -36,7 +36,7 @@ import {
 	windowRoom,
 	useHoverScale,
 } from "client/lib/ui-kit";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 
 function rgb(r: number, g: number, b: number): Color3 {
 	return Color3.fromRGB(r, g, b);

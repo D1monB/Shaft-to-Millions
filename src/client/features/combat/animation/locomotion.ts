@@ -4,7 +4,12 @@
 // ...); it reloads a state when children of its container are added or removed, so we replace the Animation children.
 // Nothing here touches movement or the server: the speed of the character is unchanged, only how it looks.
 import { Players } from "@rbxts/services";
-import { ANIMATE_CONTAINER, COMBAT_LOCOMOTION, LOCOMOTION_STATES, WORLD_LOCOMOTION } from "shared/config/locomotion";
+import {
+	ANIMATE_CONTAINER,
+	COMBAT_LOCOMOTION,
+	LOCOMOTION_STATES,
+	WORLD_LOCOMOTION,
+} from "shared/config/animation/locomotion";
 
 const player = Players.LocalPlayer;
 

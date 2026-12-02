@@ -6,9 +6,9 @@ import { nameKeys, text } from "shared/features/i18n";
 import { StringKey } from "shared/config/i18n";
 import { localizeLabel, localizePrompt } from "server/lib/localized";
 import { CollectionService, Workspace } from "@rbxts/services";
-import { ChestId, isChestId } from "shared/config/chests";
+import { ChestId, isChestId } from "shared/config/shop/chests";
 import { CHEST_DISTANCE } from "shared/features/chests";
-import { ATTRIBUTES, CHEST_TERMINALS, PLOTS, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, CHEST_TERMINALS, PLOTS, TAGS } from "shared/config/world/map-contract";
 
 const ANCHOR_NAME = "ChestStand";
 

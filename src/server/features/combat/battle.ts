@@ -1,9 +1,17 @@
 // The fighting itself, shared by the arena and the guardian raids: spawning, hits both ways and enemy behaviour.
 // A battle owns its fighters, enemies and place; its rules (waves, rewards) stay with whoever created it.
 import { Workspace } from "@rbxts/services";
-import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, PhaseDef, SummonDef } from "shared/config/enemies";
-import { BEACON_REACH, THUNDER_REACH } from "shared/config/relics";
-import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/weapons";
+import {
+	ENEMIES,
+	EnemyId,
+	MUTATIONS,
+	BossPattern,
+	MutationId,
+	PhaseDef,
+	SummonDef,
+} from "shared/config/combat/enemies";
+import { BEACON_REACH, THUNDER_REACH } from "shared/config/combat/relics";
+import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/combat/weapons";
 import {
 	ARENA_TELEGRAPH_REMOTE,
 	BURN_SECONDS,

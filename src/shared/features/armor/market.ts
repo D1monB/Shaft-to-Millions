@@ -1,7 +1,7 @@
 // The armor market (decision 094): a few offers that change every half hour. The stock is worked out from the time
 // alone, so every server shows the same one and nothing about it has to be saved. The player sees exactly what a
 // price buys, and there is no paid refresh: nothing here is random for the buyer.
-import { ARMOR_RARITIES, ARMOR_SETS, ARMOR_SLOTS, ArmorId } from "shared/config/armor";
+import { ARMOR_RARITIES, ARMOR_SETS, ARMOR_SLOTS, ArmorId } from "shared/config/gear/armor";
 import { ArmorDrop, ArmorItem, ArmorState, armorSellValue, findArmorPiece, receiveArmor } from "./armor";
 import { pickWeighted } from "./drops";
 import {

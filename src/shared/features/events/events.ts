@@ -8,7 +8,7 @@ import {
 	RAID_MAX_CRYSTALS,
 	RAID_PIECES_PER_CRYSTAL,
 	RAID_SECONDS,
-} from "shared/config/events";
+} from "shared/config/goals/events";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { isFiniteNumber } from "shared/lib/validate";
 

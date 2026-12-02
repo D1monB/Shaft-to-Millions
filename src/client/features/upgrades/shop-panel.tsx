@@ -4,12 +4,12 @@ import { StringKey } from "shared/config/i18n";
 import { nameKeys } from "shared/features/i18n";
 import { t } from "client/lib/i18n";
 import React from "@rbxts/react";
-import { BAGS } from "shared/config/bags";
-import { GearBase } from "shared/config/gear";
-import { ART } from "shared/config/icons";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { GearBase } from "shared/config/gear/gear";
+import { ART } from "shared/config/ui/icons";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import {
 	BUY_GEAR_REMOTE,
 	EQUIP_GEAR_REMOTE,

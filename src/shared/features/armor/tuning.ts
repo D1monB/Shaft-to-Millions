@@ -1,5 +1,5 @@
 // Balance of armor: limits and what monsters drop.
-import type { EnemyId } from "shared/config/enemies";
+import type { EnemyId } from "shared/config/combat/enemies";
 
 /** Health of a character without armor. */
 export const BASE_MAX_HEALTH = 100;

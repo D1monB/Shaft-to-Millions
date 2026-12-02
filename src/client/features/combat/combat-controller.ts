@@ -1,10 +1,10 @@
 // Fighting on the player's device: input, the dash, swing animations and what the server says about the arena.
 // It only sends intent ("attack", "skill 1", "dodge"); the server decides every hit.
 import { Players, RunService, TweenService, UserInputService } from "@rbxts/services";
-import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/combat-poses";
-import { FEEL, feelOf } from "shared/config/combat-fx";
-import { COMBAT_ANIMATIONS } from "shared/config/combat-animations";
-import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/weapons";
+import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/animation/combat-poses";
+import { FEEL, feelOf } from "shared/config/animation/combat-fx";
+import { COMBAT_ANIMATIONS } from "shared/config/animation/combat-animations";
+import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/combat/weapons";
 import {
 	ARENA_STATE_REMOTE,
 	ARENA_TELEGRAPH_REMOTE,

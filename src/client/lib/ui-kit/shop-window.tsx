@@ -1,7 +1,7 @@
 // The shop screen of the developer's mockup (docs/concept/shop.png): a dark navy window with a glowing purple-to-blue
 // border, a big title, category tabs on the left and tall cards with their own colour, a price and a button at the
 // bottom. Only the looks: the shops pass real items, prices and actions.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import { useHoverScale } from "./hover";
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import { frameArt } from "./frame-art";

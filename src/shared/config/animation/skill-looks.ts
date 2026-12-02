@@ -1,7 +1,7 @@
 // Colours of the skills' effects (decision 125), taken from their icons: the dagger flurry is violet blades, the shadow step
 // is dark violet smoke, the dodge is a cyan speed swirl. Keyed "<weapon class>:<look>" (a skill look is shared by classes,
 // so the class tells which skill it is). A skill without an entry keeps the weapon's own colour. Visual only.
-import type { SkillVfx, WeaponClassId } from "./weapons";
+import type { SkillVfx, WeaponClassId } from "../combat/weapons";
 
 export type Rgb = readonly [number, number, number];
 

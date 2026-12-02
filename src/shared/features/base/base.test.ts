@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BUILDINGS, BUILDING_IDS, SKIP_SECONDS_PER_CRYSTAL } from "shared/config/base";
+import { BUILDINGS, BUILDING_IDS, SKIP_SECONDS_PER_CRYSTAL } from "shared/config/world/base";
 import { advanceOffline, newLineState } from "shared/features/line";
 import {
 	MAX_BUILDERS,

@@ -1,6 +1,11 @@
 // Seasonal live events by the UTC calendar (decision 070): no update or restart is needed for them to come and go.
 // Weekends double ore; on weekdays every third week brings more crystals, the next one more money.
-import { CRYSTAL_WEEK_MULTIPLIER, GOLD_WEEK_MONEY, LiveEventId, ORE_WEEKEND_MULTIPLIER } from "shared/config/retention";
+import {
+	CRYSTAL_WEEK_MULTIPLIER,
+	GOLD_WEEK_MONEY,
+	LiveEventId,
+	ORE_WEEKEND_MULTIPLIER,
+} from "shared/config/goals/retention";
 import { weekOf } from "shared/features/events";
 import { isFiniteNumber } from "shared/lib/validate";
 

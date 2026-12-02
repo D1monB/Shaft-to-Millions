@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
-import { REFUND_CRYSTALS_PER_PORTION, REFUND_MONEY_PER_MINUTE, STORE_PRODUCTS } from "shared/config/store";
+import { CRYSTAL_PORTION_SECONDS } from "shared/config/shop/boosters";
+import { REFUND_CRYSTALS_PER_PORTION, REFUND_MONEY_PER_MINUTE, STORE_PRODUCTS } from "shared/config/shop/store";
 import { packLayer } from "./store";
 
 /** The least a Robux buys when spent on packs of this kind. */

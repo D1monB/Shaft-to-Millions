@@ -2,7 +2,7 @@
 // the server and sends only which offer it wants; the server checks everything and takes the price.
 import React from "@rbxts/react";
 import { StringKey } from "shared/config/i18n";
-import type { Rarity } from "shared/config/items";
+import type { Rarity } from "shared/config/gear/items";
 import {
 	ARMOR_LIMIT,
 	BUY_ARMOR_REMOTE,

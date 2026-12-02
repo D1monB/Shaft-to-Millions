@@ -1,7 +1,7 @@
 // The map's "Codes" button sat on top of our hotbar. It is hidden on this client and offered in the menu instead,
 // opening the map's own window: its checks and rewards stay the map author's.
 import { Players } from "@rbxts/services";
-import { MAP_PROMO } from "shared/config/map-contract";
+import { MAP_PROMO } from "shared/config/world/map-contract";
 
 /** Seconds to wait for the map's script to build its interface. */
 const WAIT_SECONDS = 15;

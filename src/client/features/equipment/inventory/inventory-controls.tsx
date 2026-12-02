@@ -1,7 +1,7 @@
 // The buttons of the backpack column: the category tabs on top, and sell, equip best and equip / unequip below.
 import React, { useEffect, useState } from "@rbxts/react";
 import { EQUIP_BEST_REMOTE } from "shared/features/equipment";
-import { UiFrameName } from "shared/config/ui-frames";
+import { UiFrameName } from "shared/config/ui/ui-frames";
 import { formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";

@@ -6,7 +6,7 @@ import { StringKey } from "shared/config/i18n";
 import { formatDuration } from "shared/lib/format";
 import { refreshHud, registerHudStat, setHudAction } from "client/features/hud";
 import { t } from "client/lib/i18n";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { openShop, registerShopCategory } from "./shop-screen";
 import { hasPacks, storeCards } from "./store-panel";

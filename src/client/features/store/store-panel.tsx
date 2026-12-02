@@ -3,9 +3,9 @@
 // purchase prompt (the server grants in ProcessReceipt). Robux items stay hidden until their product id is set.
 import React from "@rbxts/react";
 import { MarketplaceService, Players } from "@rbxts/services";
-import { BOOSTERS, BOOSTER_IDS, BoosterId, CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
+import { BOOSTERS, BOOSTER_IDS, BoosterId, CRYSTAL_PORTION_SECONDS } from "shared/config/shop/boosters";
 import { StringKey } from "shared/config/i18n";
-import { StoreProduct } from "shared/config/store";
+import { StoreProduct } from "shared/config/shop/store";
 import { baseEffects } from "shared/features/base";
 import { BUY_BOOST_REMOTE, boostSecondsLeft } from "shared/features/boosters";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
@@ -15,7 +15,7 @@ import { formatDuration, formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { toast } from "client/lib/toasts";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { ShopButtonSpec, ShopCard, ShopCardTone } from "client/lib/ui-kit";
 
 /** The price turns red when the player cannot pay it. */

@@ -1,8 +1,8 @@
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { CollectionService, Players } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, OreId, isOreId } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, OreId, isOreId } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { addToBag, bagFreeSpace } from "shared/features/bag";
 import {
 	CLICK_DISTANCE,
@@ -31,7 +31,7 @@ import { MAX_COUNTER } from "shared/lib/repair";
 import { ProfileData } from "shared/features/profile";
 import { getProfileData, markDirty } from "server/features/profile";
 import { boostOf, grantBoost } from "server/features/boosters";
-import { BOOSTER_IDS } from "shared/config/boosters";
+import { BOOSTER_IDS } from "shared/config/shop/boosters";
 import { StringKey } from "shared/config/i18n";
 import { trackQuest } from "server/features/quests";
 import { notify } from "server/lib/notify";

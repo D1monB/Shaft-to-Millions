@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { PLAYTIME_GIFTS } from "shared/config/gifts";
+import { PLAYTIME_GIFTS } from "shared/config/shop/gifts";
 import { addPlaytime, claimGift, giftMoney, newGiftState, nextGift, repairGifts, rollGiftDay } from "./gifts";
 import { PlainTable } from "shared/lib/tables";
 

@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { RUN_FULL_SPEED, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/run-style";
-import { POSE_SIGNS } from "shared/config/combat-poses";
+import { RUN_FULL_SPEED, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/animation/run-style";
+import { POSE_SIGNS } from "shared/config/animation/combat-poses";
 import { runBlend } from "./run-blend";
 
 class RunBlendTests {

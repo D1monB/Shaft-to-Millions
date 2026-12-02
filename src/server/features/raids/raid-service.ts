@@ -1,8 +1,8 @@
 // Guardian raids on this server (docs/briefs/raids-r1.md): parties, one raid at a time on its own floor, tokens.
 // The server decides the roster, the difficulty and the pay; clients only send intent.
 import { HttpService, Players } from "@rbxts/services";
-import { ARENA } from "shared/config/arena";
-import { RAIDS, RAID_RULES, RAID_TIERS } from "shared/config/raids";
+import { ARENA } from "shared/config/combat/arena";
+import { RAIDS, RAID_RULES, RAID_TIERS } from "shared/config/goals/raids";
 import { ARENA_STATE_REMOTE, ArenaView, OUTSIDE_VIEW, buildWave, spawnOf, styleRank } from "shared/features/combat";
 import { Text, text } from "shared/features/i18n";
 import {

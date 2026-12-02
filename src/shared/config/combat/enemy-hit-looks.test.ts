@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ENEMY_HIT_LOOKS } from "./combat-fx";
+import { ENEMY_HIT_LOOKS } from "../animation/combat-fx";
 import { ENEMIES } from "./enemies";
 
 class EnemyHitLookTests {

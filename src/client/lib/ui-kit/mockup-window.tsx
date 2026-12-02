@@ -3,7 +3,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useEffect, useState } from "@rbxts/react";
 import { Lighting, Workspace } from "@rbxts/services";
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import { frameArt } from "./frame-art";
 import { DropShadow, GlassSheen } from "./slab";
 import { COLORS, MIN_TOUCH, SPRINGS, WINDOW_TRANSPARENCY } from "./theme";

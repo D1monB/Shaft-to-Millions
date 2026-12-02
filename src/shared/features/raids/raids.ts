@@ -1,5 +1,5 @@
 // One raid run: its phases, rooms, boss health and rewards. Pure: the raid server will drive it with its own clock.
-import { RAIDS, RAID_ROOMS, RAID_RULES, RaidDef, RaidRoom } from "shared/config/raids";
+import { RAIDS, RAID_ROOMS, RAID_RULES, RaidDef, RaidRoom } from "shared/config/goals/raids";
 
 export type RaidPhase = "lobby" | "room" | "boss" | "won" | "lost";
 

@@ -3,7 +3,7 @@
 //
 // Event kinds are counted when the thing happens (the server reports them); state kinds are read from the profile
 // (how many machines the player owns, how deep they have been), so they also count progress made before the quest.
-import { OreId } from "./ores";
+import { OreId } from "../world/ores";
 
 export type QuestEventKind =
 	| "mineOre" // pieces of ore put into the bag (optionally of one ore)

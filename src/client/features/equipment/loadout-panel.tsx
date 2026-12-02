@@ -1,10 +1,10 @@
 // The left column of the inventory: the character, four armor slots on its left, pickaxe, weapon and bag on its right,
 // and the live numbers below. A tap on a slot shows that thing in the backpack column.
-import { UI_ART } from "shared/config/ui-art";
+import { UI_ART } from "shared/config/ui/ui-art";
 import React from "@rbxts/react";
-import { ARMOR_SLOTS, ArmorSlot } from "shared/config/armor";
+import { ARMOR_SLOTS, ArmorSlot } from "shared/config/gear/armor";
 import { StringKey } from "shared/config/i18n";
-import { ART } from "shared/config/icons";
+import { ART } from "shared/config/ui/icons";
 import { armorStats, maxHealthFor } from "shared/features/armor";
 import { plainHitDamage } from "shared/features/combat";
 import { LoadoutSlotId, Rect, computeBonuses } from "shared/features/equipment";

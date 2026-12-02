@@ -1,6 +1,6 @@
 // CONTENT PACK, not wired yet (decision 078). Three short quest chains per world that walk the player into the
 // combat caves and the secret rooms. Fixed rewards.
-import { WORLDS, Named, WorldDef } from "./worlds";
+import { WORLDS, Named, WorldDef } from "../world/worlds";
 
 export type ExpeditionEvent = "mine" | "defeat" | "solve" | "reach";
 

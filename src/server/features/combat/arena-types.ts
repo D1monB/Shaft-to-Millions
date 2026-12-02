@@ -1,7 +1,7 @@
 // The live state of the arena run on this server. Nothing here is saved.
-import type { BlessingId } from "shared/config/arena";
-import type { BossPattern, EnemyId, MutationId } from "shared/config/enemies";
-import type { WeaponClassId } from "shared/config/weapons";
+import type { BlessingId } from "shared/config/combat/arena";
+import type { BossPattern, EnemyId, MutationId } from "shared/config/combat/enemies";
+import type { WeaponClassId } from "shared/config/combat/weapons";
 import type { ActionState, ArenaPhase, BlessingStacks, StyleState } from "shared/features/combat";
 import type { ActiveRelic } from "shared/features/relics";
 import type { EnemyActor } from "./enemy-actor";

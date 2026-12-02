@@ -1,8 +1,15 @@
 // Plays sound effects from config/sounds.ts. Sounds are created once and reused (a small pool per sound),
 // so fast mining never creates hundreds of instances. A silent (empty) id is skipped.
 import { SoundService } from "@rbxts/services";
-import { MAX_SPEED_SPREAD, MAX_VOLUME_SPREAD, ORE_BREAK_SOUNDS, SOUNDS, SoundDef, SoundId } from "shared/config/sounds";
-import { OreId } from "shared/config/ores";
+import {
+	MAX_SPEED_SPREAD,
+	MAX_VOLUME_SPREAD,
+	ORE_BREAK_SOUNDS,
+	SOUNDS,
+	SoundDef,
+	SoundId,
+} from "shared/config/ui/sounds";
+import { OreId } from "shared/config/world/ores";
 
 /** Copies per sound: enough for quick overlapping hits without cutting each other off. */
 const POOL_SIZE = 3;

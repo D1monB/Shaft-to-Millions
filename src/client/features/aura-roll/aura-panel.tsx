@@ -1,8 +1,8 @@
 // The aura roll panel (decision 064): the reel that spins through auras and stops on the result, the two spin buttons,
 // the pity counter, the odds and "sell duplicates". The result always comes from the server; the reel is only a show.
 import React, { useEffect, useState } from "@rbxts/react";
-import { MAX_FREE_SPINS, PITY_SPINS, SPIN_CRYSTAL_PRICE } from "shared/config/aura-roll";
-import { ITEMS, ItemId } from "shared/config/items";
+import { MAX_FREE_SPINS, PITY_SPINS, SPIN_CRYSTAL_PRICE } from "shared/config/gear/aura-roll";
+import { ITEMS, ItemId } from "shared/config/gear/items";
 import {
 	SELL_DUPLICATES_REMOTE,
 	SPIN_AURA_REMOTE,

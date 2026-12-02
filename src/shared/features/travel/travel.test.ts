@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LAYER_COUNT } from "shared/config/layers";
+import { LAYER_COUNT } from "shared/config/world/layers";
 import {
 	HOME,
 	SHOP_DISTRICT,

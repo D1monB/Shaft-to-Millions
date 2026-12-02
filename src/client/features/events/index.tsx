@@ -2,7 +2,7 @@
 // (decision 065). Everything shown comes from the server: attributes while a raid runs, the top from RaidTop.
 import React, { useEffect, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
-import { RAID_COOLDOWN_SECONDS, RAID_SECONDS } from "shared/config/events";
+import { RAID_COOLDOWN_SECONDS, RAID_SECONDS } from "shared/config/goals/events";
 import {
 	RAID_ENDS_ATTRIBUTE,
 	RAID_SCORE_ATTRIBUTE,

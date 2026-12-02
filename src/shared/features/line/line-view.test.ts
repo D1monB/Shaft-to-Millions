@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LINE_MACHINES, LINE_UPGRADES, MACHINE_BUFFER } from "shared/config/line";
+import { LINE_MACHINES, LINE_UPGRADES, MACHINE_BUFFER } from "shared/config/world/line";
 import { LineState, applyBuyLineMachine, applyLineUpgrade, newLineState } from "./line";
 import { formatUpgradeValue, machineGauge, machineLevel, upgradeRows } from "./line-view";
 

@@ -5,7 +5,7 @@
 // new players at random camps, including locked deep ones. The server moves the character itself instead.
 import { CollectionService, Players, Workspace } from "@rbxts/services";
 import { nameKeys, ref, text } from "shared/features/i18n";
-import { ATTRIBUTES, ORE_SPAWNS, PLOTS, TAGS } from "shared/config/map-contract";
+import { ATTRIBUTES, ORE_SPAWNS, PLOTS, TAGS } from "shared/config/world/map-contract";
 import { LAYER_ZONE_RADIUS, reachLayer, unlockCooldownLeft, canRespawnAt } from "shared/features/layers";
 import { tierOf } from "shared/features/mining";
 import { ProfileData } from "shared/features/profile";

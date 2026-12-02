@@ -1,7 +1,7 @@
 // What a defeated monster drops. The server rolls this for each player who earned it. Drops are free (the arena
 // costs nothing), so this is not a paid random item.
-import { ARMOR_RARITIES, ARMOR_SETS, ARMOR_SLOTS, ArmorId } from "shared/config/armor";
-import { ENEMIES, EnemyId } from "shared/config/enemies";
+import { ARMOR_RARITIES, ARMOR_SETS, ARMOR_SLOTS, ArmorId } from "shared/config/gear/armor";
+import { ENEMIES, EnemyId } from "shared/config/combat/enemies";
 import type { ArmorDrop } from "./armor";
 import { BOSS_RARITY_WEIGHTS, DROP_CHANCE, DROP_RARITY_WEIGHTS, DROP_SETS, MUTATED_DROP_FACTOR } from "./tuning";
 

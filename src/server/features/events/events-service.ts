@@ -1,8 +1,8 @@
 // Layer events on the server (decision 065): cave-ins, the shared crystal cluster and the timed raid with its
 // weekly top. Scores and rewards come only from what the server itself saw mined.
 import { Players } from "@rbxts/services";
-import { CLUSTER_HITS, RAID_TOP_SYNC_SECONDS } from "shared/config/events";
-import { ORES, OreId } from "shared/config/ores";
+import { CLUSTER_HITS, RAID_TOP_SYNC_SECONDS } from "shared/config/goals/events";
+import { ORES, OreId } from "shared/config/world/ores";
 import {
 	ClusterState,
 	RAID_ENDS_ATTRIBUTE,

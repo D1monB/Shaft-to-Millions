@@ -2,13 +2,13 @@
 // game. Features register what a product grants (chests register their chest products); the store applies the
 // exactly-once rules of receipt.ts to all of them.
 import { MarketplaceService, Players } from "@rbxts/services";
-import { CRYSTAL_PORTION_SECONDS } from "shared/config/boosters";
+import { CRYSTAL_PORTION_SECONDS } from "shared/config/shop/boosters";
 import {
 	REFUND_CRYSTALS_PER_PORTION,
 	REFUND_MONEY_PER_MINUTE,
 	STORE_PRODUCTS,
 	StoreProduct,
-} from "shared/config/store";
+} from "shared/config/shop/store";
 import { ROBUX_CHESTS_ALLOWED_ATTRIBUTE } from "shared/features/chests";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";

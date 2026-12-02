@@ -22,7 +22,7 @@ GDD v2 лягають на наявний код. Нових фреймворк�
 ## 2. Світи (`worlds`)
 
 ```
-shared/config/worlds.ts        WORLDS: Record<WorldId, { zones, ores, creatures, event, raid, unlock }>
+shared/config/world/worlds.ts        WORLDS: Record<WorldId, { zones, ores, creatures, event, raid, unlock }>
 shared/features/worlds/        чиста логіка: canEnterZone(profile, zone), unlockCost, migrateLayersToWorlds
 server/features/worlds/        портал: валідація → серверний телепорт у точку прибуття (тег WorldArrival + атрибут)
 client/features/worlds/        меню вибору світу, затемнення екрана 1–2 с

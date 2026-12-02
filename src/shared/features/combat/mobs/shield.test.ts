@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import type { ShieldDef } from "shared/config/enemies";
+import type { ShieldDef } from "shared/config/combat/enemies";
 import { dashEnd, shieldHit } from "./shield";
 
 const FRONT: ShieldDef = { arcDegrees: 120, reduction: 0.75 };

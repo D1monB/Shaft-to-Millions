@@ -3,7 +3,7 @@
 import React from "@rbxts/react";
 import { Workspace } from "@rbxts/services";
 import { ARENA_ENTER_REMOTE, modifierAt, nextBossAfter } from "shared/features/combat";
-import { ENEMIES } from "shared/config/enemies";
+import { ENEMIES } from "shared/config/combat/enemies";
 import { StringKey } from "shared/config/i18n";
 import { MAX_BOSS_CORES, coreBonuses, nextCoreWave } from "shared/features/progress";
 import { formatPercent } from "shared/lib/format";

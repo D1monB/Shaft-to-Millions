@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BAGS } from "shared/config/bags";
-import { LINE_MACHINES } from "shared/config/line";
-import { PICKAXES } from "shared/config/pickaxes";
-import { SHOES } from "shared/config/shoes";
+import { BAGS } from "shared/config/gear/bags";
+import { LINE_MACHINES } from "shared/config/world/line";
+import { PICKAXES } from "shared/config/gear/pickaxes";
+import { SHOES } from "shared/config/gear/shoes";
 import { findWeapon, nextWeapon } from "shared/features/combat";
 import { createDefaultProfileData, ProfileData } from "shared/features/profile";
 import { FIRST_FIGHT_MACHINES, guideStep } from "./guide-step";

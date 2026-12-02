@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { LAYER_COUNT, oresOfLayer } from "shared/config/layers";
+import { LAYER_COUNT, oresOfLayer } from "shared/config/world/layers";
 import { MIN_SECONDS_BETWEEN_UNLOCKS, isLayerOpen, reachLayer, unlockCooldownLeft } from "./layers";
 
 class LayersTests {

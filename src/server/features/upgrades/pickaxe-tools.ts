@@ -2,7 +2,7 @@
 // one. Which pickaxes a player owns is profile data; the Tool is just its look in the hand. Hits still go through the
 // mining feature, which reads the equipped pickaxe from the profile, never from the Tool.
 import { Players, ReplicatedStorage, ServerStorage, StarterPack } from "@rbxts/services";
-import { PICKAXES } from "shared/config/pickaxes";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { HELD_WEAPON_NAME } from "shared/features/combat";
 import { PICKAXE_ID_ATTRIBUTE, PICKAXE_TEMPLATES_FOLDER } from "shared/features/upgrades";
 import { getProfileData, onProfileLoaded } from "server/features/profile";

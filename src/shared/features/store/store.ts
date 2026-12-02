@@ -1,5 +1,5 @@
 // Pure store rules (decision 057): which products a player may buy and how much money a pack gives.
-import { MONEY_PACK_LAYER_GROWTH, STORE_PRODUCTS, StoreProduct } from "shared/config/store";
+import { MONEY_PACK_LAYER_GROWTH, STORE_PRODUCTS, StoreProduct } from "shared/config/shop/store";
 import { isFiniteNumber } from "shared/lib/validate";
 
 export function productById(productId: number): StoreProduct | undefined {

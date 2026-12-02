@@ -1,8 +1,8 @@
 // Developer shortcuts for play-testing: money, max gear, a bag of every ore, all layers open.
 // Pure rules only. The server service registers the remote ONLY in Roblox Studio (RunService.IsStudio()),
 // so on live servers this code is never reachable. Amounts are fixed presets, never a number sent by a client.
-import { LAYER_COUNT } from "shared/config/layers";
-import { ORE_IDS } from "shared/config/ores";
+import { LAYER_COUNT } from "shared/config/world/layers";
+import { ORE_IDS } from "shared/config/world/ores";
 import { GEAR_BY_SLOT, GEAR_SLOTS } from "shared/features/upgrades";
 import { ProfileData, createDefaultProfileData } from "shared/features/profile";
 import { PlainTable } from "shared/lib/tables";

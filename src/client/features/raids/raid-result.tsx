@@ -1,7 +1,7 @@
 // The window after a run. Every number in it is the server's summary.
 import React from "@rbxts/react";
 import { Players } from "@rbxts/services";
-import { RAID_TIERS } from "shared/config/raids";
+import { RAID_TIERS } from "shared/config/goals/raids";
 import { RaidResult } from "shared/features/raids";
 import { formatDuration, formatPercent } from "shared/lib/format";
 import { t } from "client/lib/i18n";

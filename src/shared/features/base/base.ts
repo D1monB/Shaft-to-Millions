@@ -10,7 +10,7 @@ import {
 	MAIN_BUILDING,
 	SKIP_SECONDS_PER_CRYSTAL,
 	isBuildingId,
-} from "shared/config/base";
+} from "shared/config/world/base";
 import { isFiniteNumber } from "shared/lib/validate";
 
 export interface BuildJob {

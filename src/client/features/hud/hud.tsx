@@ -7,14 +7,14 @@
 // Other features plug in their own stats, menu entries and button actions, so the HUD knows nothing about their panels.
 import { t } from "client/lib/i18n";
 import React from "@rbxts/react";
-import { ART, MENU_ART } from "shared/config/icons";
+import { ART, MENU_ART } from "shared/config/ui/icons";
 import { PlayerView } from "shared/features/profile";
 import { useView } from "client/features/profile";
 import { closePanel, openPanel } from "client/lib/panels";
 import { HOTBAR_COMPACT_TOP, hudEdge, hudTop, useCompactScreen } from "client/lib/screen";
 import { Store, useStore } from "client/lib/store";
 import { COLORS, ButtonVariant, Label, ListRow, STAT_TILE_SIZE, StatTile, Tone } from "client/lib/ui-kit";
-import { LINE_MACHINES } from "shared/config/line";
+import { LINE_MACHINES } from "shared/config/world/line";
 import { HudAction, hasHudBadge, hudAction, runHudAction } from "./actions";
 import {
 	BagCard,

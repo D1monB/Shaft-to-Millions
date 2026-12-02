@@ -1,4 +1,4 @@
--- Pose lab (decision 124): shows one move of src/shared/config/combat-poses.ts as a strip of rigs in Studio (Edit mode), so
+-- Pose lab (decision 124): shows one move of src/shared/config/animation/combat-poses.ts as a strip of rigs in Studio (Edit mode), so
 -- an animation can be judged from a screenshot before it is tested in Play. Run it with the Studio MCP `execute_luau`
 -- (Edit datamodel) on a scene that has `Workspace.Rig` (an R15 rig with AnimationConstraints), then `screen_capture`.
 --

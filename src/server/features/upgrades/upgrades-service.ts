@@ -1,6 +1,6 @@
 import { nameKeys, ref, text } from "shared/features/i18n";
 import { CollectionService } from "@rbxts/services";
-import { TAGS } from "shared/config/map-contract";
+import { TAGS } from "shared/config/world/map-contract";
 import {
 	BUY_GEAR_REMOTE,
 	EQUIP_GEAR_REMOTE,

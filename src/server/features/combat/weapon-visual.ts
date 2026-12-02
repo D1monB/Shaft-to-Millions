@@ -2,7 +2,7 @@
 // ServerStorage/WeaponTemplates/<id> exists (a Model with a PrimaryPart "Handle" at the grip, blade pointing up,
 // -Z forward), otherwise a placeholder shaped like the class.
 import { ServerStorage } from "@rbxts/services";
-import { WeaponClassId, WeaponDef } from "shared/config/weapons";
+import { WeaponClassId, WeaponDef } from "shared/config/combat/weapons";
 import { HELD_WEAPON_NAME, WEAPON_GRIP_NAME } from "shared/features/combat";
 
 export const WEAPON_TEMPLATES_FOLDER = "WeaponTemplates";

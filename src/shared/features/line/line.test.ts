@@ -9,7 +9,7 @@ import {
 	OFFLINE_MAX_SECONDS,
 	STAGE_VALUE,
 	MACHINE_BUFFER,
-} from "shared/config/line";
+} from "shared/config/world/line";
 import {
 	LineMove,
 	LineState,

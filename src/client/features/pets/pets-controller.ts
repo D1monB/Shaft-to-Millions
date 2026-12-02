@@ -3,7 +3,7 @@
 // ReplicatedStorage.PetModels/<itemId> (a neon ball if a model is missing). Visuals are pooled per pet, so equipping,
 // leaving or walking away creates no garbage, and far-away players cost nothing.
 import { Players, ReplicatedStorage, RunService, Workspace } from "@rbxts/services";
-import { ITEMS, ItemId, RARITY_COLORS } from "shared/config/items";
+import { ITEMS, ItemId, RARITY_COLORS } from "shared/config/gear/items";
 import { PETS_ATTRIBUTE, decodePets, followAlpha, petOffset } from "shared/features/equipment";
 
 /** How fast a pet catches up with its target (higher = stiffer). */

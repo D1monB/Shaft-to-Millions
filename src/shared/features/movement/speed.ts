@@ -1,5 +1,5 @@
 // Walk speed from shoes and a speed aura. Pure, so the HUD shows exactly what the server applies.
-import { MAX_WALK_SPEED, SHOES } from "shared/config/shoes";
+import { MAX_WALK_SPEED, SHOES } from "shared/config/gear/shoes";
 
 /** The shoes with this id. An unknown id falls back to the starter pair. */
 export function shoesFor(id: string) {

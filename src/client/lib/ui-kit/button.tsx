@@ -1,6 +1,6 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import React, { useState } from "@rbxts/react";
-import { UiFrameName } from "shared/config/ui-frames";
+import { UiFrameName } from "shared/config/ui/ui-frames";
 import { Gloss, Shine } from "./effects";
 import { frameArt } from "./frame-art";
 import { GlassSheen } from "./slab";

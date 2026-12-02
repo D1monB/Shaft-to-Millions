@@ -1,10 +1,10 @@
 // The shop's weapon category, the one place for weapons: a weapon is forged for money, monster essence and ore, after
 // its arena wave (nothing is random), and a forged one is equipped or tempered here. What is owned is also in the
 // inventory, which equips it too. The server checks every request again.
-import { contentIcon, CLASS_ART } from "shared/config/icons";
+import { contentIcon, CLASS_ART } from "shared/config/ui/icons";
 import React from "@rbxts/react";
-import { ORE_IDS } from "shared/config/ores";
-import { WEAPONS, WEAPON_CLASSES, WeaponDef, WeaponRarity } from "shared/config/weapons";
+import { ORE_IDS } from "shared/config/world/ores";
+import { WEAPONS, WEAPON_CLASSES, WeaponDef, WeaponRarity } from "shared/config/combat/weapons";
 import {
 	EQUIP_WEAPON_REMOTE,
 	FORGE_WEAPON_REMOTE,

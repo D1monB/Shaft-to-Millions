@@ -1,7 +1,7 @@
 // Pure chest rules: odds shown to the player, the roll, and whether a dollar opening is allowed.
 // The server rolls with its own Random; the client only ever displays odds and results.
-import { CHESTS, ChestId } from "shared/config/chests";
-import { INVENTORY_HARD_LIMIT, INVENTORY_LIMIT, ItemId } from "shared/config/items";
+import { CHESTS, ChestId } from "shared/config/shop/chests";
+import { INVENTORY_HARD_LIMIT, INVENTORY_LIMIT, ItemId } from "shared/config/gear/items";
 
 export interface OddsLine {
 	readonly item: ItemId;

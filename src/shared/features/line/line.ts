@@ -21,7 +21,7 @@ import {
 	OVERFLOW_SILO_SHARE,
 	STAGE_VALUE,
 	isLineUpgradeTrack,
-} from "shared/config/line";
+} from "shared/config/world/line";
 
 export interface LineMachineState {
 	/** Upgrade levels, 1-based. */

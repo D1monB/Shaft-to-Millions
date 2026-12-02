@@ -1,8 +1,8 @@
-import { INVENTORY_HARD_LIMIT, ITEMS, ItemKind, isItemId } from "shared/config/items";
-import { DRILLS, DRILL_LEVELS, drillKey } from "shared/config/drills";
+import { INVENTORY_HARD_LIMIT, ITEMS, ItemKind, isItemId } from "shared/config/gear/items";
+import { DRILLS, DRILL_LEVELS, drillKey } from "shared/config/world/drills";
 import { drillBuffer } from "shared/features/drill";
-import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/layers";
-import { ORES, ORE_IDS, isOreId } from "shared/config/ores";
+import { LAYER_COUNT, MAX_DEPTH_METERS } from "shared/config/world/layers";
+import { ORES, ORE_IDS, isOreId } from "shared/config/world/ores";
 import {
 	BELT_LEVELS,
 	BELT_SECONDS_PER_ITEM,
@@ -12,13 +12,13 @@ import {
 	LINE_UPGRADES,
 	LINE_UPGRADE_TRACKS,
 	MACHINE_BUFFER,
-} from "shared/config/line";
-import { CHAIN_QUESTS, DAILY_COUNT } from "shared/config/quests";
-import { BOOSTER_IDS } from "shared/config/boosters";
-import { CALENDAR_DAYS, MAX_REBIRTHS } from "shared/config/retention";
+} from "shared/config/world/line";
+import { CHAIN_QUESTS, DAILY_COUNT } from "shared/config/goals/quests";
+import { BOOSTER_IDS } from "shared/config/shop/boosters";
+import { CALENDAR_DAYS, MAX_REBIRTHS } from "shared/config/goals/retention";
 import { MAX_REDEEMED_CODES } from "shared/features/promo";
-import { MAX_FREE_SPINS, PITY_SPINS } from "shared/config/aura-roll";
-import { BUILDINGS, BUILDING_IDS, isBuildingId } from "shared/config/base";
+import { MAX_FREE_SPINS, PITY_SPINS } from "shared/config/gear/aura-roll";
+import { BUILDINGS, BUILDING_IDS, isBuildingId } from "shared/config/world/base";
 import { MAX_BUILDERS } from "shared/features/base";
 import { isLanguage } from "shared/features/i18n";
 import { findDaily } from "shared/features/quests";

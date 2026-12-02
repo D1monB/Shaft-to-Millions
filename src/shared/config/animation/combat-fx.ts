@@ -1,8 +1,8 @@
 // How a fight FEELS, as data (decisions 118, 120): camera shake, field of view punch, the pause on a hit, the flash on
 // the enemy and the sound of each look. Visual and audio only: nothing here touches damage, cooldowns or hit checks,
 // which the server alone decides.
-import type { SoundId } from "./sounds";
-import type { SkillVfx } from "./weapons";
+import type { SoundId } from "../ui/sounds";
+import type { SkillVfx } from "../combat/weapons";
 
 export interface FeelDef {
 	/** Camera shake on a hit: strength and seconds. 0 = none. */

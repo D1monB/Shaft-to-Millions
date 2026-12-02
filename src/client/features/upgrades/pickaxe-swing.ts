@@ -2,8 +2,8 @@
 // the ore node under the cursor (or the tap) to the server, which decides everything. The slash itself is Roblox's
 // default tool animation (a "toolanim" value), so no animation asset is needed.
 import { CollectionService, Debris, Players } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, isOreId } from "shared/config/ores";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, isOreId } from "shared/config/world/ores";
 import {
 	AutoCandidate,
 	LOCAL_DEPLETED_ATTRIBUTE,

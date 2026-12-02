@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { CALENDAR_DAYS, CREATURES, MAX_REBIRTHS, REBIRTH_PRICE } from "shared/config/retention";
-import { INVENTORY_LIMIT, ITEMS } from "shared/config/items";
+import { CALENDAR_DAYS, CREATURES, MAX_REBIRTHS, REBIRTH_PRICE } from "shared/config/goals/retention";
+import { INVENTORY_LIMIT, ITEMS } from "shared/config/gear/items";
 import { newQuestState, questProgress, skipChain } from "shared/features/quests";
 import { calendarReward, claimCalendarDay, newCalendarState } from "./events/calendar";
 import { liveBonuses, liveEventAt } from "./events/live-events";

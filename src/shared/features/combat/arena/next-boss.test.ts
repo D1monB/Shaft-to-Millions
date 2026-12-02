@@ -1,6 +1,6 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA } from "shared/config/arena";
-import { ARENA_BOSSES } from "shared/config/enemies";
+import { ARENA } from "shared/config/combat/arena";
+import { ARENA_BOSSES } from "shared/config/combat/enemies";
 import { buildWave, nextBossAfter } from "./waves";
 
 const EVERY = ARENA.bossEveryWaves;

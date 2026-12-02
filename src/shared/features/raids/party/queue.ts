@@ -1,6 +1,6 @@
 // Quick match: putting waiting parties together into a raid group. Pure, and NOT wired yet: stage R3 will keep the
 // tickets in MemoryStore across servers. Tickets are built by servers; a client never sends one.
-import { RAID_RULES } from "shared/config/raids";
+import { RAID_RULES } from "shared/config/goals/raids";
 
 export interface QueueTicket {
 	/** Unique per waiting party, made by its server. */

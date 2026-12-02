@@ -1,7 +1,7 @@
 // Boosters on the server (decision 057): buying a portion with crystals, granting from the store or quests, and the
 // multipliers that selling, the line and mining ask for. The end times live in the profile, so a boost survives a
 // rejoin and a server change.
-import { BOOSTERS, BoosterId, CRYSTAL_PORTION_SECONDS, isBoosterId } from "shared/config/boosters";
+import { BOOSTERS, BoosterId, CRYSTAL_PORTION_SECONDS, isBoosterId } from "shared/config/shop/boosters";
 import { text } from "shared/features/i18n";
 import { ProfileData } from "shared/features/profile";
 import { BUY_BOOST_REMOTE, addBoost, boostMultiplier, boostRoom } from "shared/features/boosters";

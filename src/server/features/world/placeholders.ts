@@ -2,8 +2,8 @@
 // Why: the developer can play-test every system before the map author delivers models, and as soon as a
 // real tagged model exists, its placeholder is no longer built. Nothing here ships to live servers.
 import { CollectionService, RunService, Workspace } from "@rbxts/services";
-import { ATTRIBUTES, PLOTS, PLOT_ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, OreId } from "shared/config/ores";
+import { ATTRIBUTES, PLOTS, PLOT_ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, OreId } from "shared/config/world/ores";
 
 let folder: Folder | undefined;
 

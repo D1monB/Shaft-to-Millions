@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { SECRETS, SecretPuzzle } from "shared/config/secrets";
+import { SECRETS, SecretPuzzle } from "shared/config/world/secrets";
 import { claimSecret, hitWall, newSecretState, pressPart, resetSecret, slideMoves, slideStep } from "./secrets";
 
 const NAN = 0 / 0;

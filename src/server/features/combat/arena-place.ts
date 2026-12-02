@@ -1,7 +1,7 @@
 // Where the arena is. The map author can build their own: a Part tagged "ArenaFloor" (its top is the floor, enemies
 // stay inside its smaller side). Until then a grey-box platform is built high above and far from the map.
 import { CollectionService, Workspace } from "@rbxts/services";
-import { TAGS } from "shared/config/map-contract";
+import { TAGS } from "shared/config/world/map-contract";
 
 export interface ArenaPlace {
 	/** The middle of the floor, on its surface. */

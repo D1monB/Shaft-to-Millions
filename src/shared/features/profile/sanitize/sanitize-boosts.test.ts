@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { BOOSTER_IDS } from "shared/config/boosters";
+import { BOOSTER_IDS } from "shared/config/shop/boosters";
 import { PlainTable } from "shared/lib/tables";
 import { loadProfileData } from "../saves/load-profile-data";
 import { createDefaultProfileData } from "../schema";

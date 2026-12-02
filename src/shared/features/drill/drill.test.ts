@@ -1,7 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { DRILLS, MAX_OFFLINE_DRILL_SECONDS } from "shared/config/drills";
-import { ORES } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
+import { DRILLS, MAX_OFFLINE_DRILL_SECONDS } from "shared/config/world/drills";
+import { ORES } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import { hitsRequired } from "shared/features/mining";
 import {
 	advanceDrill,
@@ -12,7 +12,7 @@ import {
 	secondsPerPiece,
 	selectDrillOre,
 } from "./drill";
-import { HOPPER_CAPACITY } from "shared/config/line";
+import { HOPPER_CAPACITY } from "shared/config/world/line";
 import { applyBuyLineMachine, newLineState } from "shared/features/line";
 
 function layerOneDrill() {

@@ -2,7 +2,7 @@
 // with no image assets to upload. Where there is no model the caller keeps its emoji.
 import React, { useEffect, useRef } from "@rbxts/react";
 import { ReplicatedStorage } from "@rbxts/services";
-import { PLOT_ATTRIBUTES } from "shared/config/map-contract";
+import { PLOT_ATTRIBUTES } from "shared/config/world/map-contract";
 
 const PICKAXES_FOLDER = "PickaxeTemplates";
 const PETS_FOLDER = "PetModels";

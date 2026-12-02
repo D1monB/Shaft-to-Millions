@@ -7,7 +7,7 @@ import {
 	TIER_WORLD,
 	isWeaponTier,
 	weaponTierStats,
-} from "shared/config/weapon-tiers";
+} from "shared/config/combat/weapon-tiers";
 
 const CLASSES = ["sword", "daggers", "spear", "scythe"];
 

@@ -1,8 +1,8 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { ARENA_MODIFIERS, BLESSING_IDS } from "shared/config/arena";
-import { ENEMIES } from "shared/config/enemies";
+import { ARENA_MODIFIERS, BLESSING_IDS } from "shared/config/combat/arena";
+import { ENEMIES } from "shared/config/combat/enemies";
 import { STRINGS } from "shared/config/i18n";
-import { SKILLS, WEAPONS, WEAPON_CLASS_IDS } from "shared/config/weapons";
+import { SKILLS, WEAPONS, WEAPON_CLASS_IDS } from "shared/config/combat/weapons";
 
 class CombatNamesTests {
 	@Test

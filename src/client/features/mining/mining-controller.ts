@@ -4,9 +4,9 @@
 import { nameKeys } from "shared/features/i18n";
 import { onLanguageChanged, t } from "client/lib/i18n";
 import { CollectionService, TweenService } from "@rbxts/services";
-import { ATTRIBUTES, TAGS } from "shared/config/map-contract";
-import { ORES, isOreId } from "shared/config/ores";
-import { PICKAXES } from "shared/config/pickaxes";
+import { ATTRIBUTES, TAGS } from "shared/config/world/map-contract";
+import { ORES, isOreId } from "shared/config/world/ores";
+import { PICKAXES } from "shared/config/gear/pickaxes";
 import {
 	MINE_PROGRESS_REMOTE,
 	NODE_BROKEN_REMOTE,

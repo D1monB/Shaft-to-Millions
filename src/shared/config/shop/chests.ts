@@ -8,7 +8,7 @@
 // opened with crystals counts as a paid random item: the odds are always shown, and crystal packs are hidden and
 // refused for players with ArePaidRandomItemsRestricted, whose crystals therefore stay earned-only.
 // Dollars never buy anything random: keep it that way.
-import { ItemId } from "./items";
+import { ItemId } from "../gear/items";
 
 export type ChestId = "pet_chest" | "speed_chest" | "pickaxe_chest";
 
