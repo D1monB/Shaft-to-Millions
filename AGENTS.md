@@ -33,3 +33,5 @@ it whole).
 Data entries in `src/shared/config`, translations in `src/shared/config/i18n/*`, unit tests, art-queue rows, docs.
 Ask for a strong model or the developer for anything that moves value between players, changes the profile schema, or
 touches security. See `docs/briefs/delegation.md`.
+
+Working with Codex next to Claude Code: `docs/briefs/codex-workflow.md` and `scripts/ask-codex.ps1`.
