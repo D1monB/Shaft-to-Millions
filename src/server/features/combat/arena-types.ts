@@ -45,6 +45,8 @@ export interface Enemy {
 	health: number;
 	dead: boolean;
 	stunnedUntil: number;
+	/** A push in progress (a skill's knockback): where it flies and until when. */
+	knock?: { readonly goal: Vector3; readonly until: number };
 	slowedUntil: number;
 	nextAttackAt: number;
 	attacks: number;

@@ -2,4 +2,4 @@
 // Public API of this feature. Other code imports only from this file.
 export { setGearChangeGuard, startUpgradesService } from "./upgrades-service";
 export { shopDistrictPosition } from "./gear-shops";
-export { syncPickaxeTool } from "./pickaxe-tools";
+export { equipPickaxe, syncPickaxeTool } from "./pickaxe-tools";

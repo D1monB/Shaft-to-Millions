@@ -6,6 +6,18 @@ import type { OreId } from "./ores";
 
 export type SoundId =
 	| "hit"
+	| "hitLight"
+	| "hitHeavy"
+	| "hitSkill"
+	| "swingLight"
+	| "finisher"
+	| "crit"
+	| "skill"
+	| "skillQ"
+	| "skillE"
+	| "skillWide"
+	| "skillHeavy"
+	| "dash"
 	| "success"
 	| "error"
 	| "chestOpen"
@@ -24,7 +36,15 @@ export interface SoundDef {
 	readonly minGap: number;
 	/** Pitch and speed, 1 = original. Lets one licensed sound give several distinct ore sounds. */
 	readonly speed?: number;
+	/** Random pitch spread per play, as a fraction (0.08 = speed x 0.92..1.08), so fast series do not sound copy-pasted. */
+	readonly speedSpread?: number;
+	/** Random volume spread per play, as a fraction (0.1 = volume x 0.9..1.1). */
+	readonly volumeSpread?: number;
 }
+
+/** The widest spreads allowed: more than this and one sound stops being recognisable. */
+export const MAX_SPEED_SPREAD = 0.25;
+export const MAX_VOLUME_SPREAD = 0.3;
 
 // Licensed sources (Creator Store):
 const METAL_HITS = "rbxassetid://9116651255"; // "Metal Hits 2 (SFX)", ProSoundEffects
@@ -32,6 +52,13 @@ const METAL_CLANG = "rbxassetid://9125819216"; // "Robot Impact Miscellaneous Me
 const SHALE_LIGHT = "rbxassetid://9119050283"; // "Shale Break Low End Crackling Rock 1 (SFX)", ProSoundEffects
 const ROCK_DROP_3 = "rbxassetid://9118587698"; // "Rock Drop On Concrete Drops Breaks 3 (SFX)", ProSoundEffects
 const WHOOSH_FIRE = "rbxassetid://9120696702"; // "Whoosh By Airy Whomping Humming Rumbling 12 (SFX)", ProSoundEffects
+const METAL_SWISH = "rbxassetid://9113102034"; // "Aluminum Swishes With Holes Singles 1 (SFX)", ProSoundEffects, 1.1 s
+const SHIELD_CLANG_1 = "rbxassetid://9119072660"; // "Shield Clang As Hit Metal Sword Hubcap 1 (SFX)", ProSoundEffects, 0.8 s
+const SHIELD_CLANG_2 = "rbxassetid://9119072674"; // "Shield Clang As Hit Metal Sword Hubcap 2 (SFX)", ProSoundEffects, 1.3 s
+const QUICK_SLICE = "rbxassetid://9120972321"; // "Wood Whoosh Slicing Air Quick Swings 4 (SFX)", ProSoundEffects, 0.8 s
+const METAL_BLINK = "rbxassetid://9119707271"; // "Swish Suck Reversed Metallic Swoosh Impact 2 (SFX)", ProSoundEffects, 1.1 s
+const KARATE_WHOOSH = "rbxassetid://9126047581"; // "Synth Air Whoosh Cheesy Karate Style Swishes 13 (SFX)", ProSoundEffects, 0.4 s
+const METAL_IMPACT_5 = "rbxassetid://9116684884"; // "Metal Impacts 5 (SFX)", ProSoundEffects, 2 s
 const REWARD_RISE_1 = "rbxassetid://88130568524452"; // "SS_wobbleboxx_rewards_Rise01", RBLXEssentials
 const REWARD_RISE_2 = "rbxassetid://97069579625373"; // "SS_wobbleboxx_rewards_Rise02", RBLXEssentials
 const REWARD_RISE_3 = "rbxassetid://137298617974043"; // "SS_wobbleboxx_rewards_Rise03", RBLXEssentials
@@ -45,6 +72,25 @@ const ROBOT_BUZZ = "rbxassetid://9118575969"; // "Robot Zoom Low Pitch Rizzy Buz
 
 export const SOUNDS: { readonly [K in SoundId]: SoundDef } = {
 	hit: { assetId: METAL_HITS, volume: 0.35, minGap: 0.08 },
+	// Combat (decision 118): the same licensed whooshes and clangs, pitched apart.
+	// Light swing: a short metal swish (sharp, like a blade); the finisher keeps the low whoosh, so they differ clearly.
+	// Slots for the blade fight (decision 122). An EMPTY assetId is a free slot: the client then falls back to the older
+	// sound next to it (hitLight/hitHeavy -> hit, skillQ/skillE -> the skill look's sound), so nothing goes silent.
+	swingLight: { assetId: METAL_SWISH, volume: 0.35, minGap: 0.06, speed: 1.5, speedSpread: 0.1, volumeSpread: 0.15 },
+	finisher: { assetId: WHOOSH_FIRE, volume: 0.5, minGap: 0.1, speed: 0.95, speedSpread: 0.05, volumeSpread: 0.08 },
+	hitLight: { assetId: SHIELD_CLANG_1, speed: 1.5, volume: 0.4, minGap: 0.05, speedSpread: 0.1, volumeSpread: 0.15 },
+	hitHeavy: { assetId: SHIELD_CLANG_2, speed: 0.85, volume: 0.6, minGap: 0.1, speedSpread: 0.06, volumeSpread: 0.1 },
+	// The blow of a skill (Q, E ...). Empty = the heavy hit sound; pick a bigger one when a sound is chosen.
+	hitSkill: { assetId: "", volume: 0.65, minGap: 0.12, speedSpread: 0.06, volumeSpread: 0.1 },
+	crit: { assetId: METAL_IMPACT_5, volume: 0.55, minGap: 0.1, speed: 1.2, speedSpread: 0.06, volumeSpread: 0.1 },
+	skill: { assetId: ELECTRIC_ARC, volume: 0.45, minGap: 0.15, speed: 1.2 },
+	skillQ: { assetId: QUICK_SLICE, speed: 1.3, volume: 0.5, minGap: 0.15, speedSpread: 0.04 },
+	skillE: { assetId: METAL_BLINK, speed: 1.2, volume: 0.5, minGap: 0.15, speedSpread: 0.04 },
+	// Wide skills (spin, lunge, wave): a long low whoosh, clearly different from the sharp electric zap above.
+	skillWide: { assetId: WHOOSH_FIRE, volume: 0.55, minGap: 0.15, speed: 0.75 },
+	// Heavy skills (slam, storm): a rock crash, so the ground-shaking skills sound heavy.
+	skillHeavy: { assetId: ROCK_DROP_3, volume: 0.7, minGap: 0.2, speed: 0.8 },
+	dash: { assetId: KARATE_WHOOSH, volume: 0.4, minGap: 0.15, speed: 1, speedSpread: 0.06 },
 	success: { assetId: REWARD_RISE_3, volume: 0.6, minGap: 0.2 },
 	// Silent for now: no licensed error sound found yet.
 	error: { assetId: "", volume: 0.6, minGap: 0.3 },
@@ -70,6 +116,18 @@ export const ORE_BREAK_SOUNDS: { readonly [K in OreId]: SoundDef } = {
 
 export const SOUND_IDS: ReadonlyArray<SoundId> = [
 	"hit",
+	"hitLight",
+	"hitHeavy",
+	"hitSkill",
+	"swingLight",
+	"finisher",
+	"crit",
+	"skill",
+	"skillQ",
+	"skillE",
+	"skillWide",
+	"skillHeavy",
+	"dash",
 	"success",
 	"error",
 	"chestOpen",

@@ -68,6 +68,7 @@ function handleAttack(player: Player, args: Array<unknown>): void {
 		power: weaponClass.combo[step - 1],
 		step,
 		stunSeconds: 0,
+		knockback: 0,
 		lifesteal: 0,
 	});
 }

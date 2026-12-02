@@ -18,6 +18,8 @@ export {
 } from "./actions";
 export type { ActionState, StyleState } from "./actions";
 export { breakEndAfterPick } from "./break-end";
+export { easeOut, samplePose } from "./poses";
+export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./knockback";
 export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";

@@ -56,6 +56,11 @@ function toggle(): void {
 	sendToServer(SET_LESS_EFFECTS_REMOTE, lessEffects);
 }
 
+/** True while the player has chosen fewer effects: other features skip their optional flourishes. */
+export function isLessEffects(): boolean {
+	return lessEffects;
+}
+
 export function startEffectsController(): void {
 	// The saved choice arrives with the first profile view; later views must not undo a click made since.
 	onViewChanged((view) => {

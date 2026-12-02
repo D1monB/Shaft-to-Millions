@@ -11,13 +11,19 @@ export const WEAPON_TEMPLATES_FOLDER = "WeaponTemplates";
 const SHAPES: { readonly [K in WeaponClassId]: readonly [number, number, number] } = {
 	sword: [0.35, 3.2, 0.9],
 	greatsword: [0.7, 4.4, 1.3],
-	daggers: [0.25, 1.4, 0.7],
+	// Longer than a real dagger and a little wide: from the arena camera a short blade was invisible.
+	daggers: [0.32, 2.0, 0.7],
 	spear: [0.3, 1.4, 5],
 	hammer: [1.8, 1.1, 3],
 	scythe: [0.25, 0.9, 4.4],
 	gauntlets: [1.2, 1.2, 0.1],
 	staff: [0.9, 0.9, 4],
 };
+
+/** How thin the flat blades are (studs): a blade, not a plank. */
+const BLADE_THICKNESS = 0.07;
+/** Classes whose blade gets a small cross-guard. */
+const GUARDED: ReadonlySet<WeaponClassId> = new Set<WeaponClassId>(["daggers", "sword", "greatsword"]);
 
 function piece(model: Model, handle: BasePart, size: Vector3, offset: CFrame, color: Color3, neon: boolean): void {
 	const created = new Instance("Part");
@@ -31,6 +37,35 @@ function piece(model: Model, handle: BasePart, size: Vector3, offset: CFrame, co
 	joint.Part0 = handle;
 	joint.Part1 = created;
 	joint.Parent = handle;
+}
+
+/**
+ * A glowing streak that follows the blade tip while the weapon moves (decision 123). It is a Trail between two
+ * attachments on the handle: nothing is drawn while the weapon stands still, and in a swing it paints the arc, which
+ * is what makes light and heavy blows read from afar. Purely visual, so it lives on the weapon model.
+ */
+function addTrail(handle: BasePart, from: number, to: number, color: Color3, rare: boolean): void {
+	const base = new Instance("Attachment");
+	base.Name = "TrailBase";
+	base.Position = new Vector3(0, from, 0);
+	base.Parent = handle;
+	const tip = new Instance("Attachment");
+	tip.Name = "TrailTip";
+	tip.Position = new Vector3(0, to, 0);
+	tip.Parent = handle;
+	const trail = new Instance("Trail");
+	trail.Attachment0 = base;
+	trail.Attachment1 = tip;
+	trail.Color = new ColorSequence(color);
+	// Rarer weapons leave a slightly longer, brighter streak.
+	trail.Lifetime = rare ? 0.18 : 0.14;
+	trail.MinLength = 0.05;
+	trail.FaceCamera = true;
+	trail.LightEmission = 0.5;
+	// A thin streak, not a wall: at the arena camera a full-width trail covered the character.
+	trail.Transparency = new NumberSequence([new NumberSequenceKeypoint(0, 0.4), new NumberSequenceKeypoint(1, 1)]);
+	trail.WidthScale = new NumberSequence([new NumberSequenceKeypoint(0, 0.6), new NumberSequenceKeypoint(1, 0)]);
+	trail.Parent = handle;
 }
 
 function placeholder(weapon: WeaponDef): Model {
@@ -53,8 +88,21 @@ function placeholder(weapon: WeaponDef): Model {
 	} else if (weapon.class === "staff") {
 		piece(model, handle, new Vector3(width, width, width), tip, color, true);
 	} else {
-		piece(model, handle, new Vector3(0.18, blade, width), tip, color, glow);
+		piece(model, handle, new Vector3(BLADE_THICKNESS, blade, width), tip, color, glow);
+		if (GUARDED.has(weapon.class)) {
+			// A small dark bar where blade meets grip, so it reads as a dagger or sword in the hand.
+			piece(
+				model,
+				handle,
+				new Vector3(0.14, 0.12, width + 0.3),
+				new CFrame(0, grip / 2, 0),
+				Color3.fromRGB(60, 60, 72),
+				false,
+			);
+		}
 	}
+	// The streak runs along the working part: the blade (or the head of a hammer or staff).
+	addTrail(handle, grip / 2 + blade * 0.55, grip / 2 + blade, color, glow);
 	return model;
 }
 

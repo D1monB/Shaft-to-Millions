@@ -34,12 +34,16 @@ import {
 	summonCount,
 	summonHeal,
 	temperOf,
+	KNOCKBACK_SPEED,
+	knockbackGoal,
+	knockbackSeconds,
 } from "shared/features/combat";
 import type { ProfileData } from "shared/features/profile";
 import { activeRelic, beaconReduction, secondWind, thunderDamage } from "shared/features/relics";
 import { armorHit } from "server/features/armor";
 import { teleportCharacter } from "server/features/movement";
 import { getProfileData } from "server/features/profile";
+import { equipPickaxe } from "server/features/upgrades";
 import { fireClient, logAbuse } from "server/lib/remotes";
 import type { ArenaPlace } from "./arena-place";
 import { Enemy, Fighter, Run } from "./arena-types";
@@ -183,6 +187,7 @@ export function takeOutOfFight(battle: Battle, player: Player, sendBack: boolean
 	const character = player.Character;
 	if (character !== undefined) {
 		removeWeapon(character);
+		equipPickaxe(player);
 	}
 	const body = bodyOf(player);
 	if (body !== undefined) {
@@ -368,6 +373,8 @@ export interface Strike {
 	readonly power: number;
 	readonly step: number;
 	readonly stunSeconds: number;
+	/** Studs an enemy is pushed away (0 = none). */
+	readonly knockback: number;
 	readonly lifesteal: number;
 }
 
@@ -460,6 +467,23 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 			// A stunned enemy loses the attack it was preparing.
 			enemy.strike = undefined;
 		}
+		if (move.knockback > 0 && !ENEMIES[enemy.kind].boss) {
+			// Pushed away from the fighter, inside the arena; the push also breaks the attack it was preparing.
+			const at = enemy.actor.position();
+			const { center, radius } = battle.place();
+			const goal = knockbackGoal(
+				{ x: origin.X, z: origin.Z },
+				{ x: at.X, z: at.Z },
+				move.knockback,
+				{ x: center.X, z: center.Z },
+				radius,
+			);
+			enemy.knock = {
+				goal: new Vector3(goal.x, at.Y, goal.z),
+				until: now + knockbackSeconds(move.knockback) + 0.05,
+			};
+			enemy.strike = undefined;
+		}
 		hurtEnemy(battle, enemy, damage.amount);
 		return damage.amount;
 	};
@@ -525,6 +549,7 @@ export function skillStrike(
 			power: skill.power,
 			step: 1,
 			stunSeconds: skill.stunSeconds,
+			knockback: skill.knockback,
 			lifesteal: skill.lifesteal,
 		},
 		cooldown: skill.cooldownSeconds * (1 - bonusesOf(fighter.blessings).focus),
@@ -686,6 +711,14 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 	const victim = nearestFighter(battle, own);
 	if (enemy.strike !== undefined && now > enemy.strike.at + STRIKE_EXPIRES_AFTER) {
 		enemy.strike = undefined;
+	}
+	// A skill's push carries the enemy for a moment; nothing else steers it meanwhile.
+	if (enemy.knock !== undefined) {
+		if (now < enemy.knock.until) {
+			enemy.actor.move(enemy.knock.goal, KNOCKBACK_SPEED, victim?.position ?? enemy.knock.goal);
+			return;
+		}
+		enemy.knock = undefined;
 	}
 	if (victim === undefined || now < enemy.stunnedUntil) {
 		enemy.actor.move(own, 0, victim?.position ?? own);

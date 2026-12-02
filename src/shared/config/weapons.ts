@@ -24,6 +24,8 @@ export interface SkillDef {
 	readonly cooldownSeconds: number;
 	/** Enemies hit stand still this long. Bosses ignore stuns. */
 	readonly stunSeconds: number;
+	/** Studs an enemy is pushed away from the blow (0 = none). Bosses are never pushed. */
+	readonly knockback: number;
 	/** Part of the damage dealt that heals the player (0..1). */
 	readonly lifesteal: number;
 	readonly vfx: SkillVfx;
@@ -58,18 +60,28 @@ function skill(
 	cooldownSeconds: number,
 	stunSeconds = 0,
 	lifesteal = 0,
+	knockback = 0,
 ): SkillDef {
-	return { shape: { reach, arcDegrees, maxTargets }, power, cooldownSeconds, stunSeconds, lifesteal, vfx, icon };
+	return {
+		shape: { reach, arcDegrees, maxTargets },
+		power,
+		cooldownSeconds,
+		stunSeconds,
+		lifesteal,
+		knockback,
+		vfx,
+		icon,
+	};
 }
 
-// Columns: look, icon, reach, arc, targets, power, cooldown, stun, lifesteal.
+// Columns: look, icon, reach, arc, targets, power, cooldown, stun, lifesteal, knockback.
 export const SKILLS: { readonly [K in SkillId]: SkillDef } = {
 	whirl: skill("spin", "🌀", 11, 360, 8, 1.6, 7),
 	blade_wave: skill("wave", "🌊", 28, 40, 6, 2.2, 11),
 	cleave: skill("spin", "⚒️", 14, 180, 8, 2.4, 8, 0.5),
 	earthsplit: skill("wave", "⚡", 30, 30, 8, 3, 14, 1),
-	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6),
-	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5),
+	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6, 0.4),
+	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5, 0, 8),
 	pierce: skill("lunge", "🔱", 24, 24, 5, 2.3, 7),
 	sweep: skill("spin", "🌪️", 15, 360, 8, 1.4, 11, 0.8),
 	ground_slam: skill("slam", "💥", 13, 360, 10, 1.8, 9, 1.5),
