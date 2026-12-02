@@ -14,6 +14,7 @@ import {
 	FxHit,
 	CHARGE_SPEED,
 	FIRE_SECONDS,
+	FLYER_ORBIT_SPEED,
 	FIRE_TICK_SECONDS,
 	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
@@ -27,7 +28,9 @@ import {
 	addStyleHit,
 	sustainStyle,
 	bonusesOf,
+	buffFactor,
 	dashEnd,
+	orbitSpot,
 	laneCircles,
 	shieldHit,
 	splitHealths,
@@ -723,6 +726,21 @@ function stepFires(battle: Battle, now: number): void {
 	fires.set(battle, alive);
 }
 
+/** The damage factor an enemy gets from living buffers of its species near it (1 = none). */
+function auraOf(battle: Battle, enemy: Enemy): number {
+	const species = ENEMIES[enemy.kind].species;
+	const at = enemy.actor.position();
+	let factor = 1;
+	for (const other of battle.run.enemies) {
+		const buff = ENEMIES[other.kind].buff;
+		if (buff !== undefined && other !== enemy && !other.dead && buff.species === species) {
+			const here = other.actor.position();
+			factor = math.max(factor, buffFactor(buff, { x: at.X, z: at.Z }, [{ x: here.X, z: here.Z }]));
+		}
+	}
+	return factor;
+}
+
 function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["strike"]>, now: number): void {
 	for (const [player, fighter] of battle.fighters) {
 		const body = bodyOf(player);
@@ -740,7 +758,7 @@ function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["st
 			(point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= pending.radius,
 		);
 		if (hit) {
-			woundFighter(battle, player, fighter, body, enemy.damage * pending.share);
+			woundFighter(battle, player, fighter, body, enemy.damage * pending.share * auraOf(battle, enemy));
 		}
 	}
 }
@@ -912,8 +930,15 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		def.behaviour === "spit" || def.traits?.includes("ranged") === true
 			? def.attackRange * 0.6
 			: enemy.actor.radius + 2;
+	const flying = def.traits?.includes("flyer") === true;
+	const around = flying
+		? orbitSpot({ x: victim.position.X, z: victim.position.Z }, keep, enemy.angle, now, FLYER_ORBIT_SPEED)
+		: undefined;
 	const side = new Vector3(math.cos(enemy.angle) * keep, 0, math.sin(enemy.angle) * keep);
-	const wanted = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
+	const wanted =
+		around !== undefined
+			? new Vector3(around.x, own.Y, around.z)
+			: new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
 	const { center, radius } = battle.place();
 	const goal = new Vector3(
 		math.clamp(wanted.X, center.X - radius, center.X + radius),

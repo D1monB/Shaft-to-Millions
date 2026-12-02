@@ -73,3 +73,7 @@ export const MAX_SPLIT_PIECES = 4;
 export const FIRE_SECONDS = 3;
 export const FIRE_TICK_SECONDS = 0.5;
 export const FIRE_TICK_SHARE = 0.15;
+
+/** A flyer hovers this high above the floor and circles its target at this speed (radians a second). */
+export const FLYER_HOVER = 4;
+export const FLYER_ORBIT_SPEED = 0.9;

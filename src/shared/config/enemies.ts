@@ -83,6 +83,14 @@ export interface SplitDef {
 	readonly healthShare: number;
 }
 
+/** An aura: mobs of this species within `radius` hit harder while the buffer lives. It does not stack. */
+export interface BuffDef {
+	readonly radius: number;
+	/** Extra damage as a share: 0.3 = +30 %. */
+	readonly damageBonus: number;
+	readonly species: string;
+}
+
 export interface SummonDef {
 	readonly enemy: EnemyId;
 	readonly count: number;
@@ -125,6 +133,8 @@ export interface EnemyDef {
 	readonly species?: string;
 	/** Extra behaviours on top of `behaviour`. */
 	readonly traits?: ReadonlyArray<EnemyTrait>;
+	/** Needed by the `buffer` trait. */
+	readonly buff?: BuffDef;
 	/** Needed by the `splitter` trait. */
 	readonly split?: SplitDef;
 	/** Needed by the `shield` trait. */
@@ -445,6 +455,7 @@ export const ENEMIES: { readonly [K in EnemyId]: EnemyDef } = {
 		world: "mines",
 		species: "skeleton",
 		traits: ["buffer"],
+		buff: { radius: 14, damageBonus: 0.3, species: "skeleton" },
 	},
 	cave_bat: {
 		health: 26,

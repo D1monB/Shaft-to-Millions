@@ -35,6 +35,7 @@ export { bossAttack } from "./boss-attacks";
 export { laneCircles } from "./lane";
 export { dashEnd, shieldHit } from "./shield";
 export { splitHealths } from "./split";
+export { buffFactor, orbitSpot } from "./aura";
 export type { Lane } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
@@ -93,6 +94,8 @@ export {
 	FROST_SLOW,
 	CHARGE_SPEED,
 	FIRE_SECONDS,
+	FLYER_HOVER,
+	FLYER_ORBIT_SPEED,
 	FIRE_TICK_SECONDS,
 	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
