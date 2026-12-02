@@ -3,7 +3,7 @@
 // Writes joint Transforms after the Animator, like pose-player.ts; it stands down while a fight or pickaxe move plays.
 import { Players, RunService } from "@rbxts/services";
 import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH } from "shared/config/combat-poses";
-import { RUN_FADE_PER_SECOND, RUN_FULL_SPEED, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/run-style";
+import { RUN_FADE_PER_SECOND, RUN_FULL_SPEED, RUN_LOOK_ON, RUN_MIN_SPEED, RUN_OFFSETS } from "shared/config/run-style";
 import { runBlend } from "shared/features/combat";
 import { isLessEffects } from "client/features/settings";
 import { isPoseActive } from "./pose-player";
@@ -52,7 +52,7 @@ function step(dt: number): void {
 	if (owner !== character) {
 		collect(character);
 	}
-	const paused = isPoseActive() || isLessEffects();
+	const paused = !RUN_LOOK_ON || isPoseActive() || isLessEffects();
 	const target = paused ? 0 : runBlend(groundSpeed(character), RUN_MIN_SPEED, RUN_FULL_SPEED);
 	const move = math.min(1, RUN_FADE_PER_SECOND * dt);
 	weight += math.clamp(target - weight, -move, move);

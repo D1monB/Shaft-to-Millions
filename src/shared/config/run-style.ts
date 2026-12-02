@@ -3,6 +3,9 @@
 import type { JointName, Rotation } from "./combat-poses";
 
 /** Below this horizontal speed (studs/s) the run look is off; at FULL_SPEED it is at full strength. */
+/** Off until the look is approved in Play (2026-12-02: the first version looked bad). */
+export const RUN_LOOK_ON = false;
+
 export const RUN_MIN_SPEED = 10;
 export const RUN_FULL_SPEED = 22;
 
