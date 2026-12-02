@@ -1015,6 +1015,16 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 130. PvP arena: one big arena, arena loot drops on death, nothing owned is ever lost (2026-12-02) (draft, check)
+
+- **Decision:** a separate big PvP arena with a safe zone at the spawn. No rewards for kills. A player carries "arena
+  loot" in a separate arena bag; if killed, that loot drops where they fell and anyone may pick it up; reaching the safe
+  zone alive banks it. Own weapons, pickaxes, armor, auras, pets and artifacts NEVER drop. Weapons are the player's own,
+  no equalising. Plan and steps P1-P5 in docs/briefs/pvp-arena-plan.md.
+- **Why:** the developer wants Minecraft-style PvP arenas. Full item loss would break "progress is never lost" and would
+  make item transfer or Robux resale through a second account easy; arena loot is only fungible (money, essence, ore).
+- Open: bag limits, a kill board, what the safe zone allows, the map from the friend. Needs compliance-reviewer first.
+
 ## 129. No armory window: weapons live in the shop and the inventory (2026-12-02) (draft, check)
 
 - **Decision:** the armory window is removed. The shop's weapon tab is the one place to forge, equip and temper a
