@@ -32,12 +32,12 @@ export {
 } from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
-export { laneCircles } from "./lane";
+export { laneBox, laneCircles } from "./lane";
 export { dashEnd, shieldHit } from "./shield";
 export { splitHealths } from "./split";
 export { nextPhase, phaseIndexAt } from "./boss-phases";
 export { buffFactor, orbitSpot } from "./aura";
-export type { Lane } from "./lane";
+export type { Lane, LaneBox } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,
@@ -84,7 +84,7 @@ export {
 	SKILL_REMOTE,
 	TEMPER_WEAPON_REMOTE,
 } from "./network";
-export type { ArenaPhase, ArenaView, CombatFx, FxHit } from "./network";
+export type { ArenaPhase, ArenaView, CombatFx, FxHit, TelegraphShape } from "./network";
 export {
 	BURN_SECONDS,
 	BURN_SHARE,

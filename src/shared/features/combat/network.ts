@@ -21,7 +21,11 @@ export const ARENA_BLESSING_REMOTE = "ArenaBlessing";
 
 /** Server -> client. */
 export const ARENA_STATE_REMOTE = "ArenaState";
-/** Where a hit will land and in how long: position (Vector3), radius, seconds. */
+/**
+ * Where a hit will land and in how long: positions (Vector3[]), radius, seconds, and how to draw it (TelegraphShape).
+ * "circle" is the default; "lane" sends only the first and last circle of a shot, drawn as one box; "fire" is ground
+ * that burns and hurts for the whole time.
+ */
 export const ARENA_TELEGRAPH_REMOTE = "ArenaTelegraph";
 /** Visual only (unreliable): CombatFx. */
 export const COMBAT_FX_REMOTE = "CombatFx";
@@ -81,3 +85,5 @@ export interface CombatFx {
 	readonly aim?: Vector3;
 	readonly hits: ReadonlyArray<FxHit>;
 }
+
+export type TelegraphShape = "circle" | "lane" | "fire";

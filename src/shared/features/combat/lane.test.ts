@@ -1,5 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { laneCircles } from "./lane";
+import { laneBox, laneCircles } from "./lane";
 import { LANE_MAX_CIRCLES } from "./tuning";
 
 const ORIGIN = { x: 0, z: 0 };
@@ -39,6 +39,26 @@ class LaneTests {
 		const lane = laneCircles(ORIGIN, ORIGIN, 6, 2);
 		Assert.true(lane.points.size() > 0);
 		Assert.equal(0, lane.points[0].x);
+	}
+
+	@Test
+	public theBoxCoversTheWholeLane() {
+		const lane = laneCircles(ORIGIN, { x: 10, z: 0 }, 12, 3);
+		const box = laneBox(lane.points[0], lane.points[lane.points.size() - 1], lane.radius);
+		Assert.equal(0, box?.start.x);
+		Assert.equal(1, box?.dir.x);
+		Assert.equal(13.5, box?.length);
+		Assert.equal(3, box?.width);
+	}
+
+	@Test
+	public badNumbersGiveNoBox() {
+		Assert.equal(undefined, laneBox({ x: NAN, z: 0 }, { x: 1, z: 0 }, 2));
+		Assert.equal(undefined, laneBox(ORIGIN, { x: math.huge, z: 0 }, 2));
+		Assert.equal(undefined, laneBox(ORIGIN, { x: 1, z: 0 }, 0));
+		Assert.equal(undefined, laneBox(ORIGIN, { x: 1, z: 0 }, NAN));
+		// One circle only: the box points along +Z and covers that circle.
+		Assert.equal(1, laneBox(ORIGIN, ORIGIN, 1)?.dir.z);
 	}
 
 	@Test

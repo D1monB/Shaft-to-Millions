@@ -32,6 +32,7 @@ import {
 	dashEnd,
 	orbitSpot,
 	laneCircles,
+	TelegraphShape,
 	nextPhase,
 	shieldHit,
 	splitHealths,
@@ -726,7 +727,7 @@ function startFire(battle: Battle, enemy: Enemy, points: Vector3[], radius: numb
 	});
 	fires.set(battle, list);
 	for (const [player] of battle.fighters) {
-		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, FIRE_SECONDS);
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, FIRE_SECONDS, "fire");
 	}
 }
 
@@ -827,6 +828,7 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	let windup = def.windupSeconds;
 	let share = 1;
 	let dash: Vector3 | undefined;
+	let shape: TelegraphShape = "circle";
 	if (pattern !== undefined) {
 		const attack = bossAttack(
 			{
@@ -852,6 +854,7 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 		if (lane !== undefined && lane.points.size() > 0) {
 			points = lane.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
 			radius = lane.radius;
+			shape = "lane";
 			if (def.traits?.includes("charge") === true) {
 				const finish = dashEnd(spotOf(own), spotOf(victim), attack.reach, {
 					center: spotOf(center),
@@ -880,9 +883,11 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	const warned = new Set<Player>();
 	enemy.strike = { at: now + windup, points, radius, share, dash, warned };
 	enemy.nextAttackAt = now + windup + def.cooldownSeconds;
+	// A lane is drawn as one box, so only its two ends travel; the hit check keeps every circle.
+	const shownPoints = shape === "lane" ? [points[0], points[points.size() - 1]] : points;
 	for (const [player] of battle.fighters) {
 		warned.add(player);
-		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, windup);
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, shownPoints, radius, windup, shape);
 	}
 }
 

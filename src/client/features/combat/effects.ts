@@ -1,7 +1,7 @@
 // What a fight looks like: slash arcs, rings, bolts, damage numbers, warning circles and camera shake. Visual only.
 // Everything is taken from small pools, so a long fight on a phone creates almost no new instances.
 import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
-import { CombatFx } from "shared/features/combat";
+import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/combat-art";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/combat-fx";
@@ -587,9 +587,85 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean): void {
 	);
 }
 
-/** The red circle: an outline at full size and a disc that fills it exactly when the hit lands. */
-export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seconds: number): void {
+/** Fire is ground that burns; a warning never draws more than this many discs of it. */
+const MAX_FIRE_DISCS = 6;
+
+/** A lane: one outline box and a box that grows along it, so the hit lands when it reaches the end. */
+function drawLane(first: Vector3, last: Vector3, radius: number, seconds: number, color: Color3): void {
+	const box = laneBox({ x: first.X, z: first.Z }, { x: last.X, z: last.Z }, radius);
+	if (box === undefined) {
+		return;
+	}
+	const floorY = first.Y - 2.9;
+	const dir = new Vector3(box.dir.x, 0, box.dir.z);
+	const start = new Vector3(box.start.x, floorY, box.start.z);
+	const aim = (at: Vector3) => CFrame.lookAt(at, at.add(dir));
+	const edge = takePart();
+	edge.Shape = Enum.PartType.Block;
+	edge.Size = new Vector3(box.width, 0.1, box.length);
+	edge.CFrame = aim(start.add(dir.mul(box.length / 2)));
+	edge.Color = color;
+	edge.Transparency = 0.8;
+	edge.Parent = Workspace.Terrain;
+	const fill = takePart();
+	fill.Shape = Enum.PartType.Block;
+	fill.Size = new Vector3(box.width, 0.14, 0.5);
+	fill.CFrame = aim(start.add(dir.mul(0.25)));
+	fill.Color = color;
+	fill.Transparency = 0.45;
+	fill.Parent = Workspace.Terrain;
+	TweenService.Create(fill, new TweenInfo(seconds, Enum.EasingStyle.Linear), {
+		Size: new Vector3(box.width, 0.14, box.length),
+		CFrame: aim(start.add(dir.mul(box.length / 2))),
+	}).Play();
+	// A moment after the tween ends, so a late step never touches a part that was already reused.
+	task.delay(seconds + 0.02, () => {
+		give(edge);
+		give(fill);
+		spark(start.add(dir.mul(box.length)).add(new Vector3(0, 1.5, 0)), color, radius);
+	});
+}
+
+/** Ground that burns for the whole time: an outline and a steady glow that fades, not a fill that ends in one hit. */
+function drawFire(points: ReadonlyArray<Vector3>, radius: number, seconds: number): void {
+	const orange = Color3.fromRGB(255, 130, 40);
+	for (let index = 0; index < points.size(); index++) {
+		const point = points[index];
+		if (index >= MAX_FIRE_DISCS) {
+			break;
+		}
+		const floor = point.sub(new Vector3(0, 2.9, 0));
+		const disc = takePart();
+		disc.Shape = Enum.PartType.Cylinder;
+		disc.Size = new Vector3(0.14, radius * 2, radius * 2);
+		disc.CFrame = flat(floor);
+		disc.Color = orange;
+		disc.Transparency = 0.55;
+		disc.Parent = Workspace.Terrain;
+		TweenService.Create(disc, new TweenInfo(seconds, Enum.EasingStyle.Linear), { Transparency: 0.95 }).Play();
+		task.delay(seconds + 0.02, () => give(disc));
+	}
+}
+
+/**
+ * The red warning: a circle (an outline at full size and a disc that fills it exactly when the hit lands), a lane of one
+ * box, or the fire a bomb leaves.
+ */
+export function drawWarning(
+	points: ReadonlyArray<Vector3>,
+	radius: number,
+	seconds: number,
+	shape: TelegraphShape = "circle",
+): void {
 	const red = Color3.fromRGB(255, 50, 60);
+	if (shape === "lane" && points.size() >= 2) {
+		drawLane(points[0], points[points.size() - 1], radius, seconds, red);
+		return;
+	}
+	if (shape === "fire") {
+		drawFire(points, radius, seconds);
+		return;
+	}
 	// A boss may mark thirty circles at once: then only every fourth one bursts, so a phone keeps its frame rate.
 	const burstEvery = points.size() > BURST_ALL_UP_TO ? 4 : 1;
 	points.forEach((point, index) => {
@@ -612,7 +688,7 @@ export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seco
 		TweenService.Create(fill, new TweenInfo(seconds, Enum.EasingStyle.Linear), {
 			Size: new Vector3(0.14, radius * 2, radius * 2),
 		}).Play();
-		task.delay(seconds, () => {
+		task.delay(seconds + 0.02, () => {
 			give(edge);
 			give(fill);
 			if (index % burstEvery === 0) {

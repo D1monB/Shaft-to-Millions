@@ -294,8 +294,13 @@ export function startCombatInput(): void {
 		}
 		arenaStore.set(updated);
 	});
-	onServerMessage(ARENA_TELEGRAPH_REMOTE, (points, radius, seconds) =>
-		drawWarning(points as Vector3[], radius as number, seconds as number),
+	onServerMessage(ARENA_TELEGRAPH_REMOTE, (points, radius, seconds, shape) =>
+		drawWarning(
+			points as Vector3[],
+			radius as number,
+			seconds as number,
+			shape === "lane" || shape === "fire" ? shape : "circle",
+		),
 	);
 	onServerUnreliable(COMBAT_FX_REMOTE, (raw) => {
 		const fx = raw as CombatFx;

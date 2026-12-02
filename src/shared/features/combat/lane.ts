@@ -40,3 +40,40 @@ export function laneCircles(from: Spot, toward: Spot, length: number, width: num
 	}
 	return { points, radius };
 }
+
+/** The one rectangle a lane is drawn as on the floor: where it starts, which way it points and how long it is. */
+export interface LaneBox {
+	readonly start: Spot;
+	/** Unit vector along the lane. */
+	readonly dir: Spot;
+	readonly length: number;
+	readonly width: number;
+}
+
+/**
+ * The rectangle that covers a lane made of circles, from its first and last circle. The client draws this instead of
+ * every circle: one box (two parts) in place of up to 24 circles (48 parts). Bad numbers give undefined.
+ */
+export function laneBox(first: Spot, last: Spot, radius: number): LaneBox | undefined {
+	const finite = (value: number) => value === value && value !== math.huge && value !== -math.huge;
+	if (![first.x, first.z, last.x, last.z, radius].every(finite) || radius <= 0) {
+		return undefined;
+	}
+	let dx = last.x - first.x;
+	let dz = last.z - first.z;
+	const along = math.sqrt(dx * dx + dz * dz);
+	if (along < 0.001) {
+		dx = 0;
+		dz = 1;
+	} else {
+		dx /= along;
+		dz /= along;
+	}
+	// The first circle sits one radius from the shooter, so the box starts one radius before it.
+	return {
+		start: { x: first.x - dx * radius, z: first.z - dz * radius },
+		dir: { x: dx, z: dz },
+		length: along + radius * 2,
+		width: radius * 2,
+	};
+}
