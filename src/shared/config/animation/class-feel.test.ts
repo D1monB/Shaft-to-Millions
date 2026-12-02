@@ -105,6 +105,18 @@ class ClassFeelTests {
 	}
 
 	@Test
+	public everyClassDrawsItsOwnShapeOfSwing() {
+		const shapes = new Set<string>();
+		for (const id of WEAPON_CLASS_IDS) {
+			shapes.add(CLASS_FEEL[id].draw);
+		}
+		// Four classes, four different silhouettes.
+		Assert.equal(WEAPON_CLASS_IDS.size(), shapes.size());
+		Assert.equal("claw", CLASS_FEEL.daggers.draw);
+		Assert.equal("thrust", CLASS_FEEL.spear.draw);
+	}
+
+	@Test
 	public badSwingTimeGivesNoPauseAndNothingBreaks() {
 		for (const seconds of [NAN, 0, -1, math.huge]) {
 			const feel = swingFeel("sword", "last", seconds);

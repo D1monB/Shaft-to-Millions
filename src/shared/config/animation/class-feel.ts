@@ -8,7 +8,11 @@ import { FeelDef, MAX_FLASH, MAX_FOV, MAX_HIT_STOP, MAX_SHAKE, MAX_SHAKE_SECONDS
 /** Which beat of the combo a swing is. "mid" exists only for combos of four or more (the dagger cross). */
 export type SwingBeat = "light" | "mid" | "last";
 
+/** The shape a basic swing leaves in the air: crossed cuts, a half moon, one straight line, a wide half moon. */
+export type SwingDraw = "claw" | "crescent" | "thrust" | "wide_crescent";
+
 export interface ClassFeel {
+	readonly draw: SwingDraw;
 	readonly beats: { readonly light: FeelDef; readonly mid?: FeelDef; readonly last: FeelDef };
 	/** Hit stop never lasts more than this share of the swing (haste included), so the next swing is not cut short. */
 	readonly hitStopShare: number;
@@ -18,6 +22,7 @@ export interface ClassFeel {
 export const CLASS_FEEL: { readonly [K in WeaponClassId]: ClassFeel } = {
 	// Fast chain: light hits are a "tick", only the finisher moves the camera.
 	daggers: {
+		draw: "claw",
 		beats: {
 			light: makeFeel(0, 0, 0.015, 0.3, 0.1, 0.04, "swingLight"),
 			mid: makeFeel(0, 0, 0.03, 0.8, 0.12, 0.08, "swingLight"),
@@ -27,6 +32,7 @@ export const CLASS_FEEL: { readonly [K in WeaponClassId]: ClassFeel } = {
 	},
 	// The baseline the others are measured against: clean light hits, a heavy third.
 	sword: {
+		draw: "crescent",
 		beats: {
 			light: makeFeel(0, 0, 0.03, 0.6, 0.12, 0.06, "swingLight"),
 			last: makeFeel(0.6, 0.28, 0.12, 5, 0.28, 0.24, "finisher"),
@@ -35,6 +41,7 @@ export const CLASS_FEEL: { readonly [K in WeaponClassId]: ClassFeel } = {
 	},
 	// A sharp "poke" on every thrust, and the last one drives forward (a wide field of view, little shake).
 	spear: {
+		draw: "thrust",
 		beats: {
 			light: makeFeel(0.1, 0.1, 0.04, 1, 0.12, 0.07, "swingLight"),
 			last: makeFeel(0.5, 0.26, 0.13, 6.5, 0.3, 0.26, "finisher"),
@@ -43,6 +50,7 @@ export const CLASS_FEEL: { readonly [K in WeaponClassId]: ClassFeel } = {
 	},
 	// Weight on every swing: even a light hit shakes the camera a little.
 	scythe: {
+		draw: "wide_crescent",
 		beats: {
 			light: makeFeel(0.25, 0.18, 0.06, 1.5, 0.16, 0.1, "finisher"),
 			last: makeFeel(0.9, 0.4, 0.15, 7, 0.32, 0.3, "finisher"),
