@@ -4,7 +4,7 @@
 // Public API of this feature. Other code imports only from this file.
 export { CURRENT_SCHEMA_VERSION, createDefaultProfileData, isProfileData } from "./schema";
 export type { ProfileData, ProfileStats } from "./schema";
-export { loadProfileData } from "./load-profile-data";
-export type { LoadFailure, LoadResult } from "./load-profile-data";
+export { loadProfileData } from "./saves/load-profile-data";
+export type { LoadFailure, LoadResult } from "./saves/load-profile-data";
 export { toPlayerView } from "./view";
 export type { PlayerView } from "./view";

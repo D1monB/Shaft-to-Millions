@@ -22,7 +22,7 @@ import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
 import { toast } from "client/lib/toasts";
 import { COLORS, ShopButtonSpec, ShopCard, ShopCardProps, ShopCardTone } from "client/lib/ui-kit";
-import { ARMOR_ICONS } from "./inventory-entries";
+import { ARMOR_ICONS } from "./inventory/inventory-entries";
 
 const TONES: { readonly [K in Rarity]: ShopCardTone } = {
 	common: "grey",

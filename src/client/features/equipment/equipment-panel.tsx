@@ -10,7 +10,7 @@ import { setClientSellMultiplier } from "client/features/selling";
 import { openPanel } from "client/lib/panels";
 import { registerShopCategory } from "client/features/store";
 import { MarketCards } from "./market-cards";
-import { InventoryWindow } from "./inventory-window";
+import { InventoryWindow } from "./inventory/inventory-window";
 
 function bonusesOf(view: PlayerView) {
 	return computeBonuses(view.inventory, view.equipped);

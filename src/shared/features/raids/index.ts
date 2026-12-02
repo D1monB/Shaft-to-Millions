@@ -35,11 +35,11 @@ export {
 	leaveParty,
 	newPartyBook,
 	setPartyTier,
-} from "./party";
-export type { Party, PartyBook, PartyCheck } from "./party";
-export { QUEUE_RULES, joinQueue, leaveQueue, matchQueue } from "./queue";
-export type { QueueStep, QueueTicket } from "./queue";
-export { countWin, weeklyWins } from "./weekly";
-export { floorHolder, newFloorTurns, takeFloor, waitForFloor } from "./turns";
-export { raidForTier, raidShares, recordTierWin, tierAt, tierUnlocked } from "./tiers";
-export type { RaidShare } from "./tiers";
+} from "./party/party";
+export type { Party, PartyBook, PartyCheck } from "./party/party";
+export { QUEUE_RULES, joinQueue, leaveQueue, matchQueue } from "./party/queue";
+export type { QueueStep, QueueTicket } from "./party/queue";
+export { countWin, weeklyWins } from "./schedule/weekly";
+export { floorHolder, newFloorTurns, takeFloor, waitForFloor } from "./schedule/turns";
+export { raidForTier, raidShares, recordTierWin, tierAt, tierUnlocked } from "./schedule/tiers";
+export type { RaidShare } from "./schedule/tiers";

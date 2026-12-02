@@ -33,11 +33,11 @@ export {
 	RICH_YIELD_MULTIPLIER,
 	TREASURE_EVERY_SECONDS,
 } from "./tuning";
-export { activeCount, pickRandom } from "./ore-generation";
-export { oreForSpawn, tierOf } from "./ore-spawns";
-export { parseHitRequest } from "./hit-request";
-export type { HitRequest } from "./hit-request";
-export { pickAutoTarget } from "./auto-target";
-export type { AutoCandidate } from "./auto-target";
+export { activeCount, pickRandom } from "./ore/ore-generation";
+export { oreForSpawn, tierOf } from "./ore/ore-spawns";
+export { parseHitRequest } from "./hits/hit-request";
+export type { HitRequest } from "./hits/hit-request";
+export { pickAutoTarget } from "./hits/auto-target";
+export type { AutoCandidate } from "./hits/auto-target";
 /** Set by the client on a block mined out for this player, so auto mining skips it until it returns. */
 export const LOCAL_DEPLETED_ATTRIBUTE = "LocalDepleted";
