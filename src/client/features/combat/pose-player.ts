@@ -138,3 +138,8 @@ export function freezePose(seconds: number): void {
 export function stopPose(): void {
 	finish();
 }
+
+/** True while a move is playing; the run look steps aside then. */
+export function isPoseActive(): boolean {
+	return active !== undefined;
+}

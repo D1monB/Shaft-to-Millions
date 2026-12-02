@@ -31,6 +31,7 @@ import { punchFov } from "./camera-feel";
 import { setArenaCamera } from "./arena-camera";
 import { playRoll, stopRoll } from "./dodge-roll";
 import { setFightLocomotion, startFightLocomotion } from "./locomotion";
+import { startRunLayer } from "./run-layer";
 import { playPose, stopPose } from "./pose-player";
 
 const player = Players.LocalPlayer;
@@ -274,6 +275,7 @@ export function startCombatInput(): void {
 		setArenaCamera(view.inside);
 	});
 	startFightLocomotion();
+	startRunLayer();
 	onServerMessage(ARENA_STATE_REMOTE, (view) => {
 		const updated = view as ArenaView;
 		if (!updated.inside) {
