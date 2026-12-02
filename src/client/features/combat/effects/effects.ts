@@ -555,6 +555,81 @@ function paletteFor(dress: Dress): Palette {
 	return { core: dress.skillCore ?? base.core, edge: dress.skillColor ?? base.edge };
 }
 
+const colorOf = (c: Rgb): Color3 => Color3.fromRGB(c[0], c[1], c[2]);
+
+/**
+ * A fan of long tapered streaks that sweep out and thin to nothing: a wide soft underlay in the edge colour with a thin
+ * bright core on top. It is the strong moments' shape (finisher, skills); a light hit never gets it. Pooled parts, two
+ * per streak, so a fan costs 2 x count parts for a quarter of a second.
+ */
+function streakFan(facing: CFrame, reach: number, arc: number, palette: Palette, count: number): void {
+	const edge = colorOf(palette.edge);
+	const core = colorOf(palette.core);
+	const spread = math.rad(math.min(arc, 200));
+	for (let i = 0; i < count; i++) {
+		const share = count > 1 ? i / (count - 1) : 0.5;
+		const angle = (share - 0.5) * spread + math.rad(math.random(-30, 30) / 10);
+		// Longest in the middle of the fan, shorter at its edges: it reads as a blade sweep, not as rays of a sun.
+		const length = reach * (0.55 + 0.45 * math.sin(math.pi * (0.1 + share * 0.8)));
+		const at = facing
+			.mul(CFrame.Angles(0, angle, 0))
+			.mul(new CFrame(0, 0.5 + (share - 0.5) * 0.6, -(reach * 0.3 + length / 2)));
+		const onward = at.mul(new CFrame(0, 0, -reach * 0.25));
+		task.delay(i * 0.012, () => {
+			flash(
+				Enum.PartType.Block,
+				new Vector3(0.45, 0.05, length),
+				at,
+				edge,
+				0.26,
+				{ Size: new Vector3(0.05, 0.02, length * 1.25), CFrame: onward },
+				0.4,
+			);
+			flash(
+				Enum.PartType.Block,
+				new Vector3(0.1, 0.05, length * 0.8),
+				at,
+				core,
+				0.2,
+				{ Size: new Vector3(0.02, 0.02, length), CFrame: onward },
+				0.1,
+			);
+		});
+	}
+}
+
+/** A round pulse on the ground round the fighter: a bright ring, then a bigger one in the edge colour right behind it. */
+function impulse(centre: Vector3, radius: number, palette: Palette): void {
+	ring(centre, radius * 0.7, colorOf(palette.core), 0.26);
+	task.delay(0.06, () => ring(centre, radius, colorOf(palette.edge), 0.36));
+}
+
+/**
+ * What only the strong moments of the attacker's own blows add: a fan of streaks and a round pulse for a finisher and the
+ * skills, a thin fan along the path for the dashes. Nothing for a light hit, nothing with fewer effects, nothing for other
+ * players (their blows already cost particles).
+ */
+function accentFx(facing: CFrame, fx: CombatFx, dress: Dress, heavy: boolean): void {
+	if (isLessEffects()) {
+		return;
+	}
+	const palette = paletteFor(dress);
+	const feet = facing.Position.sub(new Vector3(0, 2.5, 0));
+	if (fx.look === "swing") {
+		if (heavy) {
+			streakFan(facing, fx.reach, math.max(fx.arc, 70), palette, 5);
+			impulse(feet, fx.reach * 0.55, palette);
+		}
+	} else if (fx.look === "lunge" || fx.look === "wave") {
+		streakFan(facing, fx.reach, 24, palette, 3);
+	} else if (fx.look === "spin" && fx.arc < 340) {
+		streakFan(facing, fx.reach, fx.arc, palette, 8);
+		impulse(feet, fx.reach * 0.4, palette);
+	} else {
+		impulse(feet, fx.reach * 0.9, palette);
+	}
+}
+
 /**
  * Particles left in the air by the swing or the skill, shaped like it: along the arc, along a line (the spear, the shadow
  * step, the blade wave), in a wedge (the flurry, the reap) or in a dome round the fighter. Other players get half as
@@ -776,6 +851,9 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		heavy,
 		fx.userId === localPlayer.UserId,
 	);
+	if (fx.userId === localPlayer.UserId) {
+		accentFx(facing, fx, dress, heavy);
+	}
 
 	// Numbers and shake only for the attacker: six players' numbers would cover a phone screen.
 	if (fx.userId !== localPlayer.UserId) {
@@ -903,6 +981,9 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 		}
 		if (hit.crit) {
 			sprite("eight_point_starburst", hit.position, Color3.fromRGB(255, 200, 58), 12, 0.34);
+		} else if (heavy) {
+			// A finisher's star, smaller than a crit's and in the blow's own colour.
+			sprite("eight_point_starburst", hit.position, color, 8, 0.28);
 		}
 		crit = crit || hit.crit;
 	}

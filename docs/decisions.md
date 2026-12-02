@@ -1235,3 +1235,8 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   - The dagger finisher has a longer wind-up (hit at 0.2 s of 0.32).
   - The scythe placeholder is a crescent of five angled pieces instead of one plank.
   - Fewer effects switches the weapon ribbons off (and other players' ribbons beyond the aura distance).
+- Second polish (reference clip, only feel is taken, nothing copied): the strong moments (finisher, skills, dashes) of the
+  attacker's own blows add a fan of tapered streaks (wide soft underlay plus thin core) and a double round ground pulse
+  in the blow's palette; a finisher hit adds a small star. Light hits get none of it. Fewer effects skips all of it.
+  Five new texture slots are declared (empty) so rings, crosses, long crescents, leaves and shards take pictures when
+  they are uploaded (docs/briefs/combat-assets.md has the prompts).
