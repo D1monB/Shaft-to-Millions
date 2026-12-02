@@ -1015,6 +1015,19 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 130. PvP arena: things can drop only there; storeroom and kits (2026-12-02) (draft, check)
+
+- **Decision:** a separate big PvP arena with a safe zone at the spawn and no rewards for kills. A killed player drops
+  things that anyone may pick up. THIS HAPPENS ONLY IN THE PVP ARENA: in mines, worlds and the PvE arena nothing is ever
+  lost. What can drop: arena loot, and at most one item per death from the player's PvP kit (max 3 items at risk,
+  only things the player forged or bought with money: weapon, pickaxe, armor, bag, shoes). Pets, auras, artifacts and
+  relics (from spins and paid chests) never drop. An item nobody picks up in 60 s, or lost to a server close, returns
+  to its owner through a mailbox in the profile. New: a storeroom ("Комора") on the base and a kit per place (mine, PvE
+  arena, PvP arena). Plan and steps P0-P5 in docs/briefs/pvp-arena-plan.md.
+- **Why:** the developer wants Minecraft-style PvP where things can be lost. The limits keep it from becoming a way to
+  move items between accounts, from losing Robux purchases, and from losing progress by a server fault.
+- Open: loot limits, a kill board, what the safe zone allows, the map. compliance-reviewer must pass it before P2.
+
 ## 129. No armory window: weapons live in the shop and the inventory (2026-12-02) (draft, check)
 
 - **Decision:** the armory window is removed. The shop's weapon tab is the one place to forge, equip and temper a
