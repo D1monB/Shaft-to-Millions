@@ -25,7 +25,7 @@ import { KitState, newKitState } from "shared/features/kits";
  * Also bump (with an empty migration) when you RAISE a cap in sanitize.ts, otherwise an older server
  * still running during an update clamps the new value and saves it over the player's data.
  */
-export const CURRENT_SCHEMA_VERSION = 10;
+export const CURRENT_SCHEMA_VERSION = 11;
 
 /** Lifetime counters. Used for the hint system and later for leaderboards. */
 export interface ProfileStats {

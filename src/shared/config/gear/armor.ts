@@ -1,4 +1,4 @@
-// Armor (decision 093): four sets of three pieces, each piece in one of five rarities. A set is the piece's level.
+// Armor (decisions 093, 132): ten sets of three pieces, each piece in one of five rarities. A set is the piece's level.
 // Stats come only from the piece and its rarity: nothing is rolled onto an item, so a save stays small.
 // A NEW armor id needs a schema bump (an older server drops ids it does not know), see features/profile/schema.ts.
 import type { Rarity } from "./items";
@@ -6,7 +6,8 @@ import type { Rarity } from "./items";
 export type ArmorSlot = "helmet" | "chest" | "legs";
 export const ARMOR_SLOTS: ReadonlyArray<ArmorSlot> = ["helmet", "chest", "legs"];
 
-export type ArmorSetId = "miner" | "iron" | "crystal" | "magma";
+export type ArmorSetId =
+	"miner" | "iron" | "crystal" | "echo" | "rootbark" | "sentinel" | "magma" | "aurora" | "starforged" | "riftborn";
 export type ArmorId = `${ArmorSetId}_${ArmorSlot}`;
 
 export interface ArmorSetDef {
@@ -19,7 +20,7 @@ export interface ArmorSetDef {
 	readonly sellValue: number;
 }
 
-/** In level order: the first set is level 1. */
+/** In level order: the first set is level 1. Tier curve and design: docs/briefs/armor-catalog.md. */
 export const ARMOR_SETS: ReadonlyArray<ArmorSetDef> = [
 	{
 		id: "miner",
@@ -40,10 +41,46 @@ export const ARMOR_SETS: ReadonlyArray<ArmorSetDef> = [
 		sellValue: 500,
 	},
 	{
-		id: "magma",
-		health: { helmet: 15, chest: 38, legs: 22 },
-		defense: { helmet: 4, chest: 8, legs: 4 },
+		id: "echo",
+		health: { helmet: 16, chest: 40, legs: 24 },
+		defense: { helmet: 3, chest: 7, legs: 3 },
 		sellValue: 1_500,
+	},
+	{
+		id: "rootbark",
+		health: { helmet: 24, chest: 60, legs: 36 },
+		defense: { helmet: 3, chest: 7, legs: 4 },
+		sellValue: 4_000,
+	},
+	{
+		id: "sentinel",
+		health: { helmet: 34, chest: 85, legs: 51 },
+		defense: { helmet: 4, chest: 7, legs: 4 },
+		sellValue: 10_000,
+	},
+	{
+		id: "magma",
+		health: { helmet: 47, chest: 118, legs: 70 },
+		defense: { helmet: 4, chest: 8, legs: 4 },
+		sellValue: 25_000,
+	},
+	{
+		id: "aurora",
+		health: { helmet: 64, chest: 160, legs: 96 },
+		defense: { helmet: 4, chest: 9, legs: 4 },
+		sellValue: 60_000,
+	},
+	{
+		id: "starforged",
+		health: { helmet: 86, chest: 215, legs: 129 },
+		defense: { helmet: 4, chest: 9, legs: 5 },
+		sellValue: 150_000,
+	},
+	{
+		id: "riftborn",
+		health: { helmet: 114, chest: 285, legs: 171 },
+		defense: { helmet: 5, chest: 10, legs: 5 },
+		sellValue: 400_000,
 	},
 ];
 

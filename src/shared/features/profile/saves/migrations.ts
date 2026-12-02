@@ -565,6 +565,12 @@ export const MIGRATIONS: ReadonlyArray<Migration> = [
 			}
 		},
 	},
+	{
+		// Version 11 (decision 132): six new armor sets. Nothing in an old save changes; the bump stops an older server
+		// from loading a save that may hold the new piece ids and dropping them as unknown.
+		from: 10,
+		apply: () => {},
+	},
 ];
 
 export type MigrationFailure = "invalid-version" | "future-version" | "migration-failed";

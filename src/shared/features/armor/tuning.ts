@@ -46,11 +46,16 @@ export interface SetWeights {
 
 /** The further the wave, the better the set. In rising `fromWave` order; the first row starts at wave 1. */
 export const DROP_SETS: ReadonlyArray<SetWeights> = [
-	{ fromWave: 1, weights: [100, 0, 0, 0] },
-	{ fromWave: 6, weights: [60, 40, 0, 0] },
-	{ fromWave: 11, weights: [15, 60, 25, 0] },
-	{ fromWave: 21, weights: [0, 35, 50, 15] },
-	{ fromWave: 31, weights: [0, 10, 55, 35] },
+	{ fromWave: 1, weights: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+	{ fromWave: 6, weights: [60, 40, 0, 0, 0, 0, 0, 0, 0, 0] },
+	{ fromWave: 11, weights: [15, 60, 25, 0, 0, 0, 0, 0, 0, 0] },
+	{ fromWave: 21, weights: [0, 35, 50, 15, 0, 0, 0, 0, 0, 0] },
+	{ fromWave: 31, weights: [0, 10, 45, 35, 10, 0, 0, 0, 0, 0] },
+	{ fromWave: 41, weights: [0, 0, 20, 40, 30, 10, 0, 0, 0, 0] },
+	{ fromWave: 51, weights: [0, 0, 5, 25, 35, 25, 10, 0, 0, 0] },
+	{ fromWave: 61, weights: [0, 0, 0, 10, 25, 30, 25, 10, 0, 0] },
+	{ fromWave: 71, weights: [0, 0, 0, 0, 10, 25, 30, 25, 10, 0] },
+	{ fromWave: 81, weights: [0, 0, 0, 0, 0, 10, 25, 30, 25, 10] },
 ];
 
 /** The market shows a new stock this often. */
@@ -59,14 +64,14 @@ export const MARKET_OFFERS = 6;
 /** A market price is the resale value times this, so buying to sell back always loses most of the money. */
 export const MARKET_PRICE_FACTOR = 8;
 /** How often each set shows up in the market, in level order. */
-export const MARKET_SET_WEIGHTS: ReadonlyArray<number> = [35, 30, 22, 13];
+export const MARKET_SET_WEIGHTS: ReadonlyArray<number> = [35, 30, 22, 13, 8, 5, 4, 3, 2, 1];
 /** Legendary pieces are loot only: the market never sells one. */
 export const MARKET_RARITY_WEIGHTS: ReadonlyArray<number> = [50, 30, 15, 5, 0];
 /**
  * The arena record needed to buy each set. Money can be bought for Robux, so it alone must not hand a new player
  * the best armor.
  */
-export const MARKET_SET_WAVES: ReadonlyArray<number> = [0, 5, 10, 20];
+export const MARKET_SET_WAVES: ReadonlyArray<number> = [0, 5, 10, 20, 30, 40, 50, 60, 70, 80];
 
 /** One weight per rarity, in the order of ARMOR_RARITIES. */
 export const DROP_RARITY_WEIGHTS: ReadonlyArray<number> = [60, 25, 10, 4, 1];
