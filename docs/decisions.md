@@ -1206,3 +1206,46 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   weights flattened to 20/18/16/13/11/9/6/4/2/1, the `guard` blessing 10 % x 3 stacks (armor, guard and the beacon
   together reduced about 70 % of damage). Not changed: the weapon wall at wave 40 (the bigger problem), docs/economy.md
   tables (still describe four sets), and a market weight that follows the player's record (needs code).
+
+## 133. Particle layer for the fight (2026-12-02) (draft, check)
+
+- The developer found the swing effects cheap (flat neon bars). A real particle layer now dresses every blow:
+  `config/animation/particle-kinds.ts` (7 recipes: spark, ember, shard, leaf, bolt, mote, smoke) and
+  `config/animation/element-looks.ts` (colours and particle mix per weapon element, a skill colour replaces the outer
+  colour). `client/features/combat/effects/particles.ts` pools 14 emitter hosts and throws bursts; a burst is dropped when
+  all hosts are busy, and "fewer effects" draws none.
+- Swings leave particles along their shape (arc, spear line, skill dome); hits throw them off the enemy, away from the
+  attacker (at most 4 enemies per blow). Other players' swings get half the amount.
+- Textures: the uploaded slots are used when filled, otherwise textures that ship with Roblox. Next art wanted: a thin
+  ring, more slash variants, per-element shapes (see docs/briefs/combat-assets.md).
+
+## 134. VFX polish after the first Play video (2026-12-02) (draft, check)
+
+- The video showed the weapon ribbon as a thin zigzag of cyan strips, acid neon on the dark floor, a flat plank for a
+  scythe, and light hits as loud as finishers. Changes (client presentation only, no server rules touched):
+  - The ribbon (two layers) uses the soft glow picture stretched along it, so its edges and ends fade; colours go pale
+    core -> weapon colour (deepened) -> class or element colour; transparency starts at 0.3.
+  - The daggers have a class palette: deep violet with a cyan-white core (`CLASS_PALETTE`), the same as their skill
+    icons. Skills may carry a `core` colour (flurry: violet/cyan, shadow step: dark violet/lilac).
+  - Skill signatures by look: wedge of sparks for flurry and reap, line of sparks and motes plus smoke at both ends for
+    the shadow step and blade wave, a dome for the rest. The roll (F) has cyan and violet streaks, dust at the start and
+    a spray of sparks behind.
+  - Code-drawn slash bars are more numerous (smoother arc), deeper in colour and see-through. A light hit gets only a
+    small glow; the streak, big glow, and the ground ring belong to finishers, crits and skills.
+  - The dagger finisher has a longer wind-up (hit at 0.2 s of 0.32).
+  - The scythe placeholder is a crescent of five angled pieces instead of one plank.
+  - Fewer effects switches the weapon ribbons off (and other players' ribbons beyond the aura distance).
+- Second polish (reference clip, only feel is taken, nothing copied): the strong moments (finisher, skills, dashes) of the
+  attacker's own blows add a fan of tapered streaks (wide soft underlay plus thin core) and a double round ground pulse
+  in the blow's palette; a finisher hit adds a small star. Light hits get none of it. Fewer effects skips all of it.
+  Five new texture slots are declared (empty) so rings, crosses, long crescents, leaves and shards take pictures when
+  they are uploaded (docs/briefs/combat-assets.md has the prompts).
+- Body lunge (visual only): a move may carry a `shift` per key; the pose player slides the body forward on LowerTorso's
+  `Root` joint (pull back a little in the wind-up, full step at the blow, slow settle). Studs per combo beat:
+  daggers 0.5/0.55/0.7/1.3, sword 0.5/0.55/1, spear 0.3/0.8/1.7 (pierce 2.2), scythe 0.3/0.3/0.9. The real position and
+  hitbox never move, so the server and the movement check are untouched. Tests: starts and ends at 0, stays under 2.5.
+- Reference clip reviewed again in full: it is a narrow vertical crop of a screen recording, the camera mostly looks at the
+  floor and characters are rarely in view, so only a few effect shapes can be read (feathered white sweep fans, a thin
+  curved arc with a bright tip, a star on the hit, a violet glow round an impact, a red wash on a huge beam). Taken as
+  principles: the fan, the star, the glow (now a wide soft bloom in the blow's edge colour behind finishers, crits and
+  skills). Not taken: the screen-wide colour wash (photosensitivity, and fewer effects must stay quiet).

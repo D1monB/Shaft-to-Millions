@@ -1,6 +1,7 @@
 // "Fewer effects" in the "More" menu, and the auras of players far away drawn simpler or not at all. The server
 // builds the auras; what is changed here stays on this client.
 import { Lighting, Players, Workspace } from "@rbxts/services";
+import { HELD_WEAPON_NAME, WEAPON_TRAIL_NAME } from "shared/features/combat";
 import { AURA_DETAIL, AuraDetail, SET_LESS_EFFECTS_REMOTE, auraDetail } from "shared/features/settings";
 import { registerSettingsButton } from "client/features/hud";
 import { onViewChanged } from "client/features/profile";
@@ -41,6 +42,17 @@ function refresh(): void {
 		if (root !== undefined && root.IsA("BasePart") && aura !== undefined) {
 			const distance = root.Position.sub(camera.CFrame.Position).Magnitude;
 			draw(aura, auraDetail(distance, player === Players.LocalPlayer, lessEffects));
+		}
+		// The ribbons behind a held weapon: gone with fewer effects (and for other players), else only while near.
+		const held = player.Character?.FindFirstChild(HELD_WEAPON_NAME);
+		if (held !== undefined && root !== undefined && root.IsA("BasePart")) {
+			const near = root.Position.sub(camera.CFrame.Position).Magnitude <= AURA_DETAIL.simpleWithin;
+			const show = !lessEffects && (player === Players.LocalPlayer || near);
+			for (const part of held.GetDescendants()) {
+				if (part.IsA("Trail") && part.Name === WEAPON_TRAIL_NAME) {
+					part.Enabled = show;
+				}
+			}
 		}
 	}
 }

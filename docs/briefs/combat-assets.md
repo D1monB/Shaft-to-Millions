@@ -83,3 +83,26 @@
 | `skillQ` | Wood Whoosh Slicing Air Quick Swings 4, швидкість 1,3 | 9120972321 |
 | `skillE` | Swish Suck Reversed Metallic Swoosh Impact 2, швидкість 1,2 | 9119707271 |
 | `dash` | Synth Air Whoosh Cheesy Karate Style Swishes 13 | 9126047581 |
+
+## Status of texture slots (2026-12-02, decision 134)
+
+Filled (uploaded): `crescent_slash`, `eight_point_starburst`, `speed_lines`, `soft_smoke_puff`, `spark_streak`,
+`energy_swirl`, `hit_flash_glow`. Empty: `thin_shockwave_ring` (rings are code-drawn discs until it exists).
+The weapon ribbon and every particle use these pictures; an empty slot falls back to the textures that ship with Roblox.
+
+Still wanted (white or light grey on transparent, 512x512, no text, soft edges): a thin ring with a soft inner edge
+(`thin_shockwave_ring`), a long tapered crescent slash with a feathered tail (`crescent_slash_long`), an X cut
+(`cross_slash`), a leaf shape (`leaf_shard`) and a small hexagonal crystal shard (`crystal_shard`). Sounds: final hit and
+skill sounds are still the shared placeholders.
+
+### Prompts for the five wanted pictures (512x512, white on transparent, no text, soft feathered edges)
+
+| Slot | Where it is used | Prompt |
+|---|---|---|
+| `thin_shockwave_ring` | ground ring under a crit or a finisher (grows and fades) | `a thin glowing ring seen from above, soft feathered outer and inner edge, slightly brighter at the outer rim, fine dust fading at the edges, pure white on transparent background, centered, no text` |
+| `crescent_slash_long` | scythe and reap: wide lingering moon | `a long tapered crescent slash mark like a sharp anime sword cut, very thin bright core, wide soft glow, feathered tail fading to nothing, curved about 170 degrees, pure white on transparent background, no text` |
+| `cross_slash` | dagger finisher: both blades cross | `two thin sharp slash marks crossing in an X, anime action style, bright thin core with soft glow, tapered ends, tiny spark specks at the crossing point, pure white on transparent background, centered, no text` |
+| `leaf_shard` | nature particles | `a single stylized curved leaf, simple clean silhouette with a center vein, slightly glossy highlight, soft edges, pure white on transparent background, centered, no text` |
+| `crystal_shard` | crystal and frost particles | `a single small hexagonal crystal shard, sharp facets with a bright inner highlight, simple clean silhouette, pure white on transparent background, centered, no text` |
+
+Name each file exactly as its slot; the steps to clean and upload are in the combat-animation skill.

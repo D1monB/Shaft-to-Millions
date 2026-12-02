@@ -6,6 +6,8 @@ import type { SkillVfx } from "shared/config/combat/weapons";
 
 /** The weapon model and its joint inside a character; the client turns the joint to animate a swing. */
 export const HELD_WEAPON_NAME = "ArenaWeapon";
+/** The ribbons behind a held weapon: a client with fewer effects switches them off. */
+export const WEAPON_TRAIL_NAME = "WeaponTrail";
 export const WEAPON_GRIP_NAME = "ArenaWeaponGrip";
 
 /** Client -> server: intents only. */

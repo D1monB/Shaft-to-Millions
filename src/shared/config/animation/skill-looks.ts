@@ -6,14 +6,17 @@ import type { SkillVfx, WeaponClassId } from "../combat/weapons";
 export type Rgb = readonly [number, number, number];
 
 export interface SkillLook {
+	/** The outer colour of the effect. */
 	readonly color: Rgb;
+	/** The bright inside (an accent against the outer colour); white when missing. */
+	readonly core?: Rgb;
 }
 
 export const SKILL_LOOKS: { readonly [key: string]: SkillLook | undefined } = {
 	// flurry (Q)
-	"daggers:spin": { color: [176, 72, 255] },
+	"daggers:spin": { color: [150, 60, 235], core: [120, 235, 255] },
 	// shadow step (E)
-	"daggers:lunge": { color: [120, 50, 210] },
+	"daggers:lunge": { color: [105, 40, 190], core: [215, 175, 255] },
 };
 
 /** The dodge roll (F). */

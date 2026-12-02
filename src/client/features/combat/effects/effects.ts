@@ -9,7 +9,11 @@ import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
 import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
+import { ELEMENT_LOOKS, Palette, paletteOf } from "shared/config/animation/element-looks";
+import type { Rgb } from "shared/config/animation/skill-looks";
+import type { WeaponElement } from "shared/config/combat/weapons";
 import { isLessEffects } from "client/features/settings";
+import { burst as burstParticles } from "./particles";
 import { flashEnemies, punchFov } from "./camera-feel";
 import { freezePose, hitMoment } from "../animation/pose-player";
 import { playSound, playSoundOr } from "client/lib/sounds";
@@ -77,6 +81,19 @@ function flat(position: Vector3): CFrame {
 }
 
 function ring(position: Vector3, radius: number, color: Color3, seconds: number): void {
+	// A thin soft ring picture when it exists (slot thin_shockwave_ring); otherwise the code-made disc below.
+	if (
+		flatSprite(
+			"thin_shockwave_ring",
+			new CFrame(position.add(new Vector3(0, 0.1, 0))),
+			radius * 0.5,
+			radius * 2,
+			color,
+			seconds,
+		)
+	) {
+		return;
+	}
 	flash(
 		Enum.PartType.Cylinder,
 		new Vector3(0.2, 2, 2),
@@ -181,30 +198,38 @@ function takeSlash(): SlashSprite {
 	return { part, decal };
 }
 
-/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
-function slashSprite(origin: CFrame, radius: number, color: Color3, side: number): void {
-	const image = COMBAT_ART.crescent_slash;
-	if (image === "") {
-		return;
-	}
-	if (isLessEffects()) {
-		return;
+/**
+ * A picture lying flat that grows from `from` to `to` studs across and fades. Used for crescents, crosses and ground rings.
+ * Returns false (nothing drawn) when its slot has no picture yet or the player chose fewer effects, so the caller can draw
+ * its code-made version instead.
+ */
+function flatSprite(
+	name: CombatArtName,
+	at: CFrame,
+	from: number,
+	to: number,
+	color: Color3,
+	seconds: number,
+): boolean {
+	const image = COMBAT_ART[name];
+	if (image === "" || isLessEffects()) {
+		return false;
 	}
 	const item = takeSlash();
-	const from = radius * 1.7;
 	item.part.Size = new Vector3(from, 0.05, from);
-	item.part.CFrame = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	item.part.CFrame = at;
 	item.decal.Texture = image;
 	item.decal.Color3 = color;
 	item.decal.Transparency = 0;
 	item.part.Parent = Workspace.Terrain;
-	const info = new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
-	TweenService.Create(item.part, info, { Size: new Vector3(from * 1.3, 0.05, from * 1.3) }).Play();
-	TweenService.Create(item.decal, new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+	TweenService.Create(item.part, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size: new Vector3(to, 0.05, to),
+	}).Play();
+	TweenService.Create(item.decal, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		Transparency: 1,
 	}).Play();
 	// Back to the pool a beat after the tweens end (a part given back too early would flicker on its next use).
-	task.delay(0.36, () => {
+	task.delay(seconds + 0.04, () => {
 		item.part.Parent = undefined;
 		if (freeSlashes.size() < POOL_LIMIT) {
 			freeSlashes.push(item);
@@ -212,6 +237,13 @@ function slashSprite(origin: CFrame, radius: number, color: Color3, side: number
 			item.part.Destroy();
 		}
 	});
+	return true;
+}
+
+/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
+function slashSprite(origin: CFrame, radius: number, color: Color3, side: number, art: CombatArtName): void {
+	const at = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	flatSprite(art, at, radius * 1.7, radius * 2.2, color, 0.32);
 }
 
 /**
@@ -226,11 +258,12 @@ function slash(
 	side: number,
 	thick: number,
 	seconds = 0.18,
+	art: CombatArtName = "crescent_slash",
 ): void {
 	if (arc <= 200) {
-		slashSprite(origin, radius, color, side);
+		slashSprite(origin, radius, color, side, COMBAT_ART[art] !== "" ? art : "crescent_slash");
 	}
-	const pieces = isLessEffects() ? 2 : math.clamp(math.floor(arc / 20), 4, 10);
+	const pieces = isLessEffects() ? 2 : math.clamp(math.floor(arc / 12), 6, 14);
 	const spread = math.rad(math.min(arc, 360));
 	for (let i = 0; i < pieces; i++) {
 		const share = pieces > 1 ? i / (pieces - 1) : 0.5;
@@ -244,11 +277,13 @@ function slash(
 				Enum.PartType.Block,
 				new Vector3(length, 0.15, thick * math.sin(math.pi * (0.15 + share * 0.7))),
 				at,
-				color,
+				// A little deeper than the weapon's colour and see-through: pure neon on this floor looked acid and flat.
+				color.Lerp(Color3.fromRGB(0, 0, 0), 0.2),
 				seconds,
 				{
 					CFrame: at.mul(new CFrame(0, 0, -1.2)),
 				},
+				0.45,
 			),
 		);
 	}
@@ -420,16 +455,42 @@ function ghost(character: Model, seconds: number): void {
 /** The roll's effect (F): a cyan ring under the feet and three speed streaks trailing behind, against the way it goes. */
 export function drawDodge(position: Vector3, way: Vector3): void {
 	const color = Color3.fromRGB(DODGE_COLOR[0], DODGE_COLOR[1], DODGE_COLOR[2]);
+	const accent = Color3.fromRGB(150, 60, 235);
 	ring(position.sub(new Vector3(0, 2.6, 0)), 5, color, 0.35);
 	const behind = CFrame.lookAt(position, position.add(way));
 	for (let i = -1; i <= 1; i++) {
 		const start = behind.mul(new CFrame(i * 0.9, -0.8 + math.abs(i) * 0.4, 2.5));
-		flash(Enum.PartType.Block, new Vector3(0.12, 0.12, 5), start, color, 0.3, {
+		// The middle streak is cyan, the outer two violet: the roll wears the same two colours as the dagger skills.
+		flash(Enum.PartType.Block, new Vector3(0.12, 0.12, 5), start, i === 0 ? color : accent, 0.3, {
 			CFrame: start.mul(new CFrame(0, 0, 4)),
 			Size: new Vector3(0.04, 0.04, 9),
 		});
 	}
 	sprite("speed_lines", position, color, 9, 0.3);
+	// Dust kicked up at the start and a spray of sparks behind: the push-off and the speed.
+	const palette = { core: DODGE_COLOR, edge: [150, 60, 235] as Rgb };
+	const feet = position.sub(new Vector3(0, 2.4, 0));
+	burstParticles(
+		{
+			at: CFrame.lookAt(feet, feet.add(new Vector3(0, 1, 0))),
+			size: new Vector3(2.5, 0.3, 2.5),
+			spread: 50,
+			amount: 1,
+		},
+		[
+			{ kind: "smoke", count: 3 },
+			{ kind: "mote", count: 5 },
+		],
+		palette,
+	);
+	burstParticles(
+		{ at: CFrame.lookAt(position, position.sub(way)), size: new Vector3(1.6, 0.6, 3), spread: 22, amount: 1 },
+		[
+			{ kind: "spark", count: 6 },
+			{ kind: "mote", count: 4 },
+		],
+		palette,
+	);
 }
 
 /**
@@ -443,6 +504,17 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3,
 		// Two short cuts that cross like an X; the finisher is bigger and thicker.
 		const reach = fx.reach * (heavy ? 1 : 0.85);
 		const tilt = math.rad(28);
+		if (heavy) {
+			// The finisher crosses both blades: an X picture (slot cross_slash) lands in front, once it exists.
+			flatSprite(
+				"cross_slash",
+				facing.mul(new CFrame(0, 0.6, -fx.reach * 0.6)),
+				fx.reach,
+				fx.reach * 1.5,
+				color,
+				0.3,
+			);
+		}
 		slash(facing.mul(CFrame.Angles(0, 0, tilt * side)), reach, heavy ? 110 : 80, color, side, heavy ? 1.8 : 1);
 		if (!isLessEffects()) {
 			slash(
@@ -461,13 +533,200 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3,
 			spark(tip, Color3.fromRGB(255, 255, 255), heavy ? 4 : 2.5);
 		}
 	} else if (draw === "wide_crescent") {
-		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28);
+		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28, "crescent_slash_long");
 		if (heavy && !isLessEffects()) {
 			ring(origin.sub(new Vector3(0, 2.6, 0)), fx.reach * 0.5, color, 0.3);
 		}
 	} else {
 		slash(facing, fx.reach, fx.arc, color, side, heavy ? 2.2 : 1.2);
 	}
+}
+
+/** What a blow is dressed in: the weapon's element and class, and a skill's own colours when it has them. */
+interface Dress {
+	readonly element: WeaponElement;
+	readonly classId: WeaponClassId;
+	readonly skillColor?: Rgb;
+	readonly skillCore?: Rgb;
+}
+
+function paletteFor(dress: Dress): Palette {
+	const base = paletteOf(dress.element, dress.classId);
+	return { core: dress.skillCore ?? base.core, edge: dress.skillColor ?? base.edge };
+}
+
+const colorOf = (c: Rgb): Color3 => Color3.fromRGB(c[0], c[1], c[2]);
+
+/**
+ * A fan of long tapered streaks that sweep out and thin to nothing: a wide soft underlay in the edge colour with a thin
+ * bright core on top. It is the strong moments' shape (finisher, skills); a light hit never gets it. Pooled parts, two
+ * per streak, so a fan costs 2 x count parts for a quarter of a second.
+ */
+function streakFan(facing: CFrame, reach: number, arc: number, palette: Palette, count: number): void {
+	const edge = colorOf(palette.edge);
+	const core = colorOf(palette.core);
+	const spread = math.rad(math.min(arc, 200));
+	for (let i = 0; i < count; i++) {
+		const share = count > 1 ? i / (count - 1) : 0.5;
+		const angle = (share - 0.5) * spread + math.rad(math.random(-30, 30) / 10);
+		// Longest in the middle of the fan, shorter at its edges: it reads as a blade sweep, not as rays of a sun.
+		const length = reach * (0.55 + 0.45 * math.sin(math.pi * (0.1 + share * 0.8)));
+		const at = facing
+			.mul(CFrame.Angles(0, angle, 0))
+			.mul(new CFrame(0, 0.5 + (share - 0.5) * 0.6, -(reach * 0.3 + length / 2)));
+		const onward = at.mul(new CFrame(0, 0, -reach * 0.25));
+		task.delay(i * 0.012, () => {
+			flash(
+				Enum.PartType.Block,
+				new Vector3(0.45, 0.05, length),
+				at,
+				edge,
+				0.26,
+				{ Size: new Vector3(0.05, 0.02, length * 1.25), CFrame: onward },
+				0.4,
+			);
+			flash(
+				Enum.PartType.Block,
+				new Vector3(0.1, 0.05, length * 0.8),
+				at,
+				core,
+				0.2,
+				{ Size: new Vector3(0.02, 0.02, length), CFrame: onward },
+				0.1,
+			);
+		});
+	}
+}
+
+/** A round pulse on the ground round the fighter: a bright ring, then a bigger one in the edge colour right behind it. */
+function impulse(centre: Vector3, radius: number, palette: Palette): void {
+	ring(centre, radius * 0.7, colorOf(palette.core), 0.26);
+	task.delay(0.06, () => ring(centre, radius, colorOf(palette.edge), 0.36));
+}
+
+/**
+ * What only the strong moments of the attacker's own blows add: a fan of streaks and a round pulse for a finisher and the
+ * skills, a thin fan along the path for the dashes. Nothing for a light hit, nothing with fewer effects, nothing for other
+ * players (their blows already cost particles).
+ */
+function accentFx(facing: CFrame, fx: CombatFx, dress: Dress, heavy: boolean): void {
+	if (isLessEffects()) {
+		return;
+	}
+	const palette = paletteFor(dress);
+	const feet = facing.Position.sub(new Vector3(0, 2.5, 0));
+	if (fx.look === "swing") {
+		if (heavy) {
+			streakFan(facing, fx.reach, math.max(fx.arc, 70), palette, 5);
+			impulse(feet, fx.reach * 0.55, palette);
+		}
+	} else if (fx.look === "lunge" || fx.look === "wave") {
+		streakFan(facing, fx.reach, 24, palette, 3);
+	} else if (fx.look === "spin" && fx.arc < 340) {
+		streakFan(facing, fx.reach, fx.arc, palette, 8);
+		impulse(feet, fx.reach * 0.4, palette);
+	} else {
+		impulse(feet, fx.reach * 0.9, palette);
+	}
+}
+
+/**
+ * Particles left in the air by the swing or the skill, shaped like it: along the arc, along a line (the spear, the shadow
+ * step, the blade wave), in a wedge (the flurry, the reap) or in a dome round the fighter. Other players get half as
+ * many, a finisher almost twice.
+ */
+function dressSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, dress: Dress, heavy: boolean, mine: boolean): void {
+	const look = ELEMENT_LOOKS[dress.element];
+	const palette = paletteFor(dress);
+	const amount = (mine ? 1 : 0.5) * (heavy ? 1.8 : 1);
+	const chordOf = (share: number) =>
+		math.min(2 * fx.reach * math.sin(math.rad(math.min(fx.arc, 180)) / 2) * share, fx.reach * 1.8);
+	if (fx.look === "lunge" || fx.look === "wave") {
+		// A line along the path: the shadow step leaves violet smoke at both ends, the wave a streak of sparks.
+		const mid = facing.mul(new CFrame(0, 0.5, -fx.reach / 2));
+		burstParticles(
+			{ at: mid, size: new Vector3(0.6, 0.6, fx.reach), spread: 14, amount: amount * 1.3 },
+			[
+				{ kind: "spark", count: 6 },
+				{ kind: "mote", count: 6 },
+			],
+			palette,
+		);
+		if (fx.look === "lunge") {
+			const start = facing.Position.sub(new Vector3(0, 2.2, 0));
+			const arrival = start.add(facing.LookVector.mul(fx.reach));
+			for (const spot of [start, arrival]) {
+				burstParticles(
+					{
+						at: CFrame.lookAt(spot, spot.add(new Vector3(0, 1, 0))),
+						size: new Vector3(2, 0.3, 2),
+						spread: 40,
+						amount,
+					},
+					[{ kind: "smoke", count: 4 }],
+					palette,
+				);
+			}
+		}
+		return;
+	}
+	if (fx.look === "spin" && fx.arc < 340) {
+		// A wedge: the real zone of the flurry or the reap, sparks and motes thrown across it.
+		const at = facing.mul(new CFrame(0, 0.6, -fx.reach * 0.55));
+		burstParticles(
+			{ at, size: new Vector3(math.max(chordOf(0.8), 1), 0.3, fx.reach * 0.5), spread: 30, amount: amount * 1.3 },
+			[
+				{ kind: "spark", count: 9 },
+				{ kind: "mote", count: 6 },
+			],
+			palette,
+		);
+		return;
+	}
+	if (fx.look !== "swing") {
+		// Any other skill: a dome of the element's particles lifting from the ground round the fighter.
+		const ground = facing.Position.sub(new Vector3(0, 2.4, 0));
+		const side = math.min(fx.reach * 1.4, 30);
+		burstParticles(
+			{
+				at: CFrame.lookAt(ground, ground.add(new Vector3(0, 1, 0))),
+				size: new Vector3(side, 0.3, side),
+				spread: 35,
+				amount: amount * 1.6,
+			},
+			[...look.swing, ...look.hit],
+			palette,
+		);
+		return;
+	}
+	if (draw === "thrust") {
+		const mid = facing.mul(new CFrame(0, 0.4, -fx.reach / 2));
+		burstParticles({ at: mid, size: new Vector3(0.4, 0.4, fx.reach), spread: 10, amount }, look.swing, palette);
+		return;
+	}
+	const at = facing.mul(new CFrame(0, 0.6, -fx.reach * 0.7));
+	burstParticles(
+		{ at, size: new Vector3(math.max(chordOf(0.9), 1), 0.3, 0.3), spread: 26, amount },
+		look.swing,
+		palette,
+	);
+}
+
+/** The particles thrown off an enemy that was hit, away from the attacker; a crit throws more. */
+function dressHit(position: Vector3, away: Vector3, dress: Dress, crit: boolean, heavy: boolean): void {
+	const look = ELEMENT_LOOKS[dress.element];
+	const centre = position.add(new Vector3(0, 1, 0));
+	const direction = away.add(new Vector3(0, 0.35, 0));
+	burstParticles(
+		{
+			at: CFrame.lookAt(centre, centre.add(direction)),
+			size: new Vector3(1, 1, 1),
+			spread: 55,
+			amount: crit ? 1.8 : heavy ? 1.4 : 1,
+		},
+		look.hit,
+		paletteFor(dress),
+	);
 }
 
 /**
@@ -509,7 +768,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			}
 		} else if (wedge && skillLook === undefined) {
 			// One half moon of the real width, lingering a little longer than a plain cut.
-			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4);
+			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4, "crescent_slash_long");
 		} else if (!wedge) {
 			slash(facing, fx.reach, 360, color, 1, 2);
 			slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);
@@ -578,6 +837,24 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		});
 	}
 
+	const dress: Dress = {
+		element: weapon?.element ?? "none",
+		classId: weapon?.class ?? "sword",
+		skillColor: skillLook?.color,
+		skillCore: skillLook?.core,
+	};
+	dressSwing(
+		weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
+		facing,
+		fx,
+		dress,
+		heavy,
+		fx.userId === localPlayer.UserId,
+	);
+	if (fx.userId === localPlayer.UserId) {
+		accentFx(facing, fx, dress, heavy);
+	}
+
 	// Numbers and shake only for the attacker: six players' numbers would cover a phone screen.
 	if (fx.userId !== localPlayer.UserId) {
 		return;
@@ -595,6 +872,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				weaponClass === undefined || weapon === undefined
 					? undefined
 					: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+				dress,
 			),
 		);
 	} else {
@@ -605,6 +883,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			weaponClass === undefined || weapon === undefined
 				? undefined
 				: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+			dress,
 		);
 	}
 }
@@ -659,11 +938,12 @@ interface SwingInfo {
 	readonly swingSeconds: number;
 }
 
-function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing?: SwingInfo): void {
+function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInfo | undefined, dress: Dress): void {
 	let crit = false;
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
 	let burst = 0;
+	let hitParticles = 0;
 	for (const hit of fx.hits) {
 		damageNumber(hit.position, hit.damage, hit.crit, skill ? color : undefined);
 		if (skill && burst < MAX_SKILL_HIT_FX) {
@@ -672,13 +952,41 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing?: SwingIn
 		}
 		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
 		enemyHitFx(hit.enemy, hit.position);
+		if ((hit.crit || heavy) && !skill && !isLessEffects()) {
+			// A finisher or a crit sends a thin ring across the ground under the enemy: weight you can read from afar.
+			ring(
+				hit.position.sub(new Vector3(0, 2.5, 0)),
+				hit.crit ? 6 : 4.5,
+				hit.crit ? Color3.fromRGB(255, 200, 58) : color,
+				0.3,
+			);
+		}
+		if (hitParticles < MAX_SKILL_HIT_FX) {
+			hitParticles++;
+			dressHit(hit.position, fx.aim ?? new Vector3(0, 0, -1), dress, hit.crit, heavy);
+		}
 		// Textured layers (empty slots draw nothing). They grow from a light hit to the finisher, and a crit adds a
 		// starburst, so the three read apart: small glow, bigger glow plus streak, and a starburst on top.
+		// A light hit gets a small glow only; the streak is for finishers, crits and skills, so the strong moments stand out.
 		const bigger = heavy ? 1.5 : 1;
-		sprite("hit_flash_glow", hit.position, Color3.fromRGB(255, 255, 255), 7 * bigger, 0.26);
-		sprite("spark_streak", hit.position, color, 9 * bigger, 0.32);
+		sprite(
+			"hit_flash_glow",
+			hit.position,
+			Color3.fromRGB(255, 255, 255),
+			(heavy || hit.crit ? 7 : 4.5) * bigger,
+			0.26,
+		);
+		if (heavy || hit.crit || skill) {
+			sprite("spark_streak", hit.position, color, 9 * bigger, 0.32);
+
+			// A wide soft bloom in the blow's edge colour behind the hit, slower than the flash: the strong moments glow.
+			sprite("hit_flash_glow", hit.position, colorOf(paletteFor(dress).edge), 15 * bigger, 0.5);
+		}
 		if (hit.crit) {
 			sprite("eight_point_starburst", hit.position, Color3.fromRGB(255, 200, 58), 12, 0.34);
+		} else if (heavy) {
+			// A finisher's star, smaller than a crit's and in the blow's own colour.
+			sprite("eight_point_starburst", hit.position, color, 8, 0.28);
 		}
 		crit = crit || hit.crit;
 	}
