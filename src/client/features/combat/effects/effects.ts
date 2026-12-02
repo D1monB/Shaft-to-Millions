@@ -81,6 +81,19 @@ function flat(position: Vector3): CFrame {
 }
 
 function ring(position: Vector3, radius: number, color: Color3, seconds: number): void {
+	// A thin soft ring picture when it exists (slot thin_shockwave_ring); otherwise the code-made disc below.
+	if (
+		flatSprite(
+			"thin_shockwave_ring",
+			new CFrame(position.add(new Vector3(0, 0.1, 0))),
+			radius * 0.5,
+			radius * 2,
+			color,
+			seconds,
+		)
+	) {
+		return;
+	}
 	flash(
 		Enum.PartType.Cylinder,
 		new Vector3(0.2, 2, 2),
@@ -185,30 +198,38 @@ function takeSlash(): SlashSprite {
 	return { part, decal };
 }
 
-/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
-function slashSprite(origin: CFrame, radius: number, color: Color3, side: number): void {
-	const image = COMBAT_ART.crescent_slash;
-	if (image === "") {
-		return;
-	}
-	if (isLessEffects()) {
-		return;
+/**
+ * A picture lying flat that grows from `from` to `to` studs across and fades. Used for crescents, crosses and ground rings.
+ * Returns false (nothing drawn) when its slot has no picture yet or the player chose fewer effects, so the caller can draw
+ * its code-made version instead.
+ */
+function flatSprite(
+	name: CombatArtName,
+	at: CFrame,
+	from: number,
+	to: number,
+	color: Color3,
+	seconds: number,
+): boolean {
+	const image = COMBAT_ART[name];
+	if (image === "" || isLessEffects()) {
+		return false;
 	}
 	const item = takeSlash();
-	const from = radius * 1.7;
 	item.part.Size = new Vector3(from, 0.05, from);
-	item.part.CFrame = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	item.part.CFrame = at;
 	item.decal.Texture = image;
 	item.decal.Color3 = color;
 	item.decal.Transparency = 0;
 	item.part.Parent = Workspace.Terrain;
-	const info = new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
-	TweenService.Create(item.part, info, { Size: new Vector3(from * 1.3, 0.05, from * 1.3) }).Play();
-	TweenService.Create(item.decal, new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+	TweenService.Create(item.part, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size: new Vector3(to, 0.05, to),
+	}).Play();
+	TweenService.Create(item.decal, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		Transparency: 1,
 	}).Play();
 	// Back to the pool a beat after the tweens end (a part given back too early would flicker on its next use).
-	task.delay(0.36, () => {
+	task.delay(seconds + 0.04, () => {
 		item.part.Parent = undefined;
 		if (freeSlashes.size() < POOL_LIMIT) {
 			freeSlashes.push(item);
@@ -216,6 +237,13 @@ function slashSprite(origin: CFrame, radius: number, color: Color3, side: number
 			item.part.Destroy();
 		}
 	});
+	return true;
+}
+
+/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
+function slashSprite(origin: CFrame, radius: number, color: Color3, side: number, art: CombatArtName): void {
+	const at = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	flatSprite(art, at, radius * 1.7, radius * 2.2, color, 0.32);
 }
 
 /**
@@ -230,9 +258,10 @@ function slash(
 	side: number,
 	thick: number,
 	seconds = 0.18,
+	art: CombatArtName = "crescent_slash",
 ): void {
 	if (arc <= 200) {
-		slashSprite(origin, radius, color, side);
+		slashSprite(origin, radius, color, side, COMBAT_ART[art] !== "" ? art : "crescent_slash");
 	}
 	const pieces = isLessEffects() ? 2 : math.clamp(math.floor(arc / 12), 6, 14);
 	const spread = math.rad(math.min(arc, 360));
@@ -475,6 +504,17 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3,
 		// Two short cuts that cross like an X; the finisher is bigger and thicker.
 		const reach = fx.reach * (heavy ? 1 : 0.85);
 		const tilt = math.rad(28);
+		if (heavy) {
+			// The finisher crosses both blades: an X picture (slot cross_slash) lands in front, once it exists.
+			flatSprite(
+				"cross_slash",
+				facing.mul(new CFrame(0, 0.6, -fx.reach * 0.6)),
+				fx.reach,
+				fx.reach * 1.5,
+				color,
+				0.3,
+			);
+		}
 		slash(facing.mul(CFrame.Angles(0, 0, tilt * side)), reach, heavy ? 110 : 80, color, side, heavy ? 1.8 : 1);
 		if (!isLessEffects()) {
 			slash(
@@ -493,7 +533,7 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3,
 			spark(tip, Color3.fromRGB(255, 255, 255), heavy ? 4 : 2.5);
 		}
 	} else if (draw === "wide_crescent") {
-		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28);
+		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28, "crescent_slash_long");
 		if (heavy && !isLessEffects()) {
 			ring(origin.sub(new Vector3(0, 2.6, 0)), fx.reach * 0.5, color, 0.3);
 		}
@@ -653,7 +693,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			}
 		} else if (wedge && skillLook === undefined) {
 			// One half moon of the real width, lingering a little longer than a plain cut.
-			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4);
+			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4, "crescent_slash_long");
 		} else if (!wedge) {
 			slash(facing, fx.reach, 360, color, 1, 2);
 			slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);

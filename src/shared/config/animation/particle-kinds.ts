@@ -9,6 +9,8 @@ export type ParticleKind = "spark" | "ember" | "shard" | "leaf" | "bolt" | "mote
 export interface ParticleKindDef {
 	/** The uploaded picture to use; an empty slot falls back to `fallback`, which ships with Roblox. */
 	readonly art: CombatArtName;
+	/** Used when `art` has no picture yet (its slot is empty) but this one has; then `fallback`. */
+	readonly then?: CombatArtName;
 	readonly fallback: string;
 	/** [min, max] seconds a particle lives. */
 	readonly lifetime: readonly [number, number];
@@ -63,7 +65,8 @@ export const PARTICLE_KINDS: { readonly [K in ParticleKind]: ParticleKindDef } =
 	},
 	// A chunky fragment thrown out and pulled down: crystal and ice breaking.
 	shard: {
-		art: "spark_streak",
+		art: "crystal_shard",
+		then: "spark_streak",
 		fallback: SPARKLES,
 		lifetime: [0.38, 0.7],
 		speed: [14, 30],
@@ -77,7 +80,8 @@ export const PARTICLE_KINDS: { readonly [K in ParticleKind]: ParticleKindDef } =
 	},
 	// A soft curl that drifts and turns: nature.
 	leaf: {
-		art: "energy_swirl",
+		art: "leaf_shard",
+		then: "energy_swirl",
 		fallback: SPARKLES,
 		lifetime: [0.7, 1.1],
 		speed: [6, 14],

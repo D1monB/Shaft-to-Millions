@@ -649,12 +649,12 @@ const DAGGERS: ClassPoses = {
 
 const SPEAR: ClassPoses = {
 	// Poke, full thrust, then a deep lunge: the three beats read as different shapes of the body.
-	attacks: [jab(0.6, 0.24, 1), thrust(0.6, 0.24, 1.1), lungeStab(0.6, 0.26, 1.2)],
+	attacks: [jab(0.6, 0.24, 1), thrust(0.6, 0.24, 1.1), lungeStab(0.6, 0.32, 1.2)],
 	skills: { pierce: lungeStab(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
 };
 
 const SCYTHE: ClassPoses = {
-	attacks: [sweep(0.75, 0.3, 1, 1.3), sweep(0.75, 0.3, -1, 1.3), sweep(0.75, 0.34, 1, 1.6)],
+	attacks: [sweep(0.75, 0.3, 1, 1.3), sweep(0.75, 0.3, -1, 1.3), sweep(0.75, 0.44, 1, 1.6)],
 	skills: { reap: sweep(0.75, 0.3, 1, 1.7), soul_harvest: SWORD.skills["whirl"] },
 };
 

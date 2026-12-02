@@ -41,7 +41,8 @@ function makeEmitter(kind: ParticleKind, host: Part): ParticleEmitter {
 	emitter.Enabled = false;
 	emitter.Rate = 0;
 	emitter.LockedToPart = false;
-	emitter.Texture = COMBAT_ART[def.art] !== "" ? COMBAT_ART[def.art] : def.fallback;
+	const second = def.then === undefined ? "" : COMBAT_ART[def.then];
+	emitter.Texture = COMBAT_ART[def.art] !== "" ? COMBAT_ART[def.art] : second !== "" ? second : def.fallback;
 	emitter.Lifetime = new NumberRange(def.lifetime[0], def.lifetime[1]);
 	emitter.Speed = new NumberRange(def.speed[0], def.speed[1]);
 	const [size, transparency] = sequence(def.size[0], def.size[1], def.startTransparency);

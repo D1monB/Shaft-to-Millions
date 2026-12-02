@@ -1,4 +1,5 @@
 import { Assert, Test } from "@rbxts/lunit";
+import { COMBAT_ART_NAMES } from "./combat-art";
 import { ELEMENT_LOOKS } from "./element-looks";
 import { PARTICLE_KINDS, PARTICLE_KIND_IDS } from "./particle-kinds";
 
@@ -15,6 +16,10 @@ class ParticleLookTests {
 			Assert.true(def.glow >= 0 && def.glow <= 1, `${id} glow`);
 			Assert.true(def.startTransparency >= 0 && def.startTransparency < 1, `${id} transparency`);
 			Assert.true(def.fallback !== "", `${id} needs a texture that ships with Roblox`);
+			Assert.true((COMBAT_ART_NAMES as ReadonlyArray<string>).includes(def.art), `${id} art slot`);
+			if (def.then !== undefined) {
+				Assert.true((COMBAT_ART_NAMES as ReadonlyArray<string>).includes(def.then), `${id} second slot`);
+			}
 			// Nothing lives long enough to clutter a phone screen.
 			Assert.true(def.lifetime[1] <= 1.5, `${id} lives too long`);
 		}
