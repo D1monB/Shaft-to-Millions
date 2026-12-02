@@ -58,3 +58,6 @@ night-reports/
 docs/concept/ui-art/*
 !docs/concept/ui-art/README.md
 assets/ui-meshy/
+
+# Codex helper output
+.codex-out/
