@@ -46,7 +46,7 @@ export function setArmorChangeGuard(guard: (player: Player) => boolean): void {
 }
 
 /** Gives the character the health of what it wears. The rule (it never heals) is healthAfterArmor. */
-function applyHealth(player: Player): void {
+export function applyHealth(player: Player): void {
 	const data = getProfileData(player);
 	const humanoid = player.Character?.FindFirstChildOfClass("Humanoid");
 	if (data === undefined || humanoid === undefined || humanoid.Health <= 0) {

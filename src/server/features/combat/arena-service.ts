@@ -339,6 +339,13 @@ export function leaveArena(player: Player): void {
 	removeFighter(player, true);
 }
 
+const beforeEnterHooks: Array<(player: Player) => void> = [];
+
+/** Something to do for a player just before they join a fight (kits put the saved arena kit on). Must not yield. */
+export function onBeforeArenaEnter(hook: (player: Player) => void): void {
+	beforeEnterHooks.push(hook);
+}
+
 export function enterArena(player: Player): void {
 	// Never in the arena and a raid at once.
 	if (battleOf(player) !== undefined || entering.has(player) || bodyOf(player) === undefined) {
@@ -373,6 +380,17 @@ export function enterArena(player: Player): void {
 	if (returnTo === undefined) {
 		lastEnterAt.delete(player);
 		notify(player, text("arena.notNow"), "info");
+		return;
+	}
+	for (const hook of beforeEnterHooks) {
+		// A broken hook must never keep a player out of the arena.
+		const [ok] = pcall(hook, player);
+		if (!ok) {
+			warn("arena enter hook failed");
+		}
+	}
+	// A hook must not yield, but if one ever does, everything is checked again: no double entry, no full arena.
+	if (battleOf(player) !== undefined || player.Parent === undefined || fighters.size() >= ARENA.maxPlayers) {
 		return;
 	}
 	const first = fighters.size() === 0;

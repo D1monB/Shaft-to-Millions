@@ -1171,3 +1171,22 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   the skip cannot unbalance anything. A test shows the chain ends and nothing is paid.
 - `lessEffects` is a new profile field without a version bump: old saves get the default (test in
   sanitize-effects.test.ts). An exception to "every change has a migration", the same as `soundOn`.
+
+## 131. Kits screen, arena kit auto-apply, PvP rules layer, class swing shapes (2026-12-02) (draft, check)
+
+- Swing shapes per class (`CLASS_FEEL[class].draw`): daggers cross cuts (X), sword half moon, spear one straight line of
+  its real reach, scythe wide lingering half moon. Reap and flurry draw only their real wedge, sweep a running spoke,
+  pierce a line with a bright point. The crescent picture is pooled. Fewer effects keeps two bars per cut. Spear combo
+  has three silhouettes (jab, thrust, deep lunge).
+- Kits screen: HUD button 🧰 (client/features/kits) with two rows, mine and arena; save needs a second tap when the kit
+  already has things. The PvP row is one constant away (`VISIBLE_PLACES`) and waits for the PvP arena. No storeroom.
+- Entering the PvE arena puts the saved arena kit on first (`onBeforeArenaEnter` hook, pcall, silent when nothing
+  changes). It reuses the same locks as the equip buttons; an unsaved kit changes nothing.
+- PvP rules layer (`shared/features/pvp`, pure): `hitCheck`, `playerDamage`, `inCombat`, `chooseDrop`, `dropCheck`,
+  `pickupCheck`, pending-drop records (`startDrop` / `claimDrop` / `completeClaim` / `returnToOwner` / `settlePending`)
+  and the loot bag. Numbers in `pvp/tuning.ts` are placeholders for a balance pass. Defaults chosen without the
+  developer's answers (he allowed me to decide): drops need 2 min in the arena and accounts 7 days old, pair cooldown
+  10 min, 6 drops and 12 pick-ups per hour, loot bag caps 50 000 money / 200 essence / 500 ore, zero risked items is
+  allowed (nothing drops). Restricted players (`IsPaidItemTradingAllowed` false) neither drop nor pick up.
+- A claimed record is only deleted at the owner's next login, never returned: a crash between claim and the picker's
+  save loses one thing rather than copying it (safe direction). The server layer (P2) must save the picker first.

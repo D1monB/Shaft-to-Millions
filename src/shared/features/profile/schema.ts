@@ -16,6 +16,7 @@ import { GiftState, newGiftState } from "shared/features/gifts";
 import { ArmorState, newArmorState } from "shared/features/armor";
 import { RaidSave, newRaidSave } from "shared/features/raids";
 import { RelicState, newRelicState } from "shared/features/relics";
+import { KitState, newKitState } from "shared/features/kits";
 
 /**
  * Bump this ONLY for changes that old saves cannot survive on their own
@@ -104,6 +105,8 @@ export interface ProfileData {
 	guardian: RaidSave;
 	/** Bought raid relics and the one that works (decision 107). */
 	relics: RelicState;
+	/** What to carry to the mine, the PvE arena and the PvP arena: names of things the player owns (pvp-arena-plan). */
+	kits: KitState;
 	/** Equipped item uids (from `inventory`). */
 	equipped: Equipped;
 }
@@ -147,6 +150,7 @@ export function createDefaultProfileData(): ProfileData {
 		armor: newArmorState(),
 		guardian: newRaidSave(),
 		relics: newRelicState(),
+		kits: newKitState(),
 	};
 }
 
@@ -219,6 +223,7 @@ const profileDataShape = t.interface({
 		bonusDay: t.integer,
 	}),
 	relics: t.interface({ levels: t.table, active: t.optional(t.string) }),
+	kits: t.interface({ mine: t.table, arena: t.table, pvp: t.table }),
 	combat: t.interface({
 		weapons: t.array(t.string),
 		equipped: t.string,
