@@ -1206,3 +1206,15 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   weights flattened to 20/18/16/13/11/9/6/4/2/1, the `guard` blessing 10 % x 3 stacks (armor, guard and the beacon
   together reduced about 70 % of damage). Not changed: the weapon wall at wave 40 (the bigger problem), docs/economy.md
   tables (still describe four sets), and a market weight that follows the player's record (needs code).
+
+## 133. Particle layer for the fight (2026-12-02) (draft, check)
+
+- The developer found the swing effects cheap (flat neon bars). A real particle layer now dresses every blow:
+  `config/animation/particle-kinds.ts` (7 recipes: spark, ember, shard, leaf, bolt, mote, smoke) and
+  `config/animation/element-looks.ts` (colours and particle mix per weapon element, a skill colour replaces the outer
+  colour). `client/features/combat/effects/particles.ts` pools 14 emitter hosts and throws bursts; a burst is dropped when
+  all hosts are busy, and "fewer effects" draws none.
+- Swings leave particles along their shape (arc, spear line, skill dome); hits throw them off the enemy, away from the
+  attacker (at most 4 enemies per blow). Other players' swings get half the amount.
+- Textures: the uploaded slots are used when filled, otherwise textures that ship with Roblox. Next art wanted: a thin
+  ring, more slash variants, per-element shapes (see docs/briefs/combat-assets.md).

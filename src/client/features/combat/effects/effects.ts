@@ -9,7 +9,11 @@ import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
 import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
+import { ELEMENT_LOOKS } from "shared/config/animation/element-looks";
+import type { Rgb } from "shared/config/animation/skill-looks";
+import type { WeaponElement } from "shared/config/combat/weapons";
 import { isLessEffects } from "client/features/settings";
+import { burst as burstParticles } from "./particles";
 import { flashEnemies, punchFov } from "./camera-feel";
 import { freezePose, hitMoment } from "../animation/pose-player";
 import { playSound, playSoundOr } from "client/lib/sounds";
@@ -470,6 +474,74 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3,
 	}
 }
 
+/** What a blow is dressed in: the weapon's element and, for a skill with its own colours, that colour. */
+interface Dress {
+	readonly element: WeaponElement;
+	readonly skillColor?: Rgb;
+}
+
+/**
+ * Particles left in the air by the swing or the skill, shaped like the swing: along the arc, along the spear's line,
+ * or in a dome round the fighter. Other players get half as many, a finisher almost twice.
+ */
+function dressSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, dress: Dress, heavy: boolean, mine: boolean): void {
+	const look = ELEMENT_LOOKS[dress.element];
+	const amount = (mine ? 1 : 0.5) * (heavy ? 1.8 : 1);
+	if (fx.look !== "swing") {
+		// A skill: a dome of the element's particles lifting from the ground round the fighter.
+		const ground = facing.Position.sub(new Vector3(0, 2.4, 0));
+		const side = math.min(fx.reach * 1.4, 30);
+		burstParticles(
+			{
+				at: CFrame.lookAt(ground, ground.add(new Vector3(0, 1, 0))),
+				size: new Vector3(side, 0.3, side),
+				spread: 35,
+				amount: amount * 1.6,
+			},
+			[...look.swing, ...look.hit],
+			dress.element,
+			dress.skillColor,
+		);
+		return;
+	}
+	if (draw === "thrust") {
+		const mid = facing.mul(new CFrame(0, 0.4, -fx.reach / 2));
+		burstParticles(
+			{ at: mid, size: new Vector3(0.4, 0.4, fx.reach), spread: 10, amount },
+			look.swing,
+			dress.element,
+			dress.skillColor,
+		);
+		return;
+	}
+	const chord = math.min(2 * fx.reach * math.sin(math.rad(math.min(fx.arc, 180)) / 2) * 0.9, fx.reach * 1.8);
+	const at = facing.mul(new CFrame(0, 0.6, -fx.reach * 0.7));
+	burstParticles(
+		{ at, size: new Vector3(math.max(chord, 1), 0.3, 0.3), spread: 26, amount },
+		look.swing,
+		dress.element,
+		dress.skillColor,
+	);
+}
+
+/** The particles thrown off an enemy that was hit, away from the attacker; a crit throws more. */
+function dressHit(position: Vector3, away: Vector3, dress: Dress, crit: boolean, heavy: boolean): void {
+	const look = ELEMENT_LOOKS[dress.element];
+	const centre = position.add(new Vector3(0, 1, 0));
+	const direction = away.add(new Vector3(0, 0.35, 0));
+	burstParticles(
+		{
+			at: CFrame.lookAt(centre, centre.add(direction)),
+			size: new Vector3(1, 1, 1),
+			spread: 55,
+			amount: crit ? 1.8 : heavy ? 1.4 : 1,
+		},
+		look.hit,
+		dress.element,
+		dress.skillColor,
+	);
+}
+
 /**
  * Draws a blow. `swingSeconds` is the attacker's own swing time (haste included): it limits how long the hit pause may
  * last, so a fast class is never frozen through its next swing. Unknown = the class's plain swing time.
@@ -578,6 +650,16 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		});
 	}
 
+	const dress: Dress = { element: weapon?.element ?? "none", skillColor: skillLook?.color };
+	dressSwing(
+		weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
+		facing,
+		fx,
+		dress,
+		heavy,
+		fx.userId === localPlayer.UserId,
+	);
+
 	// Numbers and shake only for the attacker: six players' numbers would cover a phone screen.
 	if (fx.userId !== localPlayer.UserId) {
 		return;
@@ -595,6 +677,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				weaponClass === undefined || weapon === undefined
 					? undefined
 					: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+				dress,
 			),
 		);
 	} else {
@@ -605,6 +688,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			weaponClass === undefined || weapon === undefined
 				? undefined
 				: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+			dress,
 		);
 	}
 }
@@ -659,11 +743,12 @@ interface SwingInfo {
 	readonly swingSeconds: number;
 }
 
-function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing?: SwingInfo): void {
+function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInfo | undefined, dress: Dress): void {
 	let crit = false;
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
 	let burst = 0;
+	let hitParticles = 0;
 	for (const hit of fx.hits) {
 		damageNumber(hit.position, hit.damage, hit.crit, skill ? color : undefined);
 		if (skill && burst < MAX_SKILL_HIT_FX) {
@@ -672,6 +757,10 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing?: SwingIn
 		}
 		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
 		enemyHitFx(hit.enemy, hit.position);
+		if (hitParticles < MAX_SKILL_HIT_FX) {
+			hitParticles++;
+			dressHit(hit.position, fx.aim ?? new Vector3(0, 0, -1), dress, hit.crit, heavy);
+		}
 		// Textured layers (empty slots draw nothing). They grow from a light hit to the finisher, and a crit adds a
 		// starburst, so the three read apart: small glow, bigger glow plus streak, and a starburst on top.
 		const bigger = heavy ? 1.5 : 1;
