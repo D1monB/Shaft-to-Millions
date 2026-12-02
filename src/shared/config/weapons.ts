@@ -313,3 +313,32 @@ export const TEMPER_COST: { readonly [K in WeaponRarity]: { readonly essence: nu
 	legendary: { essence: 110, money: 90_000 },
 	mythic: { essence: 260, money: 800_000 },
 };
+
+/** Weapons of the old design (decision 127). Nobody owns them yet; a save that still lists one has them dropped. */
+export const REMOVED_WEAPON_IDS: ReadonlySet<string> = new Set([
+	"sword_rusty",
+	"sword_crystal",
+	"sword_dawn",
+	"daggers_copper",
+	"daggers_emberfang",
+	"daggers_night",
+	"greatsword_stone",
+	"greatsword_frost",
+	"greatsword_titan",
+	"gauntlets_leather",
+	"gauntlets_ember",
+	"gauntlets_comet",
+	"hammer_miner",
+	"hammer_magma",
+	"hammer_worldcore",
+	"spear_iron",
+	"spear_tide",
+	"spear_thunder",
+	"scythe_bone",
+	"staff_spark",
+	"staff_glacier",
+	"staff_prism",
+]);
+
+/** Classes removed together with them: their mastery is dropped from a save. */
+export const REMOVED_WEAPON_CLASSES: ReadonlyArray<string> = ["greatsword", "hammer", "gauntlets", "staff"];

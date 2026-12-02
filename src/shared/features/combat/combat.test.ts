@@ -1,7 +1,14 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ARENA, BLESSINGS, BLESSING_IDS } from "shared/config/arena";
 import { ENEMIES } from "shared/config/enemies";
-import { SKILLS, STARTER_WEAPON, WEAPONS, WEAPON_CLASSES, WEAPON_CLASS_IDS } from "shared/config/weapons";
+import {
+	REMOVED_WEAPON_IDS,
+	SKILLS,
+	STARTER_WEAPON,
+	WEAPONS,
+	WEAPON_CLASSES,
+	WEAPON_CLASS_IDS,
+} from "shared/config/weapons";
 import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./actions";
 import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newCombatData, nextWeapon } from "./armory";
 import { repairCombat } from "./armory";
@@ -296,6 +303,41 @@ class CombatTests {
 		const again: string[] = [];
 		repairCombat(data, again);
 		Assert.equal(0, again.size());
+	}
+
+	@Test
+	public oldDesignSaveLosesRemovedWeaponsAndClassesButKeepsTheRest() {
+		const data: PlainTable = {
+			combat: {
+				weapons: ["sword_rusty", "hammer_miner", "scythe_void", "x_new"],
+				equipped: "hammer_miner",
+				temper: { hammer_miner: 3, scythe_void: 2 },
+				mastery: { hammer: 5, sword: 4, staff: 1 },
+				essence: 50,
+				bestWave: 3,
+			},
+		};
+		const repairs: string[] = [];
+		repairCombat(data, repairs);
+		const combat = data.combat as PlainTable;
+		Assert.deepEqual(["scythe_void", "x_new", STARTER_WEAPON], combat.weapons as string[]);
+		Assert.equal(STARTER_WEAPON, combat.equipped);
+		Assert.equal(undefined, (combat.temper as PlainTable).hammer_miner);
+		Assert.equal(2, (combat.temper as PlainTable).scythe_void);
+		Assert.equal(undefined, (combat.mastery as PlainTable).hammer);
+		Assert.equal(undefined, (combat.mastery as PlainTable).staff);
+		Assert.equal(4, (combat.mastery as PlainTable).sword);
+		Assert.equal(50, combat.essence);
+		const again: string[] = [];
+		repairCombat(data, again);
+		Assert.equal(0, again.size());
+	}
+
+	@Test
+	public removedIdsAreNotCurrentWeapons() {
+		for (const weapon of WEAPONS) {
+			Assert.false(REMOVED_WEAPON_IDS.has(weapon.id), weapon.id);
+		}
 	}
 }
 
