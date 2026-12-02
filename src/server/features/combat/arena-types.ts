@@ -45,6 +45,16 @@ export interface Enemy {
 	health: number;
 	dead: boolean;
 	stunnedUntil: number;
+	/** A push in progress (a skill's knockback): where it flies and until when. */
+	/** The way it faces (toward its victim), flat: a shield guards this side. */
+	facing?: Vector3;
+	/** Hits its shield has blocked so far (a shell breaks after a few). */
+	shellHits: number;
+	/** The boss phase it is in (an index into its phases); it only grows. */
+	phase: number;
+	/** A charge in progress: where it runs and until when. */
+	dash?: { readonly goal: Vector3; readonly until: number };
+	knock?: { readonly goal: Vector3; readonly until: number };
 	slowedUntil: number;
 	nextAttackAt: number;
 	attacks: number;
@@ -60,6 +70,10 @@ export interface Enemy {
 		readonly at: number;
 		readonly points: Vector3[];
 		readonly radius: number;
+		/** Times the mob's damage: attacks of a mob with its own attack list differ in strength. */
+		readonly share: number;
+		/** Where a charging mob ends up once the attack lands. */
+		readonly dash?: Vector3;
 		/** Who was shown the warning: nobody else can be hit by it. */
 		readonly warned: Set<Player>;
 	};

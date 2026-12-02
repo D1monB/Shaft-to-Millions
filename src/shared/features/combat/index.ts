@@ -18,9 +18,26 @@ export {
 } from "./actions";
 export type { ActionState, StyleState } from "./actions";
 export { breakEndAfterPick } from "./break-end";
-export { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
+export { easeOut, samplePose } from "./poses";
+export { capPlaybackSpeed, runBlend } from "./run-blend";
+export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./knockback";
+export {
+	addBlessing,
+	bonusesOf,
+	elementLifesteal,
+	masteryLevel,
+	masteryToNext,
+	offerBlessings,
+	rollDamage,
+} from "./bonuses";
 export type { BlessingStacks, Bonuses, DamageRoll } from "./bonuses";
 export { bossAttack } from "./boss-attacks";
+export { laneBox, laneCircles } from "./lane";
+export { dashEnd, shieldHit } from "./shield";
+export { splitHealths } from "./split";
+export { nextPhase, phaseIndexAt } from "./boss-phases";
+export { buffFactor, orbitSpot } from "./aura";
+export type { Lane, LaneBox } from "./lane";
 export type { ArenaSquare, BossAttack, BossAttackInput, Spot } from "./boss-attacks";
 export {
 	buildWave,
@@ -67,7 +84,7 @@ export {
 	SKILL_REMOTE,
 	TEMPER_WEAPON_REMOTE,
 } from "./network";
-export type { ArenaPhase, ArenaView, CombatFx, FxHit } from "./network";
+export type { ArenaPhase, ArenaView, CombatFx, FxHit, TelegraphShape } from "./network";
 export {
 	BURN_SECONDS,
 	BURN_SHARE,
@@ -76,6 +93,12 @@ export {
 	DODGE_STUDS,
 	FROST_SECONDS,
 	FROST_SLOW,
+	CHARGE_SPEED,
+	FIRE_SECONDS,
+	FLYER_HOVER,
+	FLYER_ORBIT_SPEED,
+	FIRE_TICK_SECONDS,
+	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
 	HELPER_DAMAGE_SHARE,
 	MASTERY_DAMAGE_PER_LEVEL,

@@ -1,7 +1,7 @@
 // Plays sound effects from config/sounds.ts. Sounds are created once and reused (a small pool per sound),
 // so fast mining never creates hundreds of instances. A silent (empty) id is skipped.
 import { SoundService } from "@rbxts/services";
-import { ORE_BREAK_SOUNDS, SOUNDS, SoundDef, SoundId } from "shared/config/sounds";
+import { MAX_SPEED_SPREAD, MAX_VOLUME_SPREAD, ORE_BREAK_SOUNDS, SOUNDS, SoundDef, SoundId } from "shared/config/sounds";
 import { OreId } from "shared/config/ores";
 
 /** Copies per sound: enough for quick overlapping hits without cutting each other off. */
@@ -30,6 +30,9 @@ function poolOf(key: string, def: SoundDef): Sound[] {
 	return pool;
 }
 
+/** A random number in -amount..amount. */
+const jitter = (amount: number): number => (math.random() * 2 - 1) * amount;
+
 function play(key: string, def: SoundDef): void {
 	if (def.assetId === "") {
 		return;
@@ -42,12 +45,25 @@ function play(key: string, def: SoundDef): void {
 	const pool = poolOf(key, def);
 	const index = nextIndex.get(key) ?? 0;
 	nextIndex.set(key, (index + 1) % pool.size());
-	pool[index].Play();
+	const sound = pool[index];
+	// A little random pitch and volume per play, inside safe limits, so a fast series does not sound copy-pasted.
+	const pitch = math.clamp(def.speedSpread ?? 0, 0, MAX_SPEED_SPREAD);
+	const loud = math.clamp(def.volumeSpread ?? 0, 0, MAX_VOLUME_SPREAD);
+	if (pitch > 0 || loud > 0) {
+		sound.PlaybackSpeed = math.clamp((def.speed ?? 1) * (1 + jitter(pitch)), 0.4, 2.5);
+		sound.Volume = math.clamp(def.volume * (1 + jitter(loud)), 0, 1);
+	}
+	sound.Play();
 }
 
 /** Plays a sound effect for this player only. Never throws. */
 export function playSound(id: SoundId): void {
 	play(id, SOUNDS[id]);
+}
+
+/** Plays `id`, or `fallback` while the slot `id` is still empty (waiting for its final sound). Never throws. */
+export function playSoundOr(id: SoundId, fallback: SoundId): void {
+	playSound(SOUNDS[id].assetId === "" ? fallback : id);
 }
 
 /** The break sound of this ore (each ore sounds different). */

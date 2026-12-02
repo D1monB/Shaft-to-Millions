@@ -1,6 +1,7 @@
 // UI kit: themed building blocks with no game logic. Features build their panels from these.
 export { Button } from "./button";
 export { Gloss, Shine, Sunburst } from "./effects";
+export { HoverEvents, useHoverScale } from "./hover";
 export { BuyButton } from "./buy-button";
 export type { ButtonProps } from "./button";
 export { CapsuleBadge, STAT_TILE_SIZE, StatTile } from "./badges";

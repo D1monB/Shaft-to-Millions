@@ -2,6 +2,7 @@
 // otherwise a coloured placeholder. It is moved by constraints, not by setting CFrame, so clients see smooth motion.
 import { ServerStorage, Workspace } from "@rbxts/services";
 import { ENEMIES, EnemyId, MUTATIONS, MutationId } from "shared/config/enemies";
+import { FLYER_HOVER } from "shared/features/combat";
 
 export const ENEMY_TEMPLATES_FOLDER = "EnemyTemplates";
 /** Enough to stay put against gravity and pushes while standing still. */
@@ -165,7 +166,7 @@ export function spawnEnemyActor(id: EnemyId, mutation: MutationId | undefined, p
 
 	let alive = true;
 	// The height never follows the body: otherwise gravity would let it sink a little more on every step.
-	const height = position.Y;
+	const height = position.Y + (def.traits?.includes("flyer") === true ? FLYER_HOVER : 0);
 	let held: Vector3 | undefined;
 	return {
 		position: () => root.Position,

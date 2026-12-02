@@ -26,6 +26,7 @@ import { startSellController } from "client/features/selling";
 import { startEffectsController, startSoundController } from "client/features/settings";
 import { startTravelController } from "client/features/travel";
 import { startShopController } from "client/features/upgrades";
+import { preloadUiArt } from "client/lib/ui-preload";
 import { mountUi } from "./ui-root";
 
 // Language first: every later controller and the UI read their words from it.
@@ -56,4 +57,5 @@ startPromoController();
 startProgressController();
 
 mountUi();
+preloadUiArt();
 startProfileController();

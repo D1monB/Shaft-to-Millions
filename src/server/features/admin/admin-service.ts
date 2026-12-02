@@ -4,6 +4,9 @@
 import { Players } from "@rbxts/services";
 import {
 	ADMIN_ACTION_REMOTE,
+	ADMIN_SPAWN_REMOTE,
+	MAX_ENEMIES_FOR_SPAWN,
+	parseSpawnRequest,
 	ADMIN_ROLE_ATTRIBUTE,
 	AdminRequest,
 	AdminRole,
@@ -20,7 +23,10 @@ import { formatMoney } from "shared/lib/format";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { MAX_COUNTER } from "shared/lib/repair";
 import { grantBoost } from "server/features/boosters";
+import { battleOf, spawnEnemies } from "server/features/combat";
+import { spawnOf } from "shared/features/combat";
 import { teleportCharacter } from "server/features/movement";
+import { sendToSurface } from "server/features/travel";
 import { getProfileData, markDirty, onProfileLoaded } from "server/features/profile";
 import { notify } from "server/lib/notify";
 import { getRootPosition } from "server/lib/proximity";
@@ -154,7 +160,38 @@ function handle(player: Player, args: Array<unknown>): void {
 	notify(player, text("dev.done"), "success");
 }
 
+/** Test command: a listed developer types /hub in chat and lands at the surface point. Anyone else is ignored. */
+function watchChat(player: Player): void {
+	player.Chatted.Connect((message) => {
+		if (message.lower() === "/hub" && adminRoleOf(player) !== undefined) {
+			if (!sendToSurface(player)) {
+				notify(player, text("travel.placeMissing"), "error");
+			}
+		}
+	});
+}
+
+/** Test button: a developer adds one enemy to the battle they are in. It pays nothing and counts for no record. */
+function handleSpawn(player: Player, args: Array<unknown>): void {
+	const enemy = parseSpawnRequest(args);
+	if (enemy === undefined || adminRoleOf(player) === undefined) {
+		logAbuse(player, "AdminSpawn refused");
+		return;
+	}
+	const battle = battleOf(player);
+	if (battle === undefined || battle.run.phase !== "fight" || battle.run.enemies.size() >= MAX_ENEMIES_FOR_SPAWN) {
+		notify(player, text("admin.spawnNeedsFight"), "error");
+		return;
+	}
+	const usual = spawnOf(enemy, battle.run.wave, math.max(1, battle.fighters.size()));
+	spawnEnemies(battle, [{ ...usual, summoned: true }]);
+	warn(`[admin] ${player.UserId} spawned ${enemy}`);
+}
+
 export function startAdminService(): void {
+	onClientRequest(ADMIN_SPAWN_REMOTE, new RateLimiter(4, 2), handleSpawn);
+	Players.PlayerAdded.Connect(watchChat);
+	Players.GetPlayers().forEach(watchChat);
 	onClientRequest(ADMIN_ACTION_REMOTE, new RateLimiter(8, 3), handle);
 	onProfileLoaded(publishRole);
 	startDevStore(() => Players.GetPlayers().forEach(publishRole));

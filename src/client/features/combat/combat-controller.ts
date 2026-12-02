@@ -1,7 +1,9 @@
 // Fighting on the player's device: input, the dash, swing animations and what the server says about the arena.
 // It only sends intent ("attack", "skill 1", "dodge"); the server decides every hit.
 import { Players, RunService, TweenService, UserInputService } from "@rbxts/services";
-import { COMBAT_ANIMATIONS, DODGE_ANIMATION } from "shared/config/combat-animations";
+import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/combat-poses";
+import { FEEL, feelOf } from "shared/config/combat-fx";
+import { COMBAT_ANIMATIONS } from "shared/config/combat-animations";
 import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/weapons";
 import {
 	ARENA_STATE_REMOTE,
@@ -21,9 +23,16 @@ import {
 } from "shared/features/combat";
 import { closePanel } from "client/lib/panels";
 import { onServerMessage, onServerUnreliable, sendToServer } from "client/lib/remotes";
+import { playSound, playSoundOr } from "client/lib/sounds";
 import { Store } from "client/lib/store";
 import { getView } from "client/features/profile";
-import { drawAttack, drawWarning } from "./effects";
+import { drawAttack, drawWarning, drawDodge } from "./effects";
+import { punchFov } from "./camera-feel";
+import { setArenaCamera } from "./arena-camera";
+import { playRoll, stopRoll } from "./dodge-roll";
+import { setFightLocomotion, startFightLocomotion } from "./locomotion";
+import { startRunLayer } from "./run-layer";
+import { playPose, stopPose } from "./pose-player";
 
 const player = Players.LocalPlayer;
 
@@ -61,8 +70,15 @@ function body(): { humanoid: Humanoid; root: BasePart; character: Model } | unde
 
 const tracks = new Map<string, AnimationTrack>();
 
+/** Stops every combat clip at once (leaving the arena, dying), so nothing keeps playing outside the fight. */
+function stopCombatAnimations(): void {
+	for (const [, track] of tracks) {
+		track.Stop(0.1);
+	}
+}
+
 /** Plays the designer's animation; false when there is none, so the placeholder runs instead. */
-function playAnimation(humanoid: Humanoid, id: string): boolean {
+function playAnimation(humanoid: Humanoid, id: string, seconds?: number): boolean {
 	if (id === "") {
 		return false;
 	}
@@ -79,10 +95,17 @@ function playAnimation(humanoid: Humanoid, id: string): boolean {
 			return false;
 		}
 		track = loaded as AnimationTrack;
-		track.Priority = Enum.AnimationPriority.Action;
+		// A blow, a skill or a roll plays once; a generated clip may come marked as looping.
+		track.Looped = false;
+		// Above the arena's walk / run / stand clips (they are Action), so a blow or a roll always wins over them.
+		track.Priority = Enum.AnimationPriority.Action2;
 		tracks.set(id, track);
 	}
-	track.Play(0.05);
+	// Fit the clip into `seconds` (a swing must not outlast its own cooldown): faster or slower, but never extreme.
+	// The length is 0 until the clip has loaded; then it plays at its own speed.
+	const speed =
+		seconds !== undefined && seconds > 0 && track.Length > 0 ? math.clamp(track.Length / seconds, 0.7, 2.5) : 1;
+	track.Play(0.05, 1, speed);
 	return true;
 }
 
@@ -132,9 +155,18 @@ export function attack(): void {
 	comboUntil = now + swing + 1.2;
 	const animations = COMBAT_ANIMATIONS[weapon.class].attacks;
 	const id = animations.size() > 0 ? animations[(comboStep - 1) % animations.size()] : "";
-	if (!playAnimation(fighter.humanoid, id)) {
-		swingWeapon(fighter.character, comboStep);
+	// The finisher is given twice the time of a light hit: it is the heavy one, it must not be squeezed into 0.3 s.
+	const fitSeconds = comboStep >= weaponClass.combo.size() ? swing * 2 : swing;
+	if (!playAnimation(fighter.humanoid, id, fitSeconds)) {
+		const pose = COMBAT_POSES[weapon.class]?.attacks[comboStep - 1];
+		if (pose !== undefined) {
+			playPose(fighter.character, pose, swing);
+		} else {
+			swingWeapon(fighter.character, comboStep);
+		}
 	}
+	// The sound starts with the press, not when the server answers: the swing must feel instant.
+	playSound(feelOf("swing", comboStep >= weaponClass.combo.size()).castSound);
 	sendToServer(ATTACK_REMOTE);
 }
 
@@ -151,14 +183,26 @@ export function castSkill(slot: 0 | 1): void {
 	skillWaits[slot].set({ until: now + total, total });
 	const animations = COMBAT_ANIMATIONS[weapon.class];
 	if (!playAnimation(fighter.humanoid, slot === 0 ? animations.skill1 : animations.skill2)) {
-		swingWeapon(fighter.character, 3);
+		const pose: PoseSpec | undefined =
+			COMBAT_POSES[weapon.class]?.skills[WEAPON_CLASSES[weapon.class].skills[slot]];
+		if (pose !== undefined) {
+			playPose(fighter.character, pose);
+		} else {
+			swingWeapon(fighter.character, 3);
+		}
 	}
+	// Q and E may have their own sound; until they do, the shared sound of the skill's look plays.
+	playSoundOr(slot === 0 ? "skillQ" : "skillE", feelOf(skill.vfx, false).castSound);
 	sendToServer(SKILL_REMOTE, slot + 1);
 }
 
-const DASH_SECONDS = 0.18;
+/**
+ * How long the dodge lasts: the dash and the somersault together. A bit longer than a blink, so the body is seen to
+ * roll, but the speed fades out (quick start, soft stop) instead of a hard 55 studs a second that ended in a sudden halt.
+ */
+const DASH_SECONDS = 0.4;
 
-/** A short dash where the player is walking. Small enough for the server's movement check. */
+/** A Dark Souls style roll: one press, a short fast forward somersault toward where you walk. Small enough for the server's movement check. */
 export function dodge(): void {
 	const fighter = body();
 	const now = os.clock();
@@ -167,13 +211,23 @@ export function dodge(): void {
 	}
 	dodgeWait.set({ until: now + DODGE_COOLDOWN_SECONDS, total: DODGE_COOLDOWN_SECONDS });
 	sendToServer(DODGE_REMOTE);
-	playAnimation(fighter.humanoid, DODGE_ANIMATION);
+	playSound(FEEL.dodge.castSound);
+	punchFov(FEEL.dodge.fov, FEEL.dodge.fovSeconds);
 	const walking = fighter.humanoid.MoveDirection;
 	const way = walking.Magnitude > 0.1 ? walking.Unit : fighter.root.CFrame.LookVector;
-	const speed = DODGE_STUDS / DASH_SECONDS;
+	// Roll toward the way you move: turn the body first, the somersault then goes "forward" along it.
+	face(new Vector3(way.X, 0, way.Z));
+	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z));
+	if (!playRoll(fighter.character, fighter.humanoid, DASH_SECONDS)) {
+		playPose(fighter.character, DASH_POSE);
+	}
+	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
+	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
 	const connection: RBXScriptConnection = RunService.Heartbeat.Connect(() => {
-		const done = os.clock() - now >= DASH_SECONDS || !fighter.root.IsDescendantOf(game.Workspace);
+		const elapsed = os.clock() - now;
+		const done = elapsed >= DASH_SECONDS || !fighter.root.IsDescendantOf(game.Workspace);
 		const fall = fighter.root.AssemblyLinearVelocity.Y;
+		const speed = peak * (1 - math.clamp(elapsed / DASH_SECONDS, 0, 1));
 		fighter.root.AssemblyLinearVelocity = done
 			? new Vector3(0, fall, 0)
 			: new Vector3(way.X * speed, fall, way.Z * speed);
@@ -215,10 +269,20 @@ function isAttackInput(input: InputObject): boolean {
 }
 
 export function startCombatInput(): void {
+	// The arena's walk, run and stand animations are on only while inside (empty ids in config/locomotion.ts = standard).
+	arenaStore.subscribe((view) => {
+		setFightLocomotion(view.inside);
+		setArenaCamera(view.inside);
+	});
+	startFightLocomotion();
+	startRunLayer();
 	onServerMessage(ARENA_STATE_REMOTE, (view) => {
 		const updated = view as ArenaView;
 		if (!updated.inside) {
 			holding = false;
+			stopPose();
+			stopRoll();
+			stopCombatAnimations();
 			attackReadyAt = 0;
 			skillWaits[0].set(READY);
 			skillWaits[1].set(READY);
@@ -230,8 +294,13 @@ export function startCombatInput(): void {
 		}
 		arenaStore.set(updated);
 	});
-	onServerMessage(ARENA_TELEGRAPH_REMOTE, (points, radius, seconds) =>
-		drawWarning(points as Vector3[], radius as number, seconds as number),
+	onServerMessage(ARENA_TELEGRAPH_REMOTE, (points, radius, seconds, shape) =>
+		drawWarning(
+			points as Vector3[],
+			radius as number,
+			seconds as number,
+			shape === "lane" || shape === "fire" ? shape : "circle",
+		),
 	);
 	onServerUnreliable(COMBAT_FX_REMOTE, (raw) => {
 		const fx = raw as CombatFx;

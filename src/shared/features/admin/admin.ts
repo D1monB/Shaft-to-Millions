@@ -1,5 +1,6 @@
 // Developer (admin) rules (decision 068). The owner is fixed by UserId (never by name: names can change hands). Only
 // the owner grants or removes the developer role; developers help but can never act against the owner.
+import { ENEMIES, EnemyId } from "shared/config/enemies";
 import { isIntegerInRange } from "shared/lib/validate";
 
 /** The owner of the game (account D1monB2). A public id, not a secret. */
@@ -9,6 +10,9 @@ export type AdminRole = "owner" | "dev";
 
 export const MAX_GIVE_MONEY = 1_000_000_000_000;
 export const MAX_GIVE_CRYSTALS = 1_000_000;
+/** A developer's gift per call is smaller than the owner's; only the owner hands out huge sums. */
+export const DEV_MAX_GIVE_MONEY = 1_000_000_000;
+export const DEV_MAX_GIVE_CRYSTALS = 10_000;
 export const MAX_USER_ID = 1_000_000_000_000_000;
 
 export const ADMIN_ACTIONS = [
@@ -76,6 +80,12 @@ export function isAllowed(role: AdminRole | undefined, actorId: number, request:
 		return false;
 	}
 	const ownerTarget = request.targetId === OWNER_USER_ID;
+	if (role === "dev" && request.action === "money" && request.amount > DEV_MAX_GIVE_MONEY) {
+		return false;
+	}
+	if (role === "dev" && request.action === "crystals" && request.amount > DEV_MAX_GIVE_CRYSTALS) {
+		return false;
+	}
 	if (OWNER_ONLY.includes(request.action)) {
 		// The owner may reset their own progress; nobody changes the owner's role.
 		return role === "owner" && (request.action === "reset" || !ownerTarget);
@@ -84,4 +94,16 @@ export function isAllowed(role: AdminRole | undefined, actorId: number, request:
 		return false;
 	}
 	return !(NOT_ON_SELF.includes(request.action) && request.targetId === actorId);
+}
+
+/** Most enemies a battle may hold when a developer adds one: a test button must not be able to freeze a server. */
+export const MAX_ENEMIES_FOR_SPAWN = 24;
+
+/** Turns the raw arguments of a test-spawn into an enemy id, or undefined when anything is off. */
+export function parseSpawnRequest(args: ReadonlyArray<unknown>): EnemyId | undefined {
+	const [id] = args;
+	if (args.size() !== 1 || !typeIs(id, "string") || id.size() > 64) {
+		return undefined;
+	}
+	return (ENEMIES as unknown as { [key: string]: unknown })[id] !== undefined ? (id as EnemyId) : undefined;
 }

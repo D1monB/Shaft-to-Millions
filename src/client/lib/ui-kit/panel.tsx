@@ -1,7 +1,7 @@
 import { useMotion } from "@rbxts/pretty-react-hooks";
 import { UI_ART } from "shared/config/ui-art";
 import React, { useEffect, useRef, useState } from "@rbxts/react";
-import { useWorldBlur } from "./mockup-window";
+import { BACKDROP_OVERSCAN, useWorldBlur } from "./mockup-window";
 import { AMETHYST, Diamond, GlassLayers } from "./ornate";
 import { DropShadow, GlassSheen } from "./slab";
 import { ACCENTS, Accent, COLORS, FONTS, MIN_TOUCH, SPRINGS, TEXT_SIZES, WINDOW_TRANSPARENCY } from "./theme";
@@ -87,13 +87,24 @@ export function Panel(props: PanelProps) {
 	useWorldBlur();
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(1, 0, 1, 0)} ZIndex={10}>
-			<textbutton
-				Text=""
-				AutoButtonColor={false}
+			<frame
+				Active={true}
+				BorderSizePixel={0}
 				BackgroundColor3={COLORS.black}
 				BackgroundTransparency={fade}
-				Size={new UDim2(1, 0, 1, 0)}
-				Event={{ Activated: props.onClose }}
+				Position={new UDim2(0, 0, 0, -BACKDROP_OVERSCAN)}
+				Size={new UDim2(1, 0, 1, BACKDROP_OVERSCAN)}
+				Event={{
+					// A plain frame, not a button: the cursor stays an arrow. A press outside the window closes it.
+					InputBegan: (_, input) => {
+						if (
+							input.UserInputType === Enum.UserInputType.MouseButton1 ||
+							input.UserInputType === Enum.UserInputType.Touch
+						) {
+							props.onClose();
+						}
+					},
+				}}
 			/>
 			<frame
 				AnchorPoint={new Vector2(0.5, 0.5)}

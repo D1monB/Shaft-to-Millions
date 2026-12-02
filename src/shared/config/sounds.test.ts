@@ -1,7 +1,16 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ORE_IDS } from "./ores";
 import { LINE_MACHINES } from "./line";
-import { MACHINE_SOUNDS, ORE_BREAK_SOUNDS, SOUNDS, SOUND_IDS, SoundDef, isValidAssetId } from "./sounds";
+import {
+	MACHINE_SOUNDS,
+	MAX_SPEED_SPREAD,
+	MAX_VOLUME_SPREAD,
+	ORE_BREAK_SOUNDS,
+	SOUNDS,
+	SOUND_IDS,
+	SoundDef,
+	isValidAssetId,
+} from "./sounds";
 
 function checkDef(name: string, def: SoundDef): void {
 	Assert.true(isValidAssetId(def.assetId), `${name}: bad assetId "${def.assetId}"`);
@@ -9,6 +18,12 @@ function checkDef(name: string, def: SoundDef): void {
 	Assert.true(def.minGap >= 0 && def.minGap < 5, `${name}: minGap out of range`);
 	const speed = def.speed ?? 1;
 	Assert.true(speed >= 0.5 && speed <= 2, `${name}: speed out of 0.5..2`);
+	const pitch = def.speedSpread ?? 0;
+	const loud = def.volumeSpread ?? 0;
+	Assert.true(pitch >= 0 && pitch <= MAX_SPEED_SPREAD, `${name}: speed spread`);
+	Assert.true(loud >= 0 && loud <= MAX_VOLUME_SPREAD, `${name}: volume spread`);
+	// Even at the widest spread the pitch must stay in the range the engine plays well.
+	Assert.true(speed * (1 + pitch) <= 2.5 && speed * (1 - pitch) >= 0.4, `${name}: spread leaves the safe pitch`);
 }
 
 class SoundConfigTests {

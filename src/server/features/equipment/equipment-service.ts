@@ -18,6 +18,7 @@ import {
 } from "shared/features/equipment";
 import { ProfileData } from "shared/features/profile";
 import { formatMoney } from "shared/lib/format";
+import { MAX_COUNTER } from "shared/lib/repair";
 import { RateLimiter } from "shared/lib/rate-limiter";
 import { isShortString } from "shared/lib/validate";
 import { setYieldBonusProvider } from "server/features/mining";
@@ -70,8 +71,8 @@ function handleSellItem(player: Player, uid: string): void {
 	}
 	const value = sellItem(data.inventory, data.equipped, uid);
 	if (value > 0) {
-		data.money += value;
-		data.stats.totalEarned += value;
+		data.money = math.min(data.money + value, MAX_COUNTER);
+		data.stats.totalEarned = math.min(data.stats.totalEarned + value, MAX_COUNTER);
 		markDirty(player);
 		notify(player, text("equip.soldFor", { money: formatMoney(value) }), "success");
 	}

@@ -1,9 +1,17 @@
 // What a fight looks like: slash arcs, rings, bolts, damage numbers, warning circles and camera shake. Visual only.
 // Everything is taken from small pools, so a long fight on a phone creates almost no new instances.
 import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
-import { CombatFx } from "shared/features/combat";
+import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
-import { playSound } from "client/lib/sounds";
+import { COMBAT_ART, CombatArtName } from "shared/config/combat-art";
+import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/combat-fx";
+import { DODGE_COLOR, skillLookOf } from "shared/config/skill-looks";
+import { SOUNDS } from "shared/config/sounds";
+import { isLessEffects } from "client/features/settings";
+import { flashEnemies, punchFov } from "./camera-feel";
+import { freezePose, hitMoment } from "./pose-player";
+import { playSound, playSoundOr } from "client/lib/sounds";
+import { FONTS } from "client/lib/ui-kit";
 
 const localPlayer = Players.LocalPlayer;
 
@@ -78,8 +86,113 @@ function ring(position: Vector3, radius: number, color: Color3, seconds: number)
 	);
 }
 
+// ---------------------------------------------------------------- textured layers (decision 121)
+// Pictures from config/combat-art.ts, laid ON TOP of the code-drawn effects. A slot with no picture, or the fewer
+// effects setting, draws nothing extra, so the fight looks the same as before until the textures are uploaded.
+
+interface Sprite {
+	readonly part: Part;
+	readonly gui: BillboardGui;
+	readonly label: ImageLabel;
+}
+
+const freeSprites: Sprite[] = [];
+
+function takeSprite(): Sprite {
+	const pooled = freeSprites.pop();
+	if (pooled !== undefined) {
+		return pooled;
+	}
+	const part = new Instance("Part");
+	part.Anchored = true;
+	part.CanCollide = false;
+	part.CanTouch = false;
+	part.CanQuery = false;
+	part.Transparency = 1;
+	part.Size = new Vector3(0.2, 0.2, 0.2);
+	const gui = new Instance("BillboardGui");
+	gui.AlwaysOnTop = true;
+	gui.LightInfluence = 0;
+	gui.Parent = part;
+	const label = new Instance("ImageLabel");
+	label.BackgroundTransparency = 1;
+	label.Size = UDim2.fromScale(1, 1);
+	label.Parent = gui;
+	return { part, gui, label };
+}
+
+/** A picture that always faces the camera: it grows a little and fades out (hit glow, spark streak, starburst). */
+function sprite(name: CombatArtName, position: Vector3, color: Color3, size: number, seconds: number): void {
+	const image = COMBAT_ART[name];
+	if (image === "") {
+		return;
+	}
+	if (isLessEffects()) {
+		return;
+	}
+	const item = takeSprite();
+	item.part.Position = position;
+	item.label.Image = image;
+	item.label.ImageColor3 = color;
+	item.label.ImageTransparency = 0;
+	// A random turn, so the same picture does not look stamped on every hit.
+	item.label.Rotation = math.random(0, 359);
+	item.gui.Size = UDim2.fromScale(size * 0.6, size * 0.6);
+	item.part.Parent = Workspace.Terrain;
+	const info = new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
+	TweenService.Create(item.gui, info, { Size: UDim2.fromScale(size, size) }).Play();
+	TweenService.Create(item.label, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		ImageTransparency: 1,
+	}).Play();
+	task.delay(seconds + 0.02, () => {
+		item.part.Parent = undefined;
+		if (freeSprites.size() < POOL_LIMIT) {
+			freeSprites.push(item);
+		} else {
+			item.part.Destroy();
+		}
+	});
+}
+
+/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
+function slashSprite(origin: CFrame, radius: number, color: Color3, side: number): void {
+	const image = COMBAT_ART.crescent_slash;
+	if (image === "") {
+		return;
+	}
+	if (isLessEffects()) {
+		return;
+	}
+	const part = new Instance("Part");
+	part.Anchored = true;
+	part.CanCollide = false;
+	part.CanTouch = false;
+	part.CanQuery = false;
+	part.CastShadow = false;
+	part.Transparency = 1;
+	const from = radius * 1.7;
+	part.Size = new Vector3(from, 0.05, from);
+	part.CFrame = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
+	const decal = new Instance("Decal");
+	decal.Face = Enum.NormalId.Top;
+	decal.Texture = image;
+	decal.Color3 = color;
+	decal.Transparency = 0;
+	decal.Parent = part;
+	part.Parent = Workspace.Terrain;
+	const info = new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
+	TweenService.Create(part, info, { Size: new Vector3(from * 1.3, 0.05, from * 1.3) }).Play();
+	TweenService.Create(decal, new TweenInfo(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Transparency: 1,
+	}).Play();
+	task.delay(0.36, () => part.Destroy());
+}
+
 /** A crescent of short bars in front of the attacker. `side` flips the direction of the cut. */
 function slash(origin: CFrame, radius: number, arc: number, color: Color3, side: number, thick: number): void {
+	if (arc <= 200) {
+		slashSprite(origin, radius, color, side);
+	}
 	const pieces = math.clamp(math.floor(arc / 20), 4, 10);
 	const spread = math.rad(math.min(arc, 360));
 	for (let i = 0; i < pieces; i++) {
@@ -147,7 +260,7 @@ function numberSlot(): NumberSlot {
 		const label = new Instance("TextLabel");
 		label.BackgroundTransparency = 1;
 		label.Size = UDim2.fromScale(1, 1);
-		label.Font = Enum.Font.BuilderSansExtraBold;
+		label.Font = FONTS.display;
 		const stroke = new Instance("UIStroke");
 		stroke.Thickness = 2;
 		stroke.Parent = label;
@@ -162,13 +275,13 @@ function numberSlot(): NumberSlot {
 	return slot;
 }
 
-function damageNumber(position: Vector3, damage: number, crit: boolean): void {
+function damageNumber(position: Vector3, damage: number, crit: boolean, tint?: Color3): void {
 	const slot = numberSlot();
 	const jitter = new Vector3(math.random(-12, 12) / 10, 2.5, math.random(-12, 12) / 10);
 	slot.anchor.Position = position.add(jitter);
 	slot.label.Text = crit ? `${damage}!` : `${damage}`;
-	slot.label.TextSize = crit ? 34 : 22;
-	slot.label.TextColor3 = crit ? Color3.fromRGB(255, 200, 58) : Color3.fromRGB(255, 255, 255);
+	slot.label.TextSize = crit ? 34 : tint !== undefined ? 28 : 22;
+	slot.label.TextColor3 = crit ? Color3.fromRGB(255, 200, 58) : (tint ?? Color3.fromRGB(255, 255, 255));
 	slot.anchor.Parent = Workspace.Terrain;
 	const goal = slot.anchor.Position.add(new Vector3(0, 2.5, 0));
 	TweenService.Create(slot.anchor, new TweenInfo(0.55), { Position: goal }).Play();
@@ -184,23 +297,47 @@ function damageNumber(position: Vector3, damage: number, crit: boolean): void {
 // ---------------------------------------------------------------- camera shake
 
 let shakeUntil = 0;
+let shakeStart = 0;
 let shakePower = 0;
 let shaking: RBXScriptConnection | undefined;
 
+/** Studs of camera offset per point of `power`: the table's numbers are strengths, this keeps them gentle on the eyes. */
+const SHAKE_STUDS = 0.4;
+/** How fast the smooth noise wobbles (per second). Lower is a slower sway, higher a nervous buzz. */
+const SHAKE_SPEED = 16;
+
+/**
+ * A short camera wobble that starts at `power` and dies away smoothly (no per-frame random jumps, no sudden stop).
+ * Skipped entirely when the player chose fewer effects.
+ */
 export function shake(power: number, seconds: number): void {
+	if (isLessEffects() || !(power > 0) || !(seconds > 0)) {
+		return;
+	}
 	const now = os.clock();
-	shakePower = math.max(power, now < shakeUntil ? shakePower : 0);
+	if (now >= shakeUntil || power >= shakePower) {
+		shakeStart = now;
+		shakePower = power;
+	}
 	shakeUntil = math.max(shakeUntil, now + seconds);
 	if (shaking !== undefined) {
 		return;
 	}
 	shaking = RunService.RenderStepped.Connect(() => {
 		const humanoid = localPlayer.Character?.FindFirstChildOfClass("Humanoid");
-		const done = os.clock() >= shakeUntil;
+		const clock = os.clock();
+		const done = clock >= shakeUntil;
 		if (humanoid !== undefined) {
+			// Envelope 1 -> 0 over the whole shake, squared so most of the motion is at the start (the blow).
+			const left = math.clamp((shakeUntil - clock) / math.max(shakeUntil - shakeStart, 0.01), 0, 1);
+			const strength = shakePower * SHAKE_STUDS * left * left;
 			humanoid.CameraOffset = done
 				? Vector3.zero
-				: new Vector3(math.random(-10, 10) / 10, math.random(-10, 10) / 10, 0).mul(shakePower);
+				: new Vector3(
+						math.noise(clock * SHAKE_SPEED, 0.37, 0) * 2 * strength,
+						math.noise(clock * SHAKE_SPEED, 5.91, 0) * 2 * strength,
+						0,
+					);
 		}
 		if (done) {
 			shaking?.Disconnect();
@@ -211,13 +348,63 @@ export function shake(power: number, seconds: number): void {
 
 // ---------------------------------------------------------------- one attack
 
+/** A few soft balls that swell and fade: smoke. */
+function smoke(position: Vector3, color: Color3): void {
+	for (let i = 0; i < 6; i++) {
+		const offset = new Vector3(math.random(-10, 10) / 7, math.random(0, 14) / 10, math.random(-10, 10) / 7);
+		flash(
+			Enum.PartType.Ball,
+			new Vector3(1.6, 1.6, 1.6),
+			new CFrame(position.add(offset)),
+			color,
+			0.5,
+			{ Size: new Vector3(4.2, 4.2, 4.2) },
+			0.4,
+		);
+	}
+}
+
+/** The body becomes see-through for a moment (seen on this screen only), then returns. */
+function ghost(character: Model, seconds: number): void {
+	if (isLessEffects()) {
+		return;
+	}
+	const parts = character.GetDescendants().filter((item): item is BasePart => item.IsA("BasePart"));
+	parts.forEach((part) => (part.LocalTransparencyModifier = 0.75));
+	task.delay(seconds, () =>
+		parts.forEach((part) => {
+			if (part.Parent !== undefined) {
+				part.LocalTransparencyModifier = 0;
+			}
+		}),
+	);
+}
+
+/** The roll's effect (F): a cyan ring under the feet and three speed streaks trailing behind, against the way it goes. */
+export function drawDodge(position: Vector3, way: Vector3): void {
+	const color = Color3.fromRGB(DODGE_COLOR[0], DODGE_COLOR[1], DODGE_COLOR[2]);
+	ring(position.sub(new Vector3(0, 2.6, 0)), 5, color, 0.35);
+	const behind = CFrame.lookAt(position, position.add(way));
+	for (let i = -1; i <= 1; i++) {
+		const start = behind.mul(new CFrame(i * 0.9, -0.8 + math.abs(i) * 0.4, 2.5));
+		flash(Enum.PartType.Block, new Vector3(0.12, 0.12, 5), start, color, 0.3, {
+			CFrame: start.mul(new CFrame(0, 0, 4)),
+			Size: new Vector3(0.04, 0.04, 9),
+		});
+	}
+	sprite("speed_lines", position, color, 9, 0.3);
+}
+
 export function drawAttack(fx: CombatFx): void {
 	const attacker = Players.GetPlayerByUserId(fx.userId);
 	const root = attacker?.Character?.FindFirstChild("HumanoidRootPart");
 	if (root === undefined || !root.IsA("BasePart")) {
 		return;
 	}
-	const rgb = findWeapon(fx.weapon)?.color ?? [255, 255, 255];
+	const weapon = findWeapon(fx.weapon);
+	// A skill with its own look (the dagger flurry, the shadow step) is drawn in its icon's colours, not the weapon's.
+	const skillLook = weapon === undefined ? undefined : skillLookOf(weapon.class, fx.look);
+	const rgb = skillLook?.color ?? weapon?.color ?? [255, 255, 255];
 	const color = Color3.fromRGB(rgb[0], rgb[1], rgb[2]);
 	const position = root.Position;
 	const aim = fx.aim ?? new Vector3(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit;
@@ -235,6 +422,23 @@ export function drawAttack(fx: CombatFx): void {
 	} else if (fx.look === "spin") {
 		slash(facing, fx.reach, 360, color, 1, 2);
 		slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);
+		if (skillLook !== undefined) {
+			// The flurry: five tilted blade arcs round the fighter, one after another, like the claws of its icon.
+			for (let i = 0; i < 5; i++) {
+				const tilt = math.rad(i % 2 === 0 ? 22 : -22);
+				task.delay(i * 0.05, () =>
+					slash(
+						facing.mul(CFrame.Angles(0, i * 1.25, tilt)),
+						fx.reach * 0.85,
+						150,
+						color,
+						i % 2 === 0 ? 1 : -1,
+						1.5,
+					),
+				);
+			}
+			sprite("energy_swirl", position, color, fx.reach * 2.2, 0.4);
+		}
 	} else if (fx.look === "slam") {
 		ring(feet, fx.reach, color, 0.4);
 		ring(feet, fx.reach * 0.6, Color3.fromRGB(255, 255, 255), 0.3);
@@ -247,6 +451,17 @@ export function drawAttack(fx: CombatFx): void {
 	} else if (fx.look === "lunge") {
 		bolt(position, position.add(aim.mul(fx.reach)), color);
 		slash(facing, fx.reach * 0.5, 60, color, 1, 2);
+		if (skillLook !== undefined) {
+			// The shadow step: a puff of dark smoke where the fighter leaves and where it arrives, and a see-through body.
+			const arrival = position.add(aim.mul(fx.reach));
+			smoke(position, color);
+			smoke(arrival, color);
+			sprite("soft_smoke_puff", position, color, 9, 0.5);
+			sprite("soft_smoke_puff", arrival, color, 9, 0.5);
+			if (attacker?.Character !== undefined) {
+				ghost(attacker.Character, 0.3);
+			}
+		}
 	} else if (fx.look === "bolt") {
 		for (const hit of fx.hits) {
 			bolt(position.add(new Vector3(0, 2, 0)), hit.position, color);
@@ -267,23 +482,190 @@ export function drawAttack(fx: CombatFx): void {
 	if (fx.userId !== localPlayer.UserId) {
 		return;
 	}
-	let crit = false;
-	for (const hit of fx.hits) {
-		damageNumber(hit.position, hit.damage, hit.crit);
-		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
-		crit = crit || hit.crit;
-	}
-	if (fx.hits.size() > 0) {
-		playSound("hit");
-		if (fx.look !== "swing" || heavy || crit) {
-			shake(fx.look !== "swing" ? 0.35 : 0.2, 0.18);
-		}
+	// The blow is felt when the body's pose lands it, not when the server's answer arrives: wait for that moment
+	// (the answer is usually early), but never more than a short beat, so a slow connection does not feel broken.
+	const landsAt = hitMoment();
+	const wait = landsAt === undefined ? 0 : math.clamp(landsAt - os.clock(), 0, MAX_IMPACT_WAIT);
+	if (wait > 0) {
+		task.delay(wait, () => feelImpact(fx, color, heavy));
+	} else {
+		feelImpact(fx, color, heavy);
 	}
 }
 
-/** The red circle: an outline at full size and a disc that fills it exactly when the hit lands. */
-export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seconds: number): void {
+/** The longest the felt impact is held back to meet the animation. */
+const MAX_IMPACT_WAIT = 0.3;
+
+/** Numbers, sparks, sound, shake, field of view punch, hit stop and the enemy's flash: the moment a blow lands. */
+/** What a skill leaves on the enemy it hits, in the skill's colour. At most a few enemies get it (phones). */
+function skillHitFx(look: string, position: Vector3, color: Color3): void {
+	if (look === "spin") {
+		// Two small crossed cuts: the flurry's claws landing.
+		for (const tilt of [25, -25]) {
+			slash(
+				new CFrame(position).mul(CFrame.Angles(0, math.random() * 2 * math.pi, math.rad(tilt))),
+				3.2,
+				110,
+				color,
+				tilt > 0 ? 1 : -1,
+				1.1,
+			);
+		}
+	} else if (look === "lunge") {
+		// The shadow stepping through: smoke on the enemy.
+		smoke(position, color);
+		sprite("soft_smoke_puff", position, color, 7, 0.4);
+	} else {
+		ring(position.sub(new Vector3(0, 2.5, 0)), 4, color, 0.3);
+	}
+}
+
+/** Chips in the enemy's own colour (stone, crystal, embers, goo), so different enemies feel different to hit. */
+function enemyHitFx(enemy: string | undefined, position: Vector3): void {
+	const look = enemy === undefined ? undefined : ENEMY_HIT_LOOKS[enemy];
+	if (look === undefined || isLessEffects()) {
+		return;
+	}
+	const color = Color3.fromRGB(look.color[0], look.color[1], look.color[2]);
+	spark(position.add(new Vector3(0, 1, 0)), color, 3 * look.burst);
+	if (look.ring) {
+		ring(position.sub(new Vector3(0, 2.5, 0)), 3.5 * look.burst, color, 0.25);
+	}
+}
+
+/** How many enemies of one blow get the skill's own hit effect. */
+const MAX_SKILL_HIT_FX = 4;
+
+function feelImpact(fx: CombatFx, color: Color3, heavy: boolean): void {
+	let crit = false;
+	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
+	const skill = fx.look !== "swing";
+	let burst = 0;
+	for (const hit of fx.hits) {
+		damageNumber(hit.position, hit.damage, hit.crit, skill ? color : undefined);
+		if (skill && burst < MAX_SKILL_HIT_FX) {
+			burst++;
+			skillHitFx(fx.look, hit.position, color);
+		}
+		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
+		enemyHitFx(hit.enemy, hit.position);
+		// Textured layers (empty slots draw nothing). They grow from a light hit to the finisher, and a crit adds a
+		// starburst, so the three read apart: small glow, bigger glow plus streak, and a starburst on top.
+		const bigger = heavy ? 1.5 : 1;
+		sprite("hit_flash_glow", hit.position, Color3.fromRGB(255, 255, 255), 7 * bigger, 0.26);
+		sprite("spark_streak", hit.position, color, 9 * bigger, 0.32);
+		if (hit.crit) {
+			sprite("eight_point_starburst", hit.position, Color3.fromRGB(255, 200, 58), 12, 0.34);
+		}
+		crit = crit || hit.crit;
+	}
+	if (fx.hits.size() === 0) {
+		return;
+	}
+	// A crit changes the sound and the sparks, but only the combo's last hit or a skill moves the camera: crits are
+	// frequent, and a camera that jumps on each of them tires the eyes.
+	const feel = feelOf(fx.look, heavy);
+	// A free slot (no sound picked yet) falls back to the old shared hit sound, so nothing goes silent.
+	if (crit) {
+		playSound("crit");
+	} else if (skill) {
+		playSoundOr("hitSkill", SOUNDS.hitHeavy.assetId !== "" ? "hitHeavy" : "hit");
+	} else {
+		playSoundOr(heavy ? "hitHeavy" : "hitLight", "hit");
+	}
+	if (fx.look !== "swing" || heavy) {
+		shake(feel.shake, feel.shakeSeconds);
+	}
+	if (!isLessEffects()) {
+		freezePose(math.min(feel.hitStop, MAX_HIT_STOP));
+	}
+	punchFov(feel.fov, feel.fovSeconds);
+	flashEnemies(
+		fx.hits.map((hit) => hit.position),
+		feel.flash,
+		skill ? color : undefined,
+	);
+}
+
+/** Fire is ground that burns; a warning never draws more than this many discs of it. */
+const MAX_FIRE_DISCS = 6;
+
+/** A lane: one outline box and a box that grows along it, so the hit lands when it reaches the end. */
+function drawLane(first: Vector3, last: Vector3, radius: number, seconds: number, color: Color3): void {
+	const box = laneBox({ x: first.X, z: first.Z }, { x: last.X, z: last.Z }, radius);
+	if (box === undefined) {
+		return;
+	}
+	const floorY = first.Y - 2.9;
+	const dir = new Vector3(box.dir.x, 0, box.dir.z);
+	const start = new Vector3(box.start.x, floorY, box.start.z);
+	const aim = (at: Vector3) => CFrame.lookAt(at, at.add(dir));
+	const edge = takePart();
+	edge.Shape = Enum.PartType.Block;
+	edge.Size = new Vector3(box.width, 0.1, box.length);
+	edge.CFrame = aim(start.add(dir.mul(box.length / 2)));
+	edge.Color = color;
+	edge.Transparency = 0.8;
+	edge.Parent = Workspace.Terrain;
+	const fill = takePart();
+	fill.Shape = Enum.PartType.Block;
+	fill.Size = new Vector3(box.width, 0.14, 0.5);
+	fill.CFrame = aim(start.add(dir.mul(0.25)));
+	fill.Color = color;
+	fill.Transparency = 0.45;
+	fill.Parent = Workspace.Terrain;
+	TweenService.Create(fill, new TweenInfo(seconds, Enum.EasingStyle.Linear), {
+		Size: new Vector3(box.width, 0.14, box.length),
+		CFrame: aim(start.add(dir.mul(box.length / 2))),
+	}).Play();
+	// A moment after the tween ends, so a late step never touches a part that was already reused.
+	task.delay(seconds + 0.02, () => {
+		give(edge);
+		give(fill);
+		spark(start.add(dir.mul(box.length)).add(new Vector3(0, 1.5, 0)), color, radius);
+	});
+}
+
+/** Ground that burns for the whole time: an outline and a steady glow that fades, not a fill that ends in one hit. */
+function drawFire(points: ReadonlyArray<Vector3>, radius: number, seconds: number): void {
+	const orange = Color3.fromRGB(255, 130, 40);
+	for (let index = 0; index < points.size(); index++) {
+		const point = points[index];
+		if (index >= MAX_FIRE_DISCS) {
+			break;
+		}
+		const floor = point.sub(new Vector3(0, 2.9, 0));
+		const disc = takePart();
+		disc.Shape = Enum.PartType.Cylinder;
+		disc.Size = new Vector3(0.14, radius * 2, radius * 2);
+		disc.CFrame = flat(floor);
+		disc.Color = orange;
+		disc.Transparency = 0.55;
+		disc.Parent = Workspace.Terrain;
+		TweenService.Create(disc, new TweenInfo(seconds, Enum.EasingStyle.Linear), { Transparency: 0.95 }).Play();
+		task.delay(seconds + 0.02, () => give(disc));
+	}
+}
+
+/**
+ * The red warning: a circle (an outline at full size and a disc that fills it exactly when the hit lands), a lane of one
+ * box, or the fire a bomb leaves.
+ */
+export function drawWarning(
+	points: ReadonlyArray<Vector3>,
+	radius: number,
+	seconds: number,
+	shape: TelegraphShape = "circle",
+): void {
 	const red = Color3.fromRGB(255, 50, 60);
+	if (shape === "lane" && points.size() >= 2) {
+		drawLane(points[0], points[points.size() - 1], radius, seconds, red);
+		return;
+	}
+	if (shape === "fire") {
+		drawFire(points, radius, seconds);
+		return;
+	}
 	// A boss may mark thirty circles at once: then only every fourth one bursts, so a phone keeps its frame rate.
 	const burstEvery = points.size() > BURST_ALL_UP_TO ? 4 : 1;
 	points.forEach((point, index) => {
@@ -306,7 +688,7 @@ export function drawWarning(points: ReadonlyArray<Vector3>, radius: number, seco
 		TweenService.Create(fill, new TweenInfo(seconds, Enum.EasingStyle.Linear), {
 			Size: new Vector3(0.14, radius * 2, radius * 2),
 		}).Play();
-		task.delay(seconds, () => {
+		task.delay(seconds + 0.02, () => {
 			give(edge);
 			give(fill);
 			if (index % burstEvery === 0) {

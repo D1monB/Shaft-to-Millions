@@ -13,7 +13,7 @@ export function startBaseController(): void {
 		"🏗",
 		() => t("menu.build"),
 		open,
-		7,
+		205,
 		"primary",
 		() => isMenuUnlocked("base"),
 	);

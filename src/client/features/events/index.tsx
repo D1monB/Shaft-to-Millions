@@ -135,7 +135,7 @@ export function startEventsController(): void {
 		"⏱",
 		() => t("menu.raid"),
 		() => openPanel({ key: "raid", title: t("events.raidTitle"), icon: "⏱", render: () => <RaidPanel /> }),
-		10,
+		103,
 		"primary",
 		() => isMenuUnlocked("raid"),
 	);

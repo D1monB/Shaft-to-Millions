@@ -1,7 +1,7 @@
 // The fighting itself, shared by the arena and the guardian raids: spawning, hits both ways and enemy behaviour.
 // A battle owns its fighters, enemies and place; its rules (waves, rewards) stay with whoever created it.
 import { Workspace } from "@rbxts/services";
-import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, SummonDef } from "shared/config/enemies";
+import { ENEMIES, EnemyId, MUTATIONS, BossPattern, MutationId, PhaseDef, SummonDef } from "shared/config/enemies";
 import { BEACON_REACH, THUNDER_REACH } from "shared/config/relics";
 import { SKILLS, WEAPON_CLASSES, AttackShape } from "shared/config/weapons";
 import {
@@ -12,6 +12,11 @@ import {
 	FROST_SECONDS,
 	FROST_SLOW,
 	FxHit,
+	CHARGE_SPEED,
+	FIRE_SECONDS,
+	FLYER_ORBIT_SPEED,
+	FIRE_TICK_SECONDS,
+	FIRE_TICK_SHARE,
 	HEAL_CAP_PER_SECOND,
 	ActionState,
 	BlessingStacks,
@@ -23,6 +28,15 @@ import {
 	addStyleHit,
 	sustainStyle,
 	bonusesOf,
+	buffFactor,
+	dashEnd,
+	orbitSpot,
+	laneCircles,
+	TelegraphShape,
+	nextPhase,
+	shieldHit,
+	splitHealths,
+	elementLifesteal,
 	bossAttack,
 	breakStyle,
 	equippedWeapon,
@@ -34,12 +48,16 @@ import {
 	summonCount,
 	summonHeal,
 	temperOf,
+	KNOCKBACK_SPEED,
+	knockbackGoal,
+	knockbackSeconds,
 } from "shared/features/combat";
 import type { ProfileData } from "shared/features/profile";
 import { activeRelic, beaconReduction, secondWind, thunderDamage } from "shared/features/relics";
 import { armorHit } from "server/features/armor";
 import { teleportCharacter } from "server/features/movement";
 import { getProfileData } from "server/features/profile";
+import { equipPickaxe } from "server/features/upgrades";
 import { fireClient, logAbuse } from "server/lib/remotes";
 import type { ArenaPlace } from "./arena-place";
 import { Enemy, Fighter, Run } from "./arena-types";
@@ -183,6 +201,7 @@ export function takeOutOfFight(battle: Battle, player: Player, sendBack: boolean
 	const character = player.Character;
 	if (character !== undefined) {
 		removeWeapon(character);
+		equipPickaxe(player);
 	}
 	const body = bodyOf(player);
 	if (body !== undefined) {
@@ -239,6 +258,8 @@ export interface Spawn {
 	readonly damage: number;
 	/** Called by a boss during the wave. */
 	readonly summoned?: boolean;
+	/** Where to appear instead of the ring around the middle (the pieces of a splitting mob). */
+	readonly at?: Vector3;
 	/** A boss that takes these attacks in turn instead of its own one. */
 	readonly patterns?: ReadonlyArray<BossPattern>;
 }
@@ -251,7 +272,7 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 		const angle = (index / spawns.size()) * math.pi * 2 + roll();
 		const away = math.min(radius - 6, 34);
 		const height = ENEMIES[spawn.enemy].size * 0.4 + 0.5;
-		const position = center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
+		const position = spawn.at ?? center.add(new Vector3(math.cos(angle) * away, height, math.sin(angle) * away));
 		const actor = spawnEnemyActor(spawn.enemy, spawn.mutation, position);
 		// Helpers do not raise the share of the wave a player needs for the reward.
 		run.waveHealth += spawn.summoned === true ? 0 : spawn.health;
@@ -273,6 +294,8 @@ export function spawnEnemies(battle: Battle, spawns: ReadonlyArray<Spawn>): void
 			// A moment to see the wave before the first attack.
 			nextAttackAt: os.clock() + 1.5 + roll(),
 			attacks: 0,
+			shellHits: 0,
+			phase: 0,
 			helpers: new Map(),
 		});
 	});
@@ -339,6 +362,63 @@ function tendSummons(battle: Battle, boss: Enemy, def: SummonDef, now: number): 
 	}
 }
 
+/** The pieces of a defeated splitting mob stand where it fell. Pieces never split again and pay nothing. */
+function splitInto(battle: Battle, parent: Enemy): void {
+	const split = ENEMIES[parent.kind].split;
+	if (split === undefined || parent.summoned === true) {
+		return;
+	}
+	const pieces = splitHealths(split, parent.maxHealth);
+	const here = parent.actor.position();
+	const { center, radius } = battle.place();
+	const spawns: Spawn[] = pieces.map((health, index) => {
+		const angle = (index / pieces.size()) * math.pi * 2 + roll();
+		return {
+			enemy: parent.kind,
+			health,
+			damage: parent.damage,
+			summoned: true,
+			at: new Vector3(
+				math.clamp(here.X + math.cos(angle) * 3, center.X - radius + 2, center.X + radius - 2),
+				here.Y + 0.5,
+				math.clamp(here.Z + math.sin(angle) * 3, center.Z - radius + 2, center.Z + radius - 2),
+			),
+		};
+	});
+	spawnEnemies(battle, spawns);
+}
+
+/** Starts the next phase of a boss when its health has fallen far enough: its helpers join once. */
+function enterPhase(battle: Battle, boss: Enemy, phases: ReadonlyArray<PhaseDef>): void {
+	const now = nextPhase(boss.phase, phases, boss.health / boss.maxHealth);
+	if (now <= boss.phase) {
+		return;
+	}
+	const before = boss.phase;
+	boss.phase = now;
+	// The attack it was preparing belonged to the old phase.
+	boss.strike = undefined;
+	boss.nextAttackAt = math.max(boss.nextAttackAt, os.clock() + 1.5);
+	const helpers: Spawn[] = [];
+	// A big hit can skip a phase: its helpers still come, so the fight keeps the shape it was designed with.
+	for (let index = before + 1; index <= now; index++) {
+		for (const help of phases[index].summons ?? []) {
+			const usual = spawnOf(help.enemy, battle.run.wave, math.max(1, battle.fighters.size()));
+			for (let i = 0; i < help.count; i++) {
+				helpers.push({
+					...usual,
+					health: math.max(1, math.floor(usual.health * help.healthShare)),
+					summoned: true,
+				});
+			}
+		}
+	}
+	if (helpers.size() > 0) {
+		spawnEnemies(battle, helpers);
+	}
+	battle.stateDirty = true;
+}
+
 function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 	if (enemy.dead) {
 		return;
@@ -350,9 +430,10 @@ function hurtEnemy(battle: Battle, enemy: Enemy, amount: number): void {
 		battle.run.enemies.delete(enemy);
 		enemy.actor.destroy();
 		battle.stateDirty = true;
-		if (ENEMIES[enemy.kind].summons !== undefined) {
+		if (ENEMIES[enemy.kind].summons !== undefined || ENEMIES[enemy.kind].phases !== undefined) {
 			dismissSummoned(battle);
 		}
+		splitInto(battle, enemy);
 		battle.onDefeat(enemy);
 	} else {
 		enemy.actor.showHealth(enemy.health / enemy.maxHealth);
@@ -368,7 +449,11 @@ export interface Strike {
 	readonly power: number;
 	readonly step: number;
 	readonly stunSeconds: number;
+	/** Studs an enemy is pushed away (0 = none). */
+	readonly knockback: number;
 	readonly lifesteal: number;
+	/** True for a weapon skill: it breaks a shell at once. */
+	readonly skill?: boolean;
 }
 
 /** The closest enemy within `reach` of a spot that is not already a target. */
@@ -428,7 +513,7 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 	const now = os.clock();
 	// The damage is counted here, so a jump from a relic is credited and capped like any other hit.
 	const deal = (enemy: Enemy, amount: number, crit: boolean) => {
-		hits.push({ position: enemy.actor.position(), damage: amount, crit });
+		hits.push({ position: enemy.actor.position(), damage: amount, crit, enemy: enemy.kind });
 		const real = math.min(amount, enemy.health);
 		dealt += real;
 		fighter.damageThisWave += real;
@@ -444,7 +529,22 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 			roll(),
 			temperOf(data.combat, weapon.id),
 		);
-		deal(enemy, damage.amount, damage.crit);
+		let amount = damage.amount;
+		const shield = ENEMIES[enemy.kind].shield;
+		if (shield !== undefined && enemy.facing !== undefined) {
+			const at = enemy.actor.position();
+			const guarded = shieldHit(
+				shield,
+				{ x: enemy.facing.X, z: enemy.facing.Z },
+				{ x: at.X, z: at.Z },
+				{ x: origin.X, z: origin.Z },
+				enemy.shellHits,
+				move.skill === true,
+			);
+			enemy.shellHits = guarded.hits;
+			amount = math.max(1, math.floor(amount * guarded.factor));
+		}
+		deal(enemy, amount, damage.crit);
 		if (weapon.element === "frost") {
 			enemy.slowedUntil = now + FROST_SECONDS;
 		} else if (weapon.element === "fire") {
@@ -458,6 +558,23 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 		if (move.stunSeconds > 0 && !ENEMIES[enemy.kind].boss) {
 			enemy.stunnedUntil = now + move.stunSeconds;
 			// A stunned enemy loses the attack it was preparing.
+			enemy.strike = undefined;
+		}
+		if (move.knockback > 0 && !ENEMIES[enemy.kind].boss) {
+			// Pushed away from the fighter, inside the arena; the push also breaks the attack it was preparing.
+			const at = enemy.actor.position();
+			const { center, radius } = battle.place();
+			const goal = knockbackGoal(
+				{ x: origin.X, z: origin.Z },
+				{ x: at.X, z: at.Z },
+				move.knockback,
+				{ x: center.X, z: center.Z },
+				radius,
+			);
+			enemy.knock = {
+				goal: new Vector3(goal.x, at.Y, goal.z),
+				until: now + knockbackSeconds(move.knockback) + 0.05,
+			};
 			enemy.strike = undefined;
 		}
 		hurtEnemy(battle, enemy, damage.amount);
@@ -493,7 +610,7 @@ export function strike(battle: Battle, player: Player, fighter: Fighter, move: S
 			deal(echo, echoDamage, false);
 			hurtEnemy(battle, echo, echoDamage);
 		}
-		stealHealth(battle, player, fighter, dealt * move.lifesteal);
+		stealHealth(battle, player, fighter, dealt * (move.lifesteal + elementLifesteal(weapon.element)));
 		battle.stateDirty = true;
 	}
 	showFx(battle, {
@@ -525,7 +642,9 @@ export function skillStrike(
 			power: skill.power,
 			step: 1,
 			stunSeconds: skill.stunSeconds,
+			knockback: skill.knockback,
 			lifesteal: skill.lifesteal,
+			skill: true,
 		},
 		cooldown: skill.cooldownSeconds * (1 - bonusesOf(fighter.blessings).focus),
 	};
@@ -574,6 +693,88 @@ function hurtFighter(battle: Battle, player: Player, fighter: Fighter, humanoid:
 	humanoid.TakeDamage(amount);
 }
 
+/** Damage from an enemy to a fighter after guard, armor and beacons. Used by blows and by fire. */
+function woundFighter(battle: Battle, player: Player, fighter: Fighter, body: Body, raw: number): void {
+	const guarded = raw * (1 - bonusesOf(fighter.blessings).guard);
+	const amount = armorHit(player, guarded) * (1 - beaconsNear(battle, player, body.root.Position));
+	hurtFighter(battle, player, fighter, body.humanoid, amount);
+	breakStyle(fighter.style);
+	battle.stateDirty = true;
+}
+
+interface Fire {
+	readonly run: number;
+	readonly points: Vector3[];
+	readonly radius: number;
+	readonly until: number;
+	nextTick: number;
+	/** Damage of one tick. */
+	readonly damage: number;
+}
+
+/** Fire left by bombs, per battle. A new run (a reset) drops the old fires: they carry the run they belong to. */
+const fires = new WeakMap<Battle, Fire[]>();
+
+function startFire(battle: Battle, enemy: Enemy, points: Vector3[], radius: number, now: number): void {
+	const list = fires.get(battle) ?? [];
+	list.push({
+		run: battle.run.id,
+		points,
+		radius,
+		until: now + FIRE_SECONDS,
+		nextTick: now + FIRE_TICK_SECONDS,
+		damage: enemy.damage * FIRE_TICK_SHARE,
+	});
+	fires.set(battle, list);
+	for (const [player] of battle.fighters) {
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, FIRE_SECONDS, "fire");
+	}
+}
+
+function stepFires(battle: Battle, now: number): void {
+	const list = fires.get(battle);
+	if (list === undefined) {
+		return;
+	}
+	const alive: Fire[] = [];
+	for (const fire of list) {
+		if (fire.run !== battle.run.id || now > fire.until) {
+			continue;
+		}
+		alive.push(fire);
+		if (now < fire.nextTick) {
+			continue;
+		}
+		fire.nextTick = now + FIRE_TICK_SECONDS;
+		for (const [player, fighter] of battle.fighters) {
+			const body = bodyOf(player);
+			if (body === undefined || !battle.inside(body.root.Position) || isInvulnerable(fighter.actions, now)) {
+				continue;
+			}
+			const at = body.root.Position;
+			if (fire.points.some((point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= fire.radius)) {
+				woundFighter(battle, player, fighter, body, fire.damage);
+			}
+		}
+	}
+	fires.set(battle, alive);
+}
+
+/** The damage factor an enemy gets from living buffers of its species near it (1 = none). */
+function auraOf(battle: Battle, enemy: Enemy): number {
+	const species = ENEMIES[enemy.kind].species;
+	const at = enemy.actor.position();
+	let factor = 1;
+	for (const other of battle.run.enemies) {
+		const buff = ENEMIES[other.kind].buff;
+		if (buff !== undefined && other !== enemy && !other.dead && buff.species === species) {
+			const here = other.actor.position();
+			factor = math.max(factor, buffFactor(buff, { x: at.X, z: at.Z }, [{ x: here.X, z: here.Z }]));
+		}
+	}
+	return factor;
+}
+
 function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["strike"]>, now: number): void {
 	for (const [player, fighter] of battle.fighters) {
 		const body = bodyOf(player);
@@ -591,11 +792,7 @@ function landStrike(battle: Battle, enemy: Enemy, pending: NonNullable<Enemy["st
 			(point) => new Vector3(at.X - point.X, 0, at.Z - point.Z).Magnitude <= pending.radius,
 		);
 		if (hit) {
-			const guarded = enemy.damage * (1 - bonusesOf(fighter.blessings).guard);
-			const amount = armorHit(player, guarded) * (1 - beaconsNear(battle, player, at));
-			hurtFighter(battle, player, fighter, body.humanoid, amount);
-			breakStyle(fighter.style);
-			battle.stateDirty = true;
+			woundFighter(battle, player, fighter, body, enemy.damage * pending.share * auraOf(battle, enemy));
 		}
 	}
 }
@@ -620,13 +817,18 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 	const { center, radius: placeRadius } = battle.place();
 	const onFloor = (at: Vector3) => new Vector3(at.X, center.Y + 3, at.Z);
 	const own = enemy.actor.position();
+	const phase = def.phases?.[enemy.phase];
+	const attackList = phase?.attacks ?? def.attacks;
 	const pattern =
 		enemy.patterns === undefined
-			? def.pattern
+			? (phase?.pattern ?? (phase?.attacks !== undefined ? undefined : def.pattern))
 			: enemy.patterns[math.floor(enemy.attacks / 3) % enemy.patterns.size()];
 	let points: Vector3[];
 	let radius = def.attackRadius;
 	let windup = def.windupSeconds;
+	let share = 1;
+	let dash: Vector3 | undefined;
+	let shape: TelegraphShape = "circle";
 	if (pattern !== undefined) {
 		const attack = bossAttack(
 			{
@@ -644,16 +846,48 @@ function startStrike(battle: Battle, enemy: Enemy, victim: Vector3, now: number)
 		points = attack.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
 		radius = attack.radius;
 		windup += attack.extraWindup;
+	} else if (attackList !== undefined && attackList.size() > 0) {
+		// A mob with its own attack list uses them in turn; a line is a lane of circles from the mob to the victim.
+		const attack = attackList[enemy.attacks % attackList.size()];
+		const lane =
+			attack.shape === "line" ? laneCircles(spotOf(own), spotOf(victim), attack.reach, attack.width) : undefined;
+		if (lane !== undefined && lane.points.size() > 0) {
+			points = lane.points.map((spot) => onFloor(new Vector3(spot.x, 0, spot.z)));
+			radius = lane.radius;
+			shape = "lane";
+			if (def.traits?.includes("charge") === true) {
+				const finish = dashEnd(spotOf(own), spotOf(victim), attack.reach, {
+					center: spotOf(center),
+					radius: placeRadius,
+				});
+				dash = new Vector3(finish.x, own.Y, finish.z);
+			}
+		} else if (attack.shape === "line") {
+			// A line that cannot be drawn (a bad position) is skipped, not turned into a circle as long as the line.
+			enemy.nextAttackAt = now + 1;
+			return;
+		} else {
+			// A ranged mob stands away from its victim, so even its circle is aimed at the victim.
+			const aimed =
+				attack.aim === "victim" ||
+				(attack.aim === undefined && (def.behaviour === "spit" || def.traits?.includes("ranged") === true));
+			points = [onFloor(aimed ? victim : own)];
+			radius = attack.reach;
+		}
+		windup = attack.windupSeconds;
+		share = attack.damageShare;
 	} else {
 		points = [onFloor(def.behaviour === "spit" ? victim : own)];
 	}
 	enemy.attacks += 1;
 	const warned = new Set<Player>();
-	enemy.strike = { at: now + windup, points, radius, warned };
+	enemy.strike = { at: now + windup, points, radius, share, dash, warned };
 	enemy.nextAttackAt = now + windup + def.cooldownSeconds;
+	// A lane is drawn as one box, so only its two ends travel; the hit check keeps every circle.
+	const shownPoints = shape === "lane" ? [points[0], points[points.size() - 1]] : points;
 	for (const [player] of battle.fighters) {
 		warned.add(player);
-		fireClient(ARENA_TELEGRAPH_REMOTE, player, points, radius, windup);
+		fireClient(ARENA_TELEGRAPH_REMOTE, player, shownPoints, radius, windup, shape);
 	}
 }
 
@@ -682,10 +916,35 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 	if (def.summons !== undefined) {
 		tendSummons(battle, enemy, def.summons, now);
 	}
+	if (def.phases !== undefined) {
+		enterPhase(battle, enemy, def.phases);
+	}
 	const own = enemy.actor.position();
 	const victim = nearestFighter(battle, own);
+	if (victim !== undefined) {
+		const toward = new Vector3(victim.position.X - own.X, 0, victim.position.Z - own.Z);
+		if (toward.Magnitude > 0.1) {
+			enemy.facing = toward.Unit;
+		}
+	}
 	if (enemy.strike !== undefined && now > enemy.strike.at + STRIKE_EXPIRES_AFTER) {
 		enemy.strike = undefined;
+	}
+	// A skill's push carries the enemy for a moment; nothing else steers it meanwhile.
+	if (enemy.knock !== undefined) {
+		if (now < enemy.knock.until) {
+			enemy.actor.move(enemy.knock.goal, KNOCKBACK_SPEED, victim?.position ?? enemy.knock.goal);
+			return;
+		}
+		enemy.knock = undefined;
+	}
+	if (enemy.dash !== undefined) {
+		const left = new Vector3(enemy.dash.goal.X - own.X, 0, enemy.dash.goal.Z - own.Z).Magnitude;
+		if (now < enemy.dash.until && left > 1.5 && now >= enemy.stunnedUntil) {
+			enemy.actor.move(enemy.dash.goal, CHARGE_SPEED, enemy.dash.goal);
+			return;
+		}
+		enemy.dash = undefined;
 	}
 	if (victim === undefined || now < enemy.stunnedUntil) {
 		enemy.actor.move(own, 0, victim?.position ?? own);
@@ -697,6 +956,14 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		if (now >= pending.at) {
 			enemy.strike = undefined;
 			landStrike(battle, enemy, pending, now);
+			if (ENEMIES[enemy.kind].traits?.includes("bomber") === true) {
+				startFire(battle, enemy, pending.points, pending.radius, now);
+			}
+			if (pending.dash !== undefined) {
+				// The blow ends the warning; the run is the mob crossing the lane it just marked.
+				const reach = new Vector3(pending.dash.X - own.X, 0, pending.dash.Z - own.Z).Magnitude;
+				enemy.dash = { goal: pending.dash, until: now + reach / CHARGE_SPEED + 0.3 };
+			}
 		}
 		return;
 	}
@@ -704,9 +971,19 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 		startStrike(battle, enemy, victim.position, now);
 		return;
 	}
-	const keep = def.behaviour === "spit" ? def.attackRange * 0.6 : enemy.actor.radius + 2;
+	const keep =
+		def.behaviour === "spit" || def.traits?.includes("ranged") === true
+			? def.attackRange * 0.6
+			: enemy.actor.radius + 2;
+	const flying = def.traits?.includes("flyer") === true;
+	const around = flying
+		? orbitSpot({ x: victim.position.X, z: victim.position.Z }, keep, enemy.angle, now, FLYER_ORBIT_SPEED)
+		: undefined;
 	const side = new Vector3(math.cos(enemy.angle) * keep, 0, math.sin(enemy.angle) * keep);
-	const wanted = new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
+	const wanted =
+		around !== undefined
+			? new Vector3(around.x, own.Y, around.z)
+			: new Vector3(victim.position.X, own.Y, victim.position.Z).add(side);
 	const { center, radius } = battle.place();
 	const goal = new Vector3(
 		math.clamp(wanted.X, center.X - radius, center.X + radius),
@@ -719,6 +996,10 @@ function stepEnemy(battle: Battle, enemy: Enemy, now: number): void {
 }
 
 export function stepEnemies(battle: Battle, now: number): void {
+	const [fireOk, fireErr] = pcall(stepFires, battle, now);
+	if (!fireOk) {
+		warn(`[battle] fire step failed: ${fireErr}`);
+	}
 	const startedRun = battle.run.id;
 	const active: Enemy[] = [];
 	for (const enemy of battle.run.enemies) {

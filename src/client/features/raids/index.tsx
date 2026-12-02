@@ -53,5 +53,5 @@ export function startRaidsController(): void {
 	});
 	onServerMessage(RAID_STATE_REMOTE, (view) => lobbyStore.set(view as RaidLobbyView));
 	onServerMessage(RAID_RESULT_REMOTE, (result) => showResult(result as RaidResult));
-	registerHudButton("🐉", () => t("menu.raids"), openRaids, 3, "primary");
+	registerHudButton("🐉", () => t("menu.raids"), openRaids, 102, "primary");
 }

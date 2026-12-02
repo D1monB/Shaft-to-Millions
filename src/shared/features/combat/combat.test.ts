@@ -1,11 +1,27 @@
 import { Assert, Test } from "@rbxts/lunit";
 import { ARENA, BLESSINGS, BLESSING_IDS } from "shared/config/arena";
 import { ENEMIES } from "shared/config/enemies";
-import { SKILLS, STARTER_WEAPON, WEAPONS, WEAPON_CLASSES, WEAPON_CLASS_IDS } from "shared/config/weapons";
+import {
+	REMOVED_WEAPON_IDS,
+	SKILLS,
+	STARTER_WEAPON,
+	WEAPONS,
+	WEAPON_CLASSES,
+	WEAPON_CLASS_IDS,
+} from "shared/config/weapons";
 import { addStyleHit, newActionState, newStyleState, styleRank, tryAttack, tryDodge, trySkill } from "./actions";
 import { ForgeWallet, checkForge, equipWeapon, equippedWeapon, forgeWeapon, newCombatData, nextWeapon } from "./armory";
 import { repairCombat } from "./armory";
-import { addBlessing, bonusesOf, masteryLevel, masteryToNext, offerBlessings, rollDamage } from "./bonuses";
+import {
+	addBlessing,
+	bonusesOf,
+	elementLifesteal,
+	masteryLevel,
+	masteryToNext,
+	offerBlessings,
+	rollDamage,
+} from "./bonuses";
+import { NATURE_LIFESTEAL } from "./tuning";
 import { selectTargets } from "./targeting";
 import { buildWave, canProgress, checkpointWave, modifierAt, offersBlessing, tookPart, waveReward } from "./waves";
 import { checkTemper, temperCost, temperOf, temperWeapon } from "./armory";
@@ -210,26 +226,26 @@ class CombatTests {
 	@Test
 	public forgingPaysOnceAndOnlyWhenAffordable() {
 		const data = wallet();
-		Assert.equal("ok", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("ok", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(850, data.money);
 		Assert.equal(15, data.bag.copper);
 		Assert.equal(96, data.combat.essence);
-		Assert.equal("daggers_copper", data.combat.equipped);
-		Assert.equal("owned", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("daggers_chisel", data.combat.equipped);
+		Assert.equal("owned", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(850, data.money);
 	}
 
 	@Test
 	public forgingRefusesWithoutChangingAnything() {
 		const data = wallet();
-		Assert.equal("wave", forgeWeapon(data, "greatsword_stone"));
+		Assert.equal("wave", forgeWeapon(data, "daggers_shardwhisper"));
 		Assert.equal("unknown", forgeWeapon(data, "nope"));
 		Assert.equal("owned", checkForge(data, STARTER_WEAPON));
 		data.money = 10;
-		Assert.equal("money", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("money", forgeWeapon(data, "daggers_chisel"));
 		data.money = 1_000;
 		data.bag.copper = 1;
-		Assert.equal("ore", forgeWeapon(data, "daggers_copper"));
+		Assert.equal("ore", forgeWeapon(data, "daggers_chisel"));
 		Assert.equal(1_000, data.money);
 		Assert.equal(100, data.combat.essence);
 	}
@@ -237,8 +253,8 @@ class CombatTests {
 	@Test
 	public equipOnlyOwnedAndNextWeaponFollowsForgeOrder() {
 		const combat = newCombatData();
-		Assert.false(equipWeapon(combat, "sword_dawn"));
-		Assert.equal("daggers_copper", nextWeapon(combat)?.id);
+		Assert.false(equipWeapon(combat, "sword_worldseam"));
+		Assert.equal("daggers_chisel", nextWeapon(combat)?.id);
 		combat.equipped = "from_the_future";
 		Assert.equal(STARTER_WEAPON, equippedWeapon(combat).id);
 	}
@@ -257,7 +273,7 @@ class CombatTests {
 			Assert.equal(level, temperOf(data.combat, STARTER_WEAPON));
 		}
 		Assert.equal("maxed", temperWeapon(data, STARTER_WEAPON));
-		Assert.equal("unknown", temperWeapon(data, "sword_dawn"));
+		Assert.equal("unknown", temperWeapon(data, "sword_worldseam"));
 		Assert.equal("unknown", temperWeapon(data, "nope"));
 	}
 
@@ -296,6 +312,71 @@ class CombatTests {
 		const again: string[] = [];
 		repairCombat(data, again);
 		Assert.equal(0, again.size());
+	}
+
+	@Test
+	public oldDesignSaveLosesRemovedWeaponsAndClassesButKeepsTheRest() {
+		const data: PlainTable = {
+			combat: {
+				weapons: ["sword_rusty", "hammer_miner", "scythe_void", "x_new"],
+				equipped: "hammer_miner",
+				temper: { hammer_miner: 3, scythe_void: 2 },
+				mastery: { hammer: 5, sword: 4, staff: 1 },
+				essence: 50,
+				bestWave: 3,
+			},
+		};
+		const repairs: string[] = [];
+		repairCombat(data, repairs);
+		const combat = data.combat as PlainTable;
+		Assert.deepEqual(["scythe_void", "x_new", STARTER_WEAPON], combat.weapons as string[]);
+		Assert.equal(STARTER_WEAPON, combat.equipped);
+		Assert.equal(undefined, (combat.temper as PlainTable).hammer_miner);
+		Assert.equal(2, (combat.temper as PlainTable).scythe_void);
+		Assert.equal(undefined, (combat.mastery as PlainTable).hammer);
+		Assert.equal(undefined, (combat.mastery as PlainTable).staff);
+		Assert.equal(4, (combat.mastery as PlainTable).sword);
+		Assert.equal(50, combat.essence);
+		const again: string[] = [];
+		repairCombat(data, again);
+		Assert.equal(0, again.size());
+	}
+
+	@Test
+	public wavesAreMadeOfWorldMobsAndNeverRepeatOneBody() {
+		const seen = new Set<string>();
+		for (let wave = 1; wave <= 40; wave++) {
+			for (const spawn of buildWave(wave, 1, () => 0.9)) {
+				const def = ENEMIES[spawn.enemy];
+				Assert.true(def.boss || def.world === "mines", `wave ${wave}: ${spawn.enemy}`);
+				Assert.true(spawn.health > 0 && spawn.damage > 0);
+				seen.add(spawn.enemy);
+			}
+		}
+		Assert.true(seen.size() >= 10, `only ${seen.size()} kinds`);
+		// Same input, same wave.
+		Assert.deepEqual(
+			buildWave(7, 2, () => 0.9).map((spawn) => spawn.enemy),
+			buildWave(7, 2, () => 0.9).map((spawn) => spawn.enemy),
+		);
+	}
+
+	@Test
+	public onlyNatureHeals() {
+		Assert.equal(NATURE_LIFESTEAL, elementLifesteal("nature"));
+		Assert.true(NATURE_LIFESTEAL > 0 && NATURE_LIFESTEAL < 0.2);
+		for (const element of ["none", "crystal", "fire", "frost", "storm"] as const) {
+			Assert.equal(0, elementLifesteal(element));
+		}
+		// Bad input (a save or a config typo) heals nothing.
+		Assert.equal(0, elementLifesteal("bogus" as never));
+	}
+
+	@Test
+	public removedIdsAreNotCurrentWeapons() {
+		for (const weapon of WEAPONS) {
+			Assert.false(REMOVED_WEAPON_IDS.has(weapon.id), weapon.id);
+		}
 	}
 }
 

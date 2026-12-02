@@ -85,7 +85,7 @@ export const ART = {
 	player: UI_ART.nav_profile,
 	house: UI_ART.map_home,
 	pets: "rbxassetid://16697439085",
-	rewards: "rbxassetid://17368068524",
+	rewards: UI_ART.hud_gift,
 	upgrade: UI_ART.sys_upgrade_arrow,
 	rebirth: UI_ART.sys_rebirth,
 	crate: "rbxassetid://17368402884",
@@ -117,30 +117,20 @@ export const MENU_ART = {
 /** The picture of a weapon class; one without a picture of its own keeps the emoji of its config. */
 export const CLASS_ART: { readonly [key: string]: string | undefined } = {
 	sword: UI_ART.class_sword,
-	greatsword: UI_ART.class_greatsword,
 	daggers: UI_ART.class_daggers,
 	spear: UI_ART.class_spear,
-	hammer: UI_ART.class_hammer,
-	gauntlets: UI_ART.class_gauntlets,
-	staff: UI_ART.class_staff,
 };
 
 /** The picture of a skill's button; names written in text keep the emoji. */
 export const SKILL_ART: { readonly [key: string]: string | undefined } = {
 	whirl: UI_ART.skill_whirl,
 	blade_wave: UI_ART.skill_blade_wave,
-	cleave: UI_ART.skill_cleave,
-	earthsplit: UI_ART.skill_earthsplit,
 	flurry: UI_ART.skill_flurry,
 	shadow_step: UI_ART.skill_shadow_step,
 	pierce: UI_ART.skill_pierce,
 	sweep: UI_ART.skill_sweep,
-	ground_slam: UI_ART.skill_ground_slam,
-	meteor: UI_ART.skill_meteor,
 	reap: UI_ART.skill_reap,
 	soul_harvest: UI_ART.skill_soul_harvest,
-	uppercut: UI_ART.skill_uppercut,
-	rapid_fists: UI_ART.skill_rapid_fists,
 };
 
 /**

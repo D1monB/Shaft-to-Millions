@@ -1,5 +1,13 @@
 import { Assert, Test } from "@rbxts/lunit";
-import { MAX_GIVE_MONEY, OWNER_USER_ID, isAllowed, parseAdminRequest, roleOf } from "./admin";
+import {
+	DEV_MAX_GIVE_CRYSTALS,
+	DEV_MAX_GIVE_MONEY,
+	MAX_GIVE_MONEY,
+	OWNER_USER_ID,
+	isAllowed,
+	parseAdminRequest,
+	roleOf,
+} from "./admin";
 
 const DEV = 111;
 const GUEST = 222;
@@ -88,6 +96,14 @@ class AdminTests {
 			Assert.false(isAllowed("dev", 5, request));
 			Assert.true(isAllowed("owner", OWNER_USER_ID, request));
 		}
+	}
+
+	@Test
+	public developersGiveLessThanTheOwner() {
+		Assert.true(isAllowed("dev", 5, { action: "money", targetId: 7, amount: DEV_MAX_GIVE_MONEY }));
+		Assert.false(isAllowed("dev", 5, { action: "money", targetId: 7, amount: DEV_MAX_GIVE_MONEY + 1 }));
+		Assert.false(isAllowed("dev", 5, { action: "crystals", targetId: 7, amount: DEV_MAX_GIVE_CRYSTALS + 1 }));
+		Assert.true(isAllowed("owner", OWNER_USER_ID, { action: "money", targetId: 7, amount: MAX_GIVE_MONEY }));
 	}
 }
 

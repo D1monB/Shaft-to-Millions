@@ -3,8 +3,8 @@
 // factory card bottom right. Sizes are the mockup's own pixels: it is drawn at the height our UI is designed for.
 import { UI_ART } from "shared/config/ui-art";
 import { useMotion } from "@rbxts/pretty-react-hooks";
-import React from "@rbxts/react";
-import { Players } from "@rbxts/services";
+import React, { useEffect, useRef } from "@rbxts/react";
+import { Players, TweenService } from "@rbxts/services";
 import { ART } from "shared/config/icons";
 import { LINE_MACHINES } from "shared/config/line";
 import { bagTotal } from "shared/features/bag";
@@ -28,6 +28,7 @@ import {
 	SlabFace,
 	rampSequence,
 	frameArt,
+	useHoverScale,
 } from "client/lib/ui-kit";
 
 function rgb(r: number, g: number, b: number): Color3 {
@@ -47,6 +48,8 @@ function Words(props: {
 	zIndex?: number;
 	/** Shrink a long word to fit instead of cutting it. */
 	fit?: boolean;
+	/** The smallest size a fitted word may shrink to. */
+	minSize?: number;
 }) {
 	return (
 		<textlabel
@@ -62,7 +65,7 @@ function Words(props: {
 			TextTruncate={Enum.TextTruncate.AtEnd}
 			ZIndex={props.zIndex ?? 3}
 		>
-			{props.fit === true && <uitextsizeconstraint MaxTextSize={props.size} MinTextSize={11} />}
+			{props.fit === true && <uitextsizeconstraint MaxTextSize={props.size} MinTextSize={props.minSize ?? 11} />}
 			<uistroke Color={COLORS.outline} Thickness={props.size >= 22 ? 2.5 : 1.8} />
 		</textlabel>
 	);
@@ -94,6 +97,7 @@ function Bar(props: { share: number; ramp: Ramp; position: UDim2; size: UDim2; t
 			{props.text !== undefined && (
 				<Words
 					text={props.text}
+					fit={true}
 					size={13}
 					frame={UDim2.fromScale(1, 1)}
 					align={Enum.TextXAlignment.Center}
@@ -160,6 +164,25 @@ export function ProfileCard(props: {
 	const health = useHealth();
 	const healthShare = math.clamp(health.now / health.max, 0, 1);
 	const level = levelOfXp(view.xp);
+	// The card is a button: it grows a little under a finger or cursor, its gold line breathes slowly, and it lights up.
+	const [cardScale, cardScaleMotion] = useMotion(1);
+	const [glow, glowMotion] = useMotion(1);
+	const line = useRef<UIStroke>();
+	useEffect(() => {
+		const stroke = line.current;
+		if (stroke === undefined) {
+			return;
+		}
+		const tween = TweenService.Create(
+			stroke,
+			new TweenInfo(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{
+				Transparency: 0.1,
+			},
+		);
+		tween.Play();
+		return () => tween.Cancel();
+	}, []);
 	// A compact card has no header: just the avatar, the name with the level, and the two bars.
 	const avatar = compact ? 62 : 76;
 	const barX = compact ? 78 : 94;
@@ -174,9 +197,42 @@ export function ProfileCard(props: {
 					: new UDim2(0, PROFILE_WIDTH, 0, PROFILE_HEIGHT)
 			}
 			Text=""
-			Event={{ Activated: () => props.onClick?.() }}
+			Event={{
+				Activated: () => props.onClick?.(),
+				MouseEnter: () => {
+					cardScaleMotion.spring(1.03, { tension: 400, friction: 18 });
+					glowMotion.spring(0, { tension: 300, friction: 22 });
+				},
+				MouseLeave: () => {
+					cardScaleMotion.spring(1, { tension: 400, friction: 18 });
+					glowMotion.spring(1, { tension: 300, friction: 22 });
+				},
+				MouseButton1Down: () => cardScaleMotion.spring(0.97, { tension: 500, friction: 26 }),
+				MouseButton1Up: () => cardScaleMotion.spring(1.03, { tension: 400, friction: 18 }),
+			}}
 		>
+			<uiscale Scale={cardScale} />
 			<SlabFace radius={RADIUS.large} />
+			{/* A soft light over the card while it is hovered. */}
+			<frame
+				BackgroundColor3={rgb(255, 236, 190)}
+				BackgroundTransparency={glow.map((value) => 0.9 + value * 0.1)}
+				BorderSizePixel={0}
+				Size={UDim2.fromScale(1, 1)}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={RADIUS.large} />
+			</frame>
+			{/* A thin matte-gold line just inside the edge ties the card to the painted windows. */}
+			<frame
+				BackgroundTransparency={1}
+				Position={new UDim2(0, 3, 0, 3)}
+				Size={new UDim2(1, -6, 1, -6)}
+				ZIndex={2}
+			>
+				<uicorner CornerRadius={RADIUS.large} />
+				<uistroke ref={line} Color={rgb(214, 176, 92)} Thickness={1.6} Transparency={0.55} />
+			</frame>
 			{!compact && (
 				<Glyph
 					icon="👑"
@@ -189,33 +245,65 @@ export function ProfileCard(props: {
 			{!compact && (
 				<Words
 					text={t("profile.title")}
+					fit={true}
 					size={17}
 					position={new UDim2(0, 38, 0, 4)}
 					frame={new UDim2(1, -118, 0, 28)}
 					zIndex={2}
 				/>
 			)}
-			<Words
-				text={t("hud.level", { level: level.level })}
-				size={compact ? 15 : 17}
-				position={new UDim2(1, -82, 0, 4)}
-				frame={new UDim2(0, 72, 0, compact ? 22 : 28)}
-				color={Color3.fromRGB(255, 204, 64)}
-				align={Enum.TextXAlignment.Right}
-				zIndex={2}
-			/>
-			<imagelabel
-				BackgroundColor3={rgb(129, 74, 170)}
-				Position={new UDim2(0, compact ? 9 : 10, 0, compact ? 9 : PROFILE_HEADER + 6)}
-				Size={new UDim2(0, avatar, 0, avatar)}
-				Image={AVATAR_IMAGE()}
+			<frame
+				AnchorPoint={new Vector2(1, 0)}
+				BackgroundColor3={rgb(52, 30, 78)}
+				BorderSizePixel={0}
+				Position={new UDim2(1, -10, 0, compact ? 5 : 6)}
+				Size={new UDim2(0, compact ? 66 : 76, 0, compact ? 22 : 26)}
 				ZIndex={2}
 			>
-				<uicorner CornerRadius={RADIUS.medium} />
-				<uistroke Color={rgb(186, 120, 255)} Thickness={2} />
-			</imagelabel>
+				<uicorner CornerRadius={RADIUS.round} />
+				<uistroke Color={rgb(214, 176, 92)} Thickness={1.5} />
+				<uigradient
+					Rotation={90}
+					Color={rampSequence({ top: rgb(98, 58, 140), mid: rgb(62, 36, 94), bottom: rgb(36, 20, 58) })}
+				/>
+			</frame>
+			<Words
+				text={t("hud.level", { level: level.level })}
+				fit={true}
+				size={compact ? 14 : 16}
+				position={new UDim2(1, compact ? -76 : -86, 0, compact ? 5 : 6)}
+				frame={new UDim2(0, compact ? 66 : 76, 0, compact ? 22 : 26)}
+				color={Color3.fromRGB(255, 204, 64)}
+				align={Enum.TextXAlignment.Center}
+				zIndex={3}
+			/>
+			<frame
+				BackgroundColor3={rgb(24, 12, 40)}
+				BorderSizePixel={0}
+				Position={new UDim2(0, compact ? 9 : 10, 0, compact ? 9 : PROFILE_HEADER + 6)}
+				Size={new UDim2(0, avatar, 0, avatar)}
+				ZIndex={2}
+			>
+				<uiaspectratioconstraint AspectRatio={1} />
+				<uicorner CornerRadius={new UDim(0.5, 0)} />
+				<uistroke Color={rgb(214, 176, 92)} Thickness={3} />
+				<uigradient
+					Rotation={90}
+					Color={rampSequence({ top: rgb(88, 52, 128), mid: rgb(46, 26, 72), bottom: rgb(18, 10, 30) })}
+				/>
+				<uipadding
+					PaddingTop={new UDim(0, 3)}
+					PaddingBottom={new UDim(0, 3)}
+					PaddingLeft={new UDim(0, 3)}
+					PaddingRight={new UDim(0, 3)}
+				/>
+				<imagelabel BackgroundTransparency={1} Size={UDim2.fromScale(1, 1)} Image={AVATAR_IMAGE()} ZIndex={3}>
+					<uicorner CornerRadius={new UDim(0.5, 0)} />
+				</imagelabel>
+			</frame>
 			<Words
 				text={Players.LocalPlayer.DisplayName}
+				fit={true}
 				size={compact ? 15 : 17}
 				position={new UDim2(0, compact ? barX + 2 : 96, 0, compact ? 4 : PROFILE_HEADER + 4)}
 				frame={new UDim2(1, compact ? -(barX + 72) : -106, 0, compact ? 22 : 24)}
@@ -294,14 +382,11 @@ export interface NavButtonProps {
 	readonly order: number;
 }
 
-/** From this height a button is a tile, picture above the word; lower ones are slim rows with the picture beside. */
-const TILE_HEIGHT = 70;
-
+/** One square tile: the picture in the middle, the short name along the bottom edge. */
 export function NavButton(props: NavButtonProps) {
 	const [scale, scaleMotion] = useMotion(1);
-	const tile = props.height >= TILE_HEIGHT;
-	const icon = tile ? props.height - 38 : props.height - 14;
-	const textLeft = 10 + icon + 9;
+	const icon = math.floor(props.height * 0.64);
+	const labelHeight = math.floor(props.height * 0.26);
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -311,17 +396,17 @@ export function NavButton(props: NavButtonProps) {
 			Text=""
 			Event={{
 				Activated: props.onClick,
-				MouseEnter: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
+				MouseEnter: () => scaleMotion.spring(1.06, { tension: 400, friction: 18 }),
 				MouseLeave: () => scaleMotion.spring(1, { tension: 400, friction: 18 }),
-				MouseButton1Down: () => scaleMotion.spring(0.96, { tension: 500, friction: 26 }),
-				MouseButton1Up: () => scaleMotion.spring(1.04, { tension: 400, friction: 18 }),
+				MouseButton1Down: () => scaleMotion.spring(0.94, { tension: 500, friction: 26 }),
+				MouseButton1Up: () => scaleMotion.spring(1.06, { tension: 400, friction: 18 }),
 			}}
 		>
 			<uiscale Scale={scale} />
-			{frameArt("nav_tile") ?? <SlabFace radius={RADIUS.large} />}
+			{frameArt("btn_square") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}
-				position={tile ? new UDim2(0.5, -icon / 2, 0, 8) : new UDim2(0, 10, 0, 7)}
+				position={new UDim2(0.5, -icon / 2, 0, 4)}
 				size={new UDim2(0, icon, 0, icon)}
 				textSize={icon - 6}
 				textColor={COLORS.white}
@@ -330,10 +415,12 @@ export function NavButton(props: NavButtonProps) {
 			<Words
 				text={props.label}
 				fit={true}
+				minSize={8}
 				size={props.textSize}
-				position={tile ? new UDim2(0, 4, 1, -28) : new UDim2(0, textLeft, 0, 0)}
-				frame={tile ? new UDim2(1, -8, 0, 24) : new UDim2(1, -(textLeft + 6), 1, 0)}
-				align={tile ? Enum.TextXAlignment.Center : undefined}
+				position={new UDim2(0, 3, 1, -labelHeight - 2)}
+				frame={new UDim2(1, -6, 0, labelHeight)}
+				align={Enum.TextXAlignment.Center}
+				zIndex={4}
 			/>
 		</textbutton>
 	);
@@ -352,6 +439,7 @@ export function CurrencyPill(props: {
 	onPlus?: () => void;
 }) {
 	const text = props.money === true ? formatMoney(props.value) : formatCompact(props.value);
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<frame BackgroundTransparency={1} Size={new UDim2(0, props.width, 0, 40)} LayoutOrder={props.order}>
 			<SlabFace radius={RADIUS.round} />
@@ -377,8 +465,9 @@ export function CurrencyPill(props: {
 					BackgroundTransparency={1}
 					Text=""
 					ZIndex={4}
-					Event={{ Activated: props.onPlus }}
+					Event={{ ...hoverEvents, Activated: props.onPlus }}
 				>
+					<uiscale Scale={hoverScale} />
 					<Words
 						text="+"
 						size={34}
@@ -394,6 +483,7 @@ export function CurrencyPill(props: {
 }
 
 export function SquareButton(props: { icon: string; order: number; badge?: boolean; onClick: () => void }) {
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -401,8 +491,9 @@ export function SquareButton(props: { icon: string; order: number; badge?: boole
 			Size={new UDim2(0, TOP_BAR_HEIGHT, 0, TOP_BAR_HEIGHT)}
 			LayoutOrder={props.order}
 			Text=""
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			{frameArt("btn_square") ?? <SlabFace radius={RADIUS.large} />}
 			<Glyph
 				icon={props.icon}

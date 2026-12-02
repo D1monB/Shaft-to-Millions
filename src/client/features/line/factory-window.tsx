@@ -34,6 +34,7 @@ import {
 	WindowTitle,
 	useFromScreen,
 	windowRoom,
+	useHoverScale,
 } from "client/lib/ui-kit";
 import { UI_ART } from "shared/config/ui-art";
 
@@ -215,6 +216,7 @@ function MachineCard(props: {
 }) {
 	const owned = props.state === "owned";
 	const locked = props.state === "locked";
+	const [hoverScale, hoverEvents] = useHoverScale(props.state === "owned");
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -225,6 +227,7 @@ function MachineCard(props: {
 			Text=""
 			ZIndex={3}
 			Event={{
+				...hoverEvents,
 				Activated: () => {
 					if (owned) {
 						openMachine(props.index, true);
@@ -232,6 +235,7 @@ function MachineCard(props: {
 				},
 			}}
 		>
+			<uiscale Scale={hoverScale} />
 			<SlabFace
 				radius={RADIUS.xlarge}
 				transparency={locked ? 0.45 : 0.15}
@@ -477,6 +481,7 @@ function UpgradeLine(props: { row: RowData; money: number; order: number }) {
 
 /** The red square's twin on the left: back to the grid. The arrow is drawn, the font may lack the sign. */
 function BackButton(props: { onClick: () => void }) {
+	const [hoverScale, hoverEvents] = useHoverScale();
 	return (
 		<textbutton
 			AutoButtonColor={false}
@@ -485,8 +490,9 @@ function BackButton(props: { onClick: () => void }) {
 			Size={new UDim2(0, 54, 0, 54)}
 			Text=""
 			ZIndex={5}
-			Event={{ Activated: props.onClick }}
+			Event={{ ...hoverEvents, Activated: props.onClick }}
 		>
+			<uiscale Scale={hoverScale} />
 			<imagelabel
 				BackgroundTransparency={1}
 				Size={UDim2.fromScale(1, 1)}

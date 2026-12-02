@@ -2,7 +2,9 @@
 // grants the developer role and creates promo codes. Every button only asks; the server checks the sender's role.
 import React, { useEffect, useState } from "@rbxts/react";
 import { Players } from "@rbxts/services";
-import { ADMIN_ACTION_REMOTE, AdminAction } from "shared/features/admin";
+import { ENEMIES } from "shared/config/enemies";
+import type { StringKey } from "shared/config/i18n";
+import { ADMIN_ACTION_REMOTE, ADMIN_SPAWN_REMOTE, AdminAction } from "shared/features/admin";
 import { CREATE_CODE_REMOTE, DELETE_CODE_REMOTE } from "shared/features/promo";
 import { formatMoney } from "shared/lib/format";
 import { t } from "client/lib/i18n";
@@ -212,6 +214,39 @@ function CodeMaker() {
 	);
 }
 
+/** Test spawner: one button per enemy, added to the fight the developer is in. The server refuses outside a fight. */
+function MobSpawner() {
+	const ids: string[] = [];
+	for (const [id] of pairs(ENEMIES)) {
+		ids.push(id);
+	}
+	ids.sort();
+	const rows: string[][] = [];
+	for (let i = 0; i < ids.size(); i += 2) {
+		rows.push(ids.filter((_, index) => index >= i && index < i + 2));
+	}
+	return (
+		<Card order={6} gap={4}>
+			<Label text={t("admin.mobs")} display={true} order={1} />
+			{rows.map((row, index) => (
+				<ButtonRow key={index} count={2} order={index + 2}>
+					{row.map((id, column) => (
+						<Button
+							key={id}
+							text={t(`enemy.${id}` as StringKey)}
+							variant={ENEMIES[id as keyof typeof ENEMIES].boss ? "danger" : "secondary"}
+							width={rowItemWidth(2)}
+							height={34}
+							onClick={() => sendToServer(ADMIN_SPAWN_REMOTE, id)}
+							order={column}
+						/>
+					))}
+				</ButtonRow>
+			))}
+		</Card>
+	);
+}
+
 export function AdminPanel() {
 	const players = usePlayers();
 	const [selected, setSelected] = useState(Players.LocalPlayer.UserId);
@@ -235,6 +270,7 @@ export function AdminPanel() {
 			{target !== undefined && <TargetActions target={target} owner={owner} />}
 			{owner && <CodeMaker />}
 			{owner && <OfflineRevoke />}
+			<MobSpawner />
 		</>
 	);
 }

@@ -3,6 +3,7 @@
 // mining feature, which reads the equipped pickaxe from the profile, never from the Tool.
 import { Players, ReplicatedStorage, ServerStorage, StarterPack } from "@rbxts/services";
 import { PICKAXES } from "shared/config/pickaxes";
+import { HELD_WEAPON_NAME } from "shared/features/combat";
 import { PICKAXE_ID_ATTRIBUTE, PICKAXE_TEMPLATES_FOLDER } from "shared/features/upgrades";
 import { getProfileData, onProfileLoaded } from "server/features/profile";
 
@@ -53,8 +54,13 @@ export function syncPickaxeTool(player: Player): void {
 	tool.SetAttribute(PICKAXE_ID_ATTRIBUTE, def.id);
 	tool.CanBeDropped = false;
 	// The pickaxe is never put away (decision 067): Roblox's own unequip (backspace, a click) puts it back.
+	// Exception: in the arena the fighter holds the weapon model instead, so the pickaxe stays put away (the battle
+	// takes it off on entry; without this check it jumped straight back into the hand).
 	tool.Unequipped.Connect(() => {
 		task.defer(() => {
+			if (humanoid.Parent?.FindFirstChild(HELD_WEAPON_NAME) !== undefined) {
+				return;
+			}
 			if (tool.Parent === backpack && humanoid.Health > 0) {
 				humanoid.EquipTool(tool);
 			}
@@ -63,6 +69,15 @@ export function syncPickaxeTool(player: Player): void {
 	tool.Parent = backpack;
 	// A new character, a purchase or a pick from the hotbar: the pickaxe goes straight into the hand.
 	humanoid.EquipTool(tool);
+}
+
+/** Puts the pickaxe from the backpack back into the hand (after a fight, when the weapon model is gone). */
+export function equipPickaxe(player: Player): void {
+	const humanoid = player.Character?.FindFirstChildOfClass("Humanoid");
+	const tool = pickaxeTools(player.FindFirstChildOfClass("Backpack"))[0];
+	if (humanoid !== undefined && humanoid.Health > 0 && tool !== undefined) {
+		humanoid.EquipTool(tool);
+	}
 }
 
 /**

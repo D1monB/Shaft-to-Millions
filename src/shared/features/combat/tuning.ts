@@ -19,6 +19,8 @@ export const MASTERY_DAMAGE_PER_LEVEL = 0.03;
 export const HEAL_CAP_PER_SECOND = 12;
 
 export const CRYSTAL_CRIT_BONUS = 0.12;
+/** Nature: this share of the damage dealt heals the player. Counts against HEAL_CAP_PER_SECOND like any lifesteal. */
+export const NATURE_LIFESTEAL = 0.03;
 /** Fire: this share of the hit again, spread over the burn time. A new hit refreshes it, it never stacks. */
 export const BURN_SHARE = 0.9;
 export const BURN_SECONDS = 3;
@@ -57,3 +59,21 @@ export const RING_AWAY = 13;
 export const RING_CIRCLE_RADIUS = 5;
 export const RING_CIRCLES = 16;
 export const RING_EXTRA_WINDUP = 0.6;
+
+/** A lane warning (a ranged mob's shot) is drawn as a row of circles; each one is a message entry and an effect. */
+export const LANE_MAX_CIRCLES = 24;
+
+/** How fast a charging mob crosses its lane. Faster than a player runs, but it only happens after a warning. */
+export const CHARGE_SPEED = 34;
+
+/** A splitting mob never leaves more pieces than this: each one is a body on every phone. */
+export const MAX_SPLIT_PIECES = 4;
+
+/** The fire a bomb leaves on the ground: how long it burns, how often it hurts and how much (share of the mob's damage). */
+export const FIRE_SECONDS = 3;
+export const FIRE_TICK_SECONDS = 0.5;
+export const FIRE_TICK_SHARE = 0.15;
+
+/** A flyer hovers this high above the floor and circles its target at this speed (radians a second). */
+export const FLYER_HOVER = 4;
+export const FLYER_ORBIT_SPEED = 0.9;

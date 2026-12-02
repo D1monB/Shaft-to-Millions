@@ -15,7 +15,7 @@ export function startAuraRollController(): void {
 		"✨",
 		() => t("menu.aura"),
 		() => openPanel({ key: "aura", title: t("aura.title"), icon: "✨", render: () => <AuraPanel /> }),
-		9,
+		204,
 		"success",
 		() => isMenuUnlocked("aura"),
 	);

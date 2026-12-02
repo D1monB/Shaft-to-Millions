@@ -24,6 +24,8 @@ import {
 	masteryToNext,
 	nextWeapon,
 } from "shared/features/combat";
+import type { StringKey } from "shared/config/i18n";
+import { TIER_WORLD } from "shared/config/weapon-tiers";
 import { nameKeys } from "shared/features/i18n";
 import { PlayerView } from "shared/features/profile";
 import { formatCompact, formatMoney } from "shared/lib/format";
@@ -236,9 +238,24 @@ export function ArmoryPanel() {
 				}`}
 				order={4}
 			/>
-			{WEAPONS.filter((weapon) => weapon.class === selected).map((weapon, index) => (
-				<WeaponCard key={weapon.id} weapon={weapon} view={view} order={5 + index} />
-			))}
+			{WEAPONS.filter((weapon) => weapon.class === selected).map((weapon, index) => {
+				// Each class lists its ten tiers in order, so a header goes where the world changes.
+				const world = TIER_WORLD[index];
+				const header = index === 0 || TIER_WORLD[index - 1] !== world;
+				return (
+					<React.Fragment key={weapon.id}>
+						{header && (
+							<Label
+								text={t(`combat.world.${world}` as StringKey)}
+								display={true}
+								color={ORNATE.gold}
+								order={5 + index * 2}
+							/>
+						)}
+						<WeaponCard weapon={weapon} view={view} order={6 + index * 2} />
+					</React.Fragment>
+				);
+			})}
 		</>
 	);
 }

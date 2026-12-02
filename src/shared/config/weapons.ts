@@ -1,9 +1,10 @@
-// Weapons (decision 074). Eight classes that really play differently, three weapons in each: a new weapon is one
+// Weapons (decisions 074 and 127). Four classes that really play differently, ten tiers each, tied to the worlds: a new weapon is one
 // entry here (plus its name in config/i18n and, later, a model from the designer). No weapon is ever random or sold
 // for Robux: every one is forged from ore, monster essence and money.
 import type { OreId } from "./ores";
+import { weaponTierStats } from "./weapon-tiers";
 
-export type WeaponClassId = "sword" | "greatsword" | "daggers" | "spear" | "hammer" | "scythe" | "gauntlets" | "staff";
+export type WeaponClassId = "sword" | "daggers" | "spear" | "scythe";
 
 /** How the client draws a skill. The server only cares about the numbers. */
 export type SkillVfx = "spin" | "lunge" | "slam" | "wave" | "bolt" | "storm";
@@ -24,29 +25,15 @@ export interface SkillDef {
 	readonly cooldownSeconds: number;
 	/** Enemies hit stand still this long. Bosses ignore stuns. */
 	readonly stunSeconds: number;
+	/** Studs an enemy is pushed away from the blow (0 = none). Bosses are never pushed. */
+	readonly knockback: number;
 	/** Part of the damage dealt that heals the player (0..1). */
 	readonly lifesteal: number;
 	readonly vfx: SkillVfx;
 	readonly icon: string;
 }
 
-export type SkillId =
-	| "whirl"
-	| "blade_wave"
-	| "cleave"
-	| "earthsplit"
-	| "flurry"
-	| "shadow_step"
-	| "pierce"
-	| "sweep"
-	| "ground_slam"
-	| "meteor"
-	| "reap"
-	| "soul_harvest"
-	| "uppercut"
-	| "rapid_fists"
-	| "orb_burst"
-	| "star_rain";
+export type SkillId = "whirl" | "blade_wave" | "flurry" | "shadow_step" | "pierce" | "sweep" | "reap" | "soul_harvest";
 
 function skill(
 	vfx: SkillVfx,
@@ -58,28 +45,30 @@ function skill(
 	cooldownSeconds: number,
 	stunSeconds = 0,
 	lifesteal = 0,
+	knockback = 0,
 ): SkillDef {
-	return { shape: { reach, arcDegrees, maxTargets }, power, cooldownSeconds, stunSeconds, lifesteal, vfx, icon };
+	return {
+		shape: { reach, arcDegrees, maxTargets },
+		power,
+		cooldownSeconds,
+		stunSeconds,
+		lifesteal,
+		knockback,
+		vfx,
+		icon,
+	};
 }
 
-// Columns: look, icon, reach, arc, targets, power, cooldown, stun, lifesteal.
+// Columns: look, icon, reach, arc, targets, power, cooldown, stun, lifesteal, knockback.
 export const SKILLS: { readonly [K in SkillId]: SkillDef } = {
 	whirl: skill("spin", "🌀", 11, 360, 8, 1.6, 7),
 	blade_wave: skill("wave", "🌊", 28, 40, 6, 2.2, 11),
-	cleave: skill("spin", "⚒️", 14, 180, 8, 2.4, 8, 0.5),
-	earthsplit: skill("wave", "⚡", 30, 30, 8, 3, 14, 1),
-	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6),
-	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5),
+	flurry: skill("spin", "✨", 8, 120, 3, 2.6, 6, 0.4),
+	shadow_step: skill("lunge", "💨", 22, 60, 1, 4, 10, 0.5, 0, 8),
 	pierce: skill("lunge", "🔱", 24, 24, 5, 2.3, 7),
 	sweep: skill("spin", "🌪️", 15, 360, 8, 1.4, 11, 0.8),
-	ground_slam: skill("slam", "💥", 13, 360, 10, 1.8, 9, 1.5),
-	meteor: skill("storm", "☄️", 26, 90, 5, 3.2, 15, 0.8),
 	reap: skill("spin", "🌙", 14, 220, 8, 1.9, 8, 0, 0.15),
 	soul_harvest: skill("storm", "👻", 18, 360, 10, 1.7, 16, 0, 0.25),
-	uppercut: skill("slam", "👊", 9, 90, 2, 3, 6, 1.2),
-	rapid_fists: skill("spin", "🔥", 10, 140, 4, 3.4, 12),
-	orb_burst: skill("bolt", "🔮", 34, 70, 5, 1.8, 8),
-	star_rain: skill("storm", "🌠", 30, 360, 10, 2, 17, 0.6),
 };
 
 export interface WeaponClassDef {
@@ -107,16 +96,6 @@ export const WEAPON_CLASSES: { readonly [K in WeaponClassId]: WeaponClassDef } =
 		ranged: false,
 		icon: "🗡️",
 	},
-	greatsword: {
-		shape: { reach: 12, arcDegrees: 150, maxTargets: 5 },
-		swingSeconds: 0.95,
-		combo: [1, 1.2, 1.8],
-		critChance: 0.08,
-		critMultiplier: 2,
-		skills: ["cleave", "earthsplit"],
-		ranged: false,
-		icon: "⚔️",
-	},
 	daggers: {
 		shape: { reach: 7, arcDegrees: 90, maxTargets: 2 },
 		swingSeconds: 0.32,
@@ -137,16 +116,6 @@ export const WEAPON_CLASSES: { readonly [K in WeaponClassId]: WeaponClassDef } =
 		ranged: false,
 		icon: "🔱",
 	},
-	hammer: {
-		shape: { reach: 10, arcDegrees: 200, maxTargets: 6 },
-		swingSeconds: 1.15,
-		combo: [1, 1.9],
-		critChance: 0.05,
-		critMultiplier: 2.2,
-		skills: ["ground_slam", "meteor"],
-		ranged: false,
-		icon: "🔨",
-	},
 	scythe: {
 		shape: { reach: 12, arcDegrees: 170, maxTargets: 5 },
 		swingSeconds: 0.8,
@@ -157,45 +126,16 @@ export const WEAPON_CLASSES: { readonly [K in WeaponClassId]: WeaponClassDef } =
 		ranged: false,
 		icon: "🌙",
 	},
-	gauntlets: {
-		shape: { reach: 7, arcDegrees: 110, maxTargets: 2 },
-		swingSeconds: 0.36,
-		combo: [1, 1, 1, 1, 2],
-		critChance: 0.12,
-		critMultiplier: 1.8,
-		skills: ["uppercut", "rapid_fists"],
-		ranged: false,
-		icon: "🥊",
-	},
-	staff: {
-		shape: { reach: 32, arcDegrees: 30, maxTargets: 3 },
-		swingSeconds: 0.7,
-		combo: [1, 1, 1.4],
-		critChance: 0.1,
-		critMultiplier: 2,
-		skills: ["orb_burst", "star_rain"],
-		ranged: true,
-		icon: "✨",
-	},
 };
 
-export const WEAPON_CLASS_IDS: ReadonlyArray<WeaponClassId> = [
-	"sword",
-	"greatsword",
-	"daggers",
-	"spear",
-	"hammer",
-	"scythe",
-	"gauntlets",
-	"staff",
-];
+export const WEAPON_CLASS_IDS: ReadonlyArray<WeaponClassId> = ["sword", "daggers", "spear", "scythe"];
 
 export function isWeaponClassId(value: unknown): value is WeaponClassId {
 	return typeIs(value, "string") && (WEAPON_CLASSES as Record<string, unknown>)[value] !== undefined;
 }
 
-/** crystal: more crits. fire: burns. frost: slows. storm: jumps to one more enemy. */
-export type WeaponElement = "none" | "crystal" | "fire" | "frost" | "storm";
+/** crystal: more crits. fire: burns. frost: slows. storm: jumps to one more enemy. nature: heals a little per hit. */
+export type WeaponElement = "none" | "crystal" | "fire" | "frost" | "storm" | "nature";
 
 export type WeaponRarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 
@@ -222,7 +162,7 @@ export interface WeaponDef {
 	readonly color: readonly [number, number, number];
 }
 
-export const STARTER_WEAPON = "sword_rusty";
+export const STARTER_WEAPON = "sword_pickiron";
 
 function weapon(
 	id: string,
@@ -242,71 +182,99 @@ function cost(money: number, ores: Partial<Record<OreId, number>>, essence: numb
 
 // Damage is per hit: fast classes hit for less and slow ones for more, so a tier is worth about the same everywhere.
 // Order is the forge order the "next weapon" hint follows.
+/** Rarity of each tier: the worlds' tiers are fixed by the catalog (decision 127). */
+const TIER_RARITY: ReadonlyArray<WeaponRarity> = [
+	"common",
+	"common",
+	"rare",
+	"rare",
+	"epic",
+	"epic",
+	"legendary",
+	"legendary",
+	"mythic",
+	"mythic",
+];
+
+/**
+ * Ore of each tier's recipe. Until each world has its own ores (ores catalog), the six existing ores stand in, so the
+ * recipe still matches the bag a player has by then.
+ */
+const TIER_ORE: ReadonlyArray<OreId> = [
+	"copper",
+	"copper",
+	"iron",
+	"iron",
+	"silver",
+	"silver",
+	"gold",
+	"gold",
+	"titanium",
+	"iridium",
+];
+
+/** One weapon of a class at a tier: damage, price and recipe come from the tier formula, never typed by hand. */
+function tiered(
+	id: string,
+	classId: WeaponClassId,
+	tier: number,
+	element: WeaponElement,
+	color: readonly [number, number, number],
+	free = false,
+): WeaponDef {
+	const stats = weaponTierStats(tier, classId);
+	if (stats === undefined) {
+		error(`weapon ${id}: bad tier ${tier} or class ${classId}`);
+	}
+	const recipe = free
+		? undefined
+		: cost(stats.money, { [TIER_ORE[tier - 1]]: stats.oreAmount }, stats.essence, stats.wave);
+	return weapon(id, classId, TIER_RARITY[tier - 1], stats.damage, element, color, recipe);
+}
+
+// 4 classes x 10 tiers (docs/briefs/weapons-catalog.md). Order is the forge order the "next weapon" hint follows:
+// by tier, and inside a tier sword, daggers, spear, scythe. Tier 1 sword is the free starter.
 export const WEAPONS: ReadonlyArray<WeaponDef> = [
-	weapon("sword_rusty", "sword", "common", 12, "none", [178, 140, 110]),
-	weapon("daggers_copper", "daggers", "common", 10, "none", [214, 120, 52], cost(150, { copper: 15 }, 4, 1)),
-	weapon("greatsword_stone", "greatsword", "common", 26, "none", [150, 156, 172], cost(500, { copper: 25 }, 10, 3)),
-	weapon("gauntlets_leather", "gauntlets", "common", 15, "none", [170, 110, 70], cost(600, { copper: 25 }, 12, 3)),
-	weapon("hammer_miner", "hammer", "common", 34, "none", [140, 100, 70], cost(900, { copper: 25 }, 16, 4)),
-	weapon("spear_iron", "spear", "rare", 27, "none", [185, 188, 196], cost(3_000, { iron: 20 }, 26, 5)),
-	weapon("daggers_emberfang", "daggers", "rare", 15, "fire", [255, 110, 70], cost(4_500, { iron: 25 }, 32, 5)),
-	weapon("staff_spark", "staff", "rare", 28, "storm", [255, 236, 120], cost(6_000, { iron: 25 }, 40, 6)),
-	weapon("scythe_bone", "scythe", "rare", 34, "none", [230, 224, 200], cost(8_000, { iron: 25 }, 48, 7)),
-	weapon("sword_crystal", "sword", "epic", 36, "crystal", [90, 216, 255], cost(18_000, { iron: 25 }, 75, 10)),
-	weapon("gauntlets_ember", "gauntlets", "epic", 32, "fire", [255, 130, 50], cost(20_000, { iron: 25 }, 85, 10)),
-	weapon("greatsword_frost", "greatsword", "epic", 68, "frost", [150, 220, 255], cost(24_000, { iron: 25 }, 95, 10)),
-	weapon("spear_tide", "spear", "epic", 50, "frost", [60, 190, 220], cost(30_000, { iron: 25 }, 105, 12)),
-	weapon("staff_glacier", "staff", "epic", 52, "frost", [130, 220, 255], cost(35_000, { iron: 25 }, 115, 12)),
-	weapon("hammer_magma", "hammer", "epic", 90, "fire", [255, 100, 40], cost(40_000, { iron: 25 }, 130, 15)),
-	weapon("sword_dawn", "sword", "legendary", 68, "fire", [255, 186, 60], cost(250_000, { silver: 25 }, 240, 20)),
-	weapon(
-		"daggers_night",
-		"daggers",
-		"legendary",
-		37,
-		"crystal",
-		[120, 90, 220],
-		cost(300_000, { silver: 25 }, 260, 20),
-	),
-	weapon(
-		"gauntlets_comet",
-		"gauntlets",
-		"legendary",
-		60,
-		"storm",
-		[120, 200, 255],
-		cost(320_000, { silver: 25 }, 270, 20),
-	),
-	weapon("spear_thunder", "spear", "legendary", 92, "storm", [255, 232, 90], cost(380_000, { silver: 25 }, 290, 22)),
-	weapon(
-		"scythe_frostmoon",
-		"scythe",
-		"legendary",
-		104,
-		"frost",
-		[170, 210, 255],
-		cost(420_000, { silver: 25 }, 320, 25),
-	),
-	weapon("staff_prism", "staff", "legendary", 98, "crystal", [220, 130, 255], cost(450_000, { silver: 25 }, 340, 25)),
-	weapon(
-		"greatsword_titan",
-		"greatsword",
-		"mythic",
-		185,
-		"storm",
-		[176, 104, 255],
-		cost(2_500_000, { titanium: 25 }, 520, 30),
-	),
-	weapon(
-		"hammer_worldcore",
-		"hammer",
-		"mythic",
-		235,
-		"crystal",
-		[110, 240, 220],
-		cost(3_000_000, { titanium: 25 }, 620, 35),
-	),
-	weapon("scythe_void", "scythe", "mythic", 210, "storm", [140, 60, 200], cost(3_500_000, { titanium: 25 }, 740, 40)),
+	tiered("sword_pickiron", "sword", 1, "none", [150, 140, 135], true),
+	tiered("daggers_chisel", "daggers", 1, "none", [175, 170, 165]),
+	tiered("spear_railspike", "spear", 1, "none", [140, 130, 120]),
+	tiered("scythe_shaftreaper", "scythe", 1, "none", [150, 110, 80]),
+	tiered("sword_lanternbrand", "sword", 2, "fire", [255, 150, 60]),
+	tiered("daggers_coalspark", "daggers", 2, "fire", [255, 120, 50]),
+	tiered("spear_drillpoint", "spear", 2, "fire", [255, 140, 70]),
+	tiered("scythe_coalcrescent", "scythe", 2, "fire", [240, 100, 40]),
+	tiered("sword_glimmer", "sword", 3, "crystal", [150, 215, 255]),
+	tiered("daggers_shardwhisper", "daggers", 3, "crystal", [90, 190, 255]),
+	tiered("spear_geodelance", "spear", 3, "crystal", [120, 200, 255]),
+	tiered("scythe_quartzmoon", "scythe", 3, "crystal", [130, 200, 245]),
+	tiered("sword_echofang", "sword", 4, "crystal", [180, 110, 255]),
+	tiered("daggers_prismfang", "daggers", 4, "crystal", [200, 130, 255]),
+	tiered("spear_choirpike", "spear", 4, "crystal", [170, 120, 240]),
+	tiered("scythe_duskwing", "scythe", 4, "crystal", [150, 90, 220]),
+	tiered("sword_rootwarden", "sword", 5, "nature", [140, 230, 80]),
+	tiered("daggers_thornkiss", "daggers", 5, "nature", [110, 210, 90]),
+	tiered("spear_sporelance", "spear", 5, "nature", [90, 230, 200]),
+	tiered("scythe_bloomreaper", "scythe", 5, "nature", [240, 130, 190]),
+	tiered("sword_runeoath", "sword", 6, "storm", [60, 220, 210]),
+	tiered("daggers_cogtooth", "daggers", 6, "storm", [190, 140, 70]),
+	tiered("spear_sentinelreach", "spear", 6, "storm", [70, 210, 200]),
+	tiered("scythe_hourglass", "scythe", 6, "storm", [210, 160, 80]),
+	tiered("sword_cinderheart", "sword", 7, "fire", [255, 90, 30]),
+	tiered("daggers_emberwing", "daggers", 7, "fire", [255, 170, 40]),
+	tiered("spear_magmafall", "spear", 7, "fire", [255, 80, 20]),
+	tiered("scythe_infernal", "scythe", 7, "fire", [230, 60, 20]),
+	tiered("sword_glaciervow", "sword", 8, "frost", [160, 230, 255]),
+	tiered("daggers_frostbite", "daggers", 8, "frost", [190, 240, 255]),
+	tiered("spear_aurorapike", "spear", 8, "frost", [140, 255, 200]),
+	tiered("scythe_frostmoon", "scythe", 8, "frost", [170, 210, 255]),
+	tiered("sword_starforge", "sword", 9, "storm", [160, 200, 255]),
+	tiered("daggers_nullshard", "daggers", 9, "storm", [90, 70, 130]),
+	tiered("spear_reactorlance", "spear", 9, "storm", [255, 120, 200]),
+	tiered("scythe_void", "scythe", 9, "storm", [140, 60, 200]),
+	tiered("sword_worldseam", "sword", 10, "crystal", [255, 110, 230]),
+	tiered("daggers_eclipse", "daggers", 10, "crystal", [255, 205, 80]),
+	tiered("spear_axis", "spear", 10, "crystal", [255, 255, 200]),
+	tiered("scythe_lastlight", "scythe", 10, "crystal", [255, 235, 150]),
 ];
 
 /** Tempering (+1..+MAX_TEMPER) makes a forged weapon stronger. Never random, it cannot fail. */
@@ -321,3 +289,32 @@ export const TEMPER_COST: { readonly [K in WeaponRarity]: { readonly essence: nu
 	legendary: { essence: 110, money: 90_000 },
 	mythic: { essence: 260, money: 800_000 },
 };
+
+/** Weapons of the old design (decision 127). Nobody owns them yet; a save that still lists one has them dropped. */
+export const REMOVED_WEAPON_IDS: ReadonlySet<string> = new Set([
+	"sword_rusty",
+	"sword_crystal",
+	"sword_dawn",
+	"daggers_copper",
+	"daggers_emberfang",
+	"daggers_night",
+	"greatsword_stone",
+	"greatsword_frost",
+	"greatsword_titan",
+	"gauntlets_leather",
+	"gauntlets_ember",
+	"gauntlets_comet",
+	"hammer_miner",
+	"hammer_magma",
+	"hammer_worldcore",
+	"spear_iron",
+	"spear_tide",
+	"spear_thunder",
+	"scythe_bone",
+	"staff_spark",
+	"staff_glacier",
+	"staff_prism",
+]);
+
+/** Classes removed together with them: their mastery is dropped from a save. */
+export const REMOVED_WEAPON_CLASSES: ReadonlyArray<string> = ["greatsword", "hammer", "gauntlets", "staff"];

@@ -7,6 +7,8 @@ import {
 	TEMPER_COST,
 	WEAPONS,
 	WEAPON_CLASSES,
+	REMOVED_WEAPON_CLASSES,
+	REMOVED_WEAPON_IDS,
 	WEAPON_CLASS_IDS,
 	WeaponDef,
 } from "shared/config/weapons";
@@ -155,14 +157,20 @@ export function nextWeapon(combat: CombatData): WeaponDef | undefined {
 /** Far above the number of weapons; only stops a save from growing without end. */
 const MAX_OWNED_WEAPONS = 200;
 
-/** Forces the saved combat data into shape. Unknown weapon ids are kept (a newer server's weapon is not lost). */
+/** Forces the saved combat data into shape. Unknown weapon ids are kept (a newer server's weapon is not lost), except the ids of the removed old design. */
 export function repairCombat(data: PlainTable, repairs: string[]): void {
 	const combat = repairTable(data, "combat", "combat", repairs);
 	const raw = combat.weapons;
 	const owned: string[] = [];
 	if (typeIs(raw, "table")) {
 		for (const id of raw as unknown[]) {
-			if (typeIs(id, "string") && id.size() <= 64 && !owned.includes(id) && owned.size() < MAX_OWNED_WEAPONS) {
+			if (
+				typeIs(id, "string") &&
+				id.size() <= 64 &&
+				!REMOVED_WEAPON_IDS.has(id) &&
+				!owned.includes(id) &&
+				owned.size() < MAX_OWNED_WEAPONS
+			) {
 				owned.push(id);
 			}
 		}
@@ -181,9 +189,22 @@ export function repairCombat(data: PlainTable, repairs: string[]): void {
 		repairs.push("combat.equipped");
 	}
 	const temper = repairTable(combat, "temper", "combat.temper", repairs);
+	for (const id of REMOVED_WEAPON_IDS) {
+		if (temper[id] !== undefined) {
+			temper[id] = undefined;
+			repairs.push(`combat.temper.${id}`);
+		}
+	}
 	for (const weapon of WEAPONS) {
 		if (temper[weapon.id] !== undefined) {
 			repairInteger(temper, weapon.id, 0, MAX_TEMPER, 0, `combat.temper.${weapon.id}`, repairs);
+		}
+	}
+	const mastery = repairTable(combat, "mastery", "combat.mastery", repairs);
+	for (const classId of REMOVED_WEAPON_CLASSES) {
+		if (mastery[classId] !== undefined) {
+			mastery[classId] = undefined;
+			repairs.push(`combat.mastery.${classId}`);
 		}
 	}
 	repairCountMap(combat, "mastery", WEAPON_CLASS_IDS, "combat.mastery", repairs);

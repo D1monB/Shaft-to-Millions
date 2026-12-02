@@ -8,14 +8,14 @@ import { openPanel } from "client/lib/panels";
 import { AdminPanel } from "./admin-panel";
 import { ownRole } from "./role";
 
+/** Opens the developer panel; the fight screen has its own small button, because the HUD is hidden in the arena. */
+export function openAdminPanel(): void {
+	openPanel({ key: "admin", title: "Dev", icon: "👑", render: () => <AdminPanel /> });
+}
+
+export { ownRole } from "./role";
+
 export function startAdminController(): void {
-	registerHudButton(
-		"👑",
-		"Dev",
-		() => openPanel({ key: "admin", title: "Dev", icon: "👑", render: () => <AdminPanel /> }),
-		80,
-		"slate",
-		() => ownRole() !== undefined,
-	);
+	registerHudButton("👑", "Dev", openAdminPanel, 901, "slate", () => ownRole() !== undefined);
 	Players.LocalPlayer.GetAttributeChangedSignal(ADMIN_ROLE_ATTRIBUTE).Connect(refreshHud);
 }

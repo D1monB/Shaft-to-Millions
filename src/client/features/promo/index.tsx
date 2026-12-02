@@ -32,12 +32,12 @@ function PromoPanel() {
 
 export function startPromoController(): void {
 	adoptMapCodes(refreshHud);
-	registerHudButton("🎟", () => t("menu.mapCodes"), openMapCodes, 4, "secondary", hasMapCodes);
+	registerHudButton("🎟", () => t("menu.mapCodes"), openMapCodes, 303, "secondary", hasMapCodes);
 	registerHudButton(
 		UI_ART.sys_promo,
 		() => t("menu.promo"),
 		() => openPanel({ key: "promo", title: t("promo.title"), icon: "🎁", render: () => <PromoPanel /> }),
-		11,
+		402,
 		"success",
 	);
 }
