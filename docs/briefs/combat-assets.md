@@ -1,0 +1,85 @@
+# Бойові ассети: що завантажити і куди вписати
+
+Усе робиться нами, без друга. Поки поле порожнє, гра малює ефекти кодом, як зараз, а порожній звук має запасний.
+
+## 1. Звуки (Creator Store)
+
+Шукай ТІЛЬКИ в ліцензованих бібліотеках (ProSoundEffects, RBLXEssentials). Звуки з ігор (Silksong, Xenoblade, JJS,
+«Blox Fruits fan made» тощо) не бери: це порушує правило проєкту. id клади сюди:
+[sounds.ts](../../src/shared/config/sounds.ts), у `SOUNDS`, поле `assetId` (формат `"rbxassetid://123"`).
+
+Порожній `assetId` = вільний слот, нічого не ламається: клієнт бере запасний звук (колонка «Якщо порожньо»).
+Кожен слот сам трохи міняє висоту й гучність при кожному відтворенні (`speedSpread`, `volumeSpread`), тому
+один звук на швидкій серії не звучить копією.
+
+| Слот у SOUNDS | Коли грає | Що шукати (англійською) | Довжина | Якщо порожньо |
+|---|---|---|---|---|
+| `swingLight` | легкий удар (натискання) | sword swish quick, blade air slice light | 0,10–0,25 с | зараз: Aluminum Swishes 1 |
+| `hitLight` | влучання легким ударом | light flesh hit, soft melee impact, small slash hit | 0,08–0,20 с | `hit` |
+| `finisher` | замах останнього удару серії | heavy whoosh low, big blade swing, wide air sweep | 0,25–0,45 с | зараз: whoosh з пітчем 0,95 |
+| `hitHeavy` | влучання фінішера та скілів | heavy impact punch, big hit boom short, slam hit | 0,2–0,4 с | `hit` |
+| `crit` | будь-який крит | critical impact sharp, metal clang hit, power strike | 0,2–0,4 с | зараз: Metal Impacts 5 |
+| `skillQ` | скіл Q (flurry) | rapid slashes flurry, multi swish fast, blade barrage | 0,3–0,6 с | звук вигляду скіла (`skillWide`) |
+| `skillE` | скіл E (shadow step) | dash slash zip, teleport whoosh short, blink strike | 0,15–0,35 с | звук вигляду скіла (`skillWide`) |
+| `dash` | ривок (F) | quick dash whoosh, air zip rush, dodge swish | 0,10–0,20 с | зараз: whoosh з пітчем 2 |
+
+`skill`, `skillWide`, `skillHeavy` лишаються для інших класів зброї. Слота «1» в коді немає (це перемикач
+хотбара), тому він без окремого звуку.
+
+Як вставити після прослуховування: послухай у Studio (Toolbox → Audio → Creator Store → ProSoundEffects), скопіюй id,
+встав у `assetId`. Висоту міняй полем `speed` (0,5–2), гучність `volume`. Розкид: `speedSpread` до 0,25 і
+`volumeSpread` до 0,3 (тест це перевіряє). Якщо звук не подобається, залиш `""`.
+
+Звуки не вимикаються перемикачем «Менше ефектів» (це не ефекти екрана), їх вимикає лише налаштування звуку.
+
+## 2. Текстури ефектів (Meshy або інший генератор)
+
+Прозорий PNG, білі або світло-сірі форми, 512×512, без тексту. Поклади файли в `docs/concept/ui-art/combat/` (ця папка
+в .gitignore), назви точно як нижче. Завантажити як Image/Decal і взяти id; клади сюди:
+[combat-art.ts](../../src/shared/config/combat-art.ts), у `COMBAT_ART`.
+
+### Вже підключено в код (з'являється, щойно вставиш id)
+
+| Слот | Де в коді | Що малює | Пріоритет |
+|---|---|---|---|
+| `crescent_slash` | `slashSprite` в effects.ts, лише удари з дугою до 200° | плаский півмісяць перед гравцем, нахил залежить від боку удару | 1 (мінімум) |
+| `spark_streak` | `feelImpact`, на кожному влучанні | промінь іскри, росте на фінішері | 1 (мінімум) |
+| `hit_flash_glow` | `feelImpact`, на кожному влучанні | м'який спалах, 4,5 студа, на фінішері ×1,5 | 1 (мінімум) |
+| `eight_point_starburst` | `feelImpact`, лише на крит | зірка 8 променів, золота | 2 |
+
+Усі текстурні шари пропускаються при «Менше ефектів». Вони лежать ПОВЕРХ звичного коду, тому без текстури бій
+виглядає як раніше.
+
+### Ще НЕ підключено (id можна накопичувати, код додам окремим кроком)
+
+`speed_lines` (ривок), `thin_shockwave_ring` (slam/spin на землі), `soft_smoke_puff` (приземлення, ривок),
+`energy_swirl` (скіли Q/E, заряд). Для них немає місця в коді, і я не додавав його наосліп.
+
+Якщо `crescent_slash` на відео виглядає дзеркально або повернутий, скажи: це одна зміна в `slashSprite`
+(кут або `Rotation` декаля).
+
+### Що є в Studio зараз
+
+У `ServerStorage` немає ні `WeaponTemplates`, ні шаблонів бойових ефектів, емітерів чи трейлів. Є лише
+`SimulatorIconPack` з частинами іконок (для UI, не для бою). Тож клинки це плейсхолдер у коді
+(`weapon-visual.ts`), а текстури чекають твоїх PNG.
+
+## 3. Що підкручувати у відчутті
+
+- Сила кожного удару: [combat-fx.ts](../../src/shared/config/combat-fx.ts), таблиця `FEEL` (тряска, хітстоп, поле зору, спалах).
+  Загальна гучність тряски: `SHAKE_STUDS` в [effects.ts](../../src/client/features/combat/effects.ts).
+- Кути поз: [combat-poses.ts](../../src/shared/config/combat-poses.ts), `POSE_SIGNS` (знаки по суглобах) і `POSE_STRENGTH`
+  (загальна «розтягнутість»). Власні кути кожного руху в тому ж файлі. Плавність переходів між ключами:
+  `EASE_AMOUNT` в [poses.ts](../../src/shared/features/combat/poses.ts) (0 = прямі лінії, 1 = старе гальмування на кожному ключі).
+
+## 4. Звуки, підключені 2026-12-02 (треба послухати в Play)
+
+Усі від ProSoundEffects (ліцензовані). Якщо слот не подобається, постав `""`, і спрацює запасний.
+
+| Слот | Звук | id |
+|---|---|---|
+| `hitLight` | Shield Clang As Hit Metal Sword Hubcap 1, швидкість 1,5 | 9119072660 |
+| `hitHeavy` | Shield Clang As Hit Metal Sword Hubcap 2, швидкість 0,85 | 9119072674 |
+| `skillQ` | Wood Whoosh Slicing Air Quick Swings 4, швидкість 1,3 | 9120972321 |
+| `skillE` | Swish Suck Reversed Metallic Swoosh Impact 2, швидкість 1,2 | 9119707271 |
+| `dash` | Synth Air Whoosh Cheesy Karate Style Swishes 13 | 9126047581 |

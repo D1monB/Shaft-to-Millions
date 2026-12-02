@@ -157,7 +157,8 @@ Details: `docs/architecture.md`, numbers: `docs/economy.md`.
 - `docs/decisions.md` is large: grep it by number or keyword, never read it whole. Read other docs only when the task needs them.
 - Show only failing lines of build/lint/test output. `/pre-pr` does this for the four gates.
 - Project skills: `/pre-pr`, `/new-feature <name>`, `/next` (one full task cycle with the agent team), `/trends` (monthly trend review),
-  `/new-weapon` (add a weapon, skill or enemy end to end).
+  `/new-weapon` (add a weapon, skill or enemy end to end), `/combat-animation` (poses, effects, textures, hit reactions,
+  sounds and Play-video review; tools in `docs/tools/`).
   Third-party (reviewed, pinned in `skills-lock.json`): `roblox-ui`, `roblox-networking`, `roblox-luau`, `roblox-datastores`,
   `roblox-simulator-economy`, `roblox-studio-workflow`, `roblox-physics`, `roblox-characters`, `game-ui-ux`,
   `performance-optimization`, `level-design`, `input-systems`, `find-skills`.

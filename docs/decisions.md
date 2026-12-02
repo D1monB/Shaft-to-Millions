@@ -1015,6 +1015,88 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   on. A run from a checkpoint, which is offered a blessing at once, gets the long break too.
 - Open: with several players, one slow chooser holds the others for up to 20 s.
 
+## 125. Skill looks, hit effects, knockback (2026-12-02) (draft, check)
+
+- Skills get their own colours from their icons (`skill-looks.ts`): dagger flurry violet, shadow step dark violet, the
+  dodge cyan. A skill's hit leaves a burst on each enemy (the first 4), a number and a glow in the skill's colour, and a
+  `hitSkill` sound slot (empty = the heavy hit sound). All client-side.
+- Stun already existed on the server (`stunSeconds`, bosses immune). The dagger flurry now stuns 0.4 s.
+- New: knockback. A skill may push enemies away (`knockback`, studs). Pure maths in `knockback.ts` (capped at 14 studs,
+  kept inside the arena, bad numbers push nothing); the server sets `Enemy.knock` and the enemy loop flies it to the goal at
+  36 studs/s, breaking its prepared attack. Bosses are never pushed. Shadow step pushes 8 studs (6 at first; 8 after the balance check, so it reads better and stays weak: control uptime ~5%).
+- Balance note: stunned or pushed enemies lose their attack, so waves get a little easier for daggers; to be checked in
+  a balance test run.
+- Open: per-enemy hit reactions (a `hitFx` field per enemy once the enemies are chosen).
+
+## 123. Arena camera, thin blades, code roll, poses over generated clips (2026-12-02) (draft, check)
+
+- Roblox's generated animations (7 for daggers, plus stance, run and walk) were tried and mostly dropped: attacks showed
+  too little arm movement, the roll looped and lifted the body, the sprint leaned like a hunchback, and the stance clip
+  (Action priority) beat the walk and run, so the body slid. Daggers use the code poses again (`POSE_STRENGTH` 1.3, with
+  hit stop). Clip ids stay in a comment in `combat-animations.ts`.
+- The roll is code: a forward somersault of the LowerTorso root joint (`dodge-roll.ts`, works for Motor6D and
+  AnimationConstraint) over a 0.4 s dash whose speed fades out. `DODGE_STUDS` and the server are unchanged.
+- In the arena the camera zoom is limited to 9..15 studs (`arena-camera.ts`) so the arms can be seen; the placeholder
+  blades are thin with a small guard. A blade Trail follows the tip.
+- Textures (crescent, spark, glow, starburst) are uploaded; their ids are in `combat-art.ts`.
+- `locomotion.ts` can swap Roblox's walk, run and idle clips per state; all ids are empty now. Open: a good run, stance
+  (Idle priority), per-weapon poses for sword, scythe and others, and a pickaxe mining swing.
+- `docs/tools/pose-lab.luau` previews a pose strip on a rig in Studio (Edit); its rest pose differs from the game's.
+
+## 122. Pickaxe stays out of the arena, softer camera, sound slots, dagger rhythm (2026-12-02) (draft, check)
+
+- A Play video showed the pickaxe in the fighter's hand: the battle unequipped it, but the pickaxe's `Unequipped`
+  handler (decision 067, "never put away") put it straight back. The handler now skips while the character wears
+  the arena weapon model; `equipPickaxe` gives it back on leaving the fight.
+- Camera: shake is smooth decaying noise (was a full-strength random jump per frame), gated by "fewer effects", and
+  a crit no longer moves the camera (only the combo's last hit and skills). Light hits have no shake and 0.6 degree
+  field of view; the finisher and skills keep the accent.
+- Pose easing keeps half a straight line between keys (`EASE_AMOUNT`), so joints flow instead of stopping at each key.
+- Sound slots for the blade fight (`swingLight`, `hitLight`, `finisher`, `hitHeavy`, `skillQ`, `skillE`, `dash`); an
+  empty slot falls back to the older sound (`playSoundOr`). Each play varies pitch and volume within `MAX_*_SPREAD`.
+- Dagger combo: right slash, left slash, crossed blades, overhead finisher. Textured layers read `COMBAT_ART` and draw
+  nothing while a slot is empty or "fewer effects" is on.
+- Open: textures and the final sound ids are still to come; blade models are the code placeholder.
+
+## 121. Louder feel, tunable pose signs, art slots (2026-12-01) (draft, check)
+
+- The feel table is stronger and the light, heavy and skill hits are told apart (finisher: 0.08 s freeze, +8 degrees of
+  view). Pose angles pass through one table of signs (`POSE_SIGNS`) and one strength number (`POSE_STRENGTH`), derived
+  from the R15 joint axes read in Studio (attachments have no rotation, so a joint turns about its part's axes: X right,
+  Y up, Z back). Combat textures have empty slots in `combat-art.ts`; `docs/briefs/combat-assets.md` says where to put
+  sound and texture ids.
+- Movement check: the dash is 10 studs in 0.18 s once per 2.5 s. The server allows 1.8 times the walk speed plus 8
+  studs of slack per second-long window, so a dash on top of running stays inside it; the Studio warning seen was most
+  likely a teleport or a Studio tool. Attacks do not move the character, and a lunge, if ever added, must stay a few
+  studs and be tested against the check.
+
+## 120. The blow is felt at its moment (2026-12-01) (draft, check)
+
+- On the attacker's own screen the felt impact (numbers, sparks, sound, shake, hit stop, flash) waits for the pose's
+  `hitAt`, at most 0.3 s, instead of firing when the server's answer arrives; the answer itself is never delayed and the
+  server is untouched. Hit stop freezes only the attacker's pose clock (at most 0.15 s). The field of view punches at the
+  blow (and at the start of the dash), a hit enemy glows white through a short Highlight, all from the `FEEL` table and
+  all skipped under "fewer effects". Enemy knockback stays out: enemies are moved by the server, so a client-only shove
+  would drift from the truth. Other fighters' poses and effects come next.
+
+## 119. Code-driven attack poses (2026-12-01) (draft, check)
+
+- Attacks, skills and the dash are animated by pose data (`shared/config/combat-poses.ts`, sampled by the tested pure
+  `shared/features/combat/poses.ts`) and played on the local character by `client/.../pose-player.ts`: each frame the
+  R15 joints (AnimationConstraint, or Motor6D on older rigs) get the sampled rotation multiplied into `Transform` in
+  PreSimulation, as the Roblox docs advise for procedural layers. No Animation assets, so no ownership problem; a
+  designer animation id in `combat-animations.ts` still wins. Temporary KeyframeSequence ids do not work outside Studio,
+  so they are not used. Only the sword has poses so far; other classes keep the placeholder swing.
+- The first numbers were drafted by an AI animator and are expected to be tuned in Studio. The server is untouched.
+
+## 118. Combat feel is data (2026-12-01) (draft, check)
+
+- `shared/config/combat-fx.ts` holds, per look (swing, last hit of the combo, each skill look, dodge): camera shake, hit
+  stop and the cast sound, all clamped by tested limits. It is visual and audio only; the server alone decides damage,
+  cooldowns and hits. Combat sounds (swing, heavy swing, crit, skill, dodge) reuse the licensed ids already in
+  `sounds.ts`, told apart by pitch. The sound plays at the press, before the server answers.
+- Plan: hit stop and a code-driven pose animation come next (own animations without the designer).
+
 ## 117. Audit 2026-12-01: small hardening (2026-12-01) (draft, check)
 
 - The full read-only audit found no way to duplicate items or mint money. Fixed: a raid invite notice is limited per
