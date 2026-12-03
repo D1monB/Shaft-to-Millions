@@ -16,7 +16,7 @@ local function buildCombatScenes(make, enum, cframe, color, range, vector2)
 		template.Lifetime = range(lifetime * 0.7, lifetime)
 		template.Speed = range(speed * 0.45, speed)
 		template.Drag = drag
-		template.LightEmission = 0.42
+		template.LightEmission = 1
 		template.LightInfluence = 0
 		template.SpreadAngle = vector2(28, 28)
 		template.Parent = effects
@@ -26,7 +26,7 @@ local function buildCombatScenes(make, enum, cframe, color, range, vector2)
 	emitter("Charge", "136075703348188", 0.22, 6, 4)
 	local light = make("PointLight")
 	light.Name = "Accent"
-	light.Color = color(0, 229, 255)
+	light.Color = color(255, 209, 102)
 	light.Brightness = 0
 	light.Range = 6
 	light.Enabled = false

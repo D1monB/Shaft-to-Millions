@@ -144,7 +144,7 @@ function styleLocalWeapon(held: Instance, scythe: boolean): void {
 		if (part.IsA("Trail") && part.Name === WEAPON_TRAIL_NAME) {
 			part.Enabled = bladePassing && !lessEffects;
 			part.Lifetime = math.min(part.Lifetime, scythe ? 0.085 : 0.11);
-			part.LightEmission = 0.12;
+			part.LightEmission = 1;
 			part.Color = bladeTrailColor;
 			if (lessEffects) {
 				part.Clear();

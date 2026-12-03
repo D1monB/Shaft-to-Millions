@@ -17,6 +17,7 @@ include/
 *.rbxm
 *.rbxmx
 !assets/combat/CombatScenes.rbxmx
+!assets/combat/r15/*.rbxmx
 *.rbxl.lock
 *.rbxlx.lock
 

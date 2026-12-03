@@ -5,8 +5,8 @@ export type Rgb = readonly [number, number, number];
 
 export const COMBAT_COLORS = {
 	shadow: [42, 26, 64],
-	energy: [177, 64, 248],
-	gold: [255, 202, 91],
+	energy: [123, 44, 191],
+	gold: [255, 209, 102],
 } as const;
 
 export interface SkillLook {

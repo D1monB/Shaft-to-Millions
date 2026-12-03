@@ -1258,3 +1258,12 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   (`docs/briefs/animation-slots.md`). An empty slot plays nothing; sounds and effects still happen.
 - Also gone with it: the left-hand IK grip of the spear, scene-specific effect variants, the weapon wiggle placeholder.
 - Kept: VFX, textures, sounds, the walk-speed cap, server hit logic.
+
+## 136. Generated R15 clips and strike prefabs (2026-12-03) (draft, check in Play)
+
+- The developer then asked Codex to fill every slot and wire visible VFX. 29 clips are generated offline by
+  `scripts/export-combat-clips.luau` (original, CC0) and published (`assets/combat/r15/UPLOAD.md`); the live client
+  still only plays ids. This relaxes 135 ("made in Studio only") until better clips replace them.
+- Strike shapes (Beam and wedge geometry, `scripts/combat-prefabs.luau`) are pooled, culled and off with fewer effects.
+- Effects now start on the input or server packet and no longer wait for clip markers. Server hit logic unchanged.
+

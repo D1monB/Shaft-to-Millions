@@ -10,4 +10,5 @@ local library = build(
 	roblox.NumberRange.new,
 	roblox.Vector2.new
 )
+require("./combat-prefabs")(library)
 fs.writeFile("assets/combat/CombatScenes.rbxmx", roblox.serializeModel({ library }, true))

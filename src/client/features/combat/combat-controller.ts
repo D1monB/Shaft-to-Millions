@@ -38,7 +38,8 @@ import { pulseWeapon } from "client/features/settings";
 import { punchFov } from "./effects/camera-feel";
 import { setArenaCamera } from "./effects/arena-camera";
 import { setFightLocomotion, startFightLocomotion } from "./animation/locomotion";
-import { afterMarker, playClip, stopClip } from "./animation/clip-player";
+import { showCast, showCombo, showStrike } from "./effects/strike-prefabs";
+import { playClip, stopClip } from "./animation/clip-player";
 
 const player = Players.LocalPlayer;
 
@@ -85,11 +86,6 @@ function body(): { humanoid: Humanoid; root: BasePart; character: Model } | unde
 let comboStep = 0;
 let comboUntil = 0;
 let comboClass: WeaponDef["class"] | undefined;
-/** The skill just cast: its effects from the server wait for the clip's "VFX" marker. */
-let skillRelease: { look: CombatFx["look"]; character: Model } | undefined;
-/** The longest those effects wait. */
-const MAX_RELEASE_WAIT = 0.5;
-
 export function attack(): void {
 	const weapon = currentWeapon();
 	const fighter = body();
@@ -101,7 +97,6 @@ export function attack(): void {
 	const weaponClass = WEAPON_CLASSES[weapon.class];
 	const swing = weaponClass.swingSeconds * (1 - bonusesOf(arena.blessings).haste);
 	attackReadyAt = now + swing;
-	skillRelease = undefined;
 	if (comboClass !== weapon.class) {
 		comboClass = weapon.class;
 		comboStep = 0;
@@ -121,7 +116,9 @@ export function attack(): void {
 			drawSpearStroke(fighter.root.CFrame, spearStroke, weaponClass.shape.reach);
 		}
 	};
-	if (!playClip(fighter.humanoid, id, { seconds: fitSeconds, onRelease: playSwing })) playSwing();
+	showCombo(weapon.class, comboStep, fighter.root.CFrame);
+	playSwing();
+	playClip(fighter.humanoid, id, { seconds: fitSeconds, onRelease: () => pulseWeapon("tap") });
 	sendToServer(ATTACK_REMOTE);
 }
 
@@ -148,12 +145,10 @@ export function castSkill(slot: 0 | 1): void {
 		drawSkillCharge(fighter.root.Position, slot);
 	};
 	const id = slot === 0 ? animations.skill1 : animations.skill2;
-	const animated = playClip(fighter.humanoid, id, { onRelease: castSound, onCharge: charge });
-	skillRelease = animated ? { look: skill.vfx, character: fighter.character } : undefined;
-	if (!animated) {
-		castSound();
-		charge();
-	}
+	showCast(weapon.class, slot, fighter.root.CFrame);
+	charge();
+	castSound();
+	playClip(fighter.humanoid, id, { onRelease: () => pulseWeapon("impact") });
 	sendToServer(SKILL_REMOTE, slot + 1);
 }
 
@@ -168,7 +163,6 @@ export function dodge(): void {
 		return;
 	}
 	dodgeWait.set({ until: now + DODGE_COOLDOWN_SECONDS, total: DODGE_COOLDOWN_SECONDS });
-	skillRelease = undefined;
 	sendToServer(DODGE_REMOTE);
 	playSound(FEEL.dodge.castSound);
 	punchFov(FEEL.dodge.fov, FEEL.dodge.fovSeconds);
@@ -182,6 +176,7 @@ export function dodge(): void {
 	if (!backstep) face(new Vector3(way.X, 0, way.Z));
 	const id = (backstep ? animations?.backstep : animations?.dash) ?? "";
 	playClip(fighter.humanoid, id, { seconds: DASH_SECONDS });
+	showStrike(movingBack ? "Blink" : "Roll", CFrame.lookAt(fighter.root.Position, fighter.root.Position.add(way)));
 	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z), weapon?.class, movingBack);
 	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
 	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
@@ -242,7 +237,6 @@ export function startCombatInput(): void {
 		if (!updated.inside) {
 			holding = false;
 			stopClip();
-			skillRelease = undefined;
 			comboStep = 0;
 			attackReadyAt = 0;
 			skillWaits[0].set(READY);
@@ -268,16 +262,7 @@ export function startCombatInput(): void {
 		if (fx.userId === player.UserId && fx.aim !== undefined) {
 			face(fx.aim);
 		}
-		const release = skillRelease;
-		const swing = ownSwingSeconds();
-		if (fx.userId === player.UserId && release?.look === fx.look) {
-			skillRelease = undefined;
-			afterMarker("VFX", MAX_RELEASE_WAIT, () => {
-				if (arenaStore.get().inside && player.Character === release.character) drawAttack(fx, swing);
-			});
-		} else {
-			drawAttack(fx, swing);
-		}
+		drawAttack(fx, ownSwingSeconds());
 	});
 
 	UserInputService.InputBegan.Connect((input, processed) => {

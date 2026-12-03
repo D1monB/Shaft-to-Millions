@@ -5,7 +5,7 @@ import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
 import { CLASS_FEEL, SwingBeat, SwingDraw, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
-import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
+import { SKILLS, WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
 import { COMBAT_COLORS, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
@@ -16,7 +16,8 @@ import { isLessEffects, pulseWeapon, weaponGlowTint } from "client/features/sett
 import { burst as burstParticles } from "./particles";
 import { combatTexture } from "./combat-textures";
 import { flashEnemies, punchFov } from "./camera-feel";
-import { afterMarker, freezeClip, isClipPlaying } from "../animation/clip-player";
+import { showCast, showCombo, showStrike } from "./strike-prefabs";
+import { freezeClip } from "../animation/clip-player";
 import { playCombatContact } from "client/lib/sounds";
 import { FONTS } from "client/lib/ui-kit";
 
@@ -829,7 +830,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const color = Color3.fromRGB(rgb[0], rgb[1], rgb[2]);
 	const position = root.Position;
 	const mine = fx.userId === localPlayer.UserId;
-	const clipDrawsBlade = mine && fx.look === "swing" && isClipPlaying();
+
 	const camera = Workspace.CurrentCamera;
 	if (
 		!mine &&
@@ -846,17 +847,17 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const beat = swingBeatOf(fx.step, weaponClass === undefined ? 3 : weaponClass.combo.size());
 	const heavy = beat === "last";
 	const localSpear = mine && weapon?.class === "spear";
+	if (!mine && weapon && weaponClass) {
+		if (fx.look === "swing") showCombo(weapon.class, fx.step, facing);
+		else showCast(weapon.class, SKILLS[weaponClass.skills[0]].vfx === fx.look ? 0 : 1, facing);
+	}
 
 	if (!isLessEffects()) {
 		if (fx.look === "swing") {
 			// The local spear's cast starts on its pose marker. This packet still supplies the contact.
 			if (!localSpear) {
 				const draw = weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw;
-				if (!clipDrawsBlade) {
-					drawSwing(draw, facing, fx, heavy);
-				} else if (!heavy) {
-					afterMarker("Swing", MAX_IMPACT_WAIT, () => drawSwing(draw, facing, fx, heavy));
-				}
+				drawSwing(draw, facing, fx, heavy);
 			}
 		} else if (fx.look === "spin") {
 			// A skill that does not reach all round (the scythe's reap, the dagger flurry) shows only its real wedge.
@@ -960,16 +961,15 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		skillColor: skillLook?.color,
 		skillCore: skillLook?.core,
 	};
-	if (!clipDrawsBlade)
-		dressSwing(
-			weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
-			facing,
-			fx,
-			dress,
-			heavy,
-			mine,
-		);
-	if (mine && !clipDrawsBlade) {
+	dressSwing(
+		weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
+		facing,
+		fx,
+		dress,
+		heavy,
+		mine,
+	);
+	if (mine) {
 		accentFx(facing, fx, dress, heavy);
 	}
 
@@ -977,30 +977,16 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	if (!mine) {
 		return;
 	}
-	// The blow is felt when the clip lands it ("Hit" marker), not when the server's answer arrives (it is usually early),
-	// but never later than a short beat.
-	const land = () => {
-		if (clipDrawsBlade && heavy && weapon !== undefined && !isLessEffects()) {
-			const draw = CLASS_FEEL[weapon.class].draw;
-			if (!localSpear) drawSwing(draw, facing, fx, true);
-			dressSwing(draw, facing, fx, dress, true, true);
-			accentFx(facing, fx, dress, true);
-		}
-		feelImpact(
-			fx,
-			color,
-			heavy,
-			weaponClass === undefined || weapon === undefined
-				? undefined
-				: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
-			dress,
-		);
-	};
-	afterMarker("Hit", clipDrawsBlade ? (weaponClass?.swingSeconds ?? MAX_IMPACT_WAIT) : MAX_IMPACT_WAIT, land);
+	feelImpact(
+		fx,
+		color,
+		heavy,
+		weaponClass === undefined || weapon === undefined
+			? undefined
+			: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+		dress,
+	);
 }
-
-/** The longest the felt impact is held back to meet the animation. */
-const MAX_IMPACT_WAIT = 0.3;
 
 /** Numbers, sparks, sound, shake, field of view punch, hit stop and the enemy's flash: the moment a blow lands. */
 /** What a skill leaves on the enemy it hits, in the skill's colour. At most a few enemies get it (phones). */
@@ -1054,6 +1040,7 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 	const primary = critical ?? fx.hits[0];
 	if (primary === undefined) return;
 	const crit = critical !== undefined;
+	if (crit) showStrike("Critical", new CFrame(primary.position));
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
 	const reduced = isLessEffects();
@@ -1139,6 +1126,8 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 	}
 	if (fx.look !== "swing" || heavy) {
 		shake(feel.shake, feel.shakeSeconds);
+	} else if (crit) {
+		shake(0.18, 0.075);
 	}
 	if (!isLessEffects()) {
 		const pause = crit ? math.max(feel.hitStop, 0.035) : feel.hitStop;
