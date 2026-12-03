@@ -8,6 +8,8 @@ git switch codex/combat-impact
 git pull --ff-only
 ```
 
+По класах, спільний промпт і правила: [animations/README.md](animations/README.md).
+
 ## Стан
 
 - Усі анімації з коду видалені (рішення 135 у `docs/decisions.md`). Резерв старого: коміт `c1a8e72`, не повертай.
