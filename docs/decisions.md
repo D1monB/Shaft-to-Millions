@@ -1249,3 +1249,21 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   curved arc with a bright tip, a star on the hit, a violet glow round an impact, a red wash on a huge beam). Taken as
   principles: the fan, the star, the glow (now a wide soft bloom in the blow's edge colour behind finishers, crits and
   skills). Not taken: the screen-wide colour wash (photosensitivity, and fewer effects must stay quiet).
+
+## 135. Animations are made in Studio only (2026-12-03)
+
+- The developer judged every code-made animation as bad (poses, generated clips, roll, run layer, pickaxe chop). All of
+  it was removed; backup commit `c1a8e72` on `codex/combat-impact`. This replaces the animation parts of 119, 124, 126.
+- The code only plays Animation ids (`combat-animations.ts`) and syncs effects to clip markers
+  (`docs/briefs/animation-slots.md`). An empty slot plays nothing; sounds and effects still happen.
+- Also gone with it: the left-hand IK grip of the spear, scene-specific effect variants, the weapon wiggle placeholder.
+- Kept: VFX, textures, sounds, the walk-speed cap, server hit logic.
+
+## 136. Generated R15 clips and strike prefabs (2026-12-03) (draft, check in Play)
+
+- The developer then asked Codex to fill every slot and wire visible VFX. 29 clips are generated offline by
+  `scripts/export-combat-clips.luau` (original, CC0) and published (`assets/combat/r15/UPLOAD.md`); the live client
+  still only plays ids. This relaxes 135 ("made in Studio only") until better clips replace them.
+- Strike shapes (Beam and wedge geometry, `scripts/combat-prefabs.luau`) are pooled, culled and off with fewer effects.
+- Effects now start on the input or server packet and no longer wait for clip markers. Server hit logic unchanged.
+

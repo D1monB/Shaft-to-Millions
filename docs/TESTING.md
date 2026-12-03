@@ -22,7 +22,7 @@
 
 ## Бої (074–077)
 
-Чек-лист: [REPORT-combat.md](REPORT-combat.md), розділ 3.
+Чек-лист: [REPORT-combat.md](archive/REPORT-combat.md), розділ 3.
 
 ## Чек-лист Play-тесту наявного (рішення 052–071)
 

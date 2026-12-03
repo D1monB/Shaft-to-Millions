@@ -1,12 +1,13 @@
 // Particle bursts for the fight: sparks, embers, shards, leaves, bolts, motes and smoke (config/particle-kinds.ts).
 // A few "hosts" (an invisible anchored part holding one emitter per kind) are pooled and reused, so a long fight on a
 // phone makes no new instances. When all hosts are busy a burst is simply skipped: a particle is never worth a stutter.
-import { Workspace } from "@rbxts/services";
+import { ReplicatedStorage, Workspace } from "@rbxts/services";
 import { COMBAT_ART } from "shared/config/animation/combat-art";
 import { Palette, ParticleMix } from "shared/config/animation/element-looks";
 import { PARTICLE_KINDS, PARTICLE_KIND_IDS, ParticleKind } from "shared/config/animation/particle-kinds";
 import { Rgb } from "shared/config/animation/skill-looks";
 import { isLessEffects } from "client/features/settings";
+import { combatTexture } from "./combat-textures";
 
 /** Hosts alive at once. More bursts than this in the same second are dropped. */
 const MAX_HOSTS = 14;
@@ -14,6 +15,7 @@ const MAX_HOSTS = 14;
 const MAX_PER_KIND = 14;
 /** A burst's host is kept this long after its slowest particle dies. */
 const SLACK_SECONDS = 0.15;
+const STUDIO_EMITTERS: Partial<Record<ParticleKind, string>> = { spark: "Edges", shard: "Shards", mote: "Charge" };
 
 interface Host {
 	readonly part: Part;
@@ -36,21 +38,29 @@ function sequence(from: number, to: number, startTransparency: number): [NumberS
 
 function makeEmitter(kind: ParticleKind, host: Part): ParticleEmitter {
 	const def = PARTICLE_KINDS[kind];
-	const emitter = new Instance("ParticleEmitter");
+	const templateName = STUDIO_EMITTERS[kind];
+	const template =
+		templateName === undefined
+			? undefined
+			: ReplicatedStorage.FindFirstChild("CombatScenes")?.FindFirstChild("Effects")?.FindFirstChild(templateName);
+	const authored = template?.IsA("ParticleEmitter") ? template : undefined;
+	const emitter = authored?.Clone() ?? new Instance("ParticleEmitter");
 	emitter.Name = kind;
 	emitter.Enabled = false;
 	emitter.Rate = 0;
 	emitter.LockedToPart = false;
 	const second = def.then === undefined ? "" : COMBAT_ART[def.then];
 	emitter.Texture = COMBAT_ART[def.art] !== "" ? COMBAT_ART[def.art] : second !== "" ? second : def.fallback;
-	emitter.Lifetime = new NumberRange(def.lifetime[0], def.lifetime[1]);
-	emitter.Speed = new NumberRange(def.speed[0], def.speed[1]);
+	if (authored === undefined) {
+		emitter.Lifetime = new NumberRange(def.lifetime[0], def.lifetime[1]);
+		emitter.Speed = new NumberRange(def.speed[0], def.speed[1]);
+		emitter.Drag = def.drag;
+		emitter.LightEmission = def.glow;
+	}
 	const [size, transparency] = sequence(def.size[0], def.size[1], def.startTransparency);
 	emitter.Size = size;
 	emitter.Transparency = transparency;
 	emitter.Acceleration = new Vector3(0, -def.gravity, 0);
-	emitter.Drag = def.drag;
-	emitter.LightEmission = def.glow;
 	emitter.LightInfluence = 0;
 	emitter.Rotation = new NumberRange(0, 360);
 	emitter.RotSpeed = new NumberRange(-def.spin, def.spin);
@@ -132,10 +142,17 @@ export function burst(shape: BurstShape, mix: ReadonlyArray<ParticleMix>, palett
 			continue;
 		}
 		emitter.Color = colors;
+		if (entry.kind === "spark") {
+			const texture = combatTexture("directional_sparks_v2");
+			if (texture !== "") emitter.Texture = texture;
+		} else if (entry.kind === "mote") {
+			const texture = combatTexture("contact_flash_v2");
+			if (texture !== "") emitter.Texture = texture;
+		}
 		emitter.EmissionDirection = Enum.NormalId.Front;
 		emitter.SpreadAngle = new Vector2(shape.spread, shape.spread);
 		emitter.Emit(count);
-		longest = math.max(longest, PARTICLE_KINDS[entry.kind].lifetime[1]);
+		longest = math.max(longest, emitter.Lifetime.Max);
 	}
 	task.delay(longest + SLACK_SECONDS, () => {
 		host.part.Parent = undefined;

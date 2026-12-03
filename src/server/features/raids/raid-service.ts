@@ -1,4 +1,4 @@
-// Guardian raids on this server (docs/briefs/raids-r1.md): parties, one raid at a time on its own floor, tokens.
+// Guardian raids on this server (docs/archive/briefs/raids-r1.md): parties, one raid at a time on its own floor, tokens.
 // The server decides the roster, the difficulty and the pay; clients only send intent.
 import { HttpService, Players } from "@rbxts/services";
 import { ARENA } from "shared/config/combat/arena";

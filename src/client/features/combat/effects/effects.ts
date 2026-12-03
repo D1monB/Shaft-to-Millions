@@ -5,24 +5,31 @@ import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
 import { CLASS_FEEL, SwingBeat, SwingDraw, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
-import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
+import { SKILLS, WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
-import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
+import { COMBAT_COLORS, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
 import { ELEMENT_LOOKS, Palette, paletteOf } from "shared/config/animation/element-looks";
 import type { Rgb } from "shared/config/animation/skill-looks";
 import type { WeaponElement } from "shared/config/combat/weapons";
-import { isLessEffects } from "client/features/settings";
+import { isLessEffects, pulseWeapon, weaponGlowTint } from "client/features/settings";
 import { burst as burstParticles } from "./particles";
+import { combatTexture } from "./combat-textures";
 import { flashEnemies, punchFov } from "./camera-feel";
-import { freezePose, hitMoment } from "../animation/pose-player";
-import { playSound, playSoundOr } from "client/lib/sounds";
+import { showCast, showCombo, showStrike } from "./strike-prefabs";
+import { freezeClip } from "../animation/clip-player";
+import { playCombatContact } from "client/lib/sounds";
 import { FONTS } from "client/lib/ui-kit";
 
 const localPlayer = Players.LocalPlayer;
+const WHITE = Color3.fromRGB(255, 255, 255);
+const CRIT_GOLD = Color3.fromRGB(...COMBAT_COLORS.gold);
+const COMBAT_VIOLET = Color3.fromRGB(...COMBAT_COLORS.shadow);
+const ENERGY = Color3.fromRGB(...COMBAT_COLORS.energy);
 
 /** More free parts than this are destroyed instead of kept. */
 const POOL_LIMIT = 60;
+const REMOTE_FX_DISTANCE = 80;
 /** Warnings with more circles than this burst only here and there. */
 const BURST_ALL_UP_TO = 8;
 const free: Part[] = [];
@@ -61,6 +68,9 @@ function flash(
 	goal: { Size?: Vector3; CFrame?: CFrame },
 	transparency = 0.25,
 ): void {
+	if (isLessEffects()) {
+		return;
+	}
 	const part = takePart();
 	part.Shape = shape;
 	part.Size = size;
@@ -116,6 +126,7 @@ interface Sprite {
 }
 
 const freeSprites: Sprite[] = [];
+let activeSprites = 0;
 
 function takeSprite(): Sprite {
 	const pooled = freeSprites.pop();
@@ -142,14 +153,15 @@ function takeSprite(): Sprite {
 
 /** A picture that always faces the camera: it grows a little and fades out (hit glow, spark streak, starburst). */
 function sprite(name: CombatArtName, position: Vector3, color: Color3, size: number, seconds: number): void {
-	const image = COMBAT_ART[name];
+	if (isLessEffects() || activeSprites >= POOL_LIMIT) {
+		return;
+	}
+	const image = combatTexture(name);
 	if (image === "") {
 		return;
 	}
-	if (isLessEffects()) {
-		return;
-	}
 	const item = takeSprite();
+	activeSprites++;
 	item.part.Position = position;
 	item.label.Image = image;
 	item.label.ImageColor3 = color;
@@ -164,6 +176,7 @@ function sprite(name: CombatArtName, position: Vector3, color: Color3, size: num
 		ImageTransparency: 1,
 	}).Play();
 	task.delay(seconds + 0.02, () => {
+		activeSprites--;
 		item.part.Parent = undefined;
 		if (freeSprites.size() < POOL_LIMIT) {
 			freeSprites.push(item);
@@ -179,6 +192,7 @@ interface SlashSprite {
 }
 
 const freeSlashes: SlashSprite[] = [];
+let activeSlashes = 0;
 
 function takeSlash(): SlashSprite {
 	const pooled = freeSlashes.pop();
@@ -210,26 +224,35 @@ function flatSprite(
 	to: number,
 	color: Color3,
 	seconds: number,
+	arrive?: CFrame,
 ): boolean {
-	const image = COMBAT_ART[name];
-	if (image === "" || isLessEffects()) {
+	if (isLessEffects() || activeSlashes >= POOL_LIMIT) {
+		return false;
+	}
+	const image = combatTexture(name);
+	if (image === "") {
 		return false;
 	}
 	const item = takeSlash();
+	activeSlashes++;
 	item.part.Size = new Vector3(from, 0.05, from);
 	item.part.CFrame = at;
 	item.decal.Texture = image;
 	item.decal.Color3 = color;
 	item.decal.Transparency = 0;
 	item.part.Parent = Workspace.Terrain;
-	TweenService.Create(item.part, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size: new Vector3(to, 0.05, to),
-	}).Play();
+	if (from !== to || arrive !== undefined) {
+		TweenService.Create(item.part, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size: new Vector3(to, 0.05, to),
+			CFrame: arrive ?? at,
+		}).Play();
+	}
 	TweenService.Create(item.decal, new TweenInfo(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		Transparency: 1,
 	}).Play();
 	// Back to the pool a beat after the tweens end (a part given back too early would flicker on its next use).
 	task.delay(seconds + 0.04, () => {
+		activeSlashes--;
 		item.part.Parent = undefined;
 		if (freeSlashes.size() < POOL_LIMIT) {
 			freeSlashes.push(item);
@@ -240,15 +263,9 @@ function flatSprite(
 	return true;
 }
 
-/** The crescent picture lying flat in front of the attacker, tilted a different way for each side of the cut. */
-function slashSprite(origin: CFrame, radius: number, color: Color3, side: number, art: CombatArtName): void {
-	const at = origin.mul(new CFrame(0, 0.6, -radius * 0.7)).mul(CFrame.Angles(0, 0, math.rad(22 * side)));
-	flatSprite(art, at, radius * 1.7, radius * 2.2, color, 0.32);
-}
-
 /**
- * A crescent of short bars in front of the attacker. `side` flips the direction of the cut. `seconds` is how long
- * each bar lives (a heavy scythe cut lingers). Fewer effects keeps just two bars, so the direction still reads.
+ * Use the soft-alpha crescent for directional cuts. Partial wide sweeps use a few overlapping,
+ * timed crescents to suggest the path without drawing a solid wall of segments.
  */
 function slash(
 	origin: CFrame,
@@ -260,32 +277,28 @@ function slash(
 	seconds = 0.18,
 	art: CombatArtName = "crescent_slash",
 ): void {
-	if (arc <= 200) {
-		slashSprite(origin, radius, color, side, COMBAT_ART[art] !== "" ? art : "crescent_slash");
+	if (isLessEffects()) {
+		return;
 	}
-	const pieces = isLessEffects() ? 2 : math.clamp(math.floor(arc / 12), 6, 14);
-	const spread = math.rad(math.min(arc, 360));
+	const texture = COMBAT_ART[art] !== "" ? art : "crescent_slash";
+	const pieces = arc > 200 ? 3 : 1;
 	for (let i = 0; i < pieces; i++) {
-		const share = pieces > 1 ? i / (pieces - 1) : 0.5;
-		const angle = (share - 0.5) * spread * side;
-		const length = (radius * spread) / pieces + 0.4;
-		const at = origin
-			.mul(CFrame.Angles(0, angle, 0))
-			.mul(new CFrame(0, (share - 0.5) * side * 1.4, -radius * 0.75));
-		task.delay(share * 0.06, () =>
-			flash(
-				Enum.PartType.Block,
-				new Vector3(length, 0.15, thick * math.sin(math.pi * (0.15 + share * 0.7))),
-				at,
-				// A little deeper than the weapon's colour and see-through: pure neon on this floor looked acid and flat.
-				color.Lerp(Color3.fromRGB(0, 0, 0), 0.2),
-				seconds,
-				{
-					CFrame: at.mul(new CFrame(0, 0, -1.2)),
-				},
-				0.45,
-			),
-		);
+		const turn = pieces === 1 ? 0 : (i - 1) * math.rad(arc / 3) * side;
+		const at = origin.mul(CFrame.Angles(0, turn, math.rad(14 * side))).mul(new CFrame(0, 0.5, -radius * 0.54));
+		const size = radius * (pieces === 1 ? 1.15 : 0.86);
+		task.delay(i * 0.035, () => {
+			flatSprite(texture, at, size * 0.77, size, color, seconds);
+			if (thick >= 1.8) {
+				flatSprite(
+					texture,
+					at.mul(new CFrame(0, 0.09, 0)),
+					size * 0.69,
+					size * 0.86,
+					color.Lerp(WHITE, 0.55),
+					seconds * 0.65,
+				);
+			}
+		});
 	}
 }
 
@@ -436,55 +449,36 @@ function smoke(position: Vector3, color: Color3): void {
 	}
 }
 
-/** The body becomes see-through for a moment (seen on this screen only), then returns. */
-function ghost(character: Model, seconds: number): void {
-	if (isLessEffects()) {
+const DASH_WAKE = {
+	sword: [3.5, 7.8, 0.21],
+	daggers: [2.4, 8.7, 0.17],
+	spear: [2.1, 9.2, 0.2],
+	scythe: [4.1, 8.1, 0.24],
+} as const;
+
+/** The dodge leaves a wake behind the runner. Its shape does not mark a strike. */
+export function drawDodge(position: Vector3, way: Vector3, classId: WeaponClassId = "sword", backstep = false): void {
+	if (isLessEffects() || way.Magnitude < 0.001) {
 		return;
 	}
-	const parts = character.GetDescendants().filter((item): item is BasePart => item.IsA("BasePart"));
-	parts.forEach((part) => (part.LocalTransparencyModifier = 0.75));
-	task.delay(seconds, () =>
-		parts.forEach((part) => {
-			if (part.Parent !== undefined) {
-				part.LocalTransparencyModifier = 0;
-			}
-		}),
-	);
-}
-
-/** The roll's effect (F): a cyan ring under the feet and three speed streaks trailing behind, against the way it goes. */
-export function drawDodge(position: Vector3, way: Vector3): void {
-	const color = Color3.fromRGB(DODGE_COLOR[0], DODGE_COLOR[1], DODGE_COLOR[2]);
-	const accent = Color3.fromRGB(150, 60, 235);
-	ring(position.sub(new Vector3(0, 2.6, 0)), 5, color, 0.35);
-	const behind = CFrame.lookAt(position, position.add(way));
-	for (let i = -1; i <= 1; i++) {
-		const start = behind.mul(new CFrame(i * 0.9, -0.8 + math.abs(i) * 0.4, 2.5));
-		// The middle streak is cyan, the outer two violet: the roll wears the same two colours as the dagger skills.
-		flash(Enum.PartType.Block, new Vector3(0.12, 0.12, 5), start, i === 0 ? color : accent, 0.3, {
-			CFrame: start.mul(new CFrame(0, 0, 4)),
-			Size: new Vector3(0.04, 0.04, 9),
-		});
-	}
-	sprite("speed_lines", position, color, 9, 0.3);
-	// Dust kicked up at the start and a spray of sparks behind: the push-off and the speed.
-	const palette = { core: DODGE_COLOR, edge: [150, 60, 235] as Rgb };
+	const palette: Palette = { core: COMBAT_COLORS.gold, edge: COMBAT_COLORS.energy };
+	const [from, to, seconds] = DASH_WAKE[classId];
+	pulseWeapon("charge");
+	const start = CFrame.lookAt(position, position.sub(way));
 	const feet = position.sub(new Vector3(0, 2.4, 0));
-	burstParticles(
-		{
-			at: CFrame.lookAt(feet, feet.add(new Vector3(0, 1, 0))),
-			size: new Vector3(2.5, 0.3, 2.5),
-			spread: 50,
-			amount: 1,
-		},
-		[
-			{ kind: "smoke", count: 3 },
-			{ kind: "mote", count: 5 },
-		],
-		palette,
+	const wake = start.mul(new CFrame(0, -0.5, 0.7)).mul(CFrame.Angles(0, -math.pi / 2, 0));
+	flatSprite(
+		backstep ? "crescent_slash_long" : "spark_streak",
+		wake,
+		from,
+		to,
+		weaponGlowTint(),
+		seconds,
+		wake.add(way.Unit.mul(3.2)),
 	);
+	flatSprite("thin_shockwave_ring", new CFrame(feet), 1.8, 3.2, ENERGY, 0.17);
 	burstParticles(
-		{ at: CFrame.lookAt(position, position.sub(way)), size: new Vector3(1.6, 0.6, 3), spread: 22, amount: 1 },
+		{ at: start, size: new Vector3(1.6, 0.6, 2), spread: 22, amount: 1 },
 		[
 			{ kind: "spark", count: 6 },
 			{ kind: "mote", count: 4 },
@@ -493,52 +487,109 @@ export function drawDodge(position: Vector3, way: Vector3): void {
 	);
 }
 
-/**
- * The shape of a plain swing, by class: dagger crossed cuts, a sword half moon, one straight spear line (always the
- * spear's real reach, so blessings of reach do not change its look), and a wide lingering scythe moon.
- */
-function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, color: Color3, heavy: boolean): void {
+/** Weapon-space silhouettes only. Character motion belongs to the R15 clip. */
+export function drawSpearStroke(facing: CFrame, action: "jab" | "cut" | "finisher" | "pierce", reach: number): void {
+	if (isLessEffects()) return;
+	const ahead = facing.mul(new CFrame(0, 0.6, -reach * 0.42));
+	if (action === "cut") {
+		const arc = ahead.mul(CFrame.Angles(0, math.rad(-20), math.rad(18)));
+		flatSprite("crescent_slash_long", arc, reach * 0.37, reach * 0.55, ENERGY, 0.18);
+		return;
+	}
+	if (action === "finisher") {
+		const descending = ahead.mul(CFrame.Angles(0, 0, math.rad(72)));
+		flatSprite(
+			"crescent_slash_long",
+			descending,
+			reach * 0.45,
+			reach * 0.73,
+			ENERGY,
+			0.23,
+			descending.sub(new Vector3(0, 1.8, 0)),
+		);
+		return;
+	}
+	const pierce = action === "pierce";
+	const span = reach * (pierce ? 0.72 : 0.38);
+	const line = ahead.mul(CFrame.Angles(0, math.pi / 2, 0));
+	const tip = line.add(facing.LookVector.mul(span * 0.22));
+	flatSprite("spark_streak", line, span * 0.6, span, pierce ? CRIT_GOLD : ENERGY, pierce ? 0.21 : 0.13, tip);
+	if (pierce) {
+		const crossSection = ahead.mul(CFrame.Angles(math.rad(82), 0, 0));
+		flatSprite(
+			"thin_shockwave_ring",
+			crossSection,
+			1.4,
+			4.2,
+			ENERGY,
+			0.2,
+			crossSection.add(facing.LookVector.mul(span * 0.45)),
+		);
+	}
+}
+function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean): void {
+	if (draw === "thrust") {
+		drawSpearStroke(facing, heavy ? "finisher" : fx.step === 2 ? "cut" : "jab", fx.reach);
+		return;
+	}
 	const side = fx.step % 2 === 0 ? -1 : 1;
-	const origin = facing.Position;
-	if (draw === "claw") {
-		// Two short cuts that cross like an X; the finisher is bigger and thicker.
-		const reach = fx.reach * (heavy ? 1 : 0.85);
-		const tilt = math.rad(28);
+	const turn = math.rad(18 * side);
+	const at = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.53)).mul(CFrame.Angles(0, turn, 0));
+	const size = fx.reach * (heavy ? 1.06 : 0.7);
+	const tint = (fx.userId === localPlayer.UserId ? ENERGY.Lerp(weaponGlowTint(), 0.38) : ENERGY).Lerp(WHITE, 0.22);
+	if (draw === "wide_crescent") {
+		const blade = at.mul(CFrame.Angles(0, 0, math.rad(heavy ? 64 : side * 16)));
+		const finish = blade.mul(CFrame.Angles(0, math.rad(heavy ? 26 : side * 58), 0));
+		flatSprite(
+			"crescent_slash_long",
+			blade,
+			size * 0.76,
+			size,
+			tint,
+			heavy ? 0.28 : 0.21,
+			finish.add(new Vector3(0, heavy ? -1.6 : side * 0.55, 0)),
+		);
+		return;
+	}
+	if (draw === "crescent") {
 		if (heavy) {
-			// The finisher crosses both blades: an X picture (slot cross_slash) lands in front, once it exists.
+			const point = at.mul(CFrame.Angles(0, math.pi / 2 - turn, 0));
 			flatSprite(
-				"cross_slash",
-				facing.mul(new CFrame(0, 0.6, -fx.reach * 0.6)),
-				fx.reach,
-				fx.reach * 1.5,
-				color,
-				0.3,
+				"spark_streak",
+				point,
+				size * 0.52,
+				size,
+				CRIT_GOLD,
+				0.16,
+				point.add(facing.LookVector.mul(1.6)),
+			);
+		} else {
+			const tilt = fx.step === 2 ? 48 : -12;
+			const blade = at.mul(CFrame.Angles(0, 0, math.rad(tilt)));
+			flatSprite(
+				"crescent_slash_long",
+				blade,
+				size * 0.75,
+				size,
+				tint,
+				0.17,
+				blade.add(new Vector3(0, fx.step === 2 ? 1.15 : 0, 0)),
 			);
 		}
-		slash(facing.mul(CFrame.Angles(0, 0, tilt * side)), reach, heavy ? 110 : 80, color, side, heavy ? 1.8 : 1);
-		if (!isLessEffects()) {
-			slash(
-				facing.mul(CFrame.Angles(0, 0, -tilt * side)),
-				reach,
-				heavy ? 110 : 80,
-				color,
-				-side,
-				heavy ? 1.8 : 1,
-			);
-		}
-	} else if (draw === "thrust") {
-		const tip = origin.add(facing.LookVector.mul(fx.reach));
-		bolt(origin.add(facing.LookVector.mul(2)), tip, color);
-		if (!isLessEffects()) {
-			spark(tip, Color3.fromRGB(255, 255, 255), heavy ? 4 : 2.5);
-		}
-	} else if (draw === "wide_crescent") {
-		slash(facing, fx.reach, fx.arc, color, side, heavy ? 3 : 2.2, 0.28, "crescent_slash_long");
-		if (heavy && !isLessEffects()) {
-			ring(origin.sub(new Vector3(0, 2.6, 0)), fx.reach * 0.5, color, 0.3);
-		}
-	} else {
-		slash(facing, fx.reach, fx.arc, color, side, heavy ? 2.2 : 1.2);
+		return;
+	}
+	const blades = at.mul(CFrame.Angles(0, 0, math.rad(heavy ? 0 : side * 26)));
+	flatSprite(
+		heavy ? "cross_slash" : "dagger_pair_v2",
+		blades,
+		size * 0.71,
+		size,
+		heavy ? CRIT_GOLD : tint,
+		heavy ? 0.18 : 0.12,
+	);
+	if (fx.step === 3 && !heavy) {
+		const reverse = blades.mul(CFrame.Angles(0, math.pi, 0));
+		flatSprite("crescent_slash_long", reverse, size * 0.48, size * 0.8, ENERGY, 0.16);
 	}
 }
 
@@ -557,51 +608,84 @@ function paletteFor(dress: Dress): Palette {
 
 const colorOf = (c: Rgb): Color3 => Color3.fromRGB(c[0], c[1], c[2]);
 
-/**
- * A fan of long tapered streaks that sweep out and thin to nothing: a wide soft underlay in the edge colour with a thin
- * bright core on top. It is the strong moments' shape (finisher, skills); a light hit never gets it. Pooled parts, two
- * per streak, so a fan costs 2 x count parts for a quarter of a second.
- */
-function streakFan(facing: CFrame, reach: number, arc: number, palette: Palette, count: number): void {
-	const edge = colorOf(palette.edge);
-	const core = colorOf(palette.core);
-	const spread = math.rad(math.min(arc, 200));
-	for (let i = 0; i < count; i++) {
-		const share = count > 1 ? i / (count - 1) : 0.5;
-		const angle = (share - 0.5) * spread + math.rad(math.random(-30, 30) / 10);
-		// Longest in the middle of the fan, shorter at its edges: it reads as a blade sweep, not as rays of a sun.
-		const length = reach * (0.55 + 0.45 * math.sin(math.pi * (0.1 + share * 0.8)));
-		const at = facing
-			.mul(CFrame.Angles(0, angle, 0))
-			.mul(new CFrame(0, 0.5 + (share - 0.5) * 0.6, -(reach * 0.3 + length / 2)));
-		const onward = at.mul(new CFrame(0, 0, -reach * 0.25));
-		task.delay(i * 0.012, () => {
-			flash(
-				Enum.PartType.Block,
-				new Vector3(0.45, 0.05, length),
-				at,
-				edge,
-				0.26,
-				{ Size: new Vector3(0.05, 0.02, length * 1.25), CFrame: onward },
-				0.4,
-			);
-			flash(
-				Enum.PartType.Block,
-				new Vector3(0.1, 0.05, length * 0.8),
-				at,
-				core,
-				0.2,
-				{ Size: new Vector3(0.02, 0.02, length), CFrame: onward },
-				0.1,
+/** A broken wave expands once around the fighter. */
+function impulse(centre: Vector3, radius: number): void {
+	const ground = new CFrame(centre.add(new Vector3(0, 0.15, 0)));
+	flatSprite("shockwave_burst_v2", ground, radius * 0.6, radius * 1.4, WHITE, 0.24);
+}
+
+/** A brief skill charge at the player's feet; does not advertise an attack area. */
+export function drawSkillCharge(position: Vector3, slot: 0 | 1): void {
+	if (isLessEffects()) return;
+	const tint = weaponGlowTint();
+	const at = new CFrame(position.sub(new Vector3(0, 2.45, 0)));
+	flatSprite("shockwave_ring_v2", at, 2.4, 3.8, tint, 0.19);
+	burstParticles(
+		{ at: at.mul(CFrame.Angles(math.pi / 2, 0, 0)), size: new Vector3(1.7, 0.2, 1.7), spread: 32, amount: 1 },
+		[{ kind: "mote", count: slot === 0 ? 4 : 6 }],
+		{ core: COMBAT_COLORS.gold, edge: COMBAT_COLORS.shadow },
+	);
+}
+
+/** The low wake expands as the raised cutting edge rolls across it. */
+export function drawSpearSweep(facing: CFrame, reach: number, mine = true): void {
+	if (isLessEffects()) return;
+	const diameter = reach * 1.88;
+	const edge = mine ? ENERGY.Lerp(weaponGlowTint(), 0.22) : ENERGY;
+	const waist = facing.mul(new CFrame(0, -0.4, 0));
+	const turn = waist.mul(CFrame.Angles(0, math.rad(68), 0));
+	flatSprite(
+		"crescent_slash_long",
+		turn,
+		diameter,
+		diameter,
+		ENERGY,
+		0.29,
+		turn.mul(CFrame.Angles(0, math.rad(90), 0)),
+	);
+	if (!mine) return;
+
+	const start = turn.mul(CFrame.Angles(math.rad(-12), 0, math.rad(16)));
+	flatSprite(
+		"crescent_slash_long",
+		start,
+		diameter * 0.82,
+		diameter * 0.82,
+		edge.Lerp(CRIT_GOLD, 0.6),
+		0.22,
+		start.mul(CFrame.Angles(0, math.rad(70), 0)),
+	);
+	const wake = waist.mul(new CFrame(0, -1.65, 0));
+	flatSprite("spear_rune_ring", wake, diameter, diameter, ENERGY, 0.36);
+}
+
+/** A waist-high spiral follows the sweep, then a thinner wake rolls out at foot level. */
+function drawSpin(facing: CFrame, feet: Vector3, reach: number, mine: boolean): void {
+	const at = facing.mul(new CFrame(0, -0.25, 0));
+	const size = reach * 1.8;
+	flatSprite(
+		"crescent_slash_long",
+		at.mul(CFrame.Angles(0, math.rad(-70), 0)),
+		size * 0.72,
+		size,
+		ENERGY,
+		0.32,
+		at.mul(CFrame.Angles(0, math.rad(60), 0)),
+	);
+	if (mine) {
+		task.delay(0.055, () => {
+			const wake = new CFrame(feet.add(new Vector3(0, 0.12, 0)));
+			flatSprite(
+				"crescent_slash_long",
+				wake.mul(CFrame.Angles(0, math.pi, 0)),
+				size * 0.58,
+				size,
+				CRIT_GOLD,
+				0.25,
+				wake.mul(CFrame.Angles(0, math.rad(280), 0)),
 			);
 		});
 	}
-}
-
-/** A round pulse on the ground round the fighter: a bright ring, then a bigger one in the edge colour right behind it. */
-function impulse(centre: Vector3, radius: number, palette: Palette): void {
-	ring(centre, radius * 0.7, colorOf(palette.core), 0.26);
-	task.delay(0.06, () => ring(centre, radius, colorOf(palette.edge), 0.36));
 }
 
 /**
@@ -616,17 +700,15 @@ function accentFx(facing: CFrame, fx: CombatFx, dress: Dress, heavy: boolean): v
 	const palette = paletteFor(dress);
 	const feet = facing.Position.sub(new Vector3(0, 2.5, 0));
 	if (fx.look === "swing") {
-		if (heavy) {
-			streakFan(facing, fx.reach, math.max(fx.arc, 70), palette, 5);
-			impulse(feet, fx.reach * 0.55, palette);
+		if (heavy && dress.classId !== "spear") {
+			impulse(feet, fx.reach * 0.55);
 		}
 	} else if (fx.look === "lunge" || fx.look === "wave") {
-		streakFan(facing, fx.reach, 24, palette, 3);
-	} else if (fx.look === "spin" && fx.arc < 340) {
-		streakFan(facing, fx.reach, fx.arc, palette, 8);
-		impulse(feet, fx.reach * 0.4, palette);
-	} else {
-		impulse(feet, fx.reach * 0.9, palette);
+		if (dress.classId === "spear") return;
+		const streak = facing.mul(new CFrame(0, 0.15, -fx.reach * 0.55));
+		flatSprite("speed_lines", streak, fx.reach * 0.5, fx.reach * 0.9, colorOf(palette.core), 0.17);
+	} else if (fx.look !== "spin") {
+		impulse(feet, fx.reach * 0.75);
 	}
 }
 
@@ -652,7 +734,7 @@ function dressSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, dress: Dress,
 			],
 			palette,
 		);
-		if (fx.look === "lunge") {
+		if (fx.look === "lunge" && dress.classId !== "spear") {
 			const start = facing.Position.sub(new Vector3(0, 2.2, 0));
 			const arrival = start.add(facing.LookVector.mul(fx.reach));
 			for (const spot of [start, arrival]) {
@@ -700,6 +782,7 @@ function dressSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, dress: Dress,
 		return;
 	}
 	if (draw === "thrust") {
+		if (!heavy) return;
 		const mid = facing.mul(new CFrame(0, 0.4, -fx.reach / 2));
 		burstParticles({ at: mid, size: new Vector3(0.4, 0.4, fx.reach), spread: 10, amount }, look.swing, palette);
 		return;
@@ -742,9 +825,20 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const weapon = findWeapon(fx.weapon);
 	// A skill with its own look (the dagger flurry, the shadow step) is drawn in its icon's colours, not the weapon's.
 	const skillLook = weapon === undefined ? undefined : skillLookOf(weapon.class, fx.look);
+	const daggerSkill = weapon?.class === "daggers";
 	const rgb = skillLook?.color ?? weapon?.color ?? [255, 255, 255];
 	const color = Color3.fromRGB(rgb[0], rgb[1], rgb[2]);
 	const position = root.Position;
+	const mine = fx.userId === localPlayer.UserId;
+
+	const camera = Workspace.CurrentCamera;
+	if (
+		!mine &&
+		(isLessEffects() ||
+			(camera !== undefined && camera.CFrame.Position.sub(position).Magnitude > REMOTE_FX_DISTANCE))
+	) {
+		return;
+	}
 	const aim = fx.aim ?? new Vector3(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit;
 	const facing = CFrame.lookAt(position, position.add(aim));
 	const feet = position.sub(new Vector3(0, 2.6, 0));
@@ -752,89 +846,113 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const weaponClass = weapon === undefined ? undefined : WEAPON_CLASSES[weapon.class];
 	const beat = swingBeatOf(fx.step, weaponClass === undefined ? 3 : weaponClass.combo.size());
 	const heavy = beat === "last";
+	const localSpear = mine && weapon?.class === "spear";
+	if (!mine && weapon && weaponClass) {
+		if (fx.look === "swing") showCombo(weapon.class, fx.step, facing);
+		else showCast(weapon.class, SKILLS[weaponClass.skills[0]].vfx === fx.look ? 0 : 1, facing);
+	}
 
-	if (fx.look === "swing") {
-		drawSwing(weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw, facing, fx, color, heavy);
-	} else if (fx.look === "spin") {
-		// A skill that does not reach all round (the scythe's reap, the dagger flurry) shows only its real wedge.
-		const wedge = fx.arc < 340;
-		if (weapon?.class === "spear") {
-			// The spear sweep: one thin spoke that runs round the fighter, not a ring.
-			for (let i = 0; i < 6; i++) {
-				const spoke = facing.mul(CFrame.Angles(0, math.rad(i * 60), 0)).mul(new CFrame(0, 0, -fx.reach / 2));
-				task.delay(i * 0.03, () =>
-					flash(Enum.PartType.Block, new Vector3(0.5, 0.3, fx.reach), spoke, color, 0.14, {}, 0.2),
+	if (!isLessEffects()) {
+		if (fx.look === "swing") {
+			// The local spear's cast starts on its pose marker. This packet still supplies the contact.
+			if (!localSpear) {
+				const draw = weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw;
+				drawSwing(draw, facing, fx, heavy);
+			}
+		} else if (fx.look === "spin") {
+			// A skill that does not reach all round (the scythe's reap, the dagger flurry) shows only its real wedge.
+			const wedge = fx.arc < 340;
+			if (!wedge) {
+				if (weapon?.class !== "spear") drawSpin(facing, feet, fx.reach, mine);
+				else if (!mine) drawSpearSweep(facing, fx.reach, false);
+			} else if (daggerSkill) {
+				const fan = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.5));
+				flatSprite("skill_q_fan_v2", fan, fx.reach * 0.54, fx.reach, ENERGY, 0.23);
+				if (mine) {
+					task.delay(0.085, () =>
+						flatSprite("cross_slash", fan, fx.reach * 0.42, fx.reach * 0.68, CRIT_GOLD, 0.15),
+					);
+				}
+			} else {
+				const core = ENERGY.Lerp(WHITE, 0.18);
+				slash(facing, fx.reach, fx.arc, core, 1, 1, 0.31, "crescent_slash_long");
+				if (mine) {
+					const rise = facing
+						.mul(new CFrame(0, -0.5, -fx.reach * 0.28))
+						.mul(CFrame.Angles(0, 0, math.rad(-24)));
+					flatSprite(
+						"scythe_hook_v2",
+						rise,
+						fx.reach * 0.57,
+						fx.reach * 0.82,
+						COMBAT_VIOLET.Lerp(core, 0.53),
+						0.25,
+						rise.add(new Vector3(0, 1.15, 0)),
+					);
+				}
+			}
+		} else if (fx.look === "slam") {
+			sprite("energy_swirl", feet, color, math.min(fx.reach, 9), 0.28);
+		} else if (fx.look === "wave") {
+			const start = facing.mul(new CFrame(0, 0.15, -2));
+			const arrive = facing.mul(new CFrame(0, 0.15, -fx.reach));
+			flatSprite("crescent_slash_long", start, 3.8, 7, ENERGY.Lerp(WHITE, 0.22), 0.27, arrive);
+			if (mine) {
+				const lower = new Vector3(0, 0.46, 0);
+				flatSprite(
+					"crescent_slash_long",
+					start.sub(lower),
+					4.3,
+					7.7,
+					COMBAT_VIOLET.Lerp(ENERGY, 0.43),
+					0.31,
+					arrive.sub(lower),
 				);
 			}
-		} else if (wedge && skillLook === undefined) {
-			// One half moon of the real width, lingering a little longer than a plain cut.
-			slash(facing, fx.reach, fx.arc, color, 1, 2.4, 0.4, "crescent_slash_long");
-		} else if (!wedge) {
-			slash(facing, fx.reach, 360, color, 1, 2);
-			slash(facing.mul(new CFrame(0, 1.2, 0)), fx.reach * 0.7, 360, color, -1, 1.2);
-		}
-		if (skillLook !== undefined) {
-			// The flurry: five tilted blade arcs inside its wedge, one after another, like the claws of its icon.
-			for (let i = 0; i < 5; i++) {
-				const tilt = math.rad(i % 2 === 0 ? 22 : -22);
-				const turn = wedge ? (i - 2) * (math.rad(fx.arc) / 5) : i * 1.25;
-				task.delay(i * 0.05, () =>
-					slash(
-						facing.mul(CFrame.Angles(0, turn, tilt)),
-						fx.reach * 0.85,
-						150,
-						color,
-						i % 2 === 0 ? 1 : -1,
-						1.5,
-					),
-				);
+		} else if (fx.look === "lunge") {
+			if (weapon?.class === "spear") {
+				if (!mine) drawSpearStroke(facing, "pierce", fx.reach);
+			} else {
+				const streak = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.37)).mul(CFrame.Angles(0, math.pi / 2, 0));
+				flatSprite("spark_streak", streak, fx.reach * 0.46, fx.reach * 0.72, CRIT_GOLD, 0.2);
 			}
-			sprite("energy_swirl", position, color, fx.reach * 2.2, 0.4);
-		}
-	} else if (fx.look === "slam") {
-		ring(feet, fx.reach, color, 0.4);
-		ring(feet, fx.reach * 0.6, Color3.fromRGB(255, 255, 255), 0.3);
-	} else if (fx.look === "wave") {
-		const start = facing.mul(new CFrame(0, -0.5, -3));
-		flash(Enum.PartType.Block, new Vector3(5, 3.5, 0.5), start, color, 0.35, {
-			CFrame: start.mul(new CFrame(0, 0, -fx.reach)),
-			Size: new Vector3(9, 4.5, 0.2),
-		});
-	} else if (fx.look === "lunge") {
-		bolt(position, position.add(aim.mul(fx.reach)), color);
-		if (weapon?.class === "spear") {
-			// The pierce: just the line of the real strip and a bright point at its end, no half moon.
-			if (!isLessEffects()) {
-				spark(position.add(aim.mul(fx.reach)), Color3.fromRGB(255, 255, 255), 4);
+			if (daggerSkill && !isLessEffects()) {
+				// The shadow step leaves a dark wake. A paired edge resolves at the end of the server-shaped strike.
+				const arrival = position.add(aim.mul(fx.reach));
+				sprite("skill_e_vortex_v2", position, ENERGY, 5, 0.24);
+				sprite("soft_smoke_puff", arrival, color, 5, 0.28);
+				const exit = CFrame.lookAt(arrival, arrival.add(aim)).mul(CFrame.Angles(0, math.rad(-24), 0));
+				flatSprite("cross_slash", exit, 2.4, 4.6, CRIT_GOLD, 0.19);
+			}
+		} else if (fx.look === "bolt") {
+			for (const hit of fx.hits) {
+				bolt(position.add(new Vector3(0, 2, 0)), hit.position, color);
+			}
+			spark(position.add(aim.mul(3)), color, 4);
+		} else if (weapon?.class === "scythe" && fx.look === "storm") {
+			// A harvest draws energy inward along the confirmed contacts.
+			const centre = position.add(new Vector3(0, 0.8, 0));
+			sprite("skill_e_vortex_v2", centre, ENERGY, 5, 0.26);
+			for (let i = 0; i < math.min(fx.hits.size(), 3); i++) {
+				const spot = fx.hits[i].position;
+				task.delay(i * 0.035, () => {
+					if (isLessEffects()) return;
+					const direction = centre.sub(spot);
+					if (direction.Magnitude < 0.1) return;
+					const start = CFrame.lookAt(spot, centre).mul(CFrame.Angles(0, math.pi / 2, 0));
+					flatSprite("crystal_shard", start, 3.8, 1.1, CRIT_GOLD, 0.2, start.add(direction));
+				});
 			}
 		} else {
-			slash(facing, fx.reach * 0.5, 60, color, 1, 2);
-		}
-		if (skillLook !== undefined) {
-			// The shadow step: a puff of dark smoke where the fighter leaves and where it arrives, and a see-through body.
-			const arrival = position.add(aim.mul(fx.reach));
-			smoke(position, color);
-			smoke(arrival, color);
-			sprite("soft_smoke_puff", position, color, 9, 0.5);
-			sprite("soft_smoke_puff", arrival, color, 9, 0.5);
-			if (attacker?.Character !== undefined) {
-				ghost(attacker.Character, 0.3);
-			}
-		}
-	} else if (fx.look === "bolt") {
-		for (const hit of fx.hits) {
-			bolt(position.add(new Vector3(0, 2, 0)), hit.position, color);
-		}
-		spark(position.add(aim.mul(3)), color, 4);
-	} else {
-		ring(feet, fx.reach, color, 0.5);
-		const spots = fx.hits.size() > 0 ? fx.hits.map((hit) => hit.position) : [position.add(aim.mul(10))];
-		spots.forEach((spot, index) => {
-			task.delay(index * 0.05, () => {
-				bolt(spot.add(new Vector3(0, 28, 0)), spot, color);
-				spark(spot, color, 6);
+			ring(feet, fx.reach, color, 0.5);
+			const spots = fx.hits.size() > 0 ? fx.hits.map((hit) => hit.position) : [position.add(aim.mul(10))];
+			spots.forEach((spot, index) => {
+				task.delay(index * 0.05, () => {
+					bolt(spot.add(new Vector3(0, 28, 0)), spot, color);
+					spark(spot, color, 6);
+				});
 			});
-		});
+		}
 	}
 
 	const dress: Dress = {
@@ -849,52 +967,31 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		fx,
 		dress,
 		heavy,
-		fx.userId === localPlayer.UserId,
+		mine,
 	);
-	if (fx.userId === localPlayer.UserId) {
+	if (mine) {
 		accentFx(facing, fx, dress, heavy);
 	}
 
 	// Numbers and shake only for the attacker: six players' numbers would cover a phone screen.
-	if (fx.userId !== localPlayer.UserId) {
+	if (!mine) {
 		return;
 	}
-	// The blow is felt when the body's pose lands it, not when the server's answer arrives: wait for that moment
-	// (the answer is usually early), but never more than a short beat, so a slow connection does not feel broken.
-	const landsAt = hitMoment();
-	const wait = landsAt === undefined ? 0 : math.clamp(landsAt - os.clock(), 0, MAX_IMPACT_WAIT);
-	if (wait > 0) {
-		task.delay(wait, () =>
-			feelImpact(
-				fx,
-				color,
-				heavy,
-				weaponClass === undefined || weapon === undefined
-					? undefined
-					: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
-				dress,
-			),
-		);
-	} else {
-		feelImpact(
-			fx,
-			color,
-			heavy,
-			weaponClass === undefined || weapon === undefined
-				? undefined
-				: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
-			dress,
-		);
-	}
+	feelImpact(
+		fx,
+		color,
+		heavy,
+		weaponClass === undefined || weapon === undefined
+			? undefined
+			: { classId: weapon.class, beat, swingSeconds: swingSeconds ?? weaponClass.swingSeconds },
+		dress,
+	);
 }
-
-/** The longest the felt impact is held back to meet the animation. */
-const MAX_IMPACT_WAIT = 0.3;
 
 /** Numbers, sparks, sound, shake, field of view punch, hit stop and the enemy's flash: the moment a blow lands. */
 /** What a skill leaves on the enemy it hits, in the skill's colour. At most a few enemies get it (phones). */
-function skillHitFx(look: string, position: Vector3, color: Color3): void {
-	if (look === "spin") {
+function skillHitFx(look: CombatFx["look"], position: Vector3, color: Color3, classId: WeaponClassId): void {
+	if (look === "spin" && classId === "daggers") {
 		// Two small crossed cuts: the flurry's claws landing.
 		for (const tilt of [25, -25]) {
 			slash(
@@ -906,11 +1003,11 @@ function skillHitFx(look: string, position: Vector3, color: Color3): void {
 				1.1,
 			);
 		}
-	} else if (look === "lunge") {
+	} else if (look === "lunge" && classId === "daggers") {
 		// The shadow stepping through: smoke on the enemy.
 		smoke(position, color);
 		sprite("soft_smoke_puff", position, color, 7, 0.4);
-	} else {
+	} else if (look !== "lunge") {
 		ring(position.sub(new Vector3(0, 2.5, 0)), 4, color, 0.3);
 	}
 }
@@ -928,8 +1025,8 @@ function enemyHitFx(enemy: string | undefined, position: Vector3): void {
 	}
 }
 
-/** How many enemies of one blow get the skill's own hit effect. */
-const MAX_SKILL_HIT_FX = 4;
+/** Limit per-hit decoration so a wide attack in a crowd only adds a handful of effects. */
+const MAX_HIT_ACCENTS = 4;
 
 /** What a plain swing needs to be felt per class. Undefined for a skill or an unknown weapon. */
 interface SwingInfo {
@@ -939,59 +1036,78 @@ interface SwingInfo {
 }
 
 function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInfo | undefined, dress: Dress): void {
-	let crit = false;
+	const critical = fx.hits.find((hit) => hit.crit);
+	const primary = critical ?? fx.hits[0];
+	if (primary === undefined) return;
+	const crit = critical !== undefined;
+	if (crit) showStrike("Critical", new CFrame(primary.position));
 	// A skill hits in its own colour: the number, the burst on the enemy and the glow of the enemy; a plain swing stays white.
 	const skill = fx.look !== "swing";
-	let burst = 0;
-	let hitParticles = 0;
+	const reduced = isLessEffects();
+	let accents = 0;
+	const palette = paletteFor(dress);
+	const contactColor = WHITE.Lerp(weaponGlowTint(), 0.28);
+	pulseWeapon(crit ? "critical" : heavy || skill ? "impact" : "tap");
 	for (const hit of fx.hits) {
 		damageNumber(hit.position, hit.damage, hit.crit, skill ? color : undefined);
-		if (skill && burst < MAX_SKILL_HIT_FX) {
-			burst++;
-			skillHitFx(fx.look, hit.position, color);
+		if (reduced || (hit !== primary && (!skill || accents >= MAX_HIT_ACCENTS - 1))) {
+			continue;
 		}
-		spark(hit.position, hit.crit ? Color3.fromRGB(255, 200, 58) : color, hit.crit ? 5 : 2.5);
-		enemyHitFx(hit.enemy, hit.position);
-		if ((hit.crit || heavy) && !skill && !isLessEffects()) {
-			// A finisher or a crit sends a thin ring across the ground under the enemy: weight you can read from afar.
-			ring(
-				hit.position.sub(new Vector3(0, 2.5, 0)),
-				hit.crit ? 6 : 4.5,
-				hit.crit ? Color3.fromRGB(255, 200, 58) : color,
-				0.3,
-			);
-		}
-		if (hitParticles < MAX_SKILL_HIT_FX) {
-			hitParticles++;
-			dressHit(hit.position, fx.aim ?? new Vector3(0, 0, -1), dress, hit.crit, heavy);
-		}
-		// Textured layers (empty slots draw nothing). They grow from a light hit to the finisher, and a crit adds a
-		// starburst, so the three read apart: small glow, bigger glow plus streak, and a starburst on top.
-		// A light hit gets a small glow only; the streak is for finishers, crits and skills, so the strong moments stand out.
-		const bigger = heavy ? 1.5 : 1;
+		if (hit !== primary) accents++;
+		const strong = hit === primary && (crit || heavy || skill);
+		const spear = dress.classId === "spear";
+		const accent = hit.crit ? CRIT_GOLD : contactColor;
 		sprite(
 			"hit_flash_glow",
 			hit.position,
-			Color3.fromRGB(255, 255, 255),
-			(heavy || hit.crit ? 7 : 4.5) * bigger,
-			0.26,
+			accent,
+			strong ? (spear ? 6.4 : 5) : 1.8,
+			strong ? (spear ? 0.12 : 0.16) : 0.065,
 		);
-		if (heavy || hit.crit || skill) {
-			sprite("spark_streak", hit.position, color, 9 * bigger, 0.32);
-
-			// A wide soft bloom in the blow's edge colour behind the hit, slower than the flash: the strong moments glow.
-			sprite("hit_flash_glow", hit.position, colorOf(paletteFor(dress).edge), 15 * bigger, 0.5);
+		if (hit === primary && (crit || heavy || skill)) {
+			const diameter = spear ? (hit.crit ? 11 : 8.5) : hit.crit ? 9 : heavy ? 7.5 : 5.2;
+			flatSprite(
+				spear ? "spear_rune_ring" : "shockwave_ring_v2",
+				new CFrame(hit.position.sub(new Vector3(0, 2.2, 0))),
+				spear ? diameter : diameter * 0.45,
+				diameter,
+				accent,
+				spear ? 0.26 : 0.2,
+			);
 		}
-		if (hit.crit) {
-			sprite("eight_point_starburst", hit.position, Color3.fromRGB(255, 200, 58), 12, 0.34);
-		} else if (heavy) {
-			// A finisher's star, smaller than a crit's and in the blow's own colour.
-			sprite("eight_point_starburst", hit.position, color, 8, 0.28);
+		if (strong && (heavy || fx.look === "slam")) {
+			sprite("crystal_shard", hit.position.sub(new Vector3(0, 1.3, 0)), ENERGY, 3.5, 0.18);
 		}
-		crit = crit || hit.crit;
-	}
-	if (fx.hits.size() === 0) {
-		return;
+		if (strong) {
+			const direction = fx.aim ?? new Vector3(0, 0, -1);
+			const sparks = CFrame.lookAt(hit.position, hit.position.add(direction)).mul(
+				CFrame.Angles(0, math.pi / 2, 0),
+			);
+			// A spear's strongest contact follows the line of the point; other classes fan sparks around the contact.
+			if (spear && (fx.look === "lunge" || fx.look === "swing")) {
+				flatSprite("directional_sparks_v2", sparks, 6.4, 6.4, accent, 0.18);
+			} else if (spear) {
+				flatSprite("directional_sparks_v2", sparks, 4.5, 4.5, accent, 0.13);
+			} else {
+				flatSprite("directional_sparks_v2", sparks, 2.5, 4.5, accent, 0.12);
+			}
+			if (hit.crit)
+				sprite(spear ? "spear_gold_impact" : "critical_gold_v2", hit.position, WHITE, spear ? 12 : 6, 0.21);
+			if (spear && fx.look === "spin") {
+				const contact = hit.position.add(new Vector3(0, 0.55, 0));
+				sprite("spear_vortex", contact, WHITE, 14.5, 0.35);
+				sprite("directional_sparks_v2", contact, hit.crit ? CRIT_GOLD : WHITE, 9.5, 0.18);
+			}
+			dressHit(hit.position, direction, dress, hit.crit, heavy);
+		}
+		if (!strong || !skill) {
+			continue;
+		}
+		enemyHitFx(hit.enemy, hit.position);
+		sprite("hit_flash_glow", hit.position, colorOf(palette.edge), 5, 0.16);
+		if (skill && !spear && !hit.crit && !heavy) {
+			skillHitFx(fx.look, hit.position, color, dress.classId);
+		}
 	}
 	// A crit changes the sound and the sparks, but only the combo's last hit or a skill moves the camera: crits are
 	// frequent, and a camera that jumps on each of them tires the eyes.
@@ -1002,24 +1118,23 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 			: feelOf(fx.look, heavy);
 	// A free slot (no sound picked yet) falls back to the old shared hit sound, so nothing goes silent.
 	if (crit) {
-		playSound("crit");
+		playCombatContact("crit");
 	} else if (skill) {
-		playSoundOr("hitSkill", SOUNDS.hitHeavy.assetId !== "" ? "hitHeavy" : "hit");
+		playCombatContact("hitSkill", SOUNDS.hitHeavy.assetId !== "" ? "hitHeavy" : "hit");
 	} else {
-		playSoundOr(heavy ? "hitHeavy" : "hitLight", "hit");
+		playCombatContact(heavy ? "hitHeavy" : "hitLight");
 	}
 	if (fx.look !== "swing" || heavy) {
 		shake(feel.shake, feel.shakeSeconds);
+	} else if (crit) {
+		shake(0.18, 0.075);
 	}
 	if (!isLessEffects()) {
-		freezePose(math.min(feel.hitStop, MAX_HIT_STOP));
+		const pause = crit ? math.max(feel.hitStop, 0.035) : feel.hitStop;
+		freezeClip(math.min(pause, MAX_HIT_STOP));
 	}
 	punchFov(feel.fov, feel.fovSeconds);
-	flashEnemies(
-		fx.hits.map((hit) => hit.position),
-		feel.flash,
-		skill ? color : undefined,
-	);
+	flashEnemies([primary.position], feel.flash, crit ? CRIT_GOLD : skill ? color : contactColor);
 }
 
 /** Fire is ground that burns; a warning never draws more than this many discs of it. */

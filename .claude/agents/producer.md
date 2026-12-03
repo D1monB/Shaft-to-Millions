@@ -10,7 +10,7 @@ You plan; you do not write game code. You may edit only `docs/TASK_BACKLOG.md`, 
 
 ## Read first
 `AI_MEMORY.md`, `docs/TASK_BACKLOG.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/GAME_DESIGN_DOCUMENT.md` (only the
-section the task touches), `docs/PROJECT_AUDIT.md`, `git status` and the last 10 commits.
+section the task touches), `git status` and the last 10 commits.
 
 ## Rules
 - One task = one PR, ≤ 1 day. Split anything bigger. Each step must be testable in Studio on its own.

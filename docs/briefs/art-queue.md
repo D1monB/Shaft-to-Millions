@@ -22,6 +22,23 @@
 | Деталі | посилання на каталог або бриф |
 | Статус | `чекає` → `в роботі` → `готово` (модель є) → `у грі` (перевірено в Studio) |
 
+## Ефекти списа
+
+Джерело цих чотирьох PNG — [згенерований атлас списа](../../assets/combat/spear-vfx/spear-vfx-atlas.png).
+У Studio Play (плейс `81972632550037`, experience `10778863772`) наявні Decal використовують ID із таблиці.
+Повторний клієнтський `PreloadAsync` повернув `Success` для всіх чотирьох, які вже мали цей статус.
+У попередніх записах Output для цих ID є відмови в доступі та повідомлення про обробку текстур.
+Доступ у новій сесії та появу ефектів у записі ще не підтверджено.
+
+Анімації роблять лише в Studio: слоти й маркери в [animation-slots.md](animation-slots.md).
+
+| Крок | Тип | id і шлях | Розмір | Кольори | Стиль і промпт | Деталі | Статус |
+|---|---|---|---|---|---|---|---|
+| VFX списа, 2026-12-03 | текстура | `assets/combat/spear-vfx/spear_crescent.png` | 512×512 RGBA | бірюза й біле ядро | Різкий серп із довгими загостреними краями | `107590173721578` | preload OK у Studio Play |
+| VFX списа, 2026-12-03 | текстура | `assets/combat/spear-vfx/spear_vortex.png` | 512×512 RGBA | темно-фіолетовий, аметист | Вихор із прозорим отвором і перекритими шарами | `121758253507438` | preload OK у Studio Play |
+| VFX списа, 2026-12-03 | текстура | `assets/combat/spear-vfx/spear_rune_ring.png` | 512×512 RGBA | бліда бірюза й фіолетовий | Кільце з геометричними рунами, прозорий центр | `108677983998002` | preload OK у Studio Play |
+| VFX списа, 2026-12-03 | текстура | `assets/combat/spear-vfx/spear_gold_impact.png` | 512×512 RGBA | тепле золото й білий | Спрямовані гострі іскри зі світлим ядром | `76842649802171` | preload OK у Studio Play |
+
 ## Загальний стиль
 
 - **3D (Meshy):** `stylized low poly fantasy, hand-painted texture, bold readable silhouette, bright saturated colors,
@@ -114,3 +131,27 @@
 | A1, 2026-12-02 | 3D | `riftborn_helmet` (Riftborn Regalia), комплект riftborn; аксесуар на `Head`, шлях `ReplicatedStorage/ArmorModels/riftborn_helmet` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
 | A1, 2026-12-02 | 3D | `riftborn_chest` (Riftborn Regalia), комплект riftborn; аксесуар на `UpperTorso (наплічники до UpperArm)`, шлях `ReplicatedStorage/ArmorModels/riftborn_chest` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
 | A1, 2026-12-02 | 3D | `riftborn_legs` (Riftborn Regalia), комплект riftborn; аксесуар на `LowerTorso і UpperLeg`, шлях `ReplicatedStorage/ArmorModels/riftborn_legs` | під персонажа ≈5 studs, ≤1 200 tris; світні частини Neon; pivot у точці кріплення; скриншот на персонажі для підгонки | #2a1a3a темний кристал, #e0b040 золото, #ff70d0 світло | stylized low poly fantasy armor, hand-painted, chunky shapes | промпт у [armor-catalog.md](armor-catalog.md), таблиця Meshy, рядок `riftborn` | чекає |
+
+## Бойові текстури
+
+Деталізований набір V2 із 16 прозорих PNG готовий локально. Статус імпорту, карта слотів і список звуків є в [брифі V2](../archive/briefs/combat-vfx-v2.md).
+
+Сім PNG готові до імпорту з [папки бойових асетів](../../assets/combat/upload). Білі форми на прозорому фоні
+(512 × 512), клієнт додає колір стихії, зброї або навички. Залишився імпорт і заповнення ID за [брифом](combat-assets.md).
+
+| Слот | Форма |
+| --- | --- |
+| `thin_shockwave_ring` | Тонке кільце з м’яким краєм |
+| `crescent_slash_long` | Серпоподібний розріз із тонким ядром |
+| `cross_slash` | Два тонкі розрізи в X |
+| `leaf_shard` | Листок із прожилкою |
+| `crystal_shard` | Гранований уламок |
+| `spark_streak` | Вузька спрямована іскра |
+| `hit_flash_glow` | Радіальний контактний спалах |
+
+## Згенеровані R15-кліпи та форми ударів (2026-12-03)
+
+29 кліпів ([список ID](../../assets/combat/r15/UPLOAD.md)) і 14 форм ударів з Beam та клинів без текстур
+([combat-prefabs.luau](../../scripts/combat-prefabs.luau)): власні, CC0. Кліпи тимчасові, їх варто замінити роботою
+аніматора. Статус: опубліковано, дозвіл на experience і Play не перевірені.
+

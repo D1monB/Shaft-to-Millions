@@ -1,9 +1,9 @@
-// Fighting on the player's device: input, the dash, swing animations and what the server says about the arena.
+// Fighting on the player's device: input, the dash, animations and what the server says about the arena.
 // It only sends intent ("attack", "skill 1", "dodge"); the server decides every hit.
-import { Players, RunService, TweenService, UserInputService } from "@rbxts/services";
-import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/animation/combat-poses";
+import { Players, RunService, UserInputService } from "@rbxts/services";
 import { swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
 import { FEEL, feelOf } from "shared/config/animation/combat-fx";
+import { COMBAT_SKILL_CAST } from "shared/config/ui/sounds";
 import { COMBAT_ANIMATIONS } from "shared/config/animation/combat-animations";
 import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/combat/weapons";
 import {
@@ -18,7 +18,6 @@ import {
 	DODGE_STUDS,
 	OUTSIDE_VIEW,
 	SKILL_REMOTE,
-	WEAPON_GRIP_NAME,
 	bonusesOf,
 	equippedWeapon,
 } from "shared/features/combat";
@@ -27,13 +26,20 @@ import { onServerMessage, onServerUnreliable, sendToServer } from "client/lib/re
 import { playSound, playSoundOr } from "client/lib/sounds";
 import { Store } from "client/lib/store";
 import { getView } from "client/features/profile";
-import { drawAttack, drawWarning, drawDodge } from "./effects/effects";
+import {
+	drawAttack,
+	drawWarning,
+	drawDodge,
+	drawSkillCharge,
+	drawSpearSweep,
+	drawSpearStroke,
+} from "./effects/effects";
+import { pulseWeapon } from "client/features/settings";
 import { punchFov } from "./effects/camera-feel";
 import { setArenaCamera } from "./effects/arena-camera";
-import { playRoll, stopRoll } from "./animation/dodge-roll";
 import { setFightLocomotion, startFightLocomotion } from "./animation/locomotion";
-import { startRunLayer } from "./animation/run-layer";
-import { playPose, stopPose } from "./animation/pose-player";
+import { showCast, showCombo, showStrike } from "./effects/strike-prefabs";
+import { playClip, stopClip } from "./animation/clip-player";
 
 const player = Players.LocalPlayer;
 
@@ -75,80 +81,11 @@ function body(): { humanoid: Humanoid; root: BasePart; character: Model } | unde
 	return humanoid.Health > 0 ? { character, humanoid, root } : undefined;
 }
 
-// ---------------------------------------------------------------- animation
-
-const tracks = new Map<string, AnimationTrack>();
-
-/** Stops every combat clip at once (leaving the arena, dying), so nothing keeps playing outside the fight. */
-function stopCombatAnimations(): void {
-	for (const [, track] of tracks) {
-		track.Stop(0.1);
-	}
-}
-
-/** Plays the designer's animation; false when there is none, so the placeholder runs instead. */
-function playAnimation(humanoid: Humanoid, id: string, seconds?: number): boolean {
-	if (id === "") {
-		return false;
-	}
-	const animator = humanoid.FindFirstChildOfClass("Animator");
-	if (animator === undefined) {
-		return false;
-	}
-	let track = tracks.get(id);
-	if (track === undefined) {
-		const animation = new Instance("Animation");
-		animation.AnimationId = id;
-		const [ok, loaded] = pcall(() => animator.LoadAnimation(animation));
-		if (!ok) {
-			return false;
-		}
-		track = loaded as AnimationTrack;
-		// A blow, a skill or a roll plays once; a generated clip may come marked as looping.
-		track.Looped = false;
-		// Above the arena's walk / run / stand clips (they are Action), so a blow or a roll always wins over them.
-		track.Priority = Enum.AnimationPriority.Action2;
-		tracks.set(id, track);
-	}
-	// Fit the clip into `seconds` (a swing must not outlast its own cooldown): faster or slower, but never extreme.
-	// The length is 0 until the clip has loaded; then it plays at its own speed.
-	const speed =
-		seconds !== undefined && seconds > 0 && track.Length > 0 ? math.clamp(track.Length / seconds, 0.7, 2.5) : 1;
-	track.Play(0.05, 1, speed);
-	return true;
-}
-
-const restingGrips = new Map<Weld, CFrame>();
-
-/** The placeholder swing: the weapon sweeps through the fist and comes back. */
-function swingWeapon(character: Model, step: number): void {
-	for (const descendant of character.GetDescendants()) {
-		if (descendant.Name !== WEAPON_GRIP_NAME || !descendant.IsA("Weld")) {
-			continue;
-		}
-		let rest = restingGrips.get(descendant);
-		if (rest === undefined) {
-			rest = descendant.C0;
-			restingGrips.set(descendant, rest);
-			descendant.Destroying.Once(() => restingGrips.delete(descendant));
-		}
-		const home = rest;
-		const side = step % 2 === 0 ? -1 : 1;
-		descendant.C0 = rest.mul(CFrame.Angles(math.rad(55), 0, math.rad(70 * side)));
-		TweenService.Create(descendant, new TweenInfo(0.12, Enum.EasingStyle.Quad), {
-			C0: rest.mul(CFrame.Angles(math.rad(-80), 0, math.rad(-60 * side))),
-		}).Play();
-		task.delay(0.14, () => {
-			TweenService.Create(descendant, new TweenInfo(0.14), { C0: home }).Play();
-		});
-	}
-}
-
 // ---------------------------------------------------------------- intents
 
 let comboStep = 0;
 let comboUntil = 0;
-
+let comboClass: WeaponDef["class"] | undefined;
 export function attack(): void {
 	const weapon = currentWeapon();
 	const fighter = body();
@@ -160,22 +97,28 @@ export function attack(): void {
 	const weaponClass = WEAPON_CLASSES[weapon.class];
 	const swing = weaponClass.swingSeconds * (1 - bonusesOf(arena.blessings).haste);
 	attackReadyAt = now + swing;
-	comboStep = now <= comboUntil ? (comboStep % weaponClass.combo.size()) + 1 : 1;
+	if (comboClass !== weapon.class) {
+		comboClass = weapon.class;
+		comboStep = 0;
+	}
+	comboStep = comboStep > 0 && now <= comboUntil ? (comboStep % weaponClass.combo.size()) + 1 : 1;
 	comboUntil = now + swing + 1.2;
 	const animations = COMBAT_ANIMATIONS[weapon.class].attacks;
 	const id = animations.size() > 0 ? animations[(comboStep - 1) % animations.size()] : "";
 	// The finisher is given twice the time of a light hit: it is the heavy one, it must not be squeezed into 0.3 s.
-	const fitSeconds = comboStep >= weaponClass.combo.size() ? swing * 2 : swing;
-	if (!playAnimation(fighter.humanoid, id, fitSeconds)) {
-		const pose = COMBAT_POSES[weapon.class]?.attacks[comboStep - 1];
-		if (pose !== undefined) {
-			playPose(fighter.character, pose, swing);
-		} else {
-			swingWeapon(fighter.character, comboStep);
+	const last = comboStep === weaponClass.combo.size();
+	const fitSeconds = last ? swing * 2 : swing;
+	const swingSound = swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound;
+	const spearStroke = last ? "finisher" : comboStep === 2 ? "cut" : "jab";
+	const playSwing = () => {
+		playSound(swingSound);
+		if (weapon.class === "spear") {
+			drawSpearStroke(fighter.root.CFrame, spearStroke, weaponClass.shape.reach);
 		}
-	}
-	// The sound starts with the press, not when the server answers: the swing must feel instant.
-	playSound(swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound);
+	};
+	showCombo(weapon.class, comboStep, fighter.root.CFrame);
+	playSwing();
+	playClip(fighter.humanoid, id, { seconds: fitSeconds, onRelease: () => pulseWeapon("tap") });
 	sendToServer(ATTACK_REMOTE);
 }
 
@@ -187,31 +130,32 @@ export function castSkill(slot: 0 | 1): void {
 	if (!arena.inside || weapon === undefined || fighter === undefined || now < skillWaits[slot].get().until) {
 		return;
 	}
-	const skill = SKILLS[WEAPON_CLASSES[weapon.class].skills[slot]];
+	const skillId = WEAPON_CLASSES[weapon.class].skills[slot];
+	const skill = SKILLS[skillId];
 	const total = skill.cooldownSeconds * (1 - bonusesOf(arena.blessings).focus);
 	skillWaits[slot].set({ until: now + total, total });
 	const animations = COMBAT_ANIMATIONS[weapon.class];
-	if (!playAnimation(fighter.humanoid, slot === 0 ? animations.skill1 : animations.skill2)) {
-		const pose: PoseSpec | undefined =
-			COMBAT_POSES[weapon.class]?.skills[WEAPON_CLASSES[weapon.class].skills[slot]];
-		if (pose !== undefined) {
-			playPose(fighter.character, pose);
-		} else {
-			swingWeapon(fighter.character, 3);
-		}
-	}
-	// Q and E may have their own sound; until they do, the shared sound of the skill's look plays.
-	playSoundOr(slot === 0 ? "skillQ" : "skillE", feelOf(skill.vfx, false).castSound);
+	const castSound = () => {
+		playSoundOr(COMBAT_SKILL_CAST[skillId], feelOf(skill.vfx, false).castSound);
+		if (skillId === "pierce") drawSpearStroke(fighter.root.CFrame, "pierce", skill.shape.reach);
+		if (skillId === "sweep") drawSpearSweep(fighter.root.CFrame, skill.shape.reach);
+	};
+	const charge = () => {
+		pulseWeapon("charge");
+		drawSkillCharge(fighter.root.Position, slot);
+	};
+	const id = slot === 0 ? animations.skill1 : animations.skill2;
+	showCast(weapon.class, slot, fighter.root.CFrame);
+	charge();
+	castSound();
+	playClip(fighter.humanoid, id, { onRelease: () => pulseWeapon("impact") });
 	sendToServer(SKILL_REMOTE, slot + 1);
 }
 
-/**
- * How long the dodge lasts: the dash and the somersault together. A bit longer than a blink, so the body is seen to
- * roll, but the speed fades out (quick start, soft stop) instead of a hard 55 studs a second that ended in a sudden halt.
- */
+/** How long the dash lasts; the speed fades out (quick start, soft stop) instead of ending in a sudden halt. */
 const DASH_SECONDS = 0.4;
 
-/** A Dark Souls style roll: one press, a short fast forward somersault toward where you walk. Small enough for the server's movement check. */
+/** One press, a short fast dash toward where you walk. Small enough for the server's movement check. */
 export function dodge(): void {
 	const fighter = body();
 	const now = os.clock();
@@ -224,12 +168,16 @@ export function dodge(): void {
 	punchFov(FEEL.dodge.fov, FEEL.dodge.fovSeconds);
 	const walking = fighter.humanoid.MoveDirection;
 	const way = walking.Magnitude > 0.1 ? walking.Unit : fighter.root.CFrame.LookVector;
-	// Roll toward the way you move: turn the body first, the somersault then goes "forward" along it.
-	face(new Vector3(way.X, 0, way.Z));
-	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z));
-	if (!playRoll(fighter.character, fighter.humanoid, DASH_SECONDS)) {
-		playPose(fighter.character, DASH_POSE);
-	}
+	// Turn toward the way you move first, so the dash clip goes "forward" along it.
+	const weapon = currentWeapon();
+	const animations = weapon === undefined ? undefined : COMBAT_ANIMATIONS[weapon.class];
+	const movingBack = way.Dot(fighter.root.CFrame.LookVector) < -0.5;
+	const backstep = animations !== undefined && animations.backstep !== "" && movingBack;
+	if (!backstep) face(new Vector3(way.X, 0, way.Z));
+	const id = (backstep ? animations?.backstep : animations?.dash) ?? "";
+	playClip(fighter.humanoid, id, { seconds: DASH_SECONDS });
+	showStrike(movingBack ? "Blink" : "Roll", CFrame.lookAt(fighter.root.Position, fighter.root.Position.add(way)));
+	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z), weapon?.class, movingBack);
 	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
 	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
 	const connection: RBXScriptConnection = RunService.Heartbeat.Connect(() => {
@@ -284,14 +232,12 @@ export function startCombatInput(): void {
 		setArenaCamera(view.inside);
 	});
 	startFightLocomotion();
-	startRunLayer();
 	onServerMessage(ARENA_STATE_REMOTE, (view) => {
 		const updated = view as ArenaView;
 		if (!updated.inside) {
 			holding = false;
-			stopPose();
-			stopRoll();
-			stopCombatAnimations();
+			stopClip();
+			comboStep = 0;
 			attackReadyAt = 0;
 			skillWaits[0].set(READY);
 			skillWaits[1].set(READY);

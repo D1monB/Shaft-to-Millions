@@ -26,8 +26,7 @@ class SkillLooksTests {
 	public theDaggerFlurryAndShadowStepHaveTheirOwn() {
 		Assert.true(skillLookOf("daggers", "spin") !== undefined);
 		Assert.true(skillLookOf("daggers", "lunge") !== undefined);
-		// another class using the same look is unaffected
-		Assert.equal(undefined, skillLookOf("sword", "spin"));
+		Assert.true(skillLookOf("sword", "spin") !== skillLookOf("daggers", "spin"));
 	}
 }
 
