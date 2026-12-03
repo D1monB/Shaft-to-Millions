@@ -3,22 +3,34 @@
 // both expose `Transform`, which the Animator rewrites each frame, so the offset is applied after it, in PreSimulation.
 import { setBladePassing } from "client/features/settings";
 import { RunService, Workspace } from "@rbxts/services";
-import { JOINT_NAMES, JointName, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/animation/combat-poses";
+import { JOINT_NAMES, POSE_SIGNS, POSE_STRENGTH, PoseSpec } from "shared/config/animation/combat-poses";
 import { samplePose, sampleShift } from "shared/features/combat";
+import { STUDIO_ANKLES, StudioJoint, StudioScene } from "./studio-scenes";
+import { hasSpearSupport } from "./spear-grip";
 
 type Joint = Motor6D | AnimationConstraint;
 
 /** The pose fades in over this long, so the body does not snap from its walk or idle into the wind-up. */
 const FADE_IN_SECONDS = 0.06;
+const SUPPORT_JOINTS = new Set<StudioJoint>([
+	"RightHip",
+	"RightKnee",
+	"RightAnkle",
+	"LeftHip",
+	"LeftKnee",
+	"LeftAnkle",
+]);
 
 interface Active {
 	readonly character: Model;
-	readonly spec: PoseSpec;
+	readonly spec: PoseSpec | StudioScene;
+	onPass?: () => void;
+	onCharge?: () => void;
 	/** Moves later when the move is frozen (hit stop), so the whole pose waits. */
 	startedAt: number;
 	/** How much longer or shorter than the data the move lasts (a faster swing plays the same pose faster). */
 	readonly stretch: number;
-	readonly joints: Map<JointName, Joint>;
+	readonly joints: Map<StudioJoint, Joint>;
 	/** LowerTorso's root joint: the body slides forward on it for a lunge (visual only). */
 	readonly root?: Joint;
 }
@@ -36,13 +48,15 @@ let lastStepAt = 0;
 let connection: RBXScriptConnection | undefined;
 const written = new Map<Joint, Written>();
 
-function findJoints(character: Model): Map<JointName, Joint> {
-	const found = new Map<JointName, Joint>();
+function findJoints(character: Model, authored: boolean): Map<StudioJoint, Joint> {
+	const found = new Map<StudioJoint, Joint>();
+	const names = authored ? [...JOINT_NAMES, ...STUDIO_ANKLES] : JOINT_NAMES;
 	for (const descendant of character.GetDescendants()) {
 		if (!descendant.IsA("Motor6D") && !descendant.IsA("AnimationConstraint")) {
 			continue;
 		}
-		const name = JOINT_NAMES.find((candidate) => candidate === descendant.Name);
+		const name = names.find((candidate) => candidate === descendant.Name);
+		if ((name === "LeftShoulder" || name === "LeftElbow") && hasSpearSupport(character)) continue;
 		if (name !== undefined && !found.has(name)) {
 			found.set(name, descendant);
 		}
@@ -90,13 +104,31 @@ function step(): void {
 		return;
 	}
 	const poseTime = elapsed / move.stretch;
+	const scene = "sample" in move.spec ? move.spec : undefined;
+	if (move.onCharge !== undefined && scene?.chargeAt !== undefined && poseTime >= scene.chargeAt) {
+		const charge = move.onCharge;
+		move.onCharge = undefined;
+		charge();
+	}
+	if (move.onPass !== undefined && poseTime >= (scene?.vfxAt ?? move.spec.trailStart ?? 0)) {
+		const onPass = move.onPass;
+		move.onPass = undefined;
+		onPass();
+	}
+	const pause = scene?.trailPause;
+	const regripping = pause !== undefined && poseTime >= pause[0] && poseTime < pause[1];
 	setBladePassing(
-		move.spec.trailStart !== undefined && poseTime >= move.spec.trailStart && poseTime < move.spec.hitAt,
+		!regripping &&
+			move.spec.trailStart !== undefined &&
+			poseTime >= move.spec.trailStart &&
+			poseTime < move.spec.hitAt,
 	);
-	const weight = math.clamp(elapsed / FADE_IN_SECONDS, 0, 1);
-	const sampled = samplePose(move.spec, elapsed / move.stretch);
+	const fadeIn = math.clamp(elapsed / FADE_IN_SECONDS, 0, 1);
+	const weight = scene === undefined ? fadeIn : math.min(fadeIn, (duration - elapsed) / FADE_IN_SECONDS);
+	const sampled = "sample" in move.spec ? undefined : samplePose(move.spec, poseTime);
+	const authored = scene?.sample(poseTime);
 	for (const [name, joint] of move.joints) {
-		const sample = sampled.find((candidate) => candidate.name === name);
+		const sample = sampled?.find((candidate) => candidate.name === name);
 		const current = joint.Transform;
 		let record = written.get(joint);
 		// If the value is not what we wrote, the Animator rewrote it: that is the new pose underneath.
@@ -104,36 +136,51 @@ function step(): void {
 			record = { set: current, base: current };
 			written.set(joint, record);
 		}
-		if (sample === undefined) {
-			continue;
+		let offset = authored?.(name);
+		if (sample !== undefined) {
+			const [rx, ry, rz] = sample.rotation;
+			const [sx, sy, sz] = POSE_SIGNS[sample.name];
+			const turn = math.rad(POSE_STRENGTH);
+			offset = CFrame.Angles(rx * sx * turn, ry * sy * turn, rz * sz * turn);
 		}
-		const [rx, ry, rz] = sample.rotation;
-		const [sx, sy, sz] = POSE_SIGNS[name];
-		const turn = math.rad(POSE_STRENGTH);
-		const target = record.base.mul(CFrame.Angles(rx * sx * turn, ry * sy * turn, rz * sz * turn));
+		if (offset === undefined) continue;
+		const support = authored !== undefined && SUPPORT_JOINTS.has(name);
+		const target = scene?.absoluteJoints
+			? offset
+			: support
+				? record.base.Lerp(offset, 0.8)
+				: record.base.mul(offset);
 		const blended = record.base.Lerp(target, weight);
 		joint.Transform = blended;
 		record.set = blended;
 	}
 	if (move.root !== undefined) {
-		const shift = sampleShift(move.spec, elapsed / move.stretch);
 		const current = move.root.Transform;
 		let record = written.get(move.root);
 		if (record === undefined || current !== record.set) {
 			record = { set: current, base: current };
 			written.set(move.root, record);
 		}
-		const carried = record.base.mul(new CFrame(0, 0, -shift * weight));
+		const offset = "sample" in move.spec ? authored?.("Root") : new CFrame(0, 0, -sampleShift(move.spec, poseTime));
+		const target = offset === undefined ? record.base : scene?.absoluteJoints ? offset : record.base.mul(offset);
+		const carried = record.base.Lerp(target, weight);
 		move.root.Transform = carried;
 		record.set = carried;
 	}
 }
 
 /** Plays `spec` on `character`, lasting `seconds` (the data's own length when omitted). A new move replaces the old one. */
-export function playPose(character: Model, spec: PoseSpec, seconds?: number): void {
+export function playPose(
+	character: Model,
+	spec: PoseSpec | StudioScene,
+	seconds?: number,
+	onPass?: () => void,
+	onCharge?: () => void,
+): void {
 	finish();
-	const joints = findJoints(character);
+	const joints = findJoints(character, "sample" in spec);
 	if (joints.size() === 0) {
+		onPass?.();
 		return;
 	}
 	const stretch = seconds !== undefined && seconds > 0 ? seconds / spec.totalSeconds : 1;
@@ -144,7 +191,7 @@ export function playPose(character: Model, spec: PoseSpec, seconds?: number): vo
 		rootCandidate !== undefined && (rootCandidate.IsA("Motor6D") || rootCandidate.IsA("AnimationConstraint"))
 			? rootCandidate
 			: undefined;
-	active = { character, spec, startedAt: os.clock(), stretch, joints, root };
+	active = { character, spec, startedAt: os.clock(), stretch, joints, root, onPass, onCharge };
 	connection = RunService.PreSimulation.Connect(step);
 }
 
@@ -155,6 +202,21 @@ export function hitMoment(): number | undefined {
 	}
 	const moment = active.startedAt + active.spec.hitAt * active.stretch;
 	return moment >= os.clock() ? moment : undefined;
+}
+
+export function hasBladePhase(): boolean {
+	return active?.spec.trailStart !== undefined;
+}
+
+export function activeStudioScene(): string | undefined {
+	const spec = active?.spec;
+	return spec !== undefined && "sample" in spec ? spec.name : undefined;
+}
+
+export function bladePassMoment(): number | undefined {
+	const move = active;
+	const start = move?.spec.trailStart;
+	return move === undefined || start === undefined ? undefined : move.startedAt + start * move.stretch;
 }
 
 /** Holds the current move still for a moment: the hit stop. Its clock stops while the freeze lasts. */

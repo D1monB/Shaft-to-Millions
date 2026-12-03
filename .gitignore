@@ -16,6 +16,8 @@ include/
 *.rbxlx
 *.rbxm
 *.rbxmx
+!assets/combat/CombatScenes.rbxmx
+!assets/combat/spear-animations/*.rbxmx
 *.rbxl.lock
 *.rbxlx.lock
 

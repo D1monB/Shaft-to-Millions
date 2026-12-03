@@ -1,0 +1,4284 @@
+<roblox version="4">
+  <Item class="KeyframeSequence" referent="0">
+    <Properties>
+      <string name="Name">QuickThrust</string>
+      <token name="Priority">3</token>
+    </Properties>
+    <Item class="Keyframe" referent="1">
+      <Properties>
+        <string name="Name">Start</string>
+        <float name="Time">0</float>
+      </Properties>
+      <Item class="Pose" referent="2">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="3">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.13000488</Y>
+              <Z>0</Z>
+              <R00>0.9902649</R00>
+              <R01>0</R01>
+              <R02>-0.13917542</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.13917542</R20>
+              <R21>0</R21>
+              <R22>0.9902649</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="4">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.98480225</R00>
+                <R01>0</R01>
+                <R02>-0.17364502</R02>
+                <R10>0.0121154785</R10>
+                <R11>0.9975586</R11>
+                <R12>0.06869507</R12>
+                <R20>0.17321777</R20>
+                <R21>-0.06976318</R21>
+                <R22>0.9824066</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="5">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9792175</R00>
+                  <R01>0</R01>
+                  <R02>0.2027893</R02>
+                  <R10>0.009902954</R10>
+                  <R11>0.9988098</R11>
+                  <R12>-0.047836304</R12>
+                  <R20>-0.20254517</R20>
+                  <R21>0.048843384</R21>
+                  <R22>0.97805786</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="6">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.59716797</R00>
+                  <R01>-0.006591797</R01>
+                  <R02>0.8020935</R02>
+                  <R10>0.18382263</R10>
+                  <R11>0.9744873</R11>
+                  <R12>-0.12884521</R12>
+                  <R20>-0.780777</R20>
+                  <R21>0.2243805</R21>
+                  <R22>0.5831299</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="7">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.23149109</R11>
+                    <R12>-0.97283936</R12>
+                    <R20>-0</R20>
+                    <R21>0.97283936</R21>
+                    <R22>0.23149109</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="8">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.96492004</R00>
+                      <R01>0.10446167</R01>
+                      <R02>-0.24084473</R02>
+                      <R10>0.2029419</R10>
+                      <R11>0.28511047</R11>
+                      <R12>0.9367676</R12>
+                      <R20>0.16651917</R20>
+                      <R21>-0.9527893</R21>
+                      <R22>0.25390625</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="9">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7266388</R00>
+                  <R01>-0.1979065</R01>
+                  <R02>-0.65789795</R02>
+                  <R10>-0.4810028</R10>
+                  <R11>0.53718567</R11>
+                  <R12>-0.6928711</R12>
+                  <R20>0.49053955</R20>
+                  <R21>0.8199158</R21>
+                  <R22>0.29515076</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="10">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="11">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.3106537</R00>
+                      <R01>-0.22702026</R01>
+                      <R02>0.9230194</R02>
+                      <R10>-0.94732666</R10>
+                      <R11>-0.15345764</R11>
+                      <R12>0.28108215</R12>
+                      <R20>0.07783508</R20>
+                      <R21>-0.9617157</R21>
+                      <R22>-0.2627411</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="12">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9687195</R00>
+                <R01>-0.18257141</R01>
+                <R02>-0.16804504</R02>
+                <R10>0.15504456</R10>
+                <R11>0.97410583</R11>
+                <R12>-0.16456604</R12>
+                <R20>0.19374084</R20>
+                <R21>0.13336182</R21>
+                <R22>0.9719391</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="13">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.8500366</R11>
+                  <R12>0.52671814</R12>
+                  <R20>0</R20>
+                  <R21>-0.52671814</R21>
+                  <R22>0.8500366</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="14">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9862671</R00>
+                    <R01>0.15504456</R01>
+                    <R02>0.057037354</R02>
+                    <R10>-0.12150574</R10>
+                    <R11>0.91470337</R11>
+                    <R12>-0.38542175</R12>
+                    <R20>-0.11192322</R20>
+                    <R21>0.37319946</R21>
+                    <R22>0.92097473</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="15">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9749603</R00>
+                <R01>0.17816162</R01>
+                <R02>0.13310242</R02>
+                <R10>-0.106933594</R10>
+                <R11>0.90034485</R11>
+                <R12>-0.42184448</R12>
+                <R20>-0.19499207</R20>
+                <R21>0.3970337</R21>
+                <R22>0.8968506</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="16">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.8712616</R11>
+                  <R12>0.4908142</R12>
+                  <R20>0</R20>
+                  <R21>-0.4908142</R21>
+                  <R22>0.8712616</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="17">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99316406</R00>
+                    <R01>-0.106933594</R01>
+                    <R02>0.046661377</R02>
+                    <R10>0.11003113</R10>
+                    <R11>0.9914856</R11>
+                    <R12>-0.06971741</R12>
+                    <R20>-0.03881836</R20>
+                    <R21>0.07437134</R21>
+                    <R22>0.9964752</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="18">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.0359775</float>
+      </Properties>
+      <Item class="Pose" referent="19">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="20">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.14500427</Y>
+              <Z>0</Z>
+              <R00>0.98768616</R00>
+              <R01>0</R01>
+              <R02>-0.1564331</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.1564331</R20>
+              <R21>0</R21>
+              <R22>0.98768616</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="21">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97203064</R00>
+                <R01>0.02545166</R01>
+                <R02>-0.23344421</R02>
+                <R10>-0.020065308</R10>
+                <R11>0.9994812</R11>
+                <R12>0.02545166</R12>
+                <R20>0.23397827</R20>
+                <R21>-0.020065308</R21>
+                <R22>0.97203064</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="22">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.96743774</R00>
+                  <R01>-0.017730713</R01>
+                  <R02>0.25248718</R02>
+                  <R10>0.022949219</R10>
+                  <R11>0.99957275</R11>
+                  <R12>-0.017730713</R12>
+                  <R20>-0.2520752</R20>
+                  <R21>0.022949219</R21>
+                  <R22>0.96743774</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="23">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5834961</R00>
+                  <R01>-0.063690186</R01>
+                  <R02>0.8096161</R02>
+                  <R10>0.1611023</R10>
+                  <R11>0.9861908</R11>
+                  <R12>-0.038528442</R12>
+                  <R20>-0.79597473</R20>
+                  <R21>0.15290833</R21>
+                  <R22>0.5857086</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="24">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.21334839</R11>
+                    <R12>-0.9769745</R12>
+                    <R20>0</R20>
+                    <R21>0.9769745</R21>
+                    <R22>0.21334839</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="25">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.98376465</R00>
+                      <R01>0.12904358</R01>
+                      <R02>-0.12475586</R02>
+                      <R10>0.101623535</R10>
+                      <R11>0.1724701</R11>
+                      <R12>0.9797516</R12>
+                      <R20>0.14794922</R20>
+                      <R21>-0.976532</R21>
+                      <R22>0.15655518</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="26">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.71466064</R00>
+                  <R01>-0.14582825</R01>
+                  <R02>-0.68411255</R02>
+                  <R10>-0.43769836</R10>
+                  <R11>0.6696625</R11>
+                  <R12>-0.5999756</R12>
+                  <R20>0.5456085</R20>
+                  <R21>0.72821045</R21>
+                  <R22>0.41474915</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="27">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="28">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.21305847</R00>
+                      <R01>-0.3912201</R01>
+                      <R02>0.8952942</R02>
+                      <R10>-0.9765625</R10>
+                      <R11>-0.056625366</R11>
+                      <R12>0.2076416</R12>
+                      <R20>-0.030532837</R20>
+                      <R21>-0.9185486</R21>
+                      <R22>-0.39411926</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="29">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.96836853</R00>
+                <R01>-0.19004822</R01>
+                <R02>-0.16169739</R02>
+                <R10>0.15733337</R10>
+                <R11>0.9680023</R11>
+                <R12>-0.1954956</R12>
+                <R20>0.19367981</R20>
+                <R21>0.16386414</R21>
+                <R22>0.96728516</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="30">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.82014465</R11>
+                  <R12>0.5721588</R12>
+                  <R20>-0</R20>
+                  <R21>-0.5721588</R21>
+                  <R22>0.82014465</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="31">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98475647</R00>
+                    <R01>0.15733337</R01>
+                    <R02>0.07421875</R02>
+                    <R10>-0.11393738</R10>
+                    <R11>0.90574646</R11>
+                    <R12>-0.40820313</R12>
+                    <R20>-0.13143921</R20>
+                    <R21>0.39352417</R21>
+                    <R22>0.90986633</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="32">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9744415</R00>
+                <R01>0.18560791</R01>
+                <R02>0.12654114</R02>
+                <R10>-0.111709595</R10>
+                <R11>0.8890991</R11>
+                <R12>-0.44387817</R12>
+                <R20>-0.19488525</R20>
+                <R21>0.418396</R21>
+                <R22>0.8871002</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="33">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.8409729</R11>
+                  <R12>0.54107666</R12>
+                  <R20>0</R20>
+                  <R21>-0.54107666</R21>
+                  <R22>0.8409729</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="34">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99168396</R00>
+                    <R01>-0.111709595</R01>
+                    <R02>0.063949585</R02>
+                    <R10>0.11779785</R10>
+                    <R11>0.9878845</R11>
+                    <R12>-0.10107422</R12>
+                    <R20>-0.05189514</R20>
+                    <R21>0.10777283</R21>
+                    <R22>0.99282837</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="35">
+      <Properties>
+        <string name="Name">Load</string>
+        <float name="Time">0.071955</float>
+      </Properties>
+      <Item class="KeyframeMarker" referent="36">
+        <Properties>
+          <string name="Name">Charge</string>
+        </Properties>
+      </Item>
+      <Item class="Pose" referent="37">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="38">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.16000366</Y>
+              <Z>0</Z>
+              <R00>0.98480225</R00>
+              <R01>0</R01>
+              <R02>-0.17364502</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.17364502</R20>
+              <R21>0</R21>
+              <R22>0.98480225</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="39">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.95500183</R00>
+                <R01>0.050048828</R01>
+                <R02>-0.29237366</R02>
+                <R10>-0.057418823</R10>
+                <R11>0.9982147</R11>
+                <R12>-0.016693115</R12>
+                <R20>0.29101563</R20>
+                <R21>0.032730103</R21>
+                <R22>0.9561615</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="40">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9528198</R00>
+                  <R01>-0.034942627</R01>
+                  <R02>0.3015442</R02>
+                  <R10>0.032958984</R10>
+                  <R11>0.99938965</R11>
+                  <R12>0.011642456</R12>
+                  <R20>-0.3017578</R20>
+                  <R21>-0.001159668</R21>
+                  <R22>0.9533844</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="41">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5677185</R00>
+                  <R01>-0.14659119</R01>
+                  <R02>0.81007385</R02>
+                  <R10>0.13572693</R10>
+                  <R11>0.98721313</R11>
+                  <R12>0.08354187</R12>
+                  <R20>-0.81196594</R20>
+                  <R21>0.06251526</R21>
+                  <R22>0.5803528</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="42">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>-0</R02>
+                    <R10>0</R10>
+                    <R11>0.13595581</R11>
+                    <R12>-0.9907074</R12>
+                    <R20>0</R20>
+                    <R21>0.9907074</R21>
+                    <R22>0.13595581</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="43">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.9927826</R00>
+                      <R01>0.119277954</R01>
+                      <R02>-0.012145996</R02>
+                      <R10>0.009475708</R10>
+                      <R11>0.023010254</R11>
+                      <R12>0.9996948</R12>
+                      <R20>0.119522095</R20>
+                      <R21>-0.9925995</R21>
+                      <R22>0.021713257</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="44">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.69129944</R00>
+                  <R01>-0.12156677</R01>
+                  <R02>-0.7122803</R02>
+                  <R10>-0.3720703</R10>
+                  <R11>0.78512573</R11>
+                  <R12>-0.4951172</R12>
+                  <R20>0.6194153</R20>
+                  <R21>0.60728455</R21>
+                  <R22>0.49751282</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="45">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="46">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.08534241</R00>
+                      <R01>-0.5431824</R01>
+                      <R02>0.8352661</R02>
+                      <R10>-0.9871063</R10>
+                      <R11>0.06782532</R11>
+                      <R12>0.1449585</R12>
+                      <R20>-0.13539124</R20>
+                      <R21>-0.8368683</R21>
+                      <R22>-0.5303955</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="47">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9680176</R00>
+                <R01>-0.19689941</R01>
+                <R02>-0.15545654</R02>
+                <R10>0.1595459</R10>
+                <R11>0.96139526</R11>
+                <R12>-0.22421265</R12>
+                <R20>0.19360352</R20>
+                <R21>0.19224548</R21>
+                <R22>0.96206665</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="48">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>-0</R02>
+                  <R10>-0</R10>
+                  <R11>0.7905426</R11>
+                  <R12>0.6124115</R12>
+                  <R20>-0</R20>
+                  <R21>-0.6124115</R21>
+                  <R22>0.7905426</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="49">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98295593</R00>
+                    <R01>0.1595459</R01>
+                    <R02>0.09135437</R02>
+                    <R10>-0.1058197</R10>
+                    <R11>0.8973236</R11>
+                    <R12>-0.4284973</R12>
+                    <R20>-0.15034485</R20>
+                    <R21>0.41152954</R21>
+                    <R22>0.8989105</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="50">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9739075</R00>
+                <R01>0.1924591</R01>
+                <R02>0.12023926</R02>
+                <R10>-0.11645508</R10>
+                <R11>0.8785858</R11>
+                <R12>-0.46315002</R12>
+                <R20>-0.19477844</R20>
+                <R21>0.43707275</R21>
+                <R22>0.8780823</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="51">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.8109894</R11>
+                  <R12>0.5850525</R12>
+                  <R20>0</R20>
+                  <R21>-0.5850525</R21>
+                  <R22>0.8109894</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="52">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98986816</R00>
+                    <R01>-0.11645508</R01>
+                    <R02>0.081207275</R02>
+                    <R10>0.12632751</R10>
+                    <R11>0.98350525</R11>
+                    <R12>-0.12945557</R12>
+                    <R20>-0.06478882</R20>
+                    <R21>0.13841248</R21>
+                    <R22>0.98825073</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="53">
+      <Properties>
+        <string name="Name">Pass</string>
+        <float name="Time">0.1107</float>
+      </Properties>
+      <Item class="KeyframeMarker" referent="54">
+        <Properties>
+          <string name="Name">Swing</string>
+        </Properties>
+      </Item>
+      <Item class="KeyframeMarker" referent="55">
+        <Properties>
+          <string name="Name">VFX</string>
+        </Properties>
+      </Item>
+      <Item class="Pose" referent="56">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="57">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.16999817</Y>
+              <Z>0</Z>
+              <R00>0.9975586</R00>
+              <R01>0</R01>
+              <R02>-0.06976318</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.06976318</R20>
+              <R21>0</R21>
+              <R22>0.9975586</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="58">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9969635</R00>
+                <R01>-0.034820557</R01>
+                <R02>-0.06976318</R02>
+                <R10>0.043136597</R10>
+                <R11>0.9916382</R11>
+                <R12>0.12156677</R12>
+                <R20>0.064941406</R20>
+                <R21>-0.12420654</R21>
+                <R22>0.99012756</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="59">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9955902</R00>
+                  <R01>0.024337769</R01>
+                  <R02>0.09063721</R02>
+                  <R10>-0.016601563</R10>
+                  <R11>0.9962311</R11>
+                  <R12>-0.08506775</R12>
+                  <R20>-0.09236145</R20>
+                  <R21>0.08319092</R21>
+                  <R22>0.99224854</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="60">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5311432</R00>
+                  <R01>-0.03352356</R01>
+                  <R02>0.84661865</R02>
+                  <R10>0.08001709</R10>
+                  <R11>0.9967346</R11>
+                  <R12>-0.010726929</R12>
+                  <R20>-0.8434906</R20>
+                  <R21>0.07345581</R21>
+                  <R22>0.53208923</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="61">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>-0</R02>
+                    <R10>-0</R10>
+                    <R11>-0.34301758</R11>
+                    <R12>-0.93933105</R12>
+                    <R20>0</R20>
+                    <R21>0.93933105</R21>
+                    <R22>-0.34301758</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="62">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.83717346</R00>
+                      <R01>0.11343384</R01>
+                      <R02>-0.5350342</R02>
+                      <R10>0.52856445</R10>
+                      <R11>-0.4191742</R11>
+                      <R12>0.7381897</R12>
+                      <R20>-0.14053345</R20>
+                      <R21>-0.90078735</R21>
+                      <R22>-0.41088867</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="63">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.71229553</R00>
+                  <R01>-0.32444763</R01>
+                  <R02>-0.62239075</R02>
+                  <R10>-0.43023682</R10>
+                  <R11>0.4987793</R11>
+                  <R12>-0.7524109</R12>
+                  <R20>0.5545502</R20>
+                  <R21>0.80371094</R21>
+                  <R22>0.21568298</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="64">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>-0</R02>
+                    <R10>-0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="65">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.5423584</R00>
+                      <R01>-0.3478241</R01>
+                      <R02>0.7647705</R02>
+                      <R10>-0.83636475</R10>
+                      <R11>-0.3098297</R11>
+                      <R12>0.45222473</R12>
+                      <R20>0.07965088</R20>
+                      <R21>-0.8848877</R21>
+                      <R22>-0.4589386</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="66">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9690552</R00>
+                <R01>-0.1855774</R01>
+                <R02>-0.16279602</R02>
+                <R10>0.15289307</R10>
+                <R11>0.9689331</R11>
+                <R12>-0.19442749</R12>
+                <R20>0.19381714</R20>
+                <R21>0.16351318</R21>
+                <R22>0.9673157</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="67">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.782547</R11>
+                  <R12>0.6225891</R12>
+                  <R20>0</R20>
+                  <R21>-0.6225891</R21>
+                  <R22>0.782547</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="68">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98817444</R00>
+                    <R01>0.15289307</R01>
+                    <R02>-0.0119018555</R02>
+                    <R10>-0.14152527</R10>
+                    <R11>0.87927246</R11>
+                    <R12>-0.45480347</R12>
+                    <R20>-0.059066772</R20>
+                    <R21>0.45111084</R21>
+                    <R22>0.8905182</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="69">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97639465</R00>
+                <R01>0.17630005</R01>
+                <R02>0.12483215</R02>
+                <R10>-0.09236145</R10>
+                <R11>0.86309814</R11>
+                <R12>-0.496521</R12>
+                <R20>-0.19528198</R20>
+                <R21>0.4732666</R21>
+                <R22>0.8590088</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="70">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.80532837</R11>
+                  <R12>0.5928345</R12>
+                  <R20>0</R20>
+                  <R21>-0.5928345</R21>
+                  <R22>0.80532837</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="71">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99546814</R00>
+                    <R01>-0.09236145</R01>
+                    <R02>-0.022766113</R02>
+                    <R10>0.08918762</R10>
+                    <R11>0.98942566</R11>
+                    <R12>-0.114364624</R12>
+                    <R20>0.033081055</R20>
+                    <R21>0.111816406</R21>
+                    <R22>0.9931793</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="72">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.1394</float>
+      </Properties>
+      <Item class="Pose" referent="73">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="74">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.17333984</Y>
+              <Z>0</Z>
+              <R00>0.99957275</R00>
+              <R01>0</R01>
+              <R02>-0.029083252</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.029083252</R20>
+              <R21>0</R21>
+              <R22>0.99957275</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="75">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.99909973</R00>
+                <R01>-0.04071045</R01>
+                <R02>-0.011642456</R02>
+                <R10>0.04196167</R10>
+                <R11>0.9885559</R11>
+                <R12>0.14492798</R12>
+                <R20>0.0055999756</R20>
+                <R21>-0.14527893</R21>
+                <R22>0.9893799</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="76">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.99923706</R00>
+                  <R01>0.02848816</R01>
+                  <R02>0.026473999</R02>
+                  <R10>-0.025665283</R10>
+                  <R11>0.9944916</R11>
+                  <R12>-0.10159302</R12>
+                  <R20>-0.029220581</R20>
+                  <R21>0.10084534</R21>
+                  <R22>0.9944763</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="77">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.49745178</R00>
+                  <R01>0.0061187744</R01>
+                  <R02>0.86746216</R02>
+                  <R10>0.03189087</R10>
+                  <R11>0.999176</R11>
+                  <R12>-0.025344849</R12>
+                  <R20>-0.8668976</R20>
+                  <R21>0.040267944</R21>
+                  <R22>0.49684143</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="78">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>-0</R02>
+                    <R10>-0</R10>
+                    <R11>-0.45677185</R11>
+                    <R12>-0.8895874</R12>
+                    <R20>0</R20>
+                    <R21>0.8895874</R21>
+                    <R22>-0.45677185</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="79">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.73890686</R00>
+                      <R01>0.075424194</R01>
+                      <R02>-0.6695709</R02>
+                      <R10>0.6003418</R10>
+                      <R11>-0.5248718</R11>
+                      <R12>0.60339355</R12>
+                      <R20>-0.30593872</R20>
+                      <R21>-0.8478241</R21>
+                      <R22>-0.43312073</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="80">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7041321</R00>
+                  <R01>-0.40678406</R01>
+                  <R02>-0.5819855</R02>
+                  <R10>-0.40612793</R10>
+                  <R11>0.4416046</R11>
+                  <R12>-0.80003357</R12>
+                  <R20>0.5824585</R20>
+                  <R21>0.7996826</R21>
+                  <R22>0.14575195</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="81">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="82">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.6088562</R00>
+                      <R01>-0.2868042</R01>
+                      <R02>0.739624</R02>
+                      <R10>-0.781723</R10>
+                      <R11>-0.3755188</R11>
+                      <R12>0.4978943</R12>
+                      <R20>0.13494873</R20>
+                      <R21>-0.88131714</R21>
+                      <R22>-0.45283508</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="83">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9696045</R00>
+                <R01>-0.17985535</R01>
+                <R02>-0.16589355</R02>
+                <R10>0.1492157</R10>
+                <R11>0.9719696</R11>
+                <R12>-0.18165588</R12>
+                <R20>0.19392395</R20>
+                <R21>0.15138245</R21>
+                <R22>0.9692688</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="84">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.78118896</R11>
+                  <R12>0.6242981</R12>
+                  <R20>0</R20>
+                  <R21>-0.6242981</R21>
+                  <R22>0.78118896</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="85">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98742676</R00>
+                    <R01>0.1492157</R01>
+                    <R02>-0.05215454</R02>
+                    <R10>-0.15631104</R10>
+                    <R11>0.8727112</R11>
+                    <R12>-0.46255493</R12>
+                    <R20>-0.023498535</R20>
+                    <R21>0.46488953</R21>
+                    <R22>0.88505554</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="86">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97727966</R00>
+                <R01>0.16903687</R01>
+                <R02>0.12786865</R02>
+                <R10>-0.081970215</R10>
+                <R11>0.85780334</R11>
+                <R12>-0.5074005</R12>
+                <R20>-0.19544983</R20>
+                <R21>0.48539734</R21>
+                <R22>0.85217285</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="87">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.80488586</R11>
+                  <R12>0.59342957</R12>
+                  <R20>0</R20>
+                  <R21>-0.59342957</R21>
+                  <R22>0.80488586</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="88">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99461365</R00>
+                    <R01>-0.081970215</R01>
+                    <R02>-0.063323975</R02>
+                    <R10>0.07498169</R10>
+                    <R11>0.99154663</R11>
+                    <R12>-0.10595703</R12>
+                    <R20>0.07148743</R20>
+                    <R21>0.10064697</R21>
+                    <R22>0.99235535</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="89">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.1681</float>
+      </Properties>
+      <Item class="Pose" referent="90">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="91">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.17666626</Y>
+              <Z>0</Z>
+              <R00>0.99993896</R00>
+              <R01>0</R01>
+              <R02>0.011642456</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>-0.011642456</R20>
+              <R21>0</R21>
+              <R22>0.99993896</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="92">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.99783325</R00>
+                <R01>-0.04647827</R01>
+                <R02>0.046524048</R02>
+                <R10>0.03805542</R10>
+                <R11>0.98509216</R11>
+                <R12>0.16773987</R12>
+                <R20>-0.053634644</R20>
+                <R21>-0.16560364</R21>
+                <R22>0.9847412</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="93">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9987488</R00>
+                  <R01>0.032546997</R01>
+                  <R02>-0.03781128</R02>
+                  <R10>-0.0368042</R10>
+                  <R11>0.99235535</R11>
+                  <R12>-0.11773682</R12>
+                  <R20>0.033691406</R20>
+                  <R21>0.11898804</R21>
+                  <R22>0.9923248</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="94">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.4458313</R00>
+                  <R01>0.06616211</R01>
+                  <R02>0.8926697</R02>
+                  <R10>-0.03715515</R10>
+                  <R11>0.9977722</R11>
+                  <R12>-0.055389404</R12>
+                  <R20>-0.89434814</R20>
+                  <R21>-0.008483887</R21>
+                  <R22>0.44729614</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="95">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>-0.5387726</R11>
+                    <R12>-0.842453</R12>
+                    <R20>0</R20>
+                    <R21>0.842453</R21>
+                    <R22>-0.5387726</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="96">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.60580444</R00>
+                      <R01>0.014190674</R01>
+                      <R02>-0.79548645</R02>
+                      <R10>0.6356964</R10>
+                      <R11>-0.6098633</R11>
+                      <R12>0.47323608</R12>
+                      <R20>-0.47842407</R20>
+                      <R21>-0.79237366</R21>
+                      <R22>-0.378479</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="97">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.6904602</R00>
+                  <R01>-0.4900818</R01>
+                  <R02>-0.5320587</R02>
+                  <R10>-0.36997986</R10>
+                  <R11>0.39279175</R11>
+                  <R12>-0.84191895</R12>
+                  <R20>0.6215973</R20>
+                  <R21>0.7781677</R21>
+                  <R22>0.08987427</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="98">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="99">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.6631012</R00>
+                      <R01>-0.21592712</R01>
+                      <R02>0.7167053</R02>
+                      <R10>-0.72346497</R10>
+                      <R11>-0.4306183</R11>
+                      <R12>0.53959656</R12>
+                      <R20>0.19210815</R20>
+                      <R21>-0.8763275</R21>
+                      <R22>-0.4417572</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="100">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9702301</R00>
+                <R01>-0.17349243</R01>
+                <R02>-0.16900635</R02>
+                <R10>0.14494324</R10>
+                <R11>0.97494507</R11>
+                <R12>-0.16871643</R12>
+                <R20>0.19404602</R20>
+                <R21>0.13920593</R21>
+                <R22>0.97106934</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="101">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.7802124</R11>
+                  <R12>0.62550354</R12>
+                  <R20>0</R20>
+                  <R21>-0.62550354</R21>
+                  <R22>0.7802124</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="102">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9851227</R00>
+                    <R01>0.14494324</R01>
+                    <R02>-0.09237671</R02>
+                    <R10>-0.17144775</R10>
+                    <R11>0.86621094</R11>
+                    <R12>-0.4693451</R12>
+                    <R20>0.011978149</R20>
+                    <R21>0.4781952</R21>
+                    <R22>0.8781738</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="103">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97810364</R00>
+                <R01>0.16131592</R01>
+                <R02>0.13150024</R02>
+                <R10>-0.07106018</R10>
+                <R11>0.8527069</R11>
+                <R12>-0.5175476</R12>
+                <R20>-0.19561768</R20>
+                <R21>0.49687195</R21>
+                <R22>0.8454895</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="104">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.8048401</R11>
+                  <R12>0.5934906</R12>
+                  <R20>-0</R20>
+                  <R21>-0.5934906</R21>
+                  <R22>0.8048401</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="105">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9920502</R00>
+                    <R01>-0.07106018</R01>
+                    <R02>-0.10386658</R02>
+                    <R10>0.061035156</R10>
+                    <R11>0.993454</R11>
+                    <R12>-0.09663391</R12>
+                    <R20>0.11004639</R20>
+                    <R21>0.089523315</R21>
+                    <R22>0.9898834</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="106">
+      <Properties>
+        <string name="Name">Contact</string>
+        <float name="Time">0.1968</float>
+      </Properties>
+      <Item class="KeyframeMarker" referent="107">
+        <Properties>
+          <string name="Name">Hit</string>
+        </Properties>
+      </Item>
+      <Item class="Pose" referent="108">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="109">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.17999268</Y>
+              <Z>0</Z>
+              <R00>0.9986267</R00>
+              <R01>0</R01>
+              <R02>0.052337646</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>-0.052337646</R20>
+              <R21>0</R21>
+              <R22>0.9986267</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="110">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.99316406</R00>
+                <R01>-0.05204773</R01>
+                <R02>0.104522705</R02>
+                <R10>0.031463623</R10>
+                <R11>0.98132324</R11>
+                <R12>0.1897583</R12>
+                <R20>-0.112457275</R20>
+                <R21>-0.18518066</R21>
+                <R22>0.9762573</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="111">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.99412537</R00>
+                  <R01>0.036453247</R01>
+                  <R02>-0.10192871</R02>
+                  <R10>-0.049957275</R10>
+                  <R11>0.9898224</R11>
+                  <R12>-0.13328552</R12>
+                  <R20>0.09602356</R20>
+                  <R21>0.13760376</R21>
+                  <R22>0.9858246</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="112">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.37504578</R00>
+                  <R01>0.14071655</R01>
+                  <R02>0.91625977</R02>
+                  <R10>-0.12438965</R10>
+                  <R11>0.9871063</R11>
+                  <R12>-0.10067749</R12>
+                  <R20>-0.9186249</R20>
+                  <R21>-0.07621765</R21>
+                  <R22>0.38771057</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="113">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>-0</R02>
+                    <R10>0</R10>
+                    <R11>-0.5883026</R11>
+                    <R12>-0.8086395</R12>
+                    <R20>0</R20>
+                    <R21>0.8086395</R21>
+                    <R22>-0.5883026</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="114">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.4376831</R00>
+                      <R01>-0.0697937</R01>
+                      <R02>-0.89642334</R02>
+                      <R10>0.6453552</R10>
+                      <R11>-0.66981506</R11>
+                      <R12>0.36724854</R12>
+                      <R20>-0.6260681</R20>
+                      <R21>-0.73924255</R21>
+                      <R22>-0.24812317</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="115">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.66973877</R00>
+                  <R01>-0.5713196</R01>
+                  <R02>-0.47439575</R02>
+                  <R10>-0.3217163</R10>
+                  <R11>0.35253906</R11>
+                  <R12>-0.87875366</R12>
+                  <R20>0.66929626</R20>
+                  <R21>0.7411499</R21>
+                  <R22>0.05230713</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="116">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>-0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="117">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.7058563</R00>
+                      <R01>-0.1346283</R01>
+                      <R02>0.6954498</R02>
+                      <R10>-0.66181946</R10>
+                      <R11>-0.47529602</R11>
+                      <R12>0.5797272</R12>
+                      <R20>0.25248718</R20>
+                      <R21>-0.86946106</R21>
+                      <R22>-0.42459106</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="118">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97091675</R00>
+                <R01>-0.16648865</R01>
+                <R02>-0.17208862</R02>
+                <R10>0.14009094</R10>
+                <R11>0.977829</R11>
+                <R12>-0.15562439</R12>
+                <R20>0.19418335</R20>
+                <R21>0.12698364</R21>
+                <R22>0.9727173</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="119">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.77963257</R11>
+                  <R12>0.62623596</R12>
+                  <R20>-0</R20>
+                  <R21>-0.62623596</R21>
+                  <R22>0.77963257</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="120">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9812317</R00>
+                    <R01>0.14009094</R01>
+                    <R02>-0.13249207</R02>
+                    <R10>-0.18692017</R10>
+                    <R11>0.85980225</R11>
+                    <R12>-0.47517395</R12>
+                    <R20>0.047348022</R20>
+                    <R21>0.49102783</R21>
+                    <R22>0.8698578</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="121">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97883606</R00>
+                <R01>0.15318298</R01>
+                <R02>0.13571167</R02>
+                <R10>-0.05961609</R10>
+                <R11>0.84780884</R11>
+                <R12>-0.52693176</R12>
+                <R20>-0.19577026</R20>
+                <R21>0.5076904</R21>
+                <R22>0.8390045</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="122">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.80519104</R11>
+                  <R12>0.5930176</R12>
+                  <R20>0</R20>
+                  <R21>-0.5930176</R21>
+                  <R22>0.80519104</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="123">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9877472</R00>
+                    <R01>-0.05961609</R01>
+                    <R02>-0.14427185</R02>
+                    <R10>0.047439575</R10>
+                    <R11>0.99513245</R11>
+                    <R12>-0.08639526</R12>
+                    <R20>0.14871216</R20>
+                    <R21>0.07849121</R21>
+                    <R22>0.98576355</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="124">
+      <Properties>
+        <string name="Name">Hold</string>
+        <float name="Time">0.2378</float>
+      </Properties>
+      <Item class="KeyframeMarker" referent="125">
+        <Properties>
+          <string name="Name">Recover</string>
+        </Properties>
+      </Item>
+      <Item class="Pose" referent="126">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="127">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.1499939</Y>
+              <Z>0</Z>
+              <R00>0.9986267</R00>
+              <R01>0</R01>
+              <R02>-0.052337646</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.052337646</R20>
+              <R21>0</R21>
+              <R22>0.9986267</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="128">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9943695</R00>
+                <R01>-0.017349243</R01>
+                <R02>-0.104522705</R02>
+                <R10>0.028274536</R10>
+                <R11>0.9941864</R11>
+                <R12>0.10395813</R12>
+                <R20>0.10211182</R20>
+                <R21>-0.10632324</R21>
+                <R22>0.9890747</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="129">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.99472046</R00>
+                  <R01>0.012145996</R01>
+                  <R02>0.10192871</R02>
+                  <R10>-0.004714966</R10>
+                  <R11>0.9973297</R11>
+                  <R12>-0.07286072</R12>
+                  <R20>-0.10253906</R20>
+                  <R21>0.07199097</R21>
+                  <R22>0.99212646</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="130">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.57354736</R00>
+                  <R01>-0.08929443</R01>
+                  <R02>0.81430054</R02>
+                  <R10>0.14498901</R10>
+                  <R11>0.9894104</R11>
+                  <R12>0.006362915</R12>
+                  <R20>-0.8062439</R20>
+                  <R21>0.1144104</R21>
+                  <R22>0.5804138</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="131">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>-0.16107178</R11>
+                    <R12>-0.9869385</R12>
+                    <R20>0</R20>
+                    <R21>0.9869385</R21>
+                    <R22>-0.16107178</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="132">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.9097595</R00>
+                      <R01>0.08366394</R01>
+                      <R02>-0.40663147</R02>
+                      <R10>0.41319275</R10>
+                      <R11>-0.087249756</R11>
+                      <R12>0.9064636</R12>
+                      <R20>0.040359497</R20>
+                      <R21>-0.9926605</R21>
+                      <R22>-0.11393738</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="133">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7177124</R00>
+                  <R01>-0.29803467</R01>
+                  <R02>-0.6293335</R02>
+                  <R10>-0.44781494</R10>
+                  <R11>0.49453735</R11>
+                  <R12>-0.74490356</R12>
+                  <R20>0.53323364</R20>
+                  <R21>0.816452</R21>
+                  <R22>0.22148132</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="134">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="135">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.43206787</R00>
+                      <R01>-0.2639923</R01>
+                      <R02>0.8623352</R02>
+                      <R10>-0.89553833</R10>
+                      <R11>-0.23840332</R11>
+                      <R12>0.37573242</R12>
+                      <R20>0.106399536</R20>
+                      <R21>-0.93460083</R21>
+                      <R22>-0.3394165</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="136">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9695282</R00>
+                <R01>-0.17636108</R01>
+                <R02>-0.17001343</R02>
+                <R10>0.14968872</R10>
+                <R11>0.9759064</R11>
+                <R12>-0.15872192</R12>
+                <R20>0.19390869</R20>
+                <R21>0.12843323</R21>
+                <R22>0.97257996</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="137">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.82177734</R11>
+                  <R12>0.56980896</R12>
+                  <R20>0</R20>
+                  <R21>-0.56980896</R21>
+                  <R22>0.82177734</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="138">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9882965</R00>
+                    <R01>0.14968872</R01>
+                    <R02>-0.029159546</R02>
+                    <R10>-0.14775085</R10>
+                    <R11>0.89242554</R11>
+                    <R12>-0.42633057</R12>
+                    <R20>-0.03779602</R20>
+                    <R21>0.42564392</R21>
+                    <R22>0.9040985</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="139">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9768677</R00>
+                <R01>0.16760254</R01>
+                <R02>0.13282776</R02>
+                <R10>-0.0869751</R10>
+                <R11>0.87879944</R11>
+                <R12>-0.4691925</R12>
+                <R20>-0.19537354</R20>
+                <R21>0.44677734</R21>
+                <R22>0.8730469</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="140">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.8449402</R11>
+                  <R12>0.5348511</R12>
+                  <R20>0</R20>
+                  <R21>-0.5348511</R21>
+                  <R22>0.8449402</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="141">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9954071</R00>
+                    <R01>-0.0869751</R01>
+                    <R02>-0.040145874</R02>
+                    <R10>0.08369446</R10>
+                    <R11>0.9934845</R11>
+                    <R12>-0.077316284</R12>
+                    <R20>0.0466156</R20>
+                    <R21>0.07359314</R21>
+                    <R22>0.99620056</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="142">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.271625</float>
+      </Properties>
+      <Item class="Pose" referent="143">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="144">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.14500427</Y>
+              <Z>0</Z>
+              <R00>0.9972534</R00>
+              <R01>0</R01>
+              <R02>-0.07411194</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.07411194</R20>
+              <R21>0</R21>
+              <R22>0.9972534</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="145">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.99246216</R00>
+                <R01>-0.0129852295</R01>
+                <R02>-0.12187195</R02>
+                <R10>0.02470398</R10>
+                <R11>0.99516296</R11>
+                <R12>0.09513855</R12>
+                <R20>0.12004089</R20>
+                <R21>-0.09742737</R21>
+                <R22>0.9879761</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="146">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9918213</R00>
+                  <R01>0.009094238</R01>
+                  <R02>0.12727356</R02>
+                  <R10>-0.0005950928</R10>
+                  <R11>0.9977722</R11>
+                  <R12>-0.066604614</R12>
+                  <R20>-0.12760925</R20>
+                  <R21>0.065979004</R21>
+                  <R22>0.989624</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="147">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5815582</R00>
+                  <R01>-0.07493591</R01>
+                  <R02>0.81004333</R02>
+                  <R10>0.15794373</R10>
+                  <R11>0.9871979</R11>
+                  <R12>-0.022064209</R12>
+                  <R20>-0.7980194</R20>
+                  <R21>0.14076233</R21>
+                  <R22>0.58595276</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="148">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>-0.07322693</R11>
+                    <R12>-0.99731445</R12>
+                    <R20>0</R20>
+                    <R21>0.99731445</R21>
+                    <R22>-0.07322693</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="149">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.9276886</R00>
+                      <R01>0.08772278</R01>
+                      <R02>-0.36291504</R02>
+                      <R10>0.3642273</R10>
+                      <R11>0.0011901855</R11>
+                      <R12>0.93130493</R12>
+                      <R20>0.08213806</R20>
+                      <R21>-0.9961395</R21>
+                      <R22>-0.030853271</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="150">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7207489</R00>
+                  <R01>-0.271698</R01>
+                  <R02>-0.6377411</R02>
+                  <R10>-0.4583435</R10>
+                  <R11>0.5034027</R11>
+                  <R12>-0.73246765</R12>
+                  <R20>0.52005005</R20>
+                  <R21>0.82022095</R21>
+                  <R22>0.23829651</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="151">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="152">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.40412903</R00>
+                      <R01>-0.25750732</R01>
+                      <R02>0.8777008</R02>
+                      <R10>-0.9093933</R10>
+                      <R11>-0.21632385</R11>
+                      <R12>0.35525513</R12>
+                      <R20>0.09838867</R20>
+                      <R21>-0.9417572</R21>
+                      <R22>-0.32159424</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="153">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9692993</R00>
+                <R01>-0.17822266</R01>
+                <R02>-0.16941833</R02>
+                <R10>0.1512909</R10>
+                <R11>0.9753723</R11>
+                <R12>-0.16052246</R12>
+                <R20>0.19386292</R20>
+                <R21>0.1299591</R21>
+                <R22>0.9723816</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="154">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.82862854</R11>
+                  <R12>0.55978394</R12>
+                  <R20>0</R20>
+                  <R21>-0.55978394</R21>
+                  <R22>0.82862854</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="155">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98846436</R00>
+                    <R01>0.1512909</R01>
+                    <R02>-0.007598877</R02>
+                    <R10>-0.14065552</R10>
+                    <R11>0.89808655</R11>
+                    <R12>-0.4167328</R12>
+                    <R20>-0.056228638</R20>
+                    <R21>0.41297913</R21>
+                    <R22>0.9089966</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="156">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97639465</R00>
+                <R01>0.17050171</R01>
+                <R02>0.1325531</R02>
+                <R10>-0.09222412</R10>
+                <R11>0.88420105</R11>
+                <R12>-0.45791626</R12>
+                <R20>-0.19528198</R20>
+                <R21>0.43489075</R21>
+                <R22>0.87905884</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="157">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>-0</R10>
+                  <R11>0.85131836</R11>
+                  <R12>0.5246582</R12>
+                  <R20>0</R20>
+                  <R21>-0.5246582</R21>
+                  <R22>0.85131836</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="158">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99557495</R00>
+                    <R01>-0.09222412</R01>
+                    <R02>-0.018417358</R02>
+                    <R10>0.09057617</R10>
+                    <R11>0.99298096</R11>
+                    <R12>-0.07606506</R12>
+                    <R20>0.025299072</R20>
+                    <R21>0.07406616</R21>
+                    <R22>0.996933</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="159">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.30545</float>
+      </Properties>
+      <Item class="Pose" referent="160">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="161">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.13999939</Y>
+              <Z>0</Z>
+              <R00>0.99539185</R00>
+              <R01>0</R01>
+              <R02>-0.095840454</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.095840454</R20>
+              <R21>0</R21>
+              <R22>0.99539185</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="162">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9902344</R00>
+                <R01>-0.008636475</R01>
+                <R02>-0.13917542</R02>
+                <R10>0.020828247</R10>
+                <R11>0.996048</R11>
+                <R12>0.08630371</R12>
+                <R20>0.13787842</R20>
+                <R21>-0.08836365</R21>
+                <R22>0.986496</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="163">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.98828125</R00>
+                  <R01>0.0060424805</R01>
+                  <R02>0.15255737</R02>
+                  <R10>0.0032196045</R10>
+                  <R11>0.99816895</R11>
+                  <R12>-0.060333252</R12>
+                  <R20>-0.15263367</R20>
+                  <R21>0.06011963</R21>
+                  <R22>0.9864502</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="164">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5880432</R00>
+                  <R01>-0.056365967</R01>
+                  <R02>0.8068695</R02>
+                  <R10>0.16856384</R10>
+                  <R11>0.98420715</R11>
+                  <R12>-0.054092407</R12>
+                  <R20>-0.7910614</R20>
+                  <R21>0.16781616</R21>
+                  <R22>0.58825684</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="165">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>-0</R02>
+                    <R10>0</R10>
+                    <R11>0.021697998</R11>
+                    <R12>-0.9997711</R12>
+                    <R20>0</R20>
+                    <R21>0.9997711</R21>
+                    <R22>0.021697998</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="166">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.9426575</R00>
+                      <R01>0.09246826</R01>
+                      <R02>-0.32070923</R02>
+                      <R10>0.31248474</R10>
+                      <R11>0.09313965</R11>
+                      <R12>0.945343</R12>
+                      <R20>0.11727905</R20>
+                      <R21>-0.99134827</R21>
+                      <R22>0.058898926</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="167">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.72320557</R00>
+                  <R01>-0.24606323</R01>
+                  <R02>-0.64530945</R02>
+                  <R10>-0.46740723</R10>
+                  <R11>0.5134735</R11>
+                  <R12>-0.719635</R12>
+                  <R20>0.50842285</R20>
+                  <R21>0.82206726</R21>
+                  <R22>0.2563324</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="168">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="169">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.3746643</R00>
+                      <R01>-0.24917603</R01>
+                      <R02>0.89305115</R02>
+                      <R10>-0.9226837</R10>
+                      <R11>-0.19470215</R11>
+                      <R12>0.33277893</R12>
+                      <R20>0.09095764</R20>
+                      <R21>-0.9486847</R21>
+                      <R22>-0.3028717</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="170">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9690857</R00>
+                <R01>-0.17988586</R01>
+                <R02>-0.16889954</R02>
+                <R10>0.15270996</R10>
+                <R11>0.97488403</R11>
+                <R12>-0.16210938</R12>
+                <R20>0.19381714</R20>
+                <R21>0.13130188</R21>
+                <R22>0.97221375</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="171">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>-0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.8356323</R11>
+                  <R12>0.5492859</R12>
+                  <R20>-0</R20>
+                  <R21>-0.5492859</R21>
+                  <R22>0.8356323</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="172">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.98817444</R00>
+                    <R01>0.15270996</R01>
+                    <R02>0.013977051</R02>
+                    <R10>-0.13389587</R10>
+                    <R11>0.9036865</R11>
+                    <R12>-0.40670776</R12>
+                    <R20>-0.07473755</R20>
+                    <R21>0.4000244</R21>
+                    <R22>0.91345215</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="173">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.97592163</R00>
+                <R01>0.17323303</R01>
+                <R02>0.13250732</R02>
+                <R10>-0.0973053</R10>
+                <R11>0.8895874</R11>
+                <R12>-0.44628906</R12>
+                <R20>-0.19519043</R20>
+                <R21>0.4226532</R21>
+                <R22>0.885025</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="174">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.8578186</R11>
+                  <R12>0.51394653</R12>
+                  <R20>0</R20>
+                  <R21>-0.51394653</R21>
+                  <R22>0.8578186</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="175">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9952545</R00>
+                    <R01>-0.0973053</R01>
+                    <R02>0.0032958984</R02>
+                    <R10>0.09727478</R10>
+                    <R11>0.9924774</R11>
+                    <R12>-0.074401855</R12>
+                    <R20>0.003967285</R20>
+                    <R21>0.07435608</R21>
+                    <R22>0.9972229</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="176">
+      <Properties>
+        <string name="Name">Between</string>
+        <float name="Time">0.339275</float>
+      </Properties>
+      <Item class="Pose" referent="177">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="178">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.1349945</Y>
+              <Z>0</Z>
+              <R00>0.9930725</R00>
+              <R01>0</R01>
+              <R02>-0.11753845</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.11753845</R20>
+              <R21>0</R21>
+              <R22>0.9930725</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="179">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.98768616</R00>
+                <R01>-0.0043029785</R01>
+                <R02>-0.1564331</R02>
+                <R10>0.016616821</R10>
+                <R11>0.9968567</R11>
+                <R12>0.07749939</R12>
+                <R20>0.15560913</R20>
+                <R21>-0.07913208</R21>
+                <R22>0.98464966</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="180">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9840698</R00>
+                  <R01>0.0030059814</R01>
+                  <R02>0.17773438</R02>
+                  <R10>0.006713867</R10>
+                  <R11>0.9985199</R11>
+                  <R12>-0.05407715</R12>
+                  <R20>-0.17762756</R20>
+                  <R21>0.05441284</R21>
+                  <R22>0.9825897</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="181">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.5931854</R00>
+                  <R01>-0.033615112</R01>
+                  <R02>0.80436707</R02>
+                  <R10>0.17712402</R10>
+                  <R11>0.98010254</R11>
+                  <R12>-0.089660645</R12>
+                  <R20>-0.78533936</R20>
+                  <R21>0.1956482</R21>
+                  <R22>0.58732605</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="182">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>-0</R01>
+                    <R02>-0</R02>
+                    <R10>0</R10>
+                    <R11>0.123413086</R11>
+                    <R12>-0.99235535</R12>
+                    <R20>-0</R20>
+                    <R21>0.99235535</R21>
+                    <R22>0.123413086</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="183">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.9549713</R00>
+                      <R01>0.09799194</R01>
+                      <R02>-0.2800293</R02>
+                      <R10>0.25854492</R10>
+                      <R11>0.18800354</R11>
+                      <R12>0.947525</R12>
+                      <R20>0.14550781</R20>
+                      <R21>-0.9772644</R21>
+                      <R22>0.15419006</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="184">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7251587</R00>
+                  <R01>-0.22138977</R01>
+                  <R02>-0.6520233</R02>
+                  <R10>-0.4749756</R10>
+                  <R11>0.52474976</R11>
+                  <R12>-0.7064209</R12>
+                  <R20>0.49853516</R20>
+                  <R21>0.8219757</R21>
+                  <R22>0.2753601</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="185">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="186">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.3435669</R00>
+                      <R01>-0.23901367</R01>
+                      <R02>0.9082031</R02>
+                      <R10>-0.93536377</R10>
+                      <R11>-0.17367554</R11>
+                      <R12>0.30812073</R12>
+                      <R20>0.08409119</R20>
+                      <R21>-0.9553528</R21>
+                      <R22>-0.28323364</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="187">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9688873</R00>
+                <R01>-0.18133545</R01>
+                <R02>-0.16844177</R02>
+                <R10>0.15396118</R10>
+                <R11>0.9744568</R11>
+                <R12>-0.1634674</R12>
+                <R20>0.19377136</R20>
+                <R21>0.13244629</R21>
+                <R22>0.97206116</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="188">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.84277344</R11>
+                  <R12>0.5382843</R12>
+                  <R20>-0</R20>
+                  <R21>-0.5382843</R21>
+                  <R22>0.84277344</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="189">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.987442</R00>
+                    <R01>0.15396118</R01>
+                    <R02>0.03552246</R02>
+                    <R10>-0.1275177</R10>
+                    <R11>0.9092407</R11>
+                    <R12>-0.39627075</R12>
+                    <R20>-0.093307495</R20>
+                    <R21>0.38676453</R21>
+                    <R22>0.91744995</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="190">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9754486</R00>
+                <R01>0.17578125</R01>
+                <R02>0.13269043</R02>
+                <R10>-0.10220337</R10>
+                <R11>0.89497375</R11>
+                <R12>-0.43426514</R12>
+                <R20>-0.19508362</R20>
+                <R21>0.41003418</R21>
+                <R22>0.8909607</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="191">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>0</R10>
+                  <R11>0.86447144</R11>
+                  <R12>0.50268555</R12>
+                  <R20>0</R20>
+                  <R21>-0.50268555</R21>
+                  <R22>0.86447144</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="192">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9944458</R00>
+                    <R01>-0.10220337</R01>
+                    <R02>0.024993896</R02>
+                    <R10>0.103775024</R10>
+                    <R11>0.9919739</R11>
+                    <R12>-0.072280884</R12>
+                    <R20>-0.017410278</R20>
+                    <R21>0.07447815</R21>
+                    <R22>0.9970703</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="193">
+      <Properties>
+        <string name="Name">CatchStance</string>
+        <float name="Time">0.3731</float>
+      </Properties>
+      <Item class="Pose" referent="194">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="195">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.13000488</Y>
+              <Z>0</Z>
+              <R00>0.9902649</R00>
+              <R01>0</R01>
+              <R02>-0.13917542</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.13917542</R20>
+              <R21>0</R21>
+              <R22>0.9902649</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="196">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.98480225</R00>
+                <R01>0</R01>
+                <R02>-0.17364502</R02>
+                <R10>0.0121154785</R10>
+                <R11>0.9975586</R11>
+                <R12>0.06869507</R12>
+                <R20>0.17321777</R20>
+                <R21>-0.06976318</R21>
+                <R22>0.9824066</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="197">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9792175</R00>
+                  <R01>0</R01>
+                  <R02>0.2027893</R02>
+                  <R10>0.009902954</R10>
+                  <R11>0.9988098</R11>
+                  <R12>-0.047836304</R12>
+                  <R20>-0.20254517</R20>
+                  <R21>0.048843384</R21>
+                  <R22>0.97805786</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="198">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.59716797</R00>
+                  <R01>-0.006591797</R01>
+                  <R02>0.8020935</R02>
+                  <R10>0.18382263</R10>
+                  <R11>0.9744873</R11>
+                  <R12>-0.12884521</R12>
+                  <R20>-0.780777</R20>
+                  <R21>0.2243805</R21>
+                  <R22>0.5831299</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="199">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.23149109</R11>
+                    <R12>-0.97283936</R12>
+                    <R20>-0</R20>
+                    <R21>0.97283936</R21>
+                    <R22>0.23149109</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="200">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.96492004</R00>
+                      <R01>0.10446167</R01>
+                      <R02>-0.24084473</R02>
+                      <R10>0.2029419</R10>
+                      <R11>0.28511047</R11>
+                      <R12>0.9367676</R12>
+                      <R20>0.16651917</R20>
+                      <R21>-0.9527893</R21>
+                      <R22>0.25390625</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="201">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7266388</R00>
+                  <R01>-0.1979065</R01>
+                  <R02>-0.65789795</R02>
+                  <R10>-0.4810028</R10>
+                  <R11>0.53718567</R11>
+                  <R12>-0.6928711</R12>
+                  <R20>0.49053955</R20>
+                  <R21>0.8199158</R21>
+                  <R22>0.29515076</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="202">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="203">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.3106537</R00>
+                      <R01>-0.22702026</R01>
+                      <R02>0.9230194</R02>
+                      <R10>-0.94732666</R10>
+                      <R11>-0.15345764</R11>
+                      <R12>0.28108215</R12>
+                      <R20>0.07783508</R20>
+                      <R21>-0.9617157</R21>
+                      <R22>-0.2627411</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="204">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9687195</R00>
+                <R01>-0.18257141</R01>
+                <R02>-0.16804504</R02>
+                <R10>0.15504456</R10>
+                <R11>0.97410583</R11>
+                <R12>-0.16456604</R12>
+                <R20>0.19374084</R20>
+                <R21>0.13336182</R21>
+                <R22>0.9719391</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="205">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.8500366</R11>
+                  <R12>0.52671814</R12>
+                  <R20>0</R20>
+                  <R21>-0.52671814</R21>
+                  <R22>0.8500366</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="206">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9862671</R00>
+                    <R01>0.15504456</R01>
+                    <R02>0.057037354</R02>
+                    <R10>-0.12150574</R10>
+                    <R11>0.91470337</R11>
+                    <R12>-0.38542175</R12>
+                    <R20>-0.11192322</R20>
+                    <R21>0.37319946</R21>
+                    <R22>0.92097473</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="207">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9749603</R00>
+                <R01>0.17816162</R01>
+                <R02>0.13310242</R02>
+                <R10>-0.106933594</R10>
+                <R11>0.90034485</R11>
+                <R12>-0.42184448</R12>
+                <R20>-0.19499207</R20>
+                <R21>0.3970337</R21>
+                <R22>0.8968506</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="208">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.8712616</R11>
+                  <R12>0.4908142</R12>
+                  <R20>0</R20>
+                  <R21>-0.4908142</R21>
+                  <R22>0.8712616</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="209">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99316406</R00>
+                    <R01>-0.106933594</R01>
+                    <R02>0.046661377</R02>
+                    <R10>0.11003113</R10>
+                    <R11>0.9914856</R11>
+                    <R12>-0.06971741</R12>
+                    <R20>-0.03881836</R20>
+                    <R21>0.07437134</R21>
+                    <R22>0.9964752</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="210">
+      <Properties>
+        <string name="Name">Rest</string>
+        <float name="Time">0.41</float>
+      </Properties>
+      <Item class="Pose" referent="211">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0</float>
+        </Properties>
+        <Item class="Pose" referent="212">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAAUm9vdA==</BinaryString>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>-0.13000488</Y>
+              <Z>0</Z>
+              <R00>0.9902649</R00>
+              <R01>0</R01>
+              <R02>-0.13917542</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0.13917542</R20>
+              <R21>0</R21>
+              <R22>0.9902649</R22>
+            </CoordinateFrame>
+            <float name="Weight">1</float>
+          </Properties>
+          <Item class="Pose" referent="213">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIFAAAAV2Fpc3Q=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.98480225</R00>
+                <R01>0</R01>
+                <R02>-0.17364502</R02>
+                <R10>0.0121154785</R10>
+                <R11>0.9975586</R11>
+                <R12>0.06869507</R12>
+                <R20>0.17321777</R20>
+                <R21>-0.06976318</R21>
+                <R22>0.9824066</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="214">
+              <Properties>
+                <string name="Name">Head</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIEAAAATmVjaw==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.9792175</R00>
+                  <R01>0</R01>
+                  <R02>0.2027893</R02>
+                  <R10>0.009902954</R10>
+                  <R11>0.9988098</R11>
+                  <R12>-0.047836304</R12>
+                  <R20>-0.20254517</R20>
+                  <R21>0.048843384</R21>
+                  <R22>0.97805786</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="215">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAINAAAAUmlnaHRTaG91bGRlcg==</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.59716797</R00>
+                  <R01>-0.006591797</R01>
+                  <R02>0.8020935</R02>
+                  <R10>0.18382263</R10>
+                  <R11>0.9744873</R11>
+                  <R12>-0.12884521</R12>
+                  <R20>-0.780777</R20>
+                  <R21>0.2243805</R21>
+                  <R22>0.5831299</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="216">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRFbGJvdw==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>-0</R10>
+                    <R11>0.23149109</R11>
+                    <R12>-0.97283936</R12>
+                    <R20>-0</R20>
+                    <R21>0.97283936</R21>
+                    <R22>0.23149109</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="217">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRXcmlzdA==</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.96492004</R00>
+                      <R01>0.10446167</R01>
+                      <R02>-0.24084473</R02>
+                      <R10>0.2029419</R10>
+                      <R11>0.28511047</R11>
+                      <R12>0.9367676</R12>
+                      <R20>0.16651917</R20>
+                      <R21>-0.9527893</R21>
+                      <R22>0.25390625</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="218">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIMAAAATGVmdFNob3VsZGVy</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>0.7266388</R00>
+                  <R01>-0.1979065</R01>
+                  <R02>-0.65789795</R02>
+                  <R10>-0.4810028</R10>
+                  <R11>0.53718567</R11>
+                  <R12>-0.6928711</R12>
+                  <R20>0.49053955</R20>
+                  <R21>0.8199158</R21>
+                  <R22>0.29515076</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="219">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEVsYm93</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>1</R00>
+                    <R01>0</R01>
+                    <R02>0</R02>
+                    <R10>0</R10>
+                    <R11>0.8270874</R11>
+                    <R12>-0.56207275</R12>
+                    <R20>-0</R20>
+                    <R21>0.56207275</R21>
+                    <R22>0.8270874</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+                <Item class="Pose" referent="220">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdFdyaXN0</BinaryString>
+                    <CoordinateFrame name="CFrame">
+                      <X>0</X>
+                      <Y>0</Y>
+                      <Z>0</Z>
+                      <R00>0.3106537</R00>
+                      <R01>-0.22702026</R01>
+                      <R02>0.9230194</R02>
+                      <R10>-0.94732666</R10>
+                      <R11>-0.15345764</R11>
+                      <R12>0.28108215</R12>
+                      <R20>0.07783508</R20>
+                      <R21>-0.9617157</R21>
+                      <R22>-0.2627411</R22>
+                    </CoordinateFrame>
+                    <float name="Weight">1</float>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="221">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAAUmlnaHRIaXA=</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9687195</R00>
+                <R01>-0.18257141</R01>
+                <R02>-0.16804504</R02>
+                <R10>0.15504456</R10>
+                <R11>0.97410583</R11>
+                <R12>-0.16456604</R12>
+                <R20>0.19374084</R20>
+                <R21>0.13336182</R21>
+                <R22>0.9719391</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="222">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAAUmlnaHRLbmVl</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>0</R02>
+                  <R10>-0</R10>
+                  <R11>0.8500366</R11>
+                  <R12>0.52671814</R12>
+                  <R20>0</R20>
+                  <R21>-0.52671814</R21>
+                  <R22>0.8500366</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="223">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIKAAAAUmlnaHRBbmtsZQ==</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.9862671</R00>
+                    <R01>0.15504456</R01>
+                    <R02>0.057037354</R02>
+                    <R10>-0.12150574</R10>
+                    <R11>0.91470337</R11>
+                    <R12>-0.38542175</R12>
+                    <R20>-0.11192322</R20>
+                    <R21>0.37319946</R21>
+                    <R22>0.92097473</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="224">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIHAAAATGVmdEhpcA==</BinaryString>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+                <R00>0.9749603</R00>
+                <R01>0.17816162</R01>
+                <R02>0.13310242</R02>
+                <R10>-0.106933594</R10>
+                <R11>0.90034485</R11>
+                <R12>-0.42184448</R12>
+                <R20>-0.19499207</R20>
+                <R21>0.3970337</R21>
+                <R22>0.8968506</R22>
+              </CoordinateFrame>
+              <float name="Weight">1</float>
+            </Properties>
+            <Item class="Pose" referent="225">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIIAAAATGVmdEtuZWU=</BinaryString>
+                <CoordinateFrame name="CFrame">
+                  <X>0</X>
+                  <Y>0</Y>
+                  <Z>0</Z>
+                  <R00>1</R00>
+                  <R01>0</R01>
+                  <R02>-0</R02>
+                  <R10>0</R10>
+                  <R11>0.8712616</R11>
+                  <R12>0.4908142</R12>
+                  <R20>0</R20>
+                  <R21>-0.4908142</R21>
+                  <R22>0.8712616</R22>
+                </CoordinateFrame>
+                <float name="Weight">1</float>
+              </Properties>
+              <Item class="Pose" referent="226">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <BinaryString name="AttributesSerialize">AQAAAAUAAABKb2ludAIJAAAATGVmdEFua2xl</BinaryString>
+                  <CoordinateFrame name="CFrame">
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
+                    <R00>0.99316406</R00>
+                    <R01>-0.106933594</R01>
+                    <R02>0.046661377</R02>
+                    <R10>0.11003113</R10>
+                    <R11>0.9914856</R11>
+                    <R12>-0.06971741</R12>
+                    <R20>-0.03881836</R20>
+                    <R21>0.07437134</R21>
+                    <R22>0.9964752</R22>
+                  </CoordinateFrame>
+                  <float name="Weight">1</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

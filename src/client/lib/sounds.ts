@@ -1,6 +1,6 @@
 // Plays sound effects from config/sounds.ts. Sounds are created once and reused (a small pool per sound),
 // so fast mining never creates hundreds of instances. A silent (empty) id is skipped.
-import { SoundService } from "@rbxts/services";
+import { ReplicatedStorage, SoundService } from "@rbxts/services";
 import {
 	MAX_SPEED_SPREAD,
 	MAX_VOLUME_SPREAD,
@@ -24,8 +24,10 @@ function poolOf(key: string, def: SoundDef): Sound[] {
 		return existing;
 	}
 	const pool: Sound[] = [];
+	const template = ReplicatedStorage.FindFirstChild("CombatScenes")?.FindFirstChild("Sounds")?.FindFirstChild(key);
+	const authored = template?.IsA("Sound") && template.SoundId === def.assetId ? template : undefined;
 	for (let i = 0; i < POOL_SIZE; i++) {
-		const sound = new Instance("Sound");
+		const sound = authored?.Clone() ?? new Instance("Sound");
 		sound.Name = `${key}_${i}`;
 		sound.SoundId = def.assetId;
 		sound.Volume = def.volume;
@@ -71,6 +73,17 @@ export function playSound(id: SoundId): void {
 /** Plays `id`, or `fallback` while the slot `id` is still empty (waiting for its final sound). Never throws. */
 export function playSoundOr(id: SoundId, fallback: SoundId): void {
 	playSound(SOUNDS[id].assetId === "" ? fallback : id);
+}
+
+const CONTACT_GAP = 0.045;
+let nextContactAt = 0;
+
+/** Contact cues share a short gap to keep coincident packets from stacking across sound slots. */
+export function playCombatContact(id: SoundId, fallback: SoundId = "hit"): void {
+	const now = os.clock();
+	if (now < nextContactAt) return;
+	nextContactAt = now + CONTACT_GAP;
+	playSoundOr(id, fallback);
 }
 
 /** The break sound of this ore (each ore sounds different). */

@@ -203,7 +203,7 @@ const SWORD: ClassPoses = {
 		// 3: heavy overhead finisher
 		{
 			totalSeconds: 0.55,
-			hitAt: 0.24,
+			hitAt: 0.26,
 			keys: [
 				key(0, "Sine", {
 					Waist: [10, 0, 0],
@@ -219,7 +219,7 @@ const SWORD: ClassPoses = {
 					LeftHip: [-18, 0, 0],
 					LeftKnee: [26, 0, 0],
 				}),
-				key(0.16, "Quad", {
+				key(0.18, "Quad", {
 					Waist: [22, -10, 0],
 					Neck: [-18, 8, 0],
 					RightShoulder: [-115, -18, -14],
@@ -233,7 +233,7 @@ const SWORD: ClassPoses = {
 					LeftHip: [14, 6, 0],
 					LeftKnee: [-18, 0, 0],
 				}),
-				key(0.24, "Back", {
+				key(0.26, "Back", {
 					Waist: [-38, 12, 0],
 					Neck: [24, -10, 0],
 					RightShoulder: [-24, -8, -8],
@@ -247,7 +247,7 @@ const SWORD: ClassPoses = {
 					LeftHip: [-42, -6, 0],
 					LeftKnee: [52, 0, 0],
 				}),
-				key(0.32, "Linear", {
+				key(0.36, "Linear", {
 					Waist: [-42, 14, 0],
 					Neck: [26, -10, 0],
 					RightShoulder: [-18, -8, -8],
@@ -269,6 +269,7 @@ const SWORD: ClassPoses = {
 		// A 360 degree spinning cleave.
 		whirl: {
 			totalSeconds: 0.72,
+			trailStart: 0.16,
 			hitAt: 0.26,
 			keys: [
 				key(0, "Sine", {
@@ -641,8 +642,8 @@ const DAGGERS: ClassPoses = {
 	attacks: [
 		sweep(0.3, 0.1, 1, 0.75),
 		sweep(0.3, 0.1, -1, 0.9),
-		crossSlash(0.3, 0.11, 0.95),
-		overhead(0.32, 0.18, 1.14),
+		crossSlash(0.3, 0.085, 0.95),
+		overhead(0.32, 0.195, 1.14),
 	],
 	skills: {
 		// Five quick blows with the whole body: right, left, crossed blades, right again, then a chop from above.
@@ -660,7 +661,10 @@ const DAGGERS: ClassPoses = {
 const SPEAR: ClassPoses = {
 	// Poke, full thrust, then a deep lunge: the three beats read as different shapes of the body.
 	attacks: [jab(0.6, 0.24, 1), thrust(0.6, 0.24, 1.1), lungeStab(0.6, 0.32, 1.2)],
-	skills: { pierce: lungeStab(0.7, 0.3, 1.5), sweep: sweep(0.7, 0.28, 1, 1.4) },
+	skills: {
+		pierce: { ...lungeStab(0.7, 0.3, 1.5), trailStart: 0.234 },
+		sweep: { ...sweep(0.7, 0.28, 1, 1.4), trailStart: 0.18 },
+	},
 };
 
 function scytheSwing(totalSeconds: number, holdUntil: number, load: PoseKey, cut: PoseKey, impact: PoseKey): PoseSpec {
@@ -921,7 +925,14 @@ const LUNGE_STUDS: { readonly [K in LungedClassId]: ReadonlyArray<number> } = {
 function lunged(poses: ClassPoses, classId: LungedClassId): ClassPoses {
 	return {
 		...poses,
-		attacks: poses.attacks.map((spec, index) => withLunge(spec, LUNGE_STUDS[classId][index] ?? 0)),
+		attacks: poses.attacks.map((spec, index) => {
+			const windup = spec.keys.find((frame, frameIndex) => {
+				const following = spec.keys[frameIndex + 1];
+				return frame.t < spec.hitAt && following !== undefined && following.t >= spec.hitAt;
+			});
+			const trailStart = math.max(windup?.t ?? 0, spec.hitAt * 0.5);
+			return withLunge({ ...spec, trailStart }, LUNGE_STUDS[classId][index] ?? 0);
+		}),
 		skills: {
 			...poses.skills,
 			pierce: poses.skills.pierce === undefined ? undefined : withLunge(poses.skills.pierce, 1.55),

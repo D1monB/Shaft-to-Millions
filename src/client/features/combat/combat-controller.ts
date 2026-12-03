@@ -4,6 +4,7 @@ import { Players, RunService, TweenService, UserInputService } from "@rbxts/serv
 import { COMBAT_POSES, DASH_POSE, PoseSpec } from "shared/config/animation/combat-poses";
 import { swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
 import { FEEL, feelOf } from "shared/config/animation/combat-fx";
+import { COMBAT_SKILL_CAST } from "shared/config/ui/sounds";
 import { COMBAT_ANIMATIONS } from "shared/config/animation/combat-animations";
 import { SKILLS, WEAPON_CLASSES, WeaponDef } from "shared/config/combat/weapons";
 import {
@@ -27,13 +28,24 @@ import { onServerMessage, onServerUnreliable, sendToServer } from "client/lib/re
 import { playSound, playSoundOr } from "client/lib/sounds";
 import { Store } from "client/lib/store";
 import { getView } from "client/features/profile";
-import { drawAttack, drawWarning, drawDodge } from "./effects/effects";
+import {
+	drawAttack,
+	drawWarning,
+	drawDodge,
+	drawSkillCharge,
+	drawSpearSweep,
+	drawSpearStroke,
+} from "./effects/effects";
+import { pulseWeapon } from "client/features/settings";
 import { punchFov } from "./effects/camera-feel";
 import { setArenaCamera } from "./effects/arena-camera";
 import { playRoll, stopRoll } from "./animation/dodge-roll";
 import { setFightLocomotion, startFightLocomotion } from "./animation/locomotion";
 import { startRunLayer } from "./animation/run-layer";
 import { playPose, stopPose } from "./animation/pose-player";
+import { COMBO_SCENES, studioScene } from "./animation/studio-scenes";
+import { updateSpearGrip } from "./animation/spear-grip";
+import { playSpearAnimation, stopSpearAnimation } from "./animation/spear-animator";
 
 const player = Players.LocalPlayer;
 
@@ -148,6 +160,9 @@ function swingWeapon(character: Model, step: number): void {
 
 let comboStep = 0;
 let comboUntil = 0;
+let comboTake = -1;
+let comboClass: WeaponDef["class"] | undefined;
+let skillRelease: { look: CombatFx["look"]; at: number; character: Model } | undefined;
 
 export function attack(): void {
 	const weapon = currentWeapon();
@@ -160,22 +175,56 @@ export function attack(): void {
 	const weaponClass = WEAPON_CLASSES[weapon.class];
 	const swing = weaponClass.swingSeconds * (1 - bonusesOf(arena.blessings).haste);
 	attackReadyAt = now + swing;
-	comboStep = now <= comboUntil ? (comboStep % weaponClass.combo.size()) + 1 : 1;
+	skillRelease = undefined;
+	if (comboClass !== weapon.class) {
+		comboClass = weapon.class;
+		comboStep = 0;
+		comboTake = -1;
+	}
+	comboStep = comboStep > 0 && now <= comboUntil ? (comboStep % weaponClass.combo.size()) + 1 : 1;
+	if (comboStep === 1) comboTake += 1;
 	comboUntil = now + swing + 1.2;
 	const animations = COMBAT_ANIMATIONS[weapon.class].attacks;
 	const id = animations.size() > 0 ? animations[(comboStep - 1) % animations.size()] : "";
 	// The finisher is given twice the time of a light hit: it is the heavy one, it must not be squeezed into 0.3 s.
-	const fitSeconds = comboStep >= weaponClass.combo.size() ? swing * 2 : swing;
-	if (!playAnimation(fighter.humanoid, id, fitSeconds)) {
-		const pose = COMBAT_POSES[weapon.class]?.attacks[comboStep - 1];
+	const last = comboStep === weaponClass.combo.size();
+	const airborne = fighter.humanoid.FloorMaterial === Enum.Material.Air;
+	const fitSeconds = last ? swing * 2 : swing;
+	const swingSound = swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound;
+	const playSwing = () => {
+		playSound(swingSound);
+		if (weapon.class === "spear" && !(last && airborne)) {
+			drawSpearStroke(fighter.root.CFrame, last ? "finisher" : "light");
+		}
+	};
+	const pose = COMBAT_POSES[weapon.class]?.attacks[comboStep - 1];
+	const takes = COMBO_SCENES[weapon.class];
+	const take = takes[comboTake % takes.size()];
+	if (weapon.class === "spear") updateSpearGrip(fighter.character);
+	const scene = studioScene(weapon.class, last && airborne ? "DropFinisher" : take[comboStep - 1]);
+	stopSpearAnimation();
+	if (
+		weapon.class === "spear" &&
+		scene !== undefined &&
+		playSpearAnimation(fighter.humanoid, scene, swing, playSwing)
+	) {
+		stopPose();
+	} else if (playAnimation(fighter.humanoid, id, fitSeconds)) {
+		stopPose();
+		playSwing();
+	} else if (scene !== undefined) {
+		playPose(fighter.character, scene, swing, playSwing);
+	} else if (weapon.class === "spear") {
+		stopPose();
+		playSwing();
+	} else {
 		if (pose !== undefined) {
-			playPose(fighter.character, pose, swing);
+			playPose(fighter.character, pose, swing, pose.trailStart === undefined ? undefined : playSwing);
 		} else {
 			swingWeapon(fighter.character, comboStep);
 		}
+		if (pose?.trailStart === undefined) playSwing();
 	}
-	// The sound starts with the press, not when the server answers: the swing must feel instant.
-	playSound(swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound);
 	sendToServer(ATTACK_REMOTE);
 }
 
@@ -187,21 +236,49 @@ export function castSkill(slot: 0 | 1): void {
 	if (!arena.inside || weapon === undefined || fighter === undefined || now < skillWaits[slot].get().until) {
 		return;
 	}
-	const skill = SKILLS[WEAPON_CLASSES[weapon.class].skills[slot]];
+	const skillId = WEAPON_CLASSES[weapon.class].skills[slot];
+	const skill = SKILLS[skillId];
 	const total = skill.cooldownSeconds * (1 - bonusesOf(arena.blessings).focus);
 	skillWaits[slot].set({ until: now + total, total });
 	const animations = COMBAT_ANIMATIONS[weapon.class];
-	if (!playAnimation(fighter.humanoid, slot === 0 ? animations.skill1 : animations.skill2)) {
-		const pose: PoseSpec | undefined =
-			COMBAT_POSES[weapon.class]?.skills[WEAPON_CLASSES[weapon.class].skills[slot]];
-		if (pose !== undefined) {
-			playPose(fighter.character, pose);
+	const castSound = () => {
+		playSoundOr(COMBAT_SKILL_CAST[skillId], feelOf(skill.vfx, false).castSound);
+		if (skillId === "pierce") drawSpearStroke(fighter.root.CFrame, "pierce");
+		if (skillId === "sweep") drawSpearSweep(fighter.root.CFrame, skill.shape.reach);
+	};
+	const charge = () => {
+		pulseWeapon("charge");
+		drawSkillCharge(fighter.root.Position, slot);
+	};
+	if (weapon.class === "spear") updateSpearGrip(fighter.character);
+	stopSpearAnimation();
+	const animated = playAnimation(fighter.humanoid, slot === 0 ? animations.skill1 : animations.skill2);
+	const scene = animated ? undefined : studioScene(weapon.class, slot === 0 ? "SkillQ" : "SkillE");
+	skillRelease =
+		scene === undefined
+			? undefined
+			: { look: skill.vfx, at: os.clock() + scene.vfxAt, character: fighter.character };
+	if (scene !== undefined) {
+		if (weapon.class === "spear" && playSpearAnimation(fighter.humanoid, scene, undefined, castSound, charge)) {
+			stopPose();
 		} else {
-			swingWeapon(fighter.character, 3);
+			playPose(fighter.character, scene, undefined, castSound, charge);
 		}
+	} else {
+		if (animated || weapon.class === "spear") {
+			stopPose();
+		} else {
+			const pose: PoseSpec | undefined =
+				COMBAT_POSES[weapon.class]?.skills[WEAPON_CLASSES[weapon.class].skills[slot]];
+			if (pose !== undefined) {
+				playPose(fighter.character, pose);
+			} else {
+				swingWeapon(fighter.character, 3);
+			}
+		}
+		castSound();
+		charge();
 	}
-	// Q and E may have their own sound; until they do, the shared sound of the skill's look plays.
-	playSoundOr(slot === 0 ? "skillQ" : "skillE", feelOf(skill.vfx, false).castSound);
 	sendToServer(SKILL_REMOTE, slot + 1);
 }
 
@@ -219,16 +296,37 @@ export function dodge(): void {
 		return;
 	}
 	dodgeWait.set({ until: now + DODGE_COOLDOWN_SECONDS, total: DODGE_COOLDOWN_SECONDS });
+	skillRelease = undefined;
 	sendToServer(DODGE_REMOTE);
 	playSound(FEEL.dodge.castSound);
 	punchFov(FEEL.dodge.fov, FEEL.dodge.fovSeconds);
 	const walking = fighter.humanoid.MoveDirection;
 	const way = walking.Magnitude > 0.1 ? walking.Unit : fighter.root.CFrame.LookVector;
 	// Roll toward the way you move: turn the body first, the somersault then goes "forward" along it.
-	face(new Vector3(way.X, 0, way.Z));
-	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z));
-	if (!playRoll(fighter.character, fighter.humanoid, DASH_SECONDS)) {
+	const weapon = currentWeapon();
+	if (weapon?.class === "spear") updateSpearGrip(fighter.character);
+	const backstep = weapon?.class === "spear" && way.Dot(fighter.root.CFrame.LookVector) < -0.5;
+	if (!backstep) face(new Vector3(way.X, 0, way.Z));
+	const wake = () => drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z), weapon?.class, backstep);
+	const scene = weapon === undefined ? undefined : studioScene(weapon.class, backstep ? "BackstepCut" : "DashF");
+	stopSpearAnimation();
+	if (weapon?.class === "spear") {
+		if (scene === undefined) {
+			stopPose();
+			wake();
+		} else if (playSpearAnimation(fighter.humanoid, scene, DASH_SECONDS, wake)) {
+			stopPose();
+		} else {
+			playPose(fighter.character, scene, DASH_SECONDS, wake);
+		}
+	} else if (scene !== undefined) {
+		wake();
+		playPose(fighter.character, scene, DASH_SECONDS);
+	} else if (!playRoll(fighter.character, fighter.humanoid, DASH_SECONDS)) {
+		wake();
 		playPose(fighter.character, DASH_POSE);
+	} else {
+		wake();
 	}
 	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
 	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
@@ -288,10 +386,15 @@ export function startCombatInput(): void {
 	onServerMessage(ARENA_STATE_REMOTE, (view) => {
 		const updated = view as ArenaView;
 		if (!updated.inside) {
+			updateSpearGrip(undefined);
 			holding = false;
 			stopPose();
+			stopSpearAnimation();
 			stopRoll();
 			stopCombatAnimations();
+			skillRelease = undefined;
+			comboStep = 0;
+			comboTake = -1;
 			attackReadyAt = 0;
 			skillWaits[0].set(READY);
 			skillWaits[1].set(READY);
@@ -316,7 +419,21 @@ export function startCombatInput(): void {
 		if (fx.userId === player.UserId && fx.aim !== undefined) {
 			face(fx.aim);
 		}
-		drawAttack(fx, ownSwingSeconds());
+		const release = skillRelease;
+		const swing = ownSwingSeconds();
+		if (fx.userId === player.UserId && release?.look === fx.look) {
+			skillRelease = undefined;
+			const delay = math.max(0, release.at - os.clock());
+			if (delay === 0) {
+				drawAttack(fx, swing);
+				return;
+			}
+			task.delay(delay, () => {
+				if (arenaStore.get().inside && player.Character === release.character) drawAttack(fx, swing);
+			});
+		} else {
+			drawAttack(fx, swing);
+		}
 	});
 
 	UserInputService.InputBegan.Connect((input, processed) => {
@@ -342,6 +459,9 @@ export function startCombatInput(): void {
 	task.spawn(() => {
 		for (;;) {
 			task.wait(0.05);
+			updateSpearGrip(
+				arenaStore.get().inside && currentWeapon()?.class === "spear" ? player.Character : undefined,
+			);
 			if (holding) {
 				pcall(attack);
 			}

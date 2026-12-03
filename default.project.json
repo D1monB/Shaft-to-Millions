@@ -4,6 +4,9 @@
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
+			"CombatScenes": {
+				"$path": "assets/combat/CombatScenes.rbxmx"
+			},
 			"rbxts_include": {
 				"$path": "include",
 				"node_modules": {

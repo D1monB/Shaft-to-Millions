@@ -3,6 +3,7 @@
 // licensed to Roblox creators (ProSoundEffects, RBLXEssentials). Never paste an id of a game rip ("Windows error",
 // sounds from other games). An empty assetId keeps the sound silent.
 import type { OreId } from "../world/ores";
+import type { SkillId } from "../combat/weapons";
 
 export type SoundId =
 	| "hit"
@@ -17,6 +18,12 @@ export type SoundId =
 	| "skillE"
 	| "skillWide"
 	| "skillHeavy"
+	| "skillWhirl"
+	| "skillBladeWave"
+	| "skillPierce"
+	| "skillSweep"
+	| "skillReap"
+	| "skillSoulHarvest"
 	| "dash"
 	| "success"
 	| "error"
@@ -41,6 +48,17 @@ export interface SoundDef {
 	/** Random volume spread per play, as a fraction (0.1 = volume x 0.9..1.1). */
 	readonly volumeSpread?: number;
 }
+
+export const COMBAT_SKILL_CAST: Readonly<Record<SkillId, SoundId>> = {
+	whirl: "skillWhirl",
+	blade_wave: "skillBladeWave",
+	flurry: "skillQ",
+	shadow_step: "skillE",
+	pierce: "skillPierce",
+	sweep: "skillSweep",
+	reap: "skillReap",
+	soul_harvest: "skillSoulHarvest",
+};
 
 /** The widest spreads allowed: more than this and one sound stops being recognisable. */
 export const MAX_SPEED_SPREAD = 0.25;
@@ -70,27 +88,93 @@ const REFINERY_C = "rbxassetid://9112839813"; // "Oil Refinery Ambience 1 (SFX)"
 const ELECTRIC_ARC = "rbxassetid://9114236191"; // "Electric Arcing 2 (SFX)", ProSoundEffects
 const ROBOT_BUZZ = "rbxassetid://9118575969"; // "Robot Zoom Low Pitch Rizzy Buzz Tone 10 (SFX)", ProSoundEffects
 
+// Recorded CC0 foley from assets/combat/audio-v2.
+const COMBAT_AUDIO = {
+	skillQ: "rbxassetid://132785915289182",
+	skillSoulHarvest: "rbxassetid://103079006137709",
+	skillSweep: "rbxassetid://85644888692282",
+	dash: "rbxassetid://119337678745768",
+	skillE: "rbxassetid://140668909598454",
+	skillWhirl: "rbxassetid://108028616216831",
+	finisher: "rbxassetid://88577271498926",
+	skillBladeWave: "rbxassetid://102231791926788",
+	crit: "rbxassetid://98295496894130",
+	skillReap: "rbxassetid://139524193932581",
+	skillPierce: "rbxassetid://117190116322777",
+	hitLight: "rbxassetid://113322545585290",
+	hitHeavy: "rbxassetid://109150276258291",
+	swingLight: "rbxassetid://104187628681201",
+	hitSkill: "rbxassetid://140165091389765",
+};
+
+function combatSound(slot: keyof typeof COMBAT_AUDIO, fallback: SoundDef): SoundDef {
+	const assetId = COMBAT_AUDIO[slot];
+	// The new clips are cut to their intended length at native pitch.
+	return assetId === "" ? fallback : { ...fallback, assetId, speed: 1 };
+}
+
 export const SOUNDS: { readonly [K in SoundId]: SoundDef } = {
 	hit: { assetId: METAL_HITS, volume: 0.35, minGap: 0.08 },
 	// Combat (decision 118): the same licensed whooshes and clangs, pitched apart.
 	// Light swing: a short metal swish (sharp, like a blade); the finisher keeps the low whoosh, so they differ clearly.
 	// Slots for the blade fight (decision 122). An EMPTY assetId is a free slot: the client then falls back to the older
 	// sound next to it (hitLight/hitHeavy -> hit, skillQ/skillE -> the skill look's sound), so nothing goes silent.
-	swingLight: { assetId: METAL_SWISH, volume: 0.35, minGap: 0.06, speed: 1.5, speedSpread: 0.1, volumeSpread: 0.15 },
-	finisher: { assetId: WHOOSH_FIRE, volume: 0.5, minGap: 0.1, speed: 0.95, speedSpread: 0.05, volumeSpread: 0.08 },
-	hitLight: { assetId: SHIELD_CLANG_1, speed: 1.5, volume: 0.4, minGap: 0.05, speedSpread: 0.1, volumeSpread: 0.15 },
-	hitHeavy: { assetId: SHIELD_CLANG_2, speed: 0.85, volume: 0.6, minGap: 0.1, speedSpread: 0.06, volumeSpread: 0.1 },
+	swingLight: combatSound("swingLight", {
+		assetId: METAL_SWISH,
+		volume: 0.3,
+		minGap: 0.06,
+		speed: 1.5,
+		speedSpread: 0.08,
+		volumeSpread: 0.12,
+	}),
+	finisher: combatSound("finisher", {
+		assetId: WHOOSH_FIRE,
+		volume: 0.46,
+		minGap: 0.1,
+		speed: 0.95,
+		speedSpread: 0.05,
+		volumeSpread: 0.08,
+	}),
+	hitLight: combatSound("hitLight", {
+		assetId: SHIELD_CLANG_1,
+		speed: 1.5,
+		volume: 0.34,
+		minGap: 0.05,
+		speedSpread: 0.08,
+		volumeSpread: 0.12,
+	}),
+	hitHeavy: combatSound("hitHeavy", {
+		assetId: SHIELD_CLANG_2,
+		speed: 0.85,
+		volume: 0.6,
+		minGap: 0.1,
+		speedSpread: 0.06,
+		volumeSpread: 0.1,
+	}),
 	// The blow of a skill (Q, E ...). Empty = the heavy hit sound; pick a bigger one when a sound is chosen.
-	hitSkill: { assetId: "", volume: 0.65, minGap: 0.12, speedSpread: 0.06, volumeSpread: 0.1 },
-	crit: { assetId: METAL_IMPACT_5, volume: 0.55, minGap: 0.1, speed: 1.2, speedSpread: 0.06, volumeSpread: 0.1 },
+	hitSkill: combatSound("hitSkill", { assetId: "", volume: 0.6, minGap: 0.12, speedSpread: 0.06, volumeSpread: 0.1 }),
+	crit: combatSound("crit", {
+		assetId: METAL_IMPACT_5,
+		volume: 0.55,
+		minGap: 0.1,
+		speed: 1.2,
+		speedSpread: 0.06,
+		volumeSpread: 0.1,
+	}),
 	skill: { assetId: ELECTRIC_ARC, volume: 0.45, minGap: 0.15, speed: 1.2 },
-	skillQ: { assetId: QUICK_SLICE, speed: 1.3, volume: 0.5, minGap: 0.15, speedSpread: 0.04 },
-	skillE: { assetId: METAL_BLINK, speed: 1.2, volume: 0.5, minGap: 0.15, speedSpread: 0.04 },
+	skillQ: combatSound("skillQ", { assetId: QUICK_SLICE, speed: 1.3, volume: 0.46, minGap: 0.15, speedSpread: 0.04 }),
+	skillE: combatSound("skillE", { assetId: METAL_BLINK, speed: 1.2, volume: 0.46, minGap: 0.15, speedSpread: 0.04 }),
 	// Wide skills (spin, lunge, wave): a long low whoosh, clearly different from the sharp electric zap above.
 	skillWide: { assetId: WHOOSH_FIRE, volume: 0.55, minGap: 0.15, speed: 0.75 },
 	// Heavy skills (slam, storm): a rock crash, so the ground-shaking skills sound heavy.
 	skillHeavy: { assetId: ROCK_DROP_3, volume: 0.7, minGap: 0.2, speed: 0.8 },
-	dash: { assetId: KARATE_WHOOSH, volume: 0.4, minGap: 0.15, speed: 1, speedSpread: 0.06 },
+	skillWhirl: { assetId: COMBAT_AUDIO.skillWhirl, volume: 0.46, minGap: 0.15, speedSpread: 0.04 },
+	skillBladeWave: { assetId: COMBAT_AUDIO.skillBladeWave, volume: 0.45, minGap: 0.15, speedSpread: 0.04 },
+	skillPierce: { assetId: COMBAT_AUDIO.skillPierce, volume: 0.43, minGap: 0.15, speedSpread: 0.04 },
+	skillSweep: { assetId: COMBAT_AUDIO.skillSweep, volume: 0.47, minGap: 0.15, speedSpread: 0.04 },
+	skillReap: { assetId: COMBAT_AUDIO.skillReap, volume: 0.47, minGap: 0.15, speedSpread: 0.04 },
+	skillSoulHarvest: { assetId: COMBAT_AUDIO.skillSoulHarvest, volume: 0.48, minGap: 0.15, speedSpread: 0.04 },
+	dash: combatSound("dash", { assetId: KARATE_WHOOSH, volume: 0.38, minGap: 0.15, speedSpread: 0.06 }),
 	success: { assetId: REWARD_RISE_3, volume: 0.6, minGap: 0.2 },
 	// Silent for now: no licensed error sound found yet.
 	error: { assetId: "", volume: 0.6, minGap: 0.3 },
@@ -127,6 +211,12 @@ export const SOUND_IDS: ReadonlyArray<SoundId> = [
 	"skillE",
 	"skillWide",
 	"skillHeavy",
+	"skillWhirl",
+	"skillBladeWave",
+	"skillPierce",
+	"skillSweep",
+	"skillReap",
+	"skillSoulHarvest",
 	"dash",
 	"success",
 	"error",

@@ -149,6 +149,16 @@ class PosesTests {
 	}
 
 	@Test
+	public eachWeaponComboHasAPassBetweenWindupAndContact() {
+		for (const [, poses] of pairs(COMBAT_POSES)) {
+			for (const spec of poses.attacks) {
+				Assert.true((spec.trailStart ?? -1) > 0);
+				Assert.true((spec.trailStart ?? math.huge) < spec.hitAt);
+			}
+		}
+	}
+
+	@Test
 	public everyMoveCarriesTheBodyForwardAtTheBlowAndEndsAtRest() {
 		for (const [, poses] of pairs(COMBAT_POSES)) {
 			poses.attacks.forEach((spec, index) => {
