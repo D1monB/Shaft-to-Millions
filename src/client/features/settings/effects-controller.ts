@@ -7,6 +7,7 @@ import { registerSettingsButton } from "client/features/hud";
 import { getView, onViewChanged } from "client/features/profile";
 import { t } from "client/lib/i18n";
 import { sendToServer } from "client/lib/remotes";
+import { COMBAT_COLORS } from "shared/config/animation/skill-looks";
 import { paletteOf } from "shared/config/animation/element-looks";
 import type { WeaponDef } from "shared/config/combat/weapons";
 
@@ -37,9 +38,9 @@ let bladePassing = false;
 let bladeGlow: PointLight | undefined;
 let glowTween: Tween | undefined;
 let styledWeapon: Instance | undefined;
-const DEFAULT_CORE = Color3.fromRGB(0, 229, 255);
-const DEFAULT_EDGE = Color3.fromRGB(42, 26, 64);
-const GOLD = Color3.fromRGB(255, 195, 91);
+const DEFAULT_CORE = Color3.fromRGB(...COMBAT_COLORS.energy);
+const DEFAULT_EDGE = Color3.fromRGB(...COMBAT_COLORS.shadow);
+const GOLD = Color3.fromRGB(...COMBAT_COLORS.gold);
 const IDLE_GLOW = 0.32;
 let glowCore = DEFAULT_CORE;
 let glowEdge = DEFAULT_EDGE;
@@ -51,9 +52,9 @@ function refreshWeaponGlow(held: Instance, weapon: WeaponDef | undefined): void 
 	const auraColor = aura?.Color.Keypoints[0]?.Value;
 	const element =
 		weapon !== undefined && weapon.element !== "none" ? paletteOf(weapon.element, weapon.class) : undefined;
-	const core = element === undefined ? DEFAULT_CORE : Color3.fromRGB(...element.core);
+	const core = element === undefined ? DEFAULT_CORE : DEFAULT_CORE.Lerp(Color3.fromRGB(...element.core), 0.25);
 	const edge = element === undefined ? DEFAULT_EDGE : DEFAULT_EDGE.Lerp(Color3.fromRGB(...element.edge), 0.5);
-	const nextCore = auraColor === undefined ? core : core.Lerp(auraColor, element === undefined ? 0.55 : 0.22);
+	const nextCore = auraColor === undefined ? core : core.Lerp(auraColor, 0.22);
 	const nextEdge = auraColor === undefined ? edge : edge.Lerp(auraColor, 0.3);
 	const changed = styledWeapon !== held || nextCore !== glowCore || nextEdge !== glowEdge;
 	if (styledWeapon !== held) {

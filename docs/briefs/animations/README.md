@@ -23,7 +23,7 @@ codex/combat-impact — do NOT rewrite that history and do NOT restore them). Ke
 token-efficient. Read docs/briefs/codex-animations.md and docs/briefs/animations/README.md first.
 
 Use the 4 attached class reference sheets (Spear, Scythe, Sword, Dual Blades) as the visual and motion reference:
-- Palette: #2A1A40 deep purple + #00E5FF vibrant turquoise-blue, with bright gold accents on critical hits.
+- Palette: #2A1A40 shadows, rich violet energy, bright gold accents and gold critical hits. Use the updated purple/gold sheets and the in-game icons.
 - Effects & polish: layered anime slashes, sweeps, thrusts/beams, vortices/rings, shockwaves, roll/dash motion &
   afterimages, weapon/aura glow, and crisp hit/crit impact flashes/blinks.
 
@@ -59,3 +59,11 @@ STEP 1 ONLY (AUDIT + BASE VFX LAYER ON CLEAN BASELINE):
 - Зірки на GitHub ліцензією не є. Без явної ліцензії не брати.
 - Кожному новому асету потрібен дозвіл на experience `10778863772` (клік «Click to share access» в Output).
 - Нові текстури, іконки й моделі: рядок у [art-queue.md](../art-queue.md).
+
+## Крок 1 — спільні ефекти
+
+У HUD є ID для whirl, blade_wave, flurry, pierce та reap. Іконки cleave, earthsplit, ground_slam, meteor і rapid_fists
+слугують зразками силуетів та контрасту. Окремих слотів HUD для них на цій гілці немає.
+Ривок використовує вузьку іскру, відступ — півмісяць. Важкий контакт додає кристал, крит — золотий спалах.
+Спільні маски spark_streak, crescent_slash_long, thin_shockwave_ring, hit_flash_glow і crystal_shard уже мають ID
+у COMBAT_ART. Джерело масок — [власні PNG, CC0](../../../assets/combat/README.md).

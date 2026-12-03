@@ -7,7 +7,7 @@ import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
 import { CLASS_FEEL, SwingBeat, SwingDraw, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
 import { WEAPON_CLASSES, WeaponClassId } from "shared/config/combat/weapons";
 import { ENEMY_HIT_LOOKS, MAX_HIT_STOP, feelOf } from "shared/config/animation/combat-fx";
-import { DODGE_COLOR, skillLookOf } from "shared/config/animation/skill-looks";
+import { COMBAT_COLORS, skillLookOf } from "shared/config/animation/skill-looks";
 import { SOUNDS } from "shared/config/ui/sounds";
 import { ELEMENT_LOOKS, Palette, paletteOf } from "shared/config/animation/element-looks";
 import type { Rgb } from "shared/config/animation/skill-looks";
@@ -22,9 +22,9 @@ import { FONTS } from "client/lib/ui-kit";
 
 const localPlayer = Players.LocalPlayer;
 const WHITE = Color3.fromRGB(255, 255, 255);
-const SPEAR_CRIT_GOLD = Color3.fromRGB(255, 205, 103);
-const COMBAT_VIOLET = Color3.fromRGB(42, 26, 64);
-const COMBAT_AQUA = Color3.fromRGB(0, 229, 255);
+const CRIT_GOLD = Color3.fromRGB(...COMBAT_COLORS.gold);
+const COMBAT_VIOLET = Color3.fromRGB(...COMBAT_COLORS.shadow);
+const ENERGY = Color3.fromRGB(...COMBAT_COLORS.energy);
 
 /** More free parts than this are destroyed instead of kept. */
 const POOL_LIMIT = 60;
@@ -460,38 +460,22 @@ export function drawDodge(position: Vector3, way: Vector3, classId: WeaponClassI
 	if (isLessEffects() || way.Magnitude < 0.001) {
 		return;
 	}
-	const palette: Palette = { core: DODGE_COLOR, edge: [42, 26, 64] };
+	const palette: Palette = { core: COMBAT_COLORS.gold, edge: COMBAT_COLORS.energy };
 	const [from, to, seconds] = DASH_WAKE[classId];
 	pulseWeapon("charge");
 	const start = CFrame.lookAt(position, position.sub(way));
 	const feet = position.sub(new Vector3(0, 2.4, 0));
 	const wake = start.mul(new CFrame(0, -0.5, 0.7)).mul(CFrame.Angles(0, -math.pi / 2, 0));
-	if (classId === "spear") {
-		if (backstep) {
-			flatSprite("spear_crescent", start.mul(CFrame.Angles(0, math.rad(-34), 0)), 6, 6, WHITE, 0.2);
-		} else {
-			flatSprite("dash_streak_v2", wake, 7, 7, COMBAT_AQUA.Lerp(WHITE, 0.52), 0.19);
-		}
-		return;
-	}
 	flatSprite(
-		"dash_streak_v2",
-		wake.sub(new Vector3(0, 0.2, 0)).sub(way.Unit.mul(0.9)),
-		2.7,
-		5.2,
-		COMBAT_VIOLET.Lerp(weaponGlowTint(), 0.45),
-		0.25,
-	);
-	flatSprite("shockwave_ring_v2", new CFrame(feet.add(new Vector3(0, 0.1, 0))), 1.8, 4, WHITE, 0.17);
-	flatSprite(
-		"dash_streak_v2",
+		backstep ? "crescent_slash_long" : "spark_streak",
 		wake,
 		from,
 		to,
-		weaponGlowTint().Lerp(WHITE, 0.56),
+		weaponGlowTint(),
 		seconds,
 		wake.add(way.Unit.mul(3.2)),
 	);
+	flatSprite("thin_shockwave_ring", new CFrame(feet), 1.8, 3.2, ENERGY, 0.17);
 	burstParticles(
 		{ at: start, size: new Vector3(1.6, 0.6, 2), spread: 22, amount: 1 },
 		[
@@ -530,7 +514,7 @@ export function drawSpearStroke(facing: CFrame, action: "light" | "finisher" | "
 	const light = action === "light";
 	const size = light ? 5 : action === "finisher" ? 11 : 16;
 	const line = facing.mul(new CFrame(0, 0.8, -size * 0.38)).mul(CFrame.Angles(0, math.pi / 2, 0));
-	const hue = COMBAT_AQUA.Lerp(weaponGlowTint(), 0.28);
+	const hue = ENERGY.Lerp(weaponGlowTint(), 0.28);
 	if (!light) {
 		const wake = line.sub(new Vector3(0, 0.28, 0));
 		flatSprite("spear_finisher_v2", wake, size, size, COMBAT_VIOLET.Lerp(hue, 0.54), 0.24);
@@ -540,7 +524,7 @@ export function drawSpearStroke(facing: CFrame, action: "light" | "finisher" | "
 		line,
 		size,
 		size,
-		hue.Lerp(WHITE, 0.68),
+		hue.Lerp(WHITE, 0.24),
 		light ? 0.14 : 0.22,
 	);
 }
@@ -552,10 +536,7 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean
 	const turn = draw === "thrust" ? math.pi / 2 : math.rad(18 * side);
 	const at = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.53)).mul(CFrame.Angles(0, turn, 0));
 	const size = fx.reach * (heavy ? 1.06 : 0.7);
-	const tint = (fx.userId === localPlayer.UserId ? COMBAT_AQUA.Lerp(weaponGlowTint(), 0.38) : COMBAT_AQUA).Lerp(
-		WHITE,
-		0.72,
-	);
+	const tint = (fx.userId === localPlayer.UserId ? ENERGY.Lerp(weaponGlowTint(), 0.38) : ENERGY).Lerp(WHITE, 0.22);
 	if (draw === "thrust") {
 		const start = spearTipFrame(facing, fx, new CFrame(0, 0.45, -fx.reach * 0.34)).mul(CFrame.Angles(0, turn, 0));
 		const span = size * (heavy ? 0.77 : 0.5);
@@ -595,7 +576,7 @@ export function drawSkillCharge(position: Vector3, slot: 0 | 1): void {
 	burstParticles(
 		{ at: at.mul(CFrame.Angles(math.pi / 2, 0, 0)), size: new Vector3(1.7, 0.2, 1.7), spread: 32, amount: 1 },
 		[{ kind: "mote", count: slot === 0 ? 4 : 6 }],
-		{ core: [215, 246, 255], edge: [42, 26, 64] },
+		{ core: COMBAT_COLORS.gold, edge: COMBAT_COLORS.shadow },
 	);
 }
 
@@ -603,16 +584,16 @@ export function drawSkillCharge(position: Vector3, slot: 0 | 1): void {
 export function drawSpearSweep(facing: CFrame, reach: number, mine = true): void {
 	if (isLessEffects()) return;
 	const diameter = reach * 1.88;
-	const edge = mine ? COMBAT_AQUA.Lerp(weaponGlowTint(), 0.22) : COMBAT_AQUA;
+	const edge = mine ? ENERGY.Lerp(weaponGlowTint(), 0.22) : ENERGY;
 	const waist = facing.mul(new CFrame(0, -0.4, 0));
 	const turn = waist.mul(CFrame.Angles(0, math.rad(68), 0));
-	flatSprite("spear_crescent", turn, diameter, diameter, WHITE, 0.29);
+	flatSprite("crescent_slash_long", turn, diameter, diameter, ENERGY, 0.29);
 	if (!mine) return;
 
 	const start = turn.mul(CFrame.Angles(math.rad(-12), 0, math.rad(16)));
-	flatSprite("spear_crescent", start, diameter * 0.82, diameter * 0.82, edge.Lerp(WHITE, 0.72), 0.22);
+	flatSprite("crescent_slash_long", start, diameter * 0.82, diameter * 0.82, edge.Lerp(WHITE, 0.24), 0.22);
 	const wake = waist.mul(new CFrame(0, -1.65, 0));
-	flatSprite("spear_rune_ring", wake, diameter, diameter, WHITE, 0.36);
+	flatSprite("spear_rune_ring", wake, diameter, diameter, ENERGY, 0.36);
 }
 
 /** A waist-high spiral follows the sweep, then a thinner wake rolls out at foot level. */
@@ -631,7 +612,7 @@ function drawSpin(facing: CFrame, feet: Vector3, reach: number, mine: boolean): 
 	if (mine) {
 		task.delay(0.055, () => {
 			const wake = new CFrame(feet.add(new Vector3(0, 0.12, 0)));
-			flatSprite("shockwave_ring_v2", wake, size * 0.58, size, WHITE, 0.25);
+			flatSprite("shockwave_ring_v2", wake, size * 0.58, size, ENERGY, 0.25);
 		});
 	}
 }
@@ -822,7 +803,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 					);
 				}
 			} else {
-				const core = COMBAT_AQUA.Lerp(WHITE, 0.58);
+				const core = ENERGY.Lerp(WHITE, 0.58);
 				slash(facing, fx.reach, fx.arc, core, 1, 1, 0.31, "scythe_finisher_v2");
 				if (mine) {
 					const rise = facing
@@ -844,7 +825,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		} else if (fx.look === "wave") {
 			const start = facing.mul(new CFrame(0, 0.15, -2));
 			const arrive = facing.mul(new CFrame(0, 0.15, -fx.reach));
-			flatSprite("sword_slash_v2", start, 3.8, 7, COMBAT_AQUA.Lerp(WHITE, 0.6), 0.27, arrive);
+			flatSprite("sword_slash_v2", start, 3.8, 7, ENERGY.Lerp(WHITE, 0.22), 0.27, arrive);
 			if (mine) {
 				const lower = new Vector3(0, 0.46, 0);
 				flatSprite(
@@ -852,7 +833,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 					start.sub(lower),
 					4.3,
 					7.7,
-					COMBAT_VIOLET.Lerp(COMBAT_AQUA, 0.43),
+					COMBAT_VIOLET.Lerp(ENERGY, 0.43),
 					0.31,
 					arrive.sub(lower),
 				);
@@ -872,7 +853,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				sprite("skill_e_vortex_v2", position, WHITE, 5, 0.24);
 				sprite("soft_smoke_puff", arrival, color, 5, 0.28);
 				const exit = CFrame.lookAt(arrival, arrival.add(aim)).mul(CFrame.Angles(0, math.rad(-24), 0));
-				flatSprite("dagger_cross_v2", exit, 2.4, 4.6, COMBAT_AQUA.Lerp(WHITE, 0.55), 0.19);
+				flatSprite("dagger_cross_v2", exit, 2.4, 4.6, ENERGY.Lerp(WHITE, 0.55), 0.19);
 			}
 		} else if (fx.look === "bolt") {
 			for (const hit of fx.hits) {
@@ -1020,11 +1001,11 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 		if (hit !== primary) accents++;
 		const strong = hit === primary && (crit || heavy || skill);
 		const spear = dress.classId === "spear";
-		const accent = spear && hit.crit ? SPEAR_CRIT_GOLD : contactColor;
+		const accent = hit.crit ? CRIT_GOLD : contactColor;
 		sprite(
-			"contact_flash_v2",
+			"hit_flash_glow",
 			hit.position,
-			strong ? accent : WHITE,
+			accent,
 			strong ? (spear ? 6.4 : 5) : 1.8,
 			strong ? (spear ? 0.12 : 0.16) : 0.065,
 		);
@@ -1035,9 +1016,12 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 				new CFrame(hit.position.sub(new Vector3(0, 2.2, 0))),
 				spear ? diameter : diameter * 0.45,
 				diameter,
-				spear ? accent : WHITE,
+				accent,
 				spear ? 0.26 : 0.2,
 			);
+		}
+		if (strong && (heavy || fx.look === "slam")) {
+			sprite("crystal_shard", hit.position.sub(new Vector3(0, 1.3, 0)), ENERGY, 3.5, 0.18);
 		}
 		if (strong) {
 			const direction = fx.aim ?? new Vector3(0, 0, -1);
@@ -1050,14 +1034,14 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 			} else if (spear) {
 				flatSprite("directional_sparks_v2", sparks, 4.5, 4.5, accent, 0.13);
 			} else {
-				flatSprite("directional_sparks_v2", sparks, 2.5, 4.5, WHITE, 0.12);
+				flatSprite("directional_sparks_v2", sparks, 2.5, 4.5, accent, 0.12);
 			}
 			if (hit.crit)
 				sprite(spear ? "spear_gold_impact" : "critical_gold_v2", hit.position, WHITE, spear ? 12 : 6, 0.21);
 			if (spear && fx.look === "spin") {
 				const contact = hit.position.add(new Vector3(0, 0.55, 0));
 				sprite("spear_vortex", contact, WHITE, 14.5, 0.35);
-				sprite("directional_sparks_v2", contact, hit.crit ? SPEAR_CRIT_GOLD : WHITE, 9.5, 0.18);
+				sprite("directional_sparks_v2", contact, hit.crit ? CRIT_GOLD : WHITE, 9.5, 0.18);
 			}
 			dressHit(hit.position, direction, dress, hit.crit, heavy);
 		}
@@ -1093,7 +1077,7 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 		freezeClip(math.min(pause, MAX_HIT_STOP));
 	}
 	punchFov(feel.fov, feel.fovSeconds);
-	flashEnemies([primary.position], feel.flash, skill ? color : undefined);
+	flashEnemies([primary.position], feel.flash, crit ? CRIT_GOLD : skill ? color : contactColor);
 }
 
 /** Fire is ground that burns; a warning never draws more than this many discs of it. */
