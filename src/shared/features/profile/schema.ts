@@ -101,7 +101,7 @@ export interface ProfileData {
 	armor: ArmorState;
 	/** Today's playtime and taken playtime gifts (decision 077). */
 	gifts: GiftState;
-	/** Raid tokens and which raid runs were already paid (docs/briefs/raids-r1.md). */
+	/** Raid tokens and which raid runs were already paid (docs/archive/briefs/raids-r1.md). */
 	guardian: RaidSave;
 	/** Bought raid relics and the one that works (decision 107). */
 	relics: RelicState;

@@ -1,4 +1,4 @@
-// How a basic swing FEELS for each weapon class (docs/research/weapon-feel-and-vfx-2026-12-02.md). Visual and audio
+// How a basic swing FEELS for each weapon class (docs/archive/research/weapon-feel-and-vfx-2026-12-02.md). Visual and audio
 // only: nothing here changes damage, cooldowns or who is hit; the server decides that alone. The numbers are starting
 // points for a Play test, not measured values. The hard limits (MAX_SHAKE and the rest) stay in combat-fx.ts and cut
 // whatever this table says.

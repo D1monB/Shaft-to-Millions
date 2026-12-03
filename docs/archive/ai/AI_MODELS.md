@@ -7,7 +7,7 @@
 
 roblox-ts (TypeScript → Luau), Rojo, feature slices `src/{shared,server,client}/features/*`, баланс як дані в
 `src/shared/config`, чиста логіка з тестами lunit під Lune, UI на `@rbxts/react`, 4 мови в `config/i18n`,
-сервер вирішує все важливе (правила в CLAUDE.md). Докладніше: [../architecture.md](../architecture.md).
+сервер вирішує все важливе (правила в CLAUDE.md). Докладніше: [../architecture.md](../../architecture.md).
 Graphify на цьому ПК не запустився (Windows Application Control блокує `_socket.pyd`), а в хмарному Graphify цього
 репозиторію немає, тому опис зроблено з коду й документації.
 

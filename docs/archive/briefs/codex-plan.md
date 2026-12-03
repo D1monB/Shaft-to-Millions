@@ -1,7 +1,7 @@
 # План для Codex (2026-12-02)
 
 Ліміт Claude на цей тиждень закінчився, тому реалізацію веде Codex. Claude повернеться для огляду складних місць.
-Перед стартом прочитай: `AGENTS.md`, `CLAUDE.md`, `AI_MEMORY.md`, `docs/briefs/handoff-2026-12-02.md`,
+Перед стартом прочитай: `AGENTS.md`, `CLAUDE.md`, `AI_MEMORY.md`, `docs/archive/briefs/handoff-2026-12-02.md`,
 `docs/briefs/codex-workflow.md`. Рішення гри: `docs/decisions.md` (шукай за номером, не читай цілком, останнє 134).
 
 ## Стан на старт
@@ -60,7 +60,7 @@
 ## Перше повідомлення, яке розробник вставляє в Codex
 
 ```
-Прочитай AGENTS.md і docs/briefs/codex-plan.md. Перейди на гілку codex/base. Зроби крок 0, потім завдання 1 з черги.
+Прочитай AGENTS.md і docs/archive/briefs/codex-plan.md. Перейди на гілку codex/base. Зроби крок 0, потім завдання 1 з черги.
 Після кожного завдання: build, lint, test, коміт на гілці codex/<назва>, push, PR у develop і короткий звіт українською
 з переліком, що перевірити в Play.
 ```

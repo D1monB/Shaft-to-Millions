@@ -1,6 +1,6 @@
 # Рейди R1: паті й рейд на одному сервері
 
-Гілка `feat/raids-r1`. Напрямок: [raids-and-arena.md](raids-and-arena.md), черга: [work-plan-2026-12-01.md](work-plan-2026-12-01.md).
+Гілка `feat/raids-r1`. Напрямок: [raids-and-arena.md](../../briefs/raids-and-arena.md), черга: [work-plan-2026-12-01.md](work-plan-2026-12-01.md).
 
 ## Що бачить гравець
 

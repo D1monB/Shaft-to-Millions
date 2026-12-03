@@ -158,6 +158,8 @@ Details: `docs/architecture.md`, numbers: `docs/economy.md`.
 
 ## Token efficiency
 
+- Never read or search `docs/archive/` (old reports, research, plans) unless the developer asks.
+
 - Never read `node_modules/`, `out/`, `include/` or `package-lock.json` (blocked in `.claude/settings.json`).
 - `docs/decisions.md` is large: grep it by number or keyword, never read it whole. Read other docs only when the task needs them.
 - Show only failing lines of build/lint/test output. `/pre-pr` does this for the four gates.
