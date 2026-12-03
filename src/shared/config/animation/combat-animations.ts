@@ -1,6 +1,7 @@
-// Animation ids the DESIGNER fills in (decision 074). The code that plays them is ours; the designer only publishes the
-// animations under the experience owner's account (others cannot play) and puts the "rbxassetid://..." ids here.
-// An empty string means "use the built-in placeholder swing".
+// Animation ids, all made in Studio (the code only plays them). Publish under the experience owner's account, or give
+// the experience permission on each asset, and put "rbxassetid://<number>" here. An empty string = no animation.
+// Markers the effects follow (see client/features/combat/animation/clip-player.ts): Charge, Swing, VFX, Hit, and
+// TrailPause / TrailResume. Slot list for the animator: docs/briefs/animation-slots.md.
 import type { WeaponClassId } from "../combat/weapons";
 
 export interface ClassAnimations {
@@ -8,15 +9,18 @@ export interface ClassAnimations {
 	readonly attacks: ReadonlyArray<string>;
 	readonly skill1: string;
 	readonly skill2: string;
+	readonly dash: string;
+	/** Dodging backward; when set, the fighter does not turn round first. Empty = a normal dash. */
+	readonly backstep: string;
 }
 
-const NONE: ClassAnimations = { attacks: [], skill1: "", skill2: "" };
+const NONE: ClassAnimations = { attacks: [], skill1: "", skill2: "", dash: "", backstep: "" };
 
 export const COMBAT_ANIMATIONS: { readonly [K in WeaponClassId]: ClassAnimations } = {
 	sword: NONE,
-	// The generated clips (attacks 131783780939619, 125890593175528, 135821051571147, 81642650457683, flurry 93913382616372,
-	// shadow step 111007066438765) showed too little arm movement, so daggers use the code poses (combat-poses.ts).
 	daggers: NONE,
 	spear: NONE,
 	scythe: NONE,
 };
+
+export const PICKAXE_ANIMATION: string = "";

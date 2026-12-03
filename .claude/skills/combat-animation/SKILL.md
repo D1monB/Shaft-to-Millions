@@ -14,14 +14,12 @@ before a video or Output shows it ("should work, check like this: ...").
 | Need | Where |
 |---|---|
 | Skill numbers (reach, stun, knockback, cooldown) | `src/shared/config/combat/weapons.ts` (`skill(...)`) |
-| Body poses (arms, legs, waist) per class and skill | `src/shared/config/animation/combat-poses.ts` (+ `POSE_SIGNS`, `POSE_STRENGTH`), sampled by `shared/features/combat/poses.ts`, played by `client/features/combat/animation/pose-player.ts` |
-| Real Animation ids per class (optional) | `src/shared/config/animation/combat-animations.ts` (empty = the pose plays) |
+| Animations (made in Studio only, decision 135) | ids in `src/shared/config/animation/combat-animations.ts`, played by `client/features/combat/animation/clip-player.ts`; slots and markers in `docs/briefs/animation-slots.md` |
 | Skill colours from their icons | `src/shared/config/animation/skill-looks.ts` (key `<class>:<look>`) |
 | Effects drawn in code + texture layers | `src/client/features/combat/effects/effects.ts` (`slash`, `ring`, `bolt`, `spark`, `smoke`, `ghost`, `sprite`, `slashSprite`, `skillHitFx`, `drawDodge`) |
 | Texture ids (8 slots) | `src/shared/config/animation/combat-art.ts` |
 | Feel: shake, FOV, hit stop, flash | `src/shared/config/animation/combat-fx.ts` (`FEEL`), `client/features/combat/effects/camera-feel.ts`, `shake()` in `effects.ts` |
 | Sounds and slots | `src/shared/config/ui/sounds.ts`, played by `client/lib/sounds.ts` (`playSound`, `playSoundOr`) |
-| The roll (Dark Souls style) | `client/features/combat/animation/dodge-roll.ts`, `dodge()` in `combat-controller.ts` |
 | Arena camera | `client/features/combat/effects/arena-camera.ts` |
 | Knockback and stun | `shared/features/combat/knockback.ts` (pure), applied in `server/features/combat/battle.ts` |
 | Blade look in the hand | `server/features/combat/weapon-visual.ts` (thin blades, guard, Trail) |
@@ -39,22 +37,10 @@ before a video or Output shows it ("should work, check like this: ...").
 - Only licensed audio (ProSoundEffects, RBLXEssentials) or the developer's own. Never game rips (Silksong, Xenoblade,
   JJS ... appear in Creator Store searches: skip them). Own textures only, no other people's art.
 
-## Poses (the way that worked)
+## Animations
 
-- Angles are degrees `[rx, ry, rz]` per joint; negative X raises a limb forward; every joint's sign is in `POSE_SIGNS`.
-  If a joint turns the wrong way in Play, flip its sign THERE. `POSE_STRENGTH` (now 1.3) scales all angles.
-- Build moves from the shapes: `sweep`, `overhead`, `thrust`, `punch`, `uppercut`, `channel`, `crossSlash`, `chain`.
-  A move is stretched to the weapon's `swingSeconds`, so `totalSeconds` is a proportion; the tests require a move to fit
-  the swing time and to start and end at rest. A move needs anticipation (wind-up bigger than the strike), the strike
-  on `hitAt`, a short hold, then rest. Easing: `EASE_AMOUNT` keeps speed through the keys (no stop-and-go).
-- One pose per combo hit (the class combo size), and a different silhouette for each: that is what reads as rhythm.
-- The pose plays over Roblox's own animation and works with Motor6D and AnimationConstraint joints.
-- Poses beat generated clips: `generate_animation` clips looped, had weak arms, lifted the body, and a clip with
-  Action priority beat the walk and run (the body slid). If a real Animation is used: set `track.Looped = false` for
-  moves, give moves a HIGHER priority (`Action2`) than idle/walk clips, add its id to the experience permissions.
-- Roblox's `Animate` plays the "walk" set for ANY ground movement; the "run" set is not used.
-- The roll is code: a somersault of `LowerTorso.Root` (`ROLL_DIRECTION`), tuck, dash speed fading out, over
-  `DASH_SECONDS` (0.4). Do not change `DODGE_STUDS` without the movement check in mind (server `movement-service`).
+- Never author poses in code (decision 135): the developer or an animator makes clips in Studio; we add ids and sync
+  effects to the markers.
 
 ## Effects
 
@@ -85,8 +71,6 @@ before a video or Output shows it ("should work, check like this: ...").
   Edit for `generate_animation`, `execute_luau` (Edit) and the pose lab; if it is in Play, ask the developer to press
   Stop (or stop it only when asked). `generate_animation` wants the developer's prompt text verbatim: show the prompts
   first and get a yes.
-- Pose lab: `docs/tools/pose-lab.luau` shows a move as a strip of rigs on `Workspace.Rig` (needs that rig). It is
-  approximate (its rest pose differs from the game's), good for shape, not for final timing. Remove clones afterwards.
 - Leftovers in the place from tests: `Workspace.Rig`, `ServerStorage.RBX_ASSISTANT_ANIMGEN`: the developer deletes them.
 
 ## Reviewing a Play video
@@ -100,7 +84,7 @@ asset of the map, not ours.
 ## Checklist for a new effect, skill or class (end to end)
 
 1. Plan in 5 lines, ask for the yes if the server is touched or the look changes a lot.
-2. Data (`weapons.ts`, `skill-looks.ts`), poses, effects, sound slots, texture slots, hit effect.
+2. Data (`weapons.ts`, `skill-looks.ts`), animation slots, effects, sound slots, texture slots, hit effect.
 3. `npm run build`, `npm run lint`, `npm test`; tests for any pure logic.
 4. Tell the developer what to check in Play (10-20 s: what to look at, what to listen to, how to toggle "fewer effects").
 5. Texture and sound asks as a short list (exact names, size, search words), never invented ids.
@@ -108,6 +92,5 @@ asset of the map, not ours.
 
 ## Still open (as of decision 125)
 
-Per-class poses for sword, greatsword, scythe, spear, hammer, gauntlets, staff (they exist in `COMBAT_POSES`, untested in
-Play); pickaxe mining swing (now Roblox's default `toolanim`); a good run and stance; per-enemy hit reactions; more
+Studio animations for every slot (all empty); a good run and stance; per-enemy hit reactions; more
 texture layers per skill (`thin_shockwave_ring` is unused); final hit and skill sounds; real blade models.

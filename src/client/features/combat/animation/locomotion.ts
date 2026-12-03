@@ -3,13 +3,15 @@
 // Roblox's own `Animate` script keeps the animations of each state in a container (a StringValue named "idle", "walk",
 // ...); it reloads a state when children of its container are added or removed, so we replace the Animation children.
 // Nothing here touches movement or the server: the speed of the character is unchanged, only how it looks.
-import { Players } from "@rbxts/services";
+import { Players, RunService } from "@rbxts/services";
 import {
 	ANIMATE_CONTAINER,
 	COMBAT_LOCOMOTION,
 	LOCOMOTION_STATES,
+	WALK_ANIMATION_MAX_SPEED,
 	WORLD_LOCOMOTION,
 } from "shared/config/animation/locomotion";
+import { capPlaybackSpeed } from "shared/features/combat";
 
 const player = Players.LocalPlayer;
 
@@ -76,8 +78,28 @@ export function setFightLocomotion(on: boolean): void {
 	}
 }
 
+/** Keeps the walk and run clips from playing faster than WALK_ANIMATION_MAX_SPEED, whatever the character's speed. */
+function capWalkAnimation(): void {
+	const animator = player.Character?.FindFirstChildOfClass("Humanoid")?.FindFirstChildOfClass("Animator");
+	if (animator === undefined) {
+		return;
+	}
+	for (const track of animator.GetPlayingAnimationTracks()) {
+		const container = track.Animation?.Parent?.Name;
+		if (container !== ANIMATE_CONTAINER.walk && container !== ANIMATE_CONTAINER.run) {
+			continue;
+		}
+		const capped = capPlaybackSpeed(track.Speed, WALK_ANIMATION_MAX_SPEED);
+		if (capped !== track.Speed) {
+			track.AdjustSpeed(capped);
+		}
+	}
+}
+
 /** Applies the set to every new character (a new one starts with the standard animations), and to the current one. */
 export function startFightLocomotion(): void {
+	// pcall: a failure in a visual must never stop the game loop (CLAUDE.md pitfalls).
+	RunService.PreSimulation.Connect(() => pcall(capWalkAnimation));
 	player.CharacterAdded.Connect((character) => {
 		originals.clear();
 		whenReady(character);

@@ -16,8 +16,7 @@ import { isLessEffects, pulseWeapon, weaponGlowTint } from "client/features/sett
 import { burst as burstParticles } from "./particles";
 import { combatTexture } from "./combat-textures";
 import { flashEnemies, punchFov } from "./camera-feel";
-import { activeStudioScene, bladePassMoment, freezePose, hasBladePhase, hitMoment } from "../animation/pose-player";
-import { currentSpearScene, spearHitMoment } from "../animation/spear-animator";
+import { afterMarker, freezeClip, isClipPlaying } from "../animation/clip-player";
 import { playCombatContact } from "client/lib/sounds";
 import { FONTS } from "client/lib/ui-kit";
 
@@ -546,8 +545,8 @@ export function drawSpearStroke(facing: CFrame, action: "light" | "finisher" | "
 	);
 }
 
-function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean, scene?: string): void {
-	const cross = draw === "claw" && (heavy || scene === "TwinCut" || scene === "Flurry");
+function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean): void {
+	const cross = draw === "claw" && heavy;
 	const art = cross ? "dagger_cross_v2" : SWING_ART[draw][heavy ? 1 : 0];
 	const side = fx.step % 2 === 0 ? -1 : 1;
 	const turn = draw === "thrust" ? math.pi / 2 : math.rad(18 * side);
@@ -563,17 +562,7 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean
 		flatSprite(art, start, span, span, tint, heavy ? 0.22 : 0.13);
 		return;
 	}
-	if (scene === "OverheadSlam" || scene === "DropFinisher" || scene === "Launcher") {
-		const pitch = scene === "Launcher" ? -52 : 56;
-		const rising = at.mul(CFrame.Angles(math.rad(pitch), 0, 0));
-		flatSprite(art, rising, size * 0.62, size, tint, heavy ? 0.24 : 0.15);
-	} else {
-		flatSprite(art, at, size * 0.71, size, tint, heavy ? 0.25 : 0.13);
-	}
-	if (scene === "Flurry" && draw === "claw") {
-		const follow = at.mul(CFrame.Angles(0, math.rad(-34 * side), 0));
-		task.delay(0.06, () => flatSprite("dagger_pair_v2", follow, size * 0.44, size * 0.73, tint, 0.13));
-	}
+	flatSprite(art, at, size * 0.71, size, tint, heavy ? 0.25 : 0.13);
 }
 
 /** What a blow is dressed in: the weapon's element and class, and a skill's own colours when it has them. */
@@ -595,45 +584,6 @@ const colorOf = (c: Rgb): Color3 => Color3.fromRGB(c[0], c[1], c[2]);
 function impulse(centre: Vector3, radius: number): void {
 	const ground = new CFrame(centre.add(new Vector3(0, 0.15, 0)));
 	flatSprite("shockwave_burst_v2", ground, radius * 0.6, radius * 1.4, WHITE, 0.24);
-}
-
-function drawSceneFinish(facing: CFrame, fx: CombatFx, dress: Dress, scene: string): void {
-	if (isLessEffects()) return;
-	const tint = weaponGlowTint().Lerp(WHITE, 0.52);
-	const reach = fx.reach;
-	const spin = scene === "SpinSlash" || scene === "SpinningFinisher" || scene === "RisingVortex";
-	if (spin) {
-		// This is the blade's wake close to the wielder. The blow retains its ordinary server arc.
-		const turn = facing.mul(CFrame.Angles(0, math.rad(-55), math.rad(12)));
-		const follow = facing.mul(new CFrame(0, 0.6, 0)).mul(CFrame.Angles(0, math.rad(62), math.rad(-12)));
-		flatSprite("shockwave_burst_v2", turn, reach * 0.64, reach * 1.05, COMBAT_VIOLET.Lerp(tint, 0.55), 0.28);
-		const edge = SWING_ART[CLASS_FEEL[dress.classId].draw][1];
-		flatSprite(edge, follow, reach * 0.46, reach * 0.91, tint, 0.22, follow.add(new Vector3(0, 0.48, 0)));
-	} else if (dress.classId === "spear" && scene !== "DropFinisher") {
-		const tip = facing.mul(new CFrame(0, 0.22, -reach * 0.67)).mul(CFrame.Angles(0, math.pi / 2, 0));
-		flatSprite("spear_thrust_v2", tip, reach * 0.62, reach * 0.62, tint, 0.2);
-	} else if (scene === "OverheadSlam" || scene === "DropFinisher") {
-		const target = facing.mul(new CFrame(0, 0, -reach * 0.34)).Position;
-		const params = new RaycastParams();
-		params.FilterDescendantsInstances = localPlayer.Character === undefined ? [] : [localPlayer.Character];
-		const ground = Workspace.Raycast(target, new Vector3(0, -9, 0), params);
-		if (ground !== undefined && ground.Normal.Y > 0.6) {
-			const ringAt = new CFrame(ground.Position.add(new Vector3(0, 0.13, 0)));
-			const diameter = reach * 0.83;
-			if (dress.classId === "spear") {
-				flatSprite("spear_rune_ring", ringAt, diameter, diameter, WHITE, 0.29);
-			} else {
-				flatSprite("shockwave_ring_v2", ringAt, reach * 0.32, diameter, tint, 0.29);
-			}
-		}
-		if (dress.classId === "spear") {
-			const falling = facing.mul(new CFrame(0, 0.65, -reach * 0.37)).mul(CFrame.Angles(math.rad(67), 0, 0));
-			flatSprite("spear_crescent", falling, 10.5, 10.5, WHITE, 0.26);
-		}
-	}
-	if (fx.hits.size() === 0 && (spin || scene === "OverheadSlam" || scene === "DropFinisher")) {
-		pulseWeapon("impact");
-	}
 }
 
 /** A brief skill charge at the player's feet; does not advertise an attack area. */
@@ -828,10 +778,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	const color = Color3.fromRGB(rgb[0], rgb[1], rgb[2]);
 	const position = root.Position;
 	const mine = fx.userId === localPlayer.UserId;
-	const spearScene = mine && weapon?.class === "spear" ? currentSpearScene() : undefined;
-	const poseDrawsBlade = mine && fx.look === "swing" && (hasBladePhase() || spearScene !== undefined);
-	const candidate = poseDrawsBlade ? (spearScene ?? activeStudioScene()) : undefined;
-	const scene = candidate === "SkillQ" || candidate === "SkillE" || candidate === "DashF" ? undefined : candidate;
+	const clipDrawsBlade = mine && fx.look === "swing" && isClipPlaying();
 	const camera = Workspace.CurrentCamera;
 	if (
 		!mine &&
@@ -854,13 +801,10 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			// The local spear's cast starts on its pose marker. This packet still supplies the contact.
 			if (!localSpear) {
 				const draw = weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw;
-				if (!poseDrawsBlade) {
+				if (!clipDrawsBlade) {
 					drawSwing(draw, facing, fx, heavy);
-				} else if (!heavy || scene !== undefined) {
-					const passAt = bladePassMoment() ?? os.clock();
-					task.delay(math.clamp(passAt - os.clock(), 0, MAX_IMPACT_WAIT), () =>
-						drawSwing(draw, facing, fx, heavy, scene),
-					);
+				} else if (!heavy) {
+					afterMarker("Swing", MAX_IMPACT_WAIT, () => drawSwing(draw, facing, fx, heavy));
 				}
 			}
 		} else if (fx.look === "spin") {
@@ -967,7 +911,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		skillColor: skillLook?.color,
 		skillCore: skillLook?.core,
 	};
-	if (!poseDrawsBlade)
+	if (!clipDrawsBlade)
 		dressSwing(
 			weaponClass === undefined || weapon === undefined ? "crescent" : CLASS_FEEL[weapon.class].draw,
 			facing,
@@ -976,7 +920,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			heavy,
 			mine,
 		);
-	if (mine && !poseDrawsBlade) {
+	if (mine && !clipDrawsBlade) {
 		accentFx(facing, fx, dress, heavy);
 	}
 
@@ -984,26 +928,14 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 	if (!mine) {
 		return;
 	}
-	// The blow is felt when the body's pose lands it, not when the server's answer arrives: wait for that moment
-	// (the answer is usually early), but never more than a short beat, so a slow connection does not feel broken.
-	const landsAt = spearScene === undefined ? hitMoment() : spearHitMoment();
-	const wait =
-		landsAt === undefined
-			? 0
-			: math.clamp(
-					landsAt - os.clock(),
-					0,
-					poseDrawsBlade ? (weaponClass?.swingSeconds ?? MAX_IMPACT_WAIT) : MAX_IMPACT_WAIT,
-				);
+	// The blow is felt when the clip lands it ("Hit" marker), not when the server's answer arrives (it is usually early),
+	// but never later than a short beat.
 	const land = () => {
-		if (scene !== undefined && (heavy || scene === "RisingVortex" || scene === "SpinSlash")) {
-			drawSceneFinish(facing, fx, dress, scene);
-		}
-		if (poseDrawsBlade && heavy && weapon !== undefined && !isLessEffects()) {
+		if (clipDrawsBlade && heavy && weapon !== undefined && !isLessEffects()) {
 			const draw = CLASS_FEEL[weapon.class].draw;
-			if (scene === undefined && !localSpear) drawSwing(draw, facing, fx, true);
+			if (!localSpear) drawSwing(draw, facing, fx, true);
 			dressSwing(draw, facing, fx, dress, true, true);
-			if (scene !== "OverheadSlam" && scene !== "DropFinisher") accentFx(facing, fx, dress, true);
+			accentFx(facing, fx, dress, true);
 		}
 		feelImpact(
 			fx,
@@ -1015,11 +947,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			dress,
 		);
 	};
-	if (wait > 0) {
-		task.delay(wait, land);
-	} else {
-		land();
-	}
+	afterMarker("Hit", clipDrawsBlade ? (weaponClass?.swingSeconds ?? MAX_IMPACT_WAIT) : MAX_IMPACT_WAIT, land);
 }
 
 /** The longest the felt impact is held back to meet the animation. */
@@ -1162,7 +1090,7 @@ function feelImpact(fx: CombatFx, color: Color3, heavy: boolean, swing: SwingInf
 	}
 	if (!isLessEffects()) {
 		const pause = crit ? math.max(feel.hitStop, 0.035) : feel.hitStop;
-		freezePose(math.min(pause, MAX_HIT_STOP));
+		freezeClip(math.min(pause, MAX_HIT_STOP));
 	}
 	punchFov(feel.fov, feel.fovSeconds);
 	flashEnemies([primary.position], feel.flash, skill ? color : undefined);

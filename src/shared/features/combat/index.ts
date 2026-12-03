@@ -18,8 +18,7 @@ export {
 } from "./fight/actions";
 export type { ActionState, StyleState } from "./fight/actions";
 export { breakEndAfterPick } from "./fight/break-end";
-export { easeOut, samplePose, sampleShift } from "./animation/poses";
-export { capPlaybackSpeed, runBlend } from "./animation/run-blend";
+export { capPlaybackSpeed } from "./animation/run-blend";
 export { KNOCKBACK_SPEED, MAX_KNOCKBACK_STUDS, knockbackGoal, knockbackSeconds } from "./fight/knockback";
 export {
 	addBlessing,

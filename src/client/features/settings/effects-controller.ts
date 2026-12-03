@@ -164,7 +164,7 @@ function styleLocalWeapons(held: Instance[]): void {
 	for (const model of held) styleLocalWeapon(model, weapon?.class === "scythe");
 }
 
-/** Called only when the pose crosses an edge of the active blade pass. */
+/** Called only when the animation crosses an edge of the active blade pass. */
 export function setBladePassing(on: boolean): void {
 	if (bladePassing === on) {
 		return;

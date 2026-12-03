@@ -30,9 +30,7 @@
 У попередніх записах Output для цих ID є відмови в доступі та повідомлення про обробку текстур.
 Доступ у новій сесії та появу ефектів у записі ще не підтверджено.
 
-Вихідні кліпи R15 для списа збережено окремими `.rbxmx` у [spear-animations](../../assets/combat/spear-animations/).
-Таблиця опублікованих Animation ID міститься в [spear-clips.ts](../../src/shared/config/animation/spear-clips.ts).
-Кліпи завантажені на акаунт, що не є власником гри, тому кожному потрібен дозвіл на experience (див. [UPLOAD.md](../../assets/combat/spear-animations/UPLOAD.md)). Маркери `Charge`, `Swing`, `VFX`, `Hit` і `Recover` збережено.
+Анімації роблять лише в Studio: слоти й маркери в [animation-slots.md](animation-slots.md).
 
 | Крок | Тип | id і шлях | Розмір | Кольори | Стиль і промпт | Деталі | Статус |
 |---|---|---|---|---|---|---|---|

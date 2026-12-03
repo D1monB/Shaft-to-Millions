@@ -1249,3 +1249,12 @@ Numbered log of game and technical decisions: what we decided and why. Newest at
   curved arc with a bright tip, a star on the hit, a violet glow round an impact, a red wash on a huge beam). Taken as
   principles: the fan, the star, the glow (now a wide soft bloom in the blow's edge colour behind finishers, crits and
   skills). Not taken: the screen-wide colour wash (photosensitivity, and fewer effects must stay quiet).
+
+## 135. Animations are made in Studio only (2026-12-03)
+
+- The developer judged every code-made animation as bad (poses, generated clips, roll, run layer, pickaxe chop). All of
+  it was removed; backup commit `c1a8e72` on `codex/combat-impact`. This replaces the animation parts of 119, 124, 126.
+- The code only plays Animation ids (`combat-animations.ts`) and syncs effects to clip markers
+  (`docs/briefs/animation-slots.md`). An empty slot plays nothing; sounds and effects still happen.
+- Also gone with it: the left-hand IK grip of the spear, scene-specific effect variants, the weapon wiggle placeholder.
+- Kept: VFX, textures, sounds, the walk-speed cap, server hit logic.
