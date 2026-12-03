@@ -114,10 +114,11 @@ export function attack(): void {
 	const last = comboStep === weaponClass.combo.size();
 	const fitSeconds = last ? swing * 2 : swing;
 	const swingSound = swingFeel(weapon.class, swingBeatOf(comboStep, weaponClass.combo.size()), swing).castSound;
+	const spearStroke = last ? "finisher" : comboStep === 2 ? "cut" : "jab";
 	const playSwing = () => {
 		playSound(swingSound);
 		if (weapon.class === "spear") {
-			drawSpearStroke(fighter.root.CFrame, last ? "finisher" : "light");
+			drawSpearStroke(fighter.root.CFrame, spearStroke, weaponClass.shape.reach);
 		}
 	};
 	if (!playClip(fighter.humanoid, id, { seconds: fitSeconds, onRelease: playSwing })) playSwing();
@@ -139,7 +140,7 @@ export function castSkill(slot: 0 | 1): void {
 	const animations = COMBAT_ANIMATIONS[weapon.class];
 	const castSound = () => {
 		playSoundOr(COMBAT_SKILL_CAST[skillId], feelOf(skill.vfx, false).castSound);
-		if (skillId === "pierce") drawSpearStroke(fighter.root.CFrame, "pierce");
+		if (skillId === "pierce") drawSpearStroke(fighter.root.CFrame, "pierce", skill.shape.reach);
 		if (skillId === "sweep") drawSpearSweep(fighter.root.CFrame, skill.shape.reach);
 	};
 	const charge = () => {
@@ -176,12 +177,17 @@ export function dodge(): void {
 	// Turn toward the way you move first, so the dash clip goes "forward" along it.
 	const weapon = currentWeapon();
 	const animations = weapon === undefined ? undefined : COMBAT_ANIMATIONS[weapon.class];
-	const backstep =
-		animations !== undefined && animations.backstep !== "" && way.Dot(fighter.root.CFrame.LookVector) < -0.5;
+	const movingBack = way.Dot(fighter.root.CFrame.LookVector) < -0.5;
+	const backstep = animations !== undefined && animations.backstep !== "" && movingBack;
 	if (!backstep) face(new Vector3(way.X, 0, way.Z));
 	const id = (backstep ? animations?.backstep : animations?.dash) ?? "";
 	playClip(fighter.humanoid, id, { seconds: DASH_SECONDS });
-	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z), weapon?.class, backstep);
+	drawDodge(
+		fighter.root.Position,
+		new Vector3(way.X, 0, way.Z),
+		weapon?.class,
+		weapon?.class === "spear" ? movingBack : backstep,
+	);
 	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
 	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
 	const connection: RBXScriptConnection = RunService.Heartbeat.Connect(() => {

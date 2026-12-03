@@ -1,7 +1,7 @@
 // What a fight looks like: slash arcs, rings, bolts, damage numbers, warning circles and camera shake. Visual only.
 // Everything is taken from small pools, so a long fight on a phone creates almost no new instances.
 import { Players, RunService, TweenService, Workspace } from "@rbxts/services";
-import { CombatFx, HELD_WEAPON_NAME, TelegraphShape, laneBox } from "shared/features/combat";
+import { CombatFx, TelegraphShape, laneBox } from "shared/features/combat";
 import { findWeapon } from "shared/features/combat";
 import { COMBAT_ART, CombatArtName } from "shared/config/animation/combat-art";
 import { CLASS_FEEL, SwingBeat, SwingDraw, swingBeatOf, swingFeel } from "shared/config/animation/class-feel";
@@ -496,53 +496,58 @@ const SWING_ART: Readonly<Record<SwingDraw, readonly [CombatArtName, CombatArtNa
 	wide_crescent: ["scythe_hook_v2", "scythe_finisher_v2"],
 };
 
-function spearTipFrame(facing: CFrame, fx: CombatFx, offset: CFrame): CFrame {
-	const fallback = facing.mul(offset);
-	if (fx.userId !== localPlayer.UserId) return fallback;
-	const held = localPlayer.Character?.FindFirstChild(HELD_WEAPON_NAME);
-	const tip = held?.IsA("Model") ? held.PrimaryPart?.FindFirstChild("TrailTip") : undefined;
-	if (!tip?.IsA("Attachment")) return fallback;
-	const fromRoot = tip.WorldPosition.sub(facing.Position);
-	const forward = fromRoot.Dot(facing.LookVector);
-	return forward > 0 && fromRoot.Magnitude < fx.reach
-		? fallback.add(tip.WorldPosition.sub(fallback.Position))
-		: fallback;
-}
-
-export function drawSpearStroke(facing: CFrame, action: "light" | "finisher" | "pierce"): void {
+/** Weapon-space silhouettes only. Character motion belongs to the R15 clip. */
+export function drawSpearStroke(facing: CFrame, action: "jab" | "cut" | "finisher" | "pierce", reach: number): void {
 	if (isLessEffects()) return;
-	const light = action === "light";
-	const size = light ? 5 : action === "finisher" ? 11 : 16;
-	const line = facing.mul(new CFrame(0, 0.8, -size * 0.38)).mul(CFrame.Angles(0, math.pi / 2, 0));
-	const hue = ENERGY.Lerp(weaponGlowTint(), 0.28);
-	if (!light) {
-		const wake = line.sub(new Vector3(0, 0.28, 0));
-		flatSprite("spear_finisher_v2", wake, size, size, COMBAT_VIOLET.Lerp(hue, 0.54), 0.24);
+	const ahead = facing.mul(new CFrame(0, 0.6, -reach * 0.42));
+	if (action === "cut") {
+		const arc = ahead.mul(CFrame.Angles(0, math.rad(-20), math.rad(18)));
+		flatSprite("crescent_slash_long", arc, reach * 0.37, reach * 0.55, ENERGY, 0.18);
+		return;
 	}
-	flatSprite(
-		light ? "spear_thrust_v2" : "spear_finisher_v2",
-		line,
-		size,
-		size,
-		hue.Lerp(WHITE, 0.24),
-		light ? 0.14 : 0.22,
-	);
+	if (action === "finisher") {
+		const descending = ahead.mul(CFrame.Angles(0, 0, math.rad(72)));
+		flatSprite(
+			"crescent_slash_long",
+			descending,
+			reach * 0.45,
+			reach * 0.73,
+			ENERGY,
+			0.23,
+			descending.sub(new Vector3(0, 1.8, 0)),
+		);
+		return;
+	}
+	const pierce = action === "pierce";
+	const span = reach * (pierce ? 0.72 : 0.38);
+	const line = ahead.mul(CFrame.Angles(0, math.pi / 2, 0));
+	const tip = line.add(facing.LookVector.mul(span * 0.22));
+	flatSprite("spark_streak", line, span * 0.6, span, pierce ? CRIT_GOLD : ENERGY, pierce ? 0.21 : 0.13, tip);
+	if (pierce) {
+		const crossSection = ahead.mul(CFrame.Angles(math.rad(82), 0, 0));
+		flatSprite(
+			"thin_shockwave_ring",
+			crossSection,
+			1.4,
+			4.2,
+			ENERGY,
+			0.2,
+			crossSection.add(facing.LookVector.mul(span * 0.45)),
+		);
+	}
 }
-
 function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean): void {
+	if (draw === "thrust") {
+		drawSpearStroke(facing, heavy ? "finisher" : fx.step === 2 ? "cut" : "jab", fx.reach);
+		return;
+	}
 	const cross = draw === "claw" && heavy;
 	const art = cross ? "dagger_cross_v2" : SWING_ART[draw][heavy ? 1 : 0];
 	const side = fx.step % 2 === 0 ? -1 : 1;
-	const turn = draw === "thrust" ? math.pi / 2 : math.rad(18 * side);
+	const turn = math.rad(18 * side);
 	const at = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.53)).mul(CFrame.Angles(0, turn, 0));
 	const size = fx.reach * (heavy ? 1.06 : 0.7);
 	const tint = (fx.userId === localPlayer.UserId ? ENERGY.Lerp(weaponGlowTint(), 0.38) : ENERGY).Lerp(WHITE, 0.22);
-	if (draw === "thrust") {
-		const start = spearTipFrame(facing, fx, new CFrame(0, 0.45, -fx.reach * 0.34)).mul(CFrame.Angles(0, turn, 0));
-		const span = size * (heavy ? 0.77 : 0.5);
-		flatSprite(art, start, span, span, tint, heavy ? 0.22 : 0.13);
-		return;
-	}
 	flatSprite(art, at, size * 0.71, size, tint, heavy ? 0.25 : 0.13);
 }
 
@@ -587,11 +592,27 @@ export function drawSpearSweep(facing: CFrame, reach: number, mine = true): void
 	const edge = mine ? ENERGY.Lerp(weaponGlowTint(), 0.22) : ENERGY;
 	const waist = facing.mul(new CFrame(0, -0.4, 0));
 	const turn = waist.mul(CFrame.Angles(0, math.rad(68), 0));
-	flatSprite("crescent_slash_long", turn, diameter, diameter, ENERGY, 0.29);
+	flatSprite(
+		"crescent_slash_long",
+		turn,
+		diameter,
+		diameter,
+		ENERGY,
+		0.29,
+		turn.mul(CFrame.Angles(0, math.rad(90), 0)),
+	);
 	if (!mine) return;
 
 	const start = turn.mul(CFrame.Angles(math.rad(-12), 0, math.rad(16)));
-	flatSprite("crescent_slash_long", start, diameter * 0.82, diameter * 0.82, edge.Lerp(WHITE, 0.24), 0.22);
+	flatSprite(
+		"crescent_slash_long",
+		start,
+		diameter * 0.82,
+		diameter * 0.82,
+		edge.Lerp(CRIT_GOLD, 0.6),
+		0.22,
+		start.mul(CFrame.Angles(0, math.rad(70), 0)),
+	);
 	const wake = waist.mul(new CFrame(0, -1.65, 0));
 	flatSprite("spear_rune_ring", wake, diameter, diameter, ENERGY, 0.36);
 }
@@ -840,7 +861,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 			}
 		} else if (fx.look === "lunge") {
 			if (weapon?.class === "spear") {
-				if (!mine) drawSpearStroke(facing, "pierce");
+				if (!mine) drawSpearStroke(facing, "pierce", fx.reach);
 			} else {
 				const streak = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.37)).mul(CFrame.Angles(0, math.pi / 2, 0));
 				flatSprite("dash_streak_v2", streak, fx.reach * 0.46, fx.reach * 0.72, WHITE, 0.2);
