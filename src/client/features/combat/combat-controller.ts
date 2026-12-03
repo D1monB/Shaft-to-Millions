@@ -182,12 +182,7 @@ export function dodge(): void {
 	if (!backstep) face(new Vector3(way.X, 0, way.Z));
 	const id = (backstep ? animations?.backstep : animations?.dash) ?? "";
 	playClip(fighter.humanoid, id, { seconds: DASH_SECONDS });
-	drawDodge(
-		fighter.root.Position,
-		new Vector3(way.X, 0, way.Z),
-		weapon?.class,
-		weapon?.class === "spear" ? movingBack : backstep,
-	);
+	drawDodge(fighter.root.Position, new Vector3(way.X, 0, way.Z), weapon?.class, movingBack);
 	// Speed starts at twice the average and fades to zero, so the distance is the same (DODGE_STUDS) and the stop is soft.
 	const peak = (2 * DODGE_STUDS) / DASH_SECONDS;
 	const connection: RBXScriptConnection = RunService.Heartbeat.Connect(() => {

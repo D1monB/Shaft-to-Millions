@@ -486,16 +486,6 @@ export function drawDodge(position: Vector3, way: Vector3, classId: WeaponClassI
 	);
 }
 
-/**
- * The first sprite is the light silhouette, the second is the class's finisher.
- */
-const SWING_ART: Readonly<Record<SwingDraw, readonly [CombatArtName, CombatArtName]>> = {
-	crescent: ["sword_slash_v2", "sword_finisher_v2"],
-	claw: ["dagger_pair_v2", "dagger_cross_v2"],
-	thrust: ["spear_thrust_v2", "spear_finisher_v2"],
-	wide_crescent: ["scythe_hook_v2", "scythe_finisher_v2"],
-};
-
 /** Weapon-space silhouettes only. Character motion belongs to the R15 clip. */
 export function drawSpearStroke(facing: CFrame, action: "jab" | "cut" | "finisher" | "pierce", reach: number): void {
 	if (isLessEffects()) return;
@@ -541,14 +531,65 @@ function drawSwing(draw: SwingDraw, facing: CFrame, fx: CombatFx, heavy: boolean
 		drawSpearStroke(facing, heavy ? "finisher" : fx.step === 2 ? "cut" : "jab", fx.reach);
 		return;
 	}
-	const cross = draw === "claw" && heavy;
-	const art = cross ? "dagger_cross_v2" : SWING_ART[draw][heavy ? 1 : 0];
 	const side = fx.step % 2 === 0 ? -1 : 1;
 	const turn = math.rad(18 * side);
 	const at = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.53)).mul(CFrame.Angles(0, turn, 0));
 	const size = fx.reach * (heavy ? 1.06 : 0.7);
 	const tint = (fx.userId === localPlayer.UserId ? ENERGY.Lerp(weaponGlowTint(), 0.38) : ENERGY).Lerp(WHITE, 0.22);
-	flatSprite(art, at, size * 0.71, size, tint, heavy ? 0.25 : 0.13);
+	if (draw === "wide_crescent") {
+		const blade = at.mul(CFrame.Angles(0, 0, math.rad(heavy ? 64 : side * 16)));
+		const finish = blade.mul(CFrame.Angles(0, math.rad(heavy ? 26 : side * 58), 0));
+		flatSprite(
+			"crescent_slash_long",
+			blade,
+			size * 0.76,
+			size,
+			tint,
+			heavy ? 0.28 : 0.21,
+			finish.add(new Vector3(0, heavy ? -1.6 : side * 0.55, 0)),
+		);
+		return;
+	}
+	if (draw === "crescent") {
+		if (heavy) {
+			const point = at.mul(CFrame.Angles(0, math.pi / 2 - turn, 0));
+			flatSprite(
+				"spark_streak",
+				point,
+				size * 0.52,
+				size,
+				CRIT_GOLD,
+				0.16,
+				point.add(facing.LookVector.mul(1.6)),
+			);
+		} else {
+			const tilt = fx.step === 2 ? 48 : -12;
+			const blade = at.mul(CFrame.Angles(0, 0, math.rad(tilt)));
+			flatSprite(
+				"crescent_slash_long",
+				blade,
+				size * 0.75,
+				size,
+				tint,
+				0.17,
+				blade.add(new Vector3(0, fx.step === 2 ? 1.15 : 0, 0)),
+			);
+		}
+		return;
+	}
+	const blades = at.mul(CFrame.Angles(0, 0, math.rad(heavy ? 0 : side * 26)));
+	flatSprite(
+		heavy ? "cross_slash" : "dagger_pair_v2",
+		blades,
+		size * 0.71,
+		size,
+		heavy ? CRIT_GOLD : tint,
+		heavy ? 0.18 : 0.12,
+	);
+	if (fx.step === 3 && !heavy) {
+		const reverse = blades.mul(CFrame.Angles(0, math.pi, 0));
+		flatSprite("crescent_slash_long", reverse, size * 0.48, size * 0.8, ENERGY, 0.16);
+	}
 }
 
 /** What a blow is dressed in: the weapon's element and class, and a skill's own colours when it has them. */
@@ -622,18 +663,26 @@ function drawSpin(facing: CFrame, feet: Vector3, reach: number, mine: boolean): 
 	const at = facing.mul(new CFrame(0, -0.25, 0));
 	const size = reach * 1.8;
 	flatSprite(
-		"shockwave_burst_v2",
+		"crescent_slash_long",
 		at.mul(CFrame.Angles(0, math.rad(-70), 0)),
 		size * 0.72,
 		size,
-		WHITE,
+		ENERGY,
 		0.32,
 		at.mul(CFrame.Angles(0, math.rad(60), 0)),
 	);
 	if (mine) {
 		task.delay(0.055, () => {
 			const wake = new CFrame(feet.add(new Vector3(0, 0.12, 0)));
-			flatSprite("shockwave_ring_v2", wake, size * 0.58, size, ENERGY, 0.25);
+			flatSprite(
+				"crescent_slash_long",
+				wake.mul(CFrame.Angles(0, math.pi, 0)),
+				size * 0.58,
+				size,
+				CRIT_GOLD,
+				0.25,
+				wake.mul(CFrame.Angles(0, math.rad(280), 0)),
+			);
 		});
 	}
 }
@@ -817,15 +866,15 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				else if (!mine) drawSpearSweep(facing, fx.reach, false);
 			} else if (daggerSkill) {
 				const fan = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.5));
-				flatSprite("skill_q_fan_v2", fan, fx.reach * 0.54, fx.reach, WHITE, 0.23);
+				flatSprite("skill_q_fan_v2", fan, fx.reach * 0.54, fx.reach, ENERGY, 0.23);
 				if (mine) {
 					task.delay(0.085, () =>
-						flatSprite("dagger_cross_v2", fan, fx.reach * 0.42, fx.reach * 0.68, WHITE, 0.15),
+						flatSprite("cross_slash", fan, fx.reach * 0.42, fx.reach * 0.68, CRIT_GOLD, 0.15),
 					);
 				}
 			} else {
-				const core = ENERGY.Lerp(WHITE, 0.58);
-				slash(facing, fx.reach, fx.arc, core, 1, 1, 0.31, "scythe_finisher_v2");
+				const core = ENERGY.Lerp(WHITE, 0.18);
+				slash(facing, fx.reach, fx.arc, core, 1, 1, 0.31, "crescent_slash_long");
 				if (mine) {
 					const rise = facing
 						.mul(new CFrame(0, -0.5, -fx.reach * 0.28))
@@ -846,11 +895,11 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		} else if (fx.look === "wave") {
 			const start = facing.mul(new CFrame(0, 0.15, -2));
 			const arrive = facing.mul(new CFrame(0, 0.15, -fx.reach));
-			flatSprite("sword_slash_v2", start, 3.8, 7, ENERGY.Lerp(WHITE, 0.22), 0.27, arrive);
+			flatSprite("crescent_slash_long", start, 3.8, 7, ENERGY.Lerp(WHITE, 0.22), 0.27, arrive);
 			if (mine) {
 				const lower = new Vector3(0, 0.46, 0);
 				flatSprite(
-					"sword_finisher_v2",
+					"crescent_slash_long",
 					start.sub(lower),
 					4.3,
 					7.7,
@@ -864,17 +913,15 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 				if (!mine) drawSpearStroke(facing, "pierce", fx.reach);
 			} else {
 				const streak = facing.mul(new CFrame(0, 0.45, -fx.reach * 0.37)).mul(CFrame.Angles(0, math.pi / 2, 0));
-				flatSprite("dash_streak_v2", streak, fx.reach * 0.46, fx.reach * 0.72, WHITE, 0.2);
+				flatSprite("spark_streak", streak, fx.reach * 0.46, fx.reach * 0.72, CRIT_GOLD, 0.2);
 			}
 			if (daggerSkill && !isLessEffects()) {
 				// The shadow step leaves a dark wake. A paired edge resolves at the end of the server-shaped strike.
 				const arrival = position.add(aim.mul(fx.reach));
-				smoke(position, color);
-				smoke(arrival, color);
-				sprite("skill_e_vortex_v2", position, WHITE, 5, 0.24);
+				sprite("skill_e_vortex_v2", position, ENERGY, 5, 0.24);
 				sprite("soft_smoke_puff", arrival, color, 5, 0.28);
 				const exit = CFrame.lookAt(arrival, arrival.add(aim)).mul(CFrame.Angles(0, math.rad(-24), 0));
-				flatSprite("dagger_cross_v2", exit, 2.4, 4.6, ENERGY.Lerp(WHITE, 0.55), 0.19);
+				flatSprite("cross_slash", exit, 2.4, 4.6, CRIT_GOLD, 0.19);
 			}
 		} else if (fx.look === "bolt") {
 			for (const hit of fx.hits) {
@@ -884,7 +931,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 		} else if (weapon?.class === "scythe" && fx.look === "storm") {
 			// A harvest draws energy inward along the confirmed contacts.
 			const centre = position.add(new Vector3(0, 0.8, 0));
-			sprite("skill_e_vortex_v2", centre, WHITE, 5, 0.26);
+			sprite("skill_e_vortex_v2", centre, ENERGY, 5, 0.26);
 			for (let i = 0; i < math.min(fx.hits.size(), 3); i++) {
 				const spot = fx.hits[i].position;
 				task.delay(i * 0.035, () => {
@@ -892,7 +939,7 @@ export function drawAttack(fx: CombatFx, swingSeconds?: number): void {
 					const direction = centre.sub(spot);
 					if (direction.Magnitude < 0.1) return;
 					const start = CFrame.lookAt(spot, centre).mul(CFrame.Angles(0, math.pi / 2, 0));
-					flatSprite("directional_sparks_v2", start, 3.8, 1.1, WHITE, 0.2, start.add(direction));
+					flatSprite("crystal_shard", start, 3.8, 1.1, CRIT_GOLD, 0.2, start.add(direction));
 				});
 			}
 		} else {
